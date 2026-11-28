@@ -59,6 +59,8 @@ export const ES_FRIENDS: FriendDef[] = [
 ];
 
 const scenario = (id: string, scenarioId: string, en: string, ar: string, ch = 1): Interaction => ({ id, kind: 'scenario', scenarioId, label: { en, ar }, ch });
+/** a shift behind the counter (game/jobs.ts), from the chapter that opens the job */
+const shift = (who: string, jobId: string, ch: number): Interaction => ({ id: `${who}_shift`, kind: 'shift', jobId, label: { en: 'Work a shift', ar: 'اعمل وردية' }, ch });
 const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'قدّم هدية' }, ch: 3 });
 /** a chat on any day (`smalltalk_<who>`, social.ts), once the first meeting is done; listed first, so it is what Talk does from then on */
 const talk = (who: string, met: string, ch = 1): Interaction => ({
@@ -84,7 +86,7 @@ const hang = (who: string, scenarioId: string): Interaction => ({
 export const ES_INTERACTIONS: Record<string, Interaction[]> = {
   lola: [scenario('lola_shop', 'mad_bar', 'Order breakfast', 'اطلب الفطور')],
   carmen: [scenario('carmen_shop', 'mad_panaderia', 'Buy bread', 'اشترِ خبزًا')],
-  rafa: [scenario('rafa_shop', 'mad_churreria', 'Order churros', 'اطلب «تشوروس»', 2)],
+  rafa: [scenario('rafa_shop', 'mad_churreria', 'Order churros', 'اطلب «تشوروس»', 2), shift('rafa', 'job_mad_churreria', 2)],
   marisa: [scenario('marisa_shop', 'mad_metro', 'Buy a ticket', 'اشترِ تذكرة', 2)],
   andres: [scenario('andres_shop', 'mad_mercado', 'Buy fruit', 'اشترِ فاكهة', 3)],
   lucia: [talk('lucia', 'mad_lucia'), scenario('lucia_meet', 'mad_lucia', 'Our first chat', 'حديثنا الأول'), gift('lucia'), hang('lucia', 'hang_lucia_tortilla')],
@@ -129,4 +131,6 @@ export const ES_SCENARIO_META: ScenarioMeta[] = [
   shopMeta('mad_farmacia', 'polite', ['cc_farmacia'], { shopId: 'farmacia', itemSlot: 'sintoma', payStep: 'pay', itemMap: map('farmacia', ['garganta', 'cabeza', 'tos', 'resfriado']) }),
   shopMeta('mad_taberna', 'casual', ['cc_tapas'], { shopId: 'taberna', itemSlot: 'taberna', extraSlots: ['racion'], qtySlot: 'qty', payStep: 'pay', itemMap: map('taberna', ['cana', 'mosto', 'refresco', 'bravas', 'croquetas']) }),
   { id: 'mad_padron', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'mad_padron', culture: ['cc_padron'] },
+  // Rafa hires you (jobs.ts): a normal conversation with the boss that opens the churrería shift and pays once
+  { id: 'jobintro_mad_churreria', kind: 'jobintro', band: 'A1', register: 'casual', pay: 'full', real: true, place: 'mad_churreria', culture: ['cc_tu_usted'] },
 ];

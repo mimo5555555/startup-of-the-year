@@ -299,7 +299,8 @@ export const ES_SHIFT_TALK: ShiftTalk = latinTalk({
   fold: (text) => esMatchForms(text).folded,
   contains: esContains,
   rest: {
-    thanksWrong: ['¡Buenas noches!', '¡Perdón!', '¡Que aproveche!', 'De nada.'],
+    // never 「¡Que aproveche!」: it is what staff wish a customer served at the churrería
+    thanksWrong: ['¡Buenas noches!', '¡Perdón!', 'De nada.', '¡Salud!'],
     welcome: '¡Hola, buenos días!',
     example: { digits: '12,34', words: 'doce euros con treinta y cuatro' },
     placeholderThanks: '¡Muchas gracias!',

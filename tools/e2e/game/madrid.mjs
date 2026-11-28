@@ -196,7 +196,7 @@ assert.equal(await type('Del Atleti, como tú.'), '¡Vale! Esta noche a las nuev
 await t.shot('javi');
 await finishConvo();
 await check('after Javi');
-await talkTo('rafa');
+await talkTo('rafa', 'rafa_shop');
 assert.equal(await lastLine(), '¡Buenas! ¿Churros o porras?');
 g0 = await liveGame(page);
 assert.ok((await type('¿Qué son las porras?')).includes('más gordos'), 'Rafa explains the porras');

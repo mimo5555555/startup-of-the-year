@@ -1,17 +1,20 @@
-// Jobs in Berlin and Amsterdam in the REAL UI at 360 px, English or Arabic (--ar): Murat's Späti (default) or Femke's café (--nl).
-// Chapter 2: "Work a shift" on the boss's Interaction sheet, the boss's offer first (Sie, then du / u, then je), then five customers:
+// Jobs in Berlin, Amsterdam and Madrid in the REAL UI at 360 px, English or Arabic (--ar): Murat's Späti (default), Femke's café (--nl)
+// or Rafa's churrería (--es). Chapter 2: "Work a shift" on the boss's Interaction sheet, the boss's offer first (Sie, then du / u, then je /
+// tú among staff, usted to the customers), then five customers:
 // tap the order (and the table), say the total in digits, in words, from tiles or picked from three, the change or the second bill, then
 // the thanks (typed without umlauts once). The result card's pay is the wallet's, and every customer line and staff sentence played has
 // its recording. Then at a high rank until a note (and, at the café, separate bills) came up, and the boss's refusal of a third shift.
 // After every shift: no horizontal scroll, no console error, the wallet = its ledger.
-// Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/jobs-eu.mjs [--nl] [--ar]
+// Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/jobs-eu.mjs [--nl | --es] [--ar]
 import assert from 'node:assert/strict';
 import { assertNoConsoleErrors, assertNoHScroll, liveGame, skipBeats, start } from './_common.mjs';
 import { assertPadTargets } from './_jobs.mjs';
 
 const BASE = process.env.BASE ?? 'http://127.0.0.1:5173/';
 const NL = process.argv.includes('--nl');
-const t = await start(NL ? 'jobs-amsterdam' : 'jobs-berlin');
+const ES = process.argv.includes('--es');
+const CITY_NAME = NL ? 'Amsterdam' : ES ? 'Madrid' : 'Berlin';
+const t = await start(NL ? 'jobs-amsterdam' : ES ? 'jobs-madrid' : 'jobs-berlin');
 const { page } = t;
 const AR = t.arabic;
 const T0 = Date.now();
@@ -37,14 +40,60 @@ const NL_WORDS = {
 const W = NL ? NL_WORDS : DE_WORDS;
 /** 0-99 in words: einundzwanzig, eenentwintig (typed the way a learner types it) */
 const under100 = (n) => (n < 20 ? W.units[n] : n % 10 === 0 ? W.tens[n / 10] : `${n % 10 === 1 && !NL ? 'ein' : W.units[n % 10]}${W.and}${W.tens[Math.floor(n / 10)]}`);
-/** cents in words: 「drei Euro achtzig」, 「zeven euro vijftig」 */
-const words = (cents) => `${under100(Math.floor(cents / 100))} ${W.euro}${cents % 100 ? ` ${under100(cents % 100)}` : ''}`;
+/** Spanish 0-99, typed without accents: un, dieciseis, veintidos, treinta y cinco */
+const ES_UNDER30 = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciseis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiun', 'veintidos', 'veintitres', 'veinticuatro', 'veinticinco', 'veintiseis', 'veintisiete', 'veintiocho', 'veintinueve'];
+const ES_TENS = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+const esUnder100 = (n) => (n < 30 ? ES_UNDER30[n] : n % 10 ? `${ES_TENS[Math.floor(n / 10)]} y ${ES_UNDER30[n % 10]}` : ES_TENS[n / 10]);
+/** cents in words: 「drei Euro achtzig」, 「zeven euro vijftig」, 「cuatro euros con setenta」 */
+const words = (cents) => {
+  if (ES) {
+    const e = Math.floor(cents / 100);
+    return `${e === 1 ? 'un euro' : `${esUnder100(e)} euros`}${cents % 100 ? ` con ${esUnder100(cents % 100)}` : ''}`;
+  }
+  return `${under100(Math.floor(cents / 100))} ${W.euro}${cents % 100 ? ` ${under100(cents % 100)}` : ''}`;
+};
 /** cents as written: 3,80 */
 const digits = (cents) => `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')}`;
 /** the price as the shift's tile shows it: 「3,80 €」 or 「€ 3,80」 */
 const tile = (cents) => (NL ? `€ ${digits(cents)}` : `${digits(cents)} €`);
 
-const CITY = NL
+const MADRID = {
+  target: 'es',
+  boss: 'rafa',
+  job: 'job_mad_churreria',
+  wage: '9,25 €/h',
+  offer: ['¡Sí, claro!', '¡Hola, buenos días!', '¡Muchas gracias! ¡Hasta luego!'],
+  offerAccepted: '¡Genial! Entre nosotros, de tú.',
+  price: { churros: 250, porras: 280, chocolate: 220, cafe: 180 },
+  customers: {
+    cu_churros: { items: { churros: 1 } },
+    cu_porras: { items: { porras: 2 } },
+    cu_chocolate: { items: { chocolate: 1 } },
+    cu_cafe: { items: { cafe: 1 } },
+    cu_two: { items: { chocolate: 1, churros: 1 } },
+    cu_two_b: { items: { chocolate: 2, porras: 1 } },
+    cu_two_c: { items: { churros: 1, cafe: 2 } },
+    cu_table: { items: { chocolate: 2 }, table: 3 },
+    cu_table_b: { items: { cafe: 1 }, table: 2 },
+    cu_table_c: { items: { chocolate: 3, churros: 1 }, table: 5 },
+    cu_split: { items: { chocolate: 1, cafe: 1 }, split: true },
+    cu_split_b: { items: { porras: 1, chocolate: 1 }, split: true },
+    cu_note: { items: { churros: 2 }, paid: 2000 },
+    cu_note_b: { items: { chocolate: 1, porras: 1 }, paid: 1000 },
+  },
+  totalSentence: (n) => `Son ${tile(n)}`,
+  totalPieces: (n) => ['Son', tile(n)],
+  // without accents or marks, the way one types without a Spanish keyboard
+  thanksTyped: ['muchas gracias', '¡Gracias!'],
+  band: '¡Perfecto!',
+  refuse: 'Ya está bien por hoy. ¡Descansa!',
+  tables: true,
+  kinds: ['split', 'change'],
+};
+
+const CITY = ES
+  ? MADRID
+  : NL
   ? {
       target: 'nl',
       boss: 'femke',
@@ -293,7 +342,7 @@ await page.evaluate(() => {
   lw.useGame.getState().setGame({ ...g0, chapter: { ...g0.chapter, n: 2 } });
 });
 await t.sleep(1200);
-step(`a ${NL ? 'Dutch' : 'German'} profile in Chapter 2`);
+step(`a ${NL ? 'Dutch' : ES ? 'Spanish' : 'German'} profile in Chapter 2`);
 
 // the boss's sheet has the shift; the boss wants a word first
 await settle();
@@ -310,7 +359,7 @@ await page.waitForSelector('.convo', { timeout: 25000 });
 if (await page.locator('.prep').count()) await page.locator('.prep-foot .prep-link').click();
 await page.waitForFunction(() => document.querySelectorAll('.msg.char').length > 0 && !document.querySelector('.bubble.typing'), null, { timeout: 40000 });
 const accepted = await type(CITY.offer[0]);
-assert.ok(accepted.startsWith(CITY.offerAccepted), `the boss offers du / je (${accepted})`);
+assert.ok(accepted.startsWith(CITY.offerAccepted), `the boss offers du / je / tú (${accepted})`);
 await type(CITY.offer[1]);
 await type(CITY.offer[2]);
 await page.waitForSelector('.done-card', { timeout: 40000 });
@@ -338,7 +387,7 @@ step(`the first shift: ${first.kinds.join(', ')}; paid ${first.pay} cents`);
 
 // every customer line and staff sentence the shift played is recorded
 const missed = await page.evaluate((n) => (window.__lwVoice?.missed ?? []).slice(n), missedBefore);
-const shiftMissed = missed.filter((m) => /^customer/.test(m) || /Das macht|Sie bekommen|Dat is dan|U krijgt|Hallo/.test(m));
+const shiftMissed = missed.filter((m) => /^customer/.test(m) || /Das macht|Sie bekommen|Dat is dan|U krijgt|Hallo|Son |Le devuelvo|¡Hola/.test(m));
 assert.deepEqual(shiftMissed, [], 'the shift’s lines are recorded');
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -368,4 +417,4 @@ await check('the refusal');
 step('a third shift today: the boss says no');
 
 await t.browser.close();
-console.log(`jobs e2e passed (${NL ? 'Amsterdam' : 'Berlin'}, ${AR ? 'ar' : 'en'}) in ${Math.round((Date.now() - T0) / 1000)}s`);
+console.log(`jobs e2e passed (${CITY_NAME}, ${AR ? 'ar' : 'en'}) in ${Math.round((Date.now() - T0) / 1000)}s`);

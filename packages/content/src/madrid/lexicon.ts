@@ -662,6 +662,27 @@ export const ES_WORDS: LexEntry[] = [
   d('cruz', 'cross (the green cross of a pharmacy)', 'صليب (الصليب الأخضر للصيدلية)'),
   d('ayuntamiento', 'town hall, city council', 'البلدية'),
   d('bandera', 'flag (Madrid’s: crimson with seven stars)', 'علم (علم مدريد: قرمزي بسبع نجوم)'),
+  // Spanish step 5: Rafa's churrería, behind the counter
+  d('muchísima', 'very much, so much (muchísima gente: lots of people)', 'كثيرة جدًا (muchísima gente: ناس كثيرون جدًا)'),
+  d('echas', '(¿me echas una mano?: will you give me a hand?)', '(¿me echas una mano?: هل تساعدني؟)'),
+  d('quizás', 'maybe', 'ربما'),
+  d('cliente', 'customer', 'زبون'),
+  d('clientes', 'customers', 'زبائن'),
+  d('piden', 'they order, they ask for', 'يطلبون'),
+  d('dices', 'you say (informal)', 'تقول'),
+  d('precio', 'price', 'سعر'),
+  d('animas', '(¿te animas?: are you up for it?)', '(¿te animas?: هل أنت مستعد؟)'),
+  d('ahí', 'there (ahí viene: here comes)', 'هناك (ahí viene: ها هو قادم)'),
+  d('di', 'say (informal)', 'قل'),
+  d('paga', 'pays', 'يدفع'),
+  d('pagamos', 'we pay (pagamos por separado: we pay separately)', 'ندفع (pagamos por separado: ندفع كلٌّ على حدة)'),
+  d('separado', '(por separado: separately)', '(por separado: كلٌّ على حدة)'),
+  d('mesa', 'table', 'طاولة'),
+  d('estamos', 'we are', 'نحن'),
+  d('cafés', 'coffees', 'قهوات'),
+  d('chocolates', 'hot chocolates', 'أكواب شوكولاتة ساخنة'),
+  dg('entre', 'between (entre nosotros: between us)', 'بين (entre nosotros: بيننا)'),
+  dg('nosotros', 'we, us', 'نحن'),
 ];
 
 export const ES_LEXICON = new Lexicon(ES_WORDS, { latin: true });

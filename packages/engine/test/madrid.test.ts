@@ -84,7 +84,7 @@ const SHOPS = ['mad_bar', 'mad_panaderia', 'mad_mercado', 'mad_churreria', 'mad_
 const MEETS = ['mad_lucia', 'mad_javi', 'mad_nadia'];
 
 describe('the Madrid street: every chip is understood', () => {
-  it('has the five shops and the three friends (their chats, the gift, the hang-outs and the places of Chapters 4-6 after), and Japanese stays the default language', () => {
+  it('has the five shops and the three friends (their chats, the gift, the hang-outs, the places of Chapters 4-6 and Rafa’s job offer after), and Japanese stays the default language', () => {
     expect(MADRID_SCENARIOS.map((s) => s.id)).toEqual([
       ...SHOPS,
       ...MEETS,
@@ -99,6 +99,8 @@ describe('the Madrid street: every chip is understood', () => {
       'mad_farmacia',
       'mad_taberna',
       'mad_padron',
+      // Spanish step 5 (madrid-places.test.ts): Rafa's job offer
+      'jobintro_mad_churreria',
     ]);
     expect(targetLanguage().id).toBe('ja');
   });

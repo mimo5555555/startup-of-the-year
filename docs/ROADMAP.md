@@ -453,13 +453,30 @@ game, a bigger city with better conversations, and the same game for German, Dut
     street (fronts, spawns, signs), the voice lines, and an e2e in the real UI (`tools/e2e/game/madrid-chapters.mjs`: the farmacia 6,50 €,
     Lucía's tortilla, the taberna 7,50 € in cash, the padrón; EN and AR).
 
+- **Spanish step 5: a job in Madrid** (done): Rafa's churrería hires the player from Chapter 2, so Madrid has everything Berlin and
+  Amsterdam have.
+  * Rafa's offer (madrid/jobs.ts): tú from the first word, as Madrid's staff say among themselves, and usted to the customers (「Entre
+    nosotros, de tú. Pero a los clientes, de usted.」), then 「¡Hola, buenos días!」 and 「¡Muchas gracias! ¡Hasta luego!」.
+  * Fourteen customers (madrid/game/jobs.ts): one kind (「Dos de porras, por favor.」, 「¿Me pone un café con leche?」), two kinds
+    (chocolate con churros), a table (the table picker: 「Mesa cinco: tres chocolates y una de churros.」) and, from rank 2, separate bills
+    (「Pagamos por separado.」: two totals) or a note and the change. Totals 「Son 4,70 €.」, the change 「Le devuelvo 15,00 €.」, heard back
+    in digits or in words (「cuatro euros con setenta」, accents or not); the thanks 「¡Aquí tiene! ¡Que aproveche!」 for a served
+    customer, which the shift's wrong chips no longer included. At the Spanish minimum wage (9,25 €/h); a perfect shift earns porras.
+  * Chapter 2 opens the job and asks for a first shift; the daily goals include a shift.
+  * 20 new words; 59 more lines recorded (1,419 in all, all checked): the customers in a woman's and a man's voice, the staff's sentences.
+  * Tests: the job beside Berlin's and Amsterdam's (every cart the churrería's goods, every amount said and heard back, the tiles, the
+    thanks, the dictionary, the voices, Chapter 2), Rafa's offer through the engine (every chip EN/AR, typed, 「Quizás luego」), the voice
+    lines, and the e2e (`tools/e2e/game/jobs-eu.mjs --es`: the offer, a shift answered in digits, words, a sentence and tiles, shifts at
+    rank 4 until split bills and notes came up, the refusal of a third shift; EN and AR).
+
 ## Next
 
-1. **Spanish step 5: a job in Madrid** (Rafa's churrería or Lola's bar), with the Shift screen's Spanish table (「Son 4,30 €.」,
-   「Le devuelvo 0,70 €.」, aprendiz … mano derecha) and its customers in a woman's and a man's voice.
-2. **Listen to the voices** and adjust a character's pitch or pace in `voices-de.ts` / `voices-nl.ts` / `voices-es.ts` where needed
+1. **Listen to the voices** and adjust a character's pitch or pace in `voices-de.ts` / `voices-nl.ts` / `voices-es.ts` where needed
    (re-run `PIPER_PYTHON=… PIPER_MODELS=… node tools/voice/generate-piper.mjs <de|nl|es>`). Nathalie was trained on Flemish speech: if
    her accent jars in Amsterdam, a Netherlands-Dutch woman's voice from Piper's MLS model (CC BY 4.0, needs a credit) can replace it.
+2. **A fifth language: Russian** (onboarding already lists Русский as coming soon). Cyrillic needs what Latin scripts did not: a reading
+   aid like romaji (a transliteration under each word), stress marks in the dictionary, and matching that folds ё/е and a learner's Latin
+   typing (privet = привет); numbers and prices in rubles with their case endings (рубль, рубля, рублей). Then a city pack as before.
 
 ## Other languages (German in Berlin first)
 

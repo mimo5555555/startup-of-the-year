@@ -1,10 +1,11 @@
-// The Madrid (Spanish) game pack, Chapters 1-3 (Spanish step 2) and 4-6 (Spanish step 4). Every table is Madrid's own; the age profiles
-// are the game's.
+// The Madrid (Spanish) game pack, Chapters 1-3 (Spanish step 2) and 4-6 (Spanish step 4), and Rafa's churrería job (Spanish step 5).
+// Every table is Madrid's own; the age profiles are the game's.
 import type { GamePack } from '@lw/game';
 import { JP_AGE_PROFILES } from '../../tokyo/game/economy';
 import { ES_ITEMS, ES_MENU, ES_SHOPS } from './catalog';
 import { ES_ECONOMY, ES_LANGUAGE, ES_RULES, ES_TAX, EUR_ES } from './economy';
 import { ES_FRIENDS, ES_INTERACTIONS, ES_SCENARIO_META } from './people';
+import { ES_JOBS } from './jobs';
 import { ES_BEATS, ES_CHAPTERS, ES_CULTURE, ES_DAILY, ES_DREAMS, ES_EPILOGUE, ES_TITLES, ES_WORD_TAGS } from './story';
 
 export { ES_LANGUAGE, EUR_ES } from './economy';
@@ -24,7 +25,7 @@ export const MADRID_PACK: GamePack = {
   items: ES_ITEMS,
   shops: ES_SHOPS,
   fares: {},
-  jobs: [],
+  jobs: ES_JOBS,
   chapters: ES_CHAPTERS,
   dreams: ES_DREAMS,
   daily: ES_DAILY,

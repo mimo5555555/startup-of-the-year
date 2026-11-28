@@ -1,4 +1,5 @@
-// Madrid's story, Chapters 1-3 (Spanish step 2): arriving in Lavapiés, getting to know the barrio, and a Saturday at the market; Chapters
+// Madrid's story, Chapters 1-3 (Spanish step 2): arriving in Lavapiés, getting to know the barrio (and, Spanish step 5, a first shift at
+// Rafa's churrería), and a Saturday at the market; Chapters
 // 4-6 (Spanish step 4): good friends (their chats, a present, the farmacia, the hang-outs), going out for tapas, and getting on the padrón,
 // whose closing is the ending before Free Walk. The beats (Spanish lines, every word in the Spanish dictionary), two dreams, titles,
 // culture cards, daily goals, tags. Nothing in it guesses the player's gender: no bienvenido / bienvenida, no encantado / encantada, no
@@ -34,13 +35,27 @@ export const ES_CHAPTERS: ChapterDef[] = [
     reward: 3000,
     rewardTitle: 't_del_barrio',
     rewardCulture: ['cc_churros'],
-    opens: [o('shop', 'churreria'), o('shop', 'metro'), o('place', 'mad_churreria'), o('place', 'mad_metro'), o('place', 'mad_plaza'), o('feature', 'friends')],
+    opens: [
+      o('shop', 'churreria'),
+      o('shop', 'metro'),
+      o('place', 'mad_churreria'),
+      o('place', 'mad_metro'),
+      o('place', 'mad_plaza'),
+      o('feature', 'friends'),
+      // Spanish step 5: Rafa's churrería hires
+      o('job', 'job_mad_churreria'),
+      o('interaction', 'rafa_shift'),
+    ],
     beats: { open: 'b_ec2_open', close: 'b_ec2_close' },
     objectives: [
       obj('ec2_1', { k: 'scenario', id: 'mad_javi', complete: true }, 'Meet Javi, your neighbour on the third floor', 'تعرّف على خافي، جارك في الطابق الثالث', { pin: { friend: 'javi' } }),
       obj('ec2_2', { k: 'scenario', id: 'mad_churreria', complete: true }, 'Have chocolate con churros', 'تناول الشوكولاتة مع «التشوروس»', { pin: { place: 'mad_churreria' } }),
       obj('ec2_3', { k: 'scenario', id: 'mad_metro', complete: true }, 'Buy a Metro ticket', 'اشترِ تذكرة مترو', { pin: { place: 'mad_metro' } }),
       obj('ec2_4', { k: 'purchases', n: 4 }, 'Buy 4 things by talking in Spanish', 'اشترِ 4 أشياء بالحديث بالإسبانية'),
+      obj('ec2_5', { k: 'shift', job: 'job_mad_churreria', n: 1, minAcc: 0.6 }, 'Work your first shift at the churrería (all 5 customers)', 'اعمل أول وردية في محل «التشوروس» (الزبائن الخمسة جميعهم)', {
+        hint: { en: 'Rafa’s churrería is packed. Talk to Rafa there.', ar: 'محل «التشوروس» عند رافا مزدحم. تحدّث مع رافا هناك.' },
+        pin: { place: 'mad_churreria' },
+      }),
     ],
   },
   {
@@ -306,6 +321,7 @@ export const ES_DAILY: DailyTemplate[] = [
   { id: 'g_indep6', slot: 'speak', counter: 'indep_lines', target: 6, text: { en: 'Say 6 lines in your own words', ar: 'قل 6 جمل بكلماتك أنت' } },
   { id: 'g_newphrase2', slot: 'speak', counter: 'new_intents', target: 2, text: { en: 'Use 2 new ways of saying things', ar: 'استخدم طريقتين جديدتين للتعبير' } },
   { id: 'g_buy', slot: 'do', counter: 'purchase', target: 1, requires: { chapter: 1 }, text: { en: 'Buy something in Spanish', ar: 'اشترِ شيئًا باللغة الإسبانية' } },
+  { id: 'g_shift', slot: 'do', counter: 'shift_good', target: 1, requires: { job: true }, text: { en: 'Finish a shift', ar: 'أنهِ وردية' } },
   { id: 'g_friend', slot: 'do', counter: 'friend_contact', target: 1, requires: { chapter: 2, friends: true }, text: { en: 'Spend time with a friend', ar: 'اقضِ وقتًا مع صديق' } },
   { id: 'g_place', slot: 'do', counter: 'places_distinct', target: 2, text: { en: 'Talk to people in 2 different places', ar: 'تحدّث مع أشخاص في مكانين مختلفين' } },
   { id: 'g_review8', slot: 'review', counter: 'review_checked', target: 8, requires: { vocabCards: true }, text: { en: 'Review 8 words that are due', ar: 'راجع 8 كلمات مستحقة' } },

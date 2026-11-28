@@ -443,6 +443,19 @@ describe('Spanish voice lines (Madrid)', () => {
     for (const c of MADRID_CHARACTERS) expect(ES_VOICES[c.id], c.id).toBeDefined();
   });
 
+  it('records the churrería job: each customer in their voice, the staff’s sentences (usted) and Rafa’s offer', () => {
+    const has = (voice: string, text: string) => lines.some((l) => l.voice === voice && l.text === text);
+    expect(has(customerVoice('es', 'cu_churros'), 'Una ración de churros, por favor.')).toBe(true);
+    expect(has(customerVoice('es', 'cu_split'), 'Un chocolate y un café con leche. Pagamos por separado.')).toBe(true);
+    expect(has('narrator', 'Son 4,70 €.')).toBe(true);
+    expect(has('narrator', 'Le devuelvo 15,00 €.')).toBe(true);
+    expect(has('narrator', '¡Aquí tiene! ¡Que aproveche!')).toBe(true);
+    expect(has('narrator', '¡Hola, buenos días!')).toBe(true);
+    expect(has('rafa', '¡Hola! Hoy hay muchísima gente. ¿Me echas una mano en la churrería?')).toBe(true);
+    // a price is only ever the staff's, as Madrid's cashier says it
+    for (const l of lines.filter((x) => /€/.test(x.text))) expect(l.text, l.text).toMatch(/^(Son|Le devuelvo) [\d.,]+ €\.$/);
+  });
+
   it('records Chapters 4-6: the hang-outs in the friends’ voices, the new places in their staff’s', () => {
     const has = (voice: string, text: string) => lines.some((l) => l.voice === voice && l.text === text);
     expect(has('lucia', 'Pregunta importante: ¿tortilla con cebolla o sin cebolla?')).toBe(true);

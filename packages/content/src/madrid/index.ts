@@ -8,6 +8,7 @@ export { MADRID_SHOP_TALK, MADRID_TALK_TOPICS, MADRID_TALK_TOPICS_TU, withMadrid
 export { ES_GIVE_GIFT, ES_SMALLTALK, ES_SMALLTALK_CALLBACKS, ES_SMALLTALK_FRIENDS, ES_TOPICS } from './social';
 export { ES_HANGOUTS, HANG_JAVI, HANG_LUCIA, HANG_NADIA } from './hangouts';
 export { CONCHA, ES_PLACES, ES_PLACE_PEOPLE, MAD_FARMACIA, MAD_PADRON, MAD_TABERNA, MANOLO, PILAR, PLACES_PRICES } from './places';
+export { JOBINTRO_MAD_CHURRERIA } from './jobs';
 
 import type { Character, Scenario, SignDef } from '../types';
 import { ANDRES, CARMEN, LOLA, MAD_BAR, MAD_CHURRERIA, MAD_MERCADO, MAD_METRO, MAD_PANADERIA, MARISA, RAFA } from './shops';
@@ -16,6 +17,7 @@ import { withMadridTalk } from './smalltalk';
 import { ES_GIVE_GIFT, ES_SMALLTALK } from './social';
 import { ES_HANGOUTS } from './hangouts';
 import { CONCHA, MAD_FARMACIA, MAD_PADRON, MAD_TABERNA, MANOLO, PILAR } from './places';
+import { JOBINTRO_MAD_CHURRERIA } from './jobs';
 
 /** things on the Madrid street to tap and read (the world's pick id -> the dictionary word), like Tokyo's signs */
 export const MADRID_SIGNS: SignDef[] = [
@@ -45,7 +47,8 @@ export const MADRID_SIGNS: SignDef[] = [
 ];
 
 /** the street's shops (with their regulars' greetings and small talk, `smalltalk.ts`), the friends' first meetings, then their chats and
- * the hand-over of a present (`social.ts`), the hang-outs (`hangouts.ts`) and the places of Chapters 4-6 (`places.ts`) */
+ * the hand-over of a present (`social.ts`), the hang-outs (`hangouts.ts`), the places of Chapters 4-6 (`places.ts`) and Rafa's job offer
+ * (`jobs.ts`) */
 export const MADRID_SCENARIOS: Scenario[] = [
   ...[MAD_BAR, MAD_PANADERIA, MAD_MERCADO, MAD_CHURRERIA, MAD_METRO].map(withMadridTalk),
   LUCIA_MEET,
@@ -56,6 +59,7 @@ export const MADRID_SCENARIOS: Scenario[] = [
   ...ES_HANGOUTS,
   ...[MAD_FARMACIA, MAD_TABERNA].map(withMadridTalk),
   MAD_PADRON,
+  JOBINTRO_MAD_CHURRERIA,
 ];
 export const MADRID_CHARACTERS: Character[] = [LOLA, CARMEN, ANDRES, RAFA, MARISA, LUCIA, JAVI, NADIA, PILAR, MANOLO, CONCHA];
 export const madridScenarioById = (id: string): Scenario | undefined => MADRID_SCENARIOS.find((s) => s.id === id);

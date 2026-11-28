@@ -210,3 +210,26 @@ describe('the padrón (usted)', () => {
     expect(say(s, 'Acabo de mudarme y quiero empadronarme.').learner.intentId).toBe('padron');
   });
 });
+
+describe('Rafa’s offer (the churrería job, Spanish step 5)', () => {
+  it('every chip is understood to the end, EN and AR', () => {
+    for (const l1 of ['en', 'ar'] as const) expect(walk(() => open('jobintro_mad_churreria', l1)).problems, l1).toEqual([]);
+  });
+  it('typed: what to do, yes, the welcome and the thanks; every step done', () => {
+    const s = open('jobintro_mad_churreria');
+    expect(last(s)).toBe('¡Hola! Hoy hay muchísima gente. ¿Me echas una mano en la churrería?');
+    say(s, '¿Qué tengo que hacer?');
+    expect(last(s)).toBe('Los clientes piden churros, porras y chocolate. Tú dices el precio y cobras. ¿Te animas?');
+    say(s, '¡Vale, me animo!');
+    expect(last(s)).toBe('¡Genial! Entre nosotros, de tú. Pero a los clientes, de usted. Ahí viene uno. Di: «¡Hola, buenos días!»');
+    say(s, '¡Hola, buenos días!');
+    expect(say(s, '¡Muchas gracias! ¡Hasta luego!').ended).toBe(true);
+    expect(last(s)).toBe('¡Perfecto! Puedes empezar ahora mismo.');
+    expect([...s.stepsDone].sort()).toEqual(['accept', 'greet', 'thanks']);
+  });
+  it('「Quizás luego」 or a no leaves the offer for another day; 「claro que sí」 is a yes', () => {
+    expect(say(open('jobintro_mad_churreria'), 'Quizás luego.').ended).toBe(true);
+    expect(say(open('jobintro_mad_churreria'), 'No, ahora no puedo.').ended).toBe(true);
+    expect(say(open('jobintro_mad_churreria'), '¡Claro que sí!').learner.intentId).toBe('accept');
+  });
+});
