@@ -26,6 +26,7 @@ export * from './shifttalk';
 export * from './berlin';
 export * from './amsterdam';
 export * from './madrid';
+export * from './moscow';
 
 export const CITY_ID = 'tokyo';
 export * from './tokyo/media/theatre';

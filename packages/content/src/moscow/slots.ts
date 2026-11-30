@@ -1,0 +1,94 @@
+// The slots of Moscow's Russian conversations. Keys are compared the Russian way (@lw/core ruMatchForms): any letter case, stress marks
+// and ё or not, Latin typing read as Cyrillic (kapuchino = капучино), й/ы/и and ь folded, from the start of a word (「роз」 is in 「розы」 and
+// 「роз」, so a key is often the stem that every case form begins with). On a tie the longer key wins.
+// An option's Russian is written as it reads in the line that uses it: a country after 「из」 is in the genitive (из Египта), a hobby after
+// 「люблю」 in the accusative (люблю музыку).
+import type { SlotOption } from '../types';
+
+const opt = (id: string, ru: string, keys: string[], en: string[], ar: string[], gloss: { en: string; ar: string }): SlotOption => ({
+  id,
+  ja: ru,
+  gloss,
+  keys: { ja: [ru, ...keys], en, ar },
+});
+
+export const RU_SLOTS: Record<string, SlotOption[]> = {
+  // the coffee shop
+  coffee: [
+    opt('kapuchino', 'капучино', ['капуч'], ['cappuccino'], ['كابتشينو'], { en: 'cappuccino', ar: 'كابتشينو' }),
+    opt('latte', 'латте', ['лате'], ['latte'], ['لاتيه'], { en: 'latte', ar: 'لاتيه' }),
+    opt('amerikano', 'американо', ['американ'], ['americano', 'black coffee'], ['أمريكانو', 'قهوة سوداء'], { en: 'americano', ar: 'أمريكانو' }),
+    opt('chai', 'чай', ['чая', 'чаю', 'черный', 'зеленый', 'зеленого'], ['tea', 'black tea', 'green tea'], ['شاي'], { en: 'tea', ar: 'شاي' }),
+  ],
+  coffeeFood: [
+    opt('syrniki', 'сырники', ['сырник'], ['syrniki', 'cheese pancakes'], ['سيرنيكي', 'فطائر الجبن'], { en: 'syrniki (curd-cheese pancakes)', ar: '«سيرنيكي» (فطائر جبن القريش)' }),
+    opt('kruassan', 'круассан', ['круасан', 'круассаны'], ['croissant'], ['كرواسون'], { en: 'croissant', ar: 'كرواسون' }),
+  ],
+  // the bakery
+  bread: [
+    opt('baton', 'батон', ['батона', 'белый хлеб', 'белый'], ['white loaf', 'baton', 'white bread'], ['رغيف أبيض', 'خبز أبيض'], { en: 'white loaf (baton)', ar: 'رغيف أبيض' }),
+    opt('borodinsky', 'бородинский', ['бородин', 'черный хлеб', 'ржаной'], ['borodinsky', 'rye bread', 'black bread'], ['خبز بوروديني', 'خبز الجاودار'], { en: 'Borodinsky (dark rye bread)', ar: '«بوروديني» (خبز جاودار أسود)' }),
+  ],
+  pirozhok: [
+    opt('kapusta', 'пирожок с капустой', ['капуст'], ['cabbage pirozhok', 'with cabbage', 'cabbage'], ['فطيرة بالملفوف', 'ملفوف'], { en: 'pirozhok with cabbage', ar: 'فطيرة بالملفوف' }),
+    opt('vishnya', 'пирожок с вишней', ['вишн', 'вишней'], ['cherry pirozhok', 'with cherries', 'cherry'], ['فطيرة بالكرز', 'كرز'], { en: 'pirozhok with cherries', ar: 'فطيرة بالكرز' }),
+  ],
+  // the stolovaya: the first course, the second, the drink
+  soup: [
+    opt('borshch', 'борщ', ['борща'], ['borscht', 'beetroot soup'], ['بورش', 'حساء الشمندر'], { en: 'borscht (beetroot soup)', ar: '«بورش» (حساء الشمندر)' }),
+    opt('sup', 'куриный суп', ['куриный', 'суп', 'супа'], ['chicken soup', 'soup'], ['حساء الدجاج', 'حساء'], { en: 'chicken soup', ar: 'حساء الدجاج' }),
+  ],
+  main: [
+    opt('pelmeni', 'пельмени', ['пельмен'], ['pelmeni', 'dumplings'], ['بيلميني', 'فطائر مسلوقة'], { en: 'pelmeni (dumplings)', ar: '«بيلميني» (فطائر صغيرة مسلوقة)' }),
+    opt('grechka', 'гречку с котлетой', ['гречк', 'котлет'], ['buckwheat', 'buckwheat with a cutlet', 'cutlet'], ['حنطة سوداء', 'شريحة لحم'], { en: 'buckwheat with a cutlet', ar: 'حنطة سوداء مع شريحة لحم' }),
+  ],
+  stolDrink: [opt('kompot', 'компот', ['компота', 'да', 'давайте', 'конечно'], ['kompot', 'fruit drink'], ['كومبوت', 'مشروب الفواكه'], { en: 'kompot (fruit drink)', ar: '«كومبوت» (مشروب الفواكه)' })],
+  // the Metro ticket office
+  troika: [
+    opt('poezdka', 'одна поездка', ['поездк', 'билет', 'разовый'], ['single ticket', 'one journey', 'a ticket'], ['تذكرة واحدة', 'رحلة واحدة'], { en: 'one journey', ar: 'رحلة واحدة' }),
+    opt('karta', 'карта «Тройка»', ['тройк', 'карту тройка', 'карта тройка'], ['troika card', 'travel card', 'troika'], ['بطاقة ترويكا', 'بطاقة نقل'], { en: 'Troika card', ar: 'بطاقة «ترويكا»' }),
+    opt('popolnenie', 'пополнение на пятьсот рублей', ['пополн', 'положите', 'пятьсот', '500'], ['top up', 'top-up', '500 rubles'], ['شحن', 'خمسمئة روبل'], { en: 'a top-up of 500 rubles', ar: 'شحن بخمسمئة روبل' }),
+  ],
+  // the flower kiosk: by the stem
+  flower: [
+    opt('rozy', 'розы', ['роз', 'розу', 'розочки'], ['roses', 'rose'], ['ورد', 'وردة'], { en: 'roses', ar: 'ورد' }),
+    opt('tyulpany', 'тюльпаны', ['тюльпан'], ['tulips', 'tulip'], ['تيوليب', 'زنبق'], { en: 'tulips', ar: 'تيوليب' }),
+    opt('khrizantemy', 'хризантемы', ['хризантем'], ['chrysanthemums', 'chrysanthemum'], ['أقحوان', 'كريزانتيم'], { en: 'chrysanthemums', ar: 'أقحوان' }),
+  ],
+  // the friends
+  country: [
+    opt('egypt', 'Египта', ['египет'], ['egypt'], ['مصر'], { en: 'Egypt', ar: 'مصر' }),
+    opt('morocco', 'Марокко', [], ['morocco'], ['المغرب'], { en: 'Morocco', ar: 'المغرب' }),
+    opt('syria', 'Сирии', ['сирия'], ['syria'], ['سوريا', 'سورية'], { en: 'Syria', ar: 'سوريا' }),
+    opt('saudi', 'Саудовской Аравии', ['саудовская аравия', 'аравии', 'аравия'], ['saudi arabia', 'saudi'], ['السعودية'], { en: 'Saudi Arabia', ar: 'السعودية' }),
+    opt('turkey', 'Турции', ['турция'], ['turkey', 'türkiye'], ['تركيا'], { en: 'Turkey', ar: 'تركيا' }),
+    opt('england', 'Англии', ['англия', 'великобритании', 'британии'], ['england', 'uk', 'britain'], ['إنجلترا', 'بريطانيا'], { en: 'England', ar: 'إنجلترا' }),
+    opt('usa', 'США', ['америки', 'америка', 'сша'], ['usa', 'america', 'the us'], ['أمريكا', 'الولايات المتحدة'], { en: 'the United States', ar: 'الولايات المتحدة' }),
+    opt('japan', 'Японии', ['япония'], ['japan'], ['اليابان'], { en: 'Japan', ar: 'اليابان' }),
+    opt('germany', 'Германии', ['германия'], ['germany'], ['ألمانيا'], { en: 'Germany', ar: 'ألمانيا' }),
+  ],
+  hobby: [
+    opt('cooking', 'готовить', ['готовлю', 'кухн'], ['cooking', 'cook'], ['الطبخ', 'أطبخ'], { en: 'cooking', ar: 'الطبخ' }),
+    opt('music', 'музыку', ['музык', 'слушать музыку', 'пою', 'петь', 'гитар'], ['music'], ['الموسيقى', 'موسيقى'], { en: 'music', ar: 'الموسيقى' }),
+    opt('sports', 'спорт', ['спорта', 'футбол', 'хоккей', 'бегать', 'бегаю', 'плавать', 'плаваю'], ['sport', 'sports', 'football', 'running'], ['الرياضة', 'كرة القدم'], { en: 'sport', ar: 'الرياضة' }),
+    opt('games', 'играть в игры', ['игры', 'видеоигры', 'компьютерные игры', 'играть'], ['games', 'gaming', 'video games'], ['الألعاب', 'ألعاب الفيديو'], { en: 'playing games', ar: 'الألعاب' }),
+    opt('travel', 'путешествовать', ['путешеств'], ['travel', 'travelling'], ['السفر', 'أسافر'], { en: 'travelling', ar: 'السفر' }),
+    opt('movies', 'кино', ['фильм', 'сериал'], ['movies', 'films', 'cinema'], ['الأفلام', 'السينما'], { en: 'films', ar: 'الأفلام' }),
+    opt('books', 'читать', ['читаю', 'книг', 'чтение'], ['reading', 'books'], ['القراءة', 'الكتب'], { en: 'reading', ar: 'القراءة' }),
+    opt('drawing', 'рисовать', ['рисую', 'рисов', 'живопис'], ['drawing', 'painting', 'art'], ['الرسم', 'أرسم'], { en: 'drawing', ar: 'الرسم' }),
+  ],
+  payMethod: [
+    opt('card', 'картой', ['карта', 'карту', 'по карте', 'карточкой', 'телефоном', 'телефон'], ['card', 'by card', 'credit card'], ['بطاقة', 'بالبطاقة'], { en: 'by card', ar: 'بالبطاقة' }),
+    opt('cash', 'наличными', ['наличные', 'наличка', 'наличкой', 'кэш'], ['cash', 'in cash'], ['نقدًا', 'كاش'], { en: 'in cash', ar: 'نقدًا' }),
+  ],
+  // `one` comes last: on a tie of key length the first option wins
+  qty: [
+    opt('two', 'два', ['две', 'пару', '2'], ['two', '2'], ['اثنان', 'اثنين', '2'], { en: 'two', ar: 'اثنان' }),
+    opt('three', 'три', ['3'], ['three', '3'], ['ثلاثة', '3'], { en: 'three', ar: 'ثلاثة' }),
+    opt('four', 'четыре', ['4'], ['four', '4'], ['أربعة', '4'], { en: 'four', ar: 'أربعة' }),
+    opt('five', 'пять', ['5'], ['five', '5'], ['خمسة', '5'], { en: 'five', ar: 'خمسة' }),
+    opt('six', 'шесть', ['6'], ['six', '6'], ['ستة', '6'], { en: 'six', ar: 'ستة' }),
+    opt('seven', 'семь', ['7'], ['seven', '7'], ['سبعة', '7'], { en: 'seven', ar: 'سبعة' }),
+    opt('one', 'один', ['одна', 'одну', 'одно', 'одной', '1'], ['one', 'a', '1'], ['واحد', 'واحدة', '1'], { en: 'one', ar: 'واحد' }),
+  ],
+};

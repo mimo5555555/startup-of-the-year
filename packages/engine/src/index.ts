@@ -12,3 +12,4 @@ export * from './speechScore';
 export * from './german';
 export * from './dutch';
 export * from './spanish';
+export * from './russian';

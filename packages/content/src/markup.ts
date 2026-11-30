@@ -6,10 +6,13 @@ const PUNCT_CHARS = '。、！？!?,.「」『』…・（）()';
 const isPunctOnly = (s: string, punct = PUNCT_CHARS) => s.length > 0 && Array.from(s).every((c) => punct.includes(c));
 const VAR = /^\{(\w+)\}$/;
 const ASCII_RAW = /^[A-Za-z0-9@#_.,+-]+$/;
-/** Latin letters (with the accented ones) */
-const LATIN = /[A-Za-z\u00c0-\u024f]/;
-/** punctuation of Latin-script text, split off a word's edges (an apostrophe inside a word stays: geht's); Spanish opens with ¿ and ¡ */
-const LATIN_PUNCT = PUNCT_CHARS + '„“”":;–¿¡«»';
+/** a spaced script: Latin letters (with the accented ones) and Cyrillic */
+const LATIN = /[A-Za-z\u00c0-\u024f\u0400-\u04ff]/;
+/**
+ * punctuation of spaced-script text, split off a word's edges (an apostrophe inside a word stays: geht's; so does a hyphen: по-арабски);
+ * Spanish opens with ¿ and ¡, Russian quotes with « » and sets off with a dash —
+ */
+const LATIN_PUNCT = PUNCT_CHARS + '„“”":;–—¿¡«»';
 
 /** Split trailing/leading punctuation off a piece so authors can write `ですか？`. */
 function splitPunct(piece: string, punct = PUNCT_CHARS): string[] {

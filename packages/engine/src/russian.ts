@@ -1,0 +1,54 @@
+// Russian as a target language (Russian step 1): Moscow's dictionary, slots and reactions, compared the Russian way. A session learns
+// Russian with `new ConversationSession({ ..., language: RU })`, or every session does after `setTargetLanguage(RU)`.
+import { RU_LEXICON, RU_REACTIONS, RU_SLOTS, RU_WORDS, segmentWords } from '@lw/content';
+import { captureRussianCountry, captureRussianName, hasArabic, hasCyrillic, hasJapanese, parseRussianNumbers, ruContains, ruFoldWord, ruMatchForms } from '@lw/core';
+import type { GlobalIntent, TargetLanguage } from './matching';
+
+/** The things a learner says anywhere in a conversation, in Russian (or typed in Latin letters); keys are compared from the start of a word. */
+export const RU_GLOBAL_INTENTS: GlobalIntent[] = [
+  { id: 'slow', any: ['помедленнее', 'медленнее', 'медленно'], priority: 9 },
+  { id: 'repeat', any: ['повторите', 'повтори', 'еще раз', 'что вы сказали', 'что ты сказал'], priority: 8 },
+  { id: 'dont_understand', any: ['не понимаю', 'я не понимаю', 'не понял', 'не поняла'], priority: 8 },
+  { id: 'how_are_you', any: ['как дела', 'как вы', 'как ты'], priority: 5 },
+  { id: 'thanks', any: ['спасибо', 'большое спасибо', 'благодарю'], priority: 5 },
+  { id: 'goodbye', any: ['до свидания', 'пока', 'всего доброго', 'до встречи'], priority: 5 },
+  { id: 'greet', any: ['здравствуйте', 'привет', 'добрый день', 'доброе утро', 'добрый вечер'], priority: 3 },
+  { id: 'excuse', any: ['извините', 'простите', 'извини', 'прости'], priority: 2 },
+];
+
+/** every dictionary word in its folded form: a typed 「privet」 or 「vse」 is a Russian word */
+const KNOWN = new Set(RU_WORDS.map((e) => ruFoldWord(e.s)));
+const PRICE = /^\s*\d+(?:[\s.,]\d+)*\s*(?:₽|р\.?|руб\.?|рубл\S*)?\s*$/i;
+
+/**
+ * Is a line Russian (to be answered) rather than English or Arabic (to be helped with)? Arabic or Japanese script never is; Cyrillic always
+ * is; a bare number or price is; a line in Latin letters is Russian typed without a Russian keyboard when at least half of its words,
+ * read as Cyrillic, are Russian dictionary words (「spasibo」, 「kapuchino pozhaluysta」; 「a coffee please」 is not).
+ */
+export function isRussian(text: string): boolean {
+  const t = text.normalize('NFKC').trim();
+  if (!t || hasArabic(t) || hasJapanese(t)) return false;
+  if (hasCyrillic(t)) return true;
+  if (PRICE.test(t)) return true;
+  const words = ruMatchForms(t).folded.split(' ').filter((w) => w && !/^\d/.test(w));
+  if (!words.length) return false;
+  const known = words.filter((w) => KNOWN.has(w)).length;
+  return known > 0 && known * 2 >= words.length;
+}
+
+export const RU: TargetLanguage = {
+  id: 'ru',
+  locale: 'ru-RU',
+  lexicon: RU_LEXICON,
+  slots: RU_SLOTS,
+  reactions: RU_REACTIONS,
+  globalIntents: RU_GLOBAL_INTENTS,
+  matchForms: ruMatchForms,
+  keyUsable: (f) => f.loose.length >= 1,
+  contains: ruContains,
+  parseNumbers: parseRussianNumbers,
+  segment: (text) => segmentWords(text, RU_LEXICON),
+  captureName: captureRussianName,
+  captureCountry: captureRussianCountry,
+  isTarget: isRussian,
+};

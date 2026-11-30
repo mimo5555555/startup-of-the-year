@@ -469,14 +469,42 @@ game, a bigger city with better conversations, and the same game for German, Dut
     lines, and the e2e (`tools/e2e/game/jobs-eu.mjs --es`: the offer, a shift answered in digits, words, a sentence and tiles, shifts at
     rank 4 until split bills and notes came up, the refusal of a third shift; EN and AR).
 
+- **Russian step 1: Moscow in Russian** (done): the fifth language, in Moscow (the city chosen over St Petersburg).
+  * Russian text (`@lw/core` russian.ts): matching that reads a learner's Latin typing as Cyrillic (privet = привет, khorosho = хорошо,
+    kartu troika = карту «Тройка»), ignores stress marks and ё (всё = все), and folds the letters a learner confuses or leaves out (й, ы
+    and и; э and е; щ and ш; ь and ъ dropped: день = ден); keys from the start of a word, one or two letters a whole word (「не」 never in
+    「небо」). The reading aid: Cyrillic in Latin letters the way a learner's book writes it, the stress kept on its vowel (привет →
+    privét, щи → shchi, день → den'). Numbers agree with what they count (один рубль, два рубля, пять рублей; одна тысяча, две тысячи,
+    двадцать одна тысяча) and are read back said or written, Cyrillic or Latin (тысяча двести, 1 200 ₽, 120р, dvesti pyatdesyat); prices
+    in rubles (120 ₽ / сто двадцать рублей; kopecks only when there are some). 「Меня зовут …」, 「Я …」 (never 「я из Египта」 or 「я
+    студент」), 「Я из Египта」 (the country in the genitive, as said).
+  * The engine's `RU` target language (`@lw/engine` russian.ts): Russian vs English/Arabic input (Cyrillic always; Latin typing when its
+    words are Russian dictionary words), global intents (помедленнее, повторите, не понимаю, спасибо, до свидания, привет, извините, …).
+    Feedback: ты to staff or a stranger is a slip with its вы form, made whole (「Привет! Дай капучино.」 → 「Здравствуйте! Дайте
+    капучино.」); вы to a friend a soft note. Speech in ru-RU.
+  * Moscow in Russian (`@lw/content` moscow/): the coffee shop 「Зерно」 (Dasha: a cappuccino, what syrniki are), the bulochnaya (Galina
+    Petrovna: a baton or a Borodinsky loaf, a pirozhok with cabbage or cherries), the stolovaya (Nina Ivanovna: первое, второе и компот;
+    smetana in the borscht), the Metro ticket office (Olga: a Troika card, one journey or a top-up; the yellow circle on the turnstile)
+    and the flower kiosk (Rustam: flowers by the stem, and an even number kindly refused, since even numbers are for funerals). Staff say
+    вы and ask 「С вас …」. Three friends who say ты: Anya your flatmate, Misha from the fifth floor (hockey), Leila from Kazan at the
+    conversation club, who greets you with 「Ассаляму алейкум」 and swaps her Russian for your Arabic. No line asks the player for a word
+    that shows their gender (no рад / рада, no приехал / приехала).
+  * 264 dictionary words, each with its stress (written прив+ет in the source, checked for every word of two or more syllables).
+  * The tokenizer treats Cyrillic as a spaced script and the dash — as punctuation; a hyphenated word (по-арабски) stays one word.
+  * Tests: core russian (Latin typing, folds, the reading aid, every number 0–3000 in both genders read back, prices, names and
+    countries), content moscow (every word in the dictionary, « » and —, stress on every word), engine moscow (every chip of the eight
+    conversations with and without the game's hooks, cash only, EN and AR; a typed route through each shop with its charge in rubles; the
+    odd number of flowers; Latin typing; the friends; Russian vs English; ты and вы).
+
 ## Next
 
-1. **Listen to the voices** and adjust a character's pitch or pace in `voices-de.ts` / `voices-nl.ts` / `voices-es.ts` where needed
+1. **Russian step 2: Moscow in the app**: the Moscow game pack (rubles at the Russian minimum wage, the catalog, the people, Chapters
+   1–3 with beats, culture cards, titles, a dream and the daily goals), Russian as the fifth learning language (the target switch,
+   onboarding, where it leaves 「coming soon」, and Settings), the reading aid shown under each word as romaji is for Japanese, a Moscow
+   street in 3D, and recorded Russian voices (Piper's ru_RU models).
+2. **Listen to the voices** and adjust a character's pitch or pace in `voices-de.ts` / `voices-nl.ts` / `voices-es.ts` where needed
    (re-run `PIPER_PYTHON=… PIPER_MODELS=… node tools/voice/generate-piper.mjs <de|nl|es>`). Nathalie was trained on Flemish speech: if
    her accent jars in Amsterdam, a Netherlands-Dutch woman's voice from Piper's MLS model (CC BY 4.0, needs a credit) can replace it.
-2. **A fifth language: Russian** (onboarding already lists Русский as coming soon). Cyrillic needs what Latin scripts did not: a reading
-   aid like romaji (a transliteration under each word), stress marks in the dictionary, and matching that folds ё/е and a learner's Latin
-   typing (privet = привет); numbers and prices in rubles with their case endings (рубль, рубля, рублей). Then a city pack as before.
 
 ## Other languages (German in Berlin first)
 

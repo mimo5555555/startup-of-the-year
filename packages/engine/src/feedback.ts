@@ -473,12 +473,58 @@ const esUstedWithFriend = formalWithFriend(USTED_TO_TU, (m) => ({
   ar: `«${m}» هي صيغة usted المهذبة. صديقك يخاطبك بـ tú، فتبدو usted بعيدة قليلًا. وهي ليست خطأ.`,
 }));
 
+// ---------- Russian (вы and ты) ----------
+
+/**
+ * The ты forms a learner says to staff or a stranger and their вы forms, the longest first (「у тебя」 before 「тебя」). Unlike Madrid's tú,
+ * ты to a shop assistant you do not know is a real slip in Russian, as German du is; 「Привет」 too is for friends.
+ */
+const TY_TO_VY: Array<[RegExp, string]> = [
+  [deWord('у тебя'), 'у вас'],
+  [deWord('можешь'), 'можете'],
+  [deWord('хочешь'), 'хотите'],
+  [deWord('будешь'), 'будете'],
+  [deWord('подскажи'), 'подскажите'],
+  [deWord('скажи'), 'скажите'],
+  [deWord('покажи'), 'покажите'],
+  [deWord('дай'), 'дайте'],
+  [deWord('тебя'), 'вас'],
+  [deWord('тебе'), 'вам'],
+  [deWord('твой'), 'ваш'],
+  [deWord('твоя'), 'ваша'],
+  [deWord('ты'), 'вы'],
+  [deWord('привет'), 'здравствуйте'],
+];
+/** the вы forms a friend would not use, and their ты forms (вы could be several people: only ever a soft note) */
+const VY_TO_TY: Array<[RegExp, string]> = [
+  [deWord('у вас'), 'у тебя'],
+  [deWord('можете'), 'можешь'],
+  [deWord('хотите'), 'хочешь'],
+  [deWord('будете'), 'будешь'],
+  [deWord('скажите'), 'скажи'],
+  [deWord('вас'), 'тебя'],
+  [deWord('вам'), 'тебе'],
+  [deWord('ваш'), 'твой'],
+  [deWord('ваша'), 'твоя'],
+  [deWord('вы'), 'ты'],
+  [deWord('здравствуйте'), 'привет'],
+];
+const ruTyWithStaff = informalWithStaff(TY_TO_VY, (m, better) => ({
+  en: `「${m}」 is the informal ты (or a hello for friends). Russians say вы to staff and to people they do not know: 「${better}」.`,
+  ar: `«${m}» صيغة ты غير الرسمية (أو تحية للأصدقاء). يخاطب الروس الموظفين ومن لا يعرفونهم بصيغة вы: «${better}».`,
+}));
+const ruVyWithFriend = formalWithFriend(VY_TO_TY, (m) => ({
+  en: `「${m}」 is the polite вы. Your friend says ты to you, so вы sounds a little distant. It is not wrong.`,
+  ar: `«${m}» هي صيغة вы المهذبة. صديقك يخاطبك بـ ты، فتبدو вы بعيدة قليلًا. وهي ليست خطأ.`,
+}));
+
 /** the rules of each target language; a language without its own rules gets no corrections, only its scores */
 const RULES_BY_LANGUAGE: Record<string, Rule[]> = {
   ja: RULES,
   de: [deDuWithStaff, deSieWithFriend],
   nl: [nlJeWithStaff, nlUWithFriend],
   es: [esTuWithStaff, esUstedWithFriend],
+  ru: [ruTyWithStaff, ruVyWithFriend],
 };
 
 const clamp = (n: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Math.round(n)));
