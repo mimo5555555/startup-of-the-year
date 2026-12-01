@@ -166,7 +166,8 @@ interface State extends Persisted {
 
 const DEFAULT_SETTINGS: Settings = {
   furigana: true,
-  romaji: false,
+  // Russian starts with its reading aid on: a beginner cannot read Cyrillic yet (Japanese has furigana for that)
+  romaji: TARGET === 'ru',
   autoSpeak: true,
   autoTranslate: false,
   listenFirst: false,
@@ -226,8 +227,17 @@ const ES_STARTERS = [
   { ja: '¡Hasta luego!', en: 'See you later!', ar: 'إلى اللقاء!' },
 ];
 
+/** Russian's first five: the greetings every Moscow conversation opens and closes with */
+const RU_STARTERS = [
+  { ja: 'Здравствуйте!', en: 'Hello! (polite)', ar: 'مرحبًا! (رسمي)' },
+  { ja: 'Привет!', en: 'Hi! (to friends)', ar: 'أهلًا! (للأصدقاء)' },
+  { ja: 'Пожалуйста.', en: 'Please.', ar: 'من فضلك.' },
+  { ja: 'Спасибо!', en: 'Thank you!', ar: 'شكرًا!' },
+  { ja: 'До свидания!', en: 'Goodbye!', ar: 'إلى اللقاء!' },
+];
+
 function starterWords(): Array<Omit<VocabItem, 'id' | 'savedAt' | 'card'>> {
-  return { ja: GREETINGS.cards.slice(0, 5), de: DE_STARTERS, nl: NL_STARTERS, es: ES_STARTERS }[TARGET].map((c) => {
+  return { ja: GREETINGS.cards.slice(0, 5), de: DE_STARTERS, nl: NL_STARTERS, es: ES_STARTERS, ru: RU_STARTERS }[TARGET].map((c) => {
     const tok = tokenize(c.ja, LEXICON).tokens;
     return {
       kind: 'phrase' as const,

@@ -1,0 +1,207 @@
+// Moscow's story, Chapters 1-3 (Russian step 2): arriving in the flat off the boulevard, getting to know the district, and Thursday's
+// conversation club; the beats (Russian lines, every word in the Russian dictionary), two dreams, titles, culture cards, daily goals, tags.
+// Russian marks gender on adjectives and the past tense, so nothing said to or by the player guesses it: 「Молодец」, never 「рад / рада」
+// from the player, and no past tense about the player.
+import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
+
+const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
+export const RU_EPILOGUE = 'b_rc3_close';
+
+const obj = (id: string, pred: ChapterDef['objectives'][number]['pred'], en: string, ar: string, more: Partial<ChapterDef['objectives'][number]> = {}) => ({ id, pred, text: { en, ar }, ...more });
+
+export const RU_CHAPTERS: ChapterDef[] = [
+  {
+    n: 1,
+    title: { ja: 'Привет, Москва', en: 'Hello, Moscow', ar: 'مرحبًا يا موسكو' },
+    minDays: 1,
+    reward: 300000,
+    rewardTitle: 't_privet_moskva',
+    rewardCulture: ['cc_tapochki'],
+    opens: [o('place', 'mos_kvartira'), o('place', 'mos_kofeinya'), o('place', 'mos_bulochnaya'), o('shop', 'kofeinya'), o('shop', 'bulochnaya'), o('feature', 'prepare'), o('feature', 'culture')],
+    beats: { open: 'b_rc1_open', close: 'b_rc1_close' },
+    objectives: [
+      obj('rc1_1', { k: 'scenario', id: 'mos_anya', complete: true }, 'Meet Anya, your flatmate', 'تعرّف على آنيا، شريكتك في السكن', { pin: { friend: 'anya' } }),
+      obj('rc1_2', { k: 'scenario', id: 'mos_kofeinya', complete: true }, 'Have a coffee at «Zerno»', 'اشرب قهوة في مقهى «زيرنو»', { pin: { place: 'mos_kofeinya' }, hint: { en: 'Dasha will ask what you’d like. A cappuccino and syrniki?', ar: 'ستسألك داشا ماذا تريد. كابتشينو و«سيرنيكي»؟' } }),
+      obj('rc1_3', { k: 'words_saved', n: 5 }, 'Save 5 words to your notebook', 'احفظ 5 كلمات في دفترك', { hint: { en: 'Tap a word in any Russian line, then save it.', ar: 'اضغط على كلمة في أي جملة روسية ثم احفظها.' } }),
+      obj('rc1_4', { k: 'say_new', n: 3 }, 'Say 3 different new words yourself in conversations', 'انطق 3 كلمات جديدة مختلفة بنفسك في المحادثات', { easier: { pred: { k: 'say_new', n: 2 }, afterTries: 3 } }),
+    ],
+  },
+  {
+    n: 2,
+    title: { ja: 'Мой район', en: 'My district', ar: 'حيّي' },
+    minDays: 2,
+    reward: 300000,
+    rewardTitle: 't_moy_rayon',
+    rewardCulture: ['cc_stolovaya'],
+    opens: [o('shop', 'stolovaya'), o('shop', 'metro'), o('place', 'mos_stolovaya'), o('place', 'mos_metro'), o('place', 'mos_dvor'), o('feature', 'friends')],
+    beats: { open: 'b_rc2_open', close: 'b_rc2_close' },
+    objectives: [
+      obj('rc2_1', { k: 'scenario', id: 'mos_misha', complete: true }, 'Meet Misha, your neighbour on the fifth floor', 'تعرّف على ميشا، جارك في الطابق الخامس', { pin: { friend: 'misha' } }),
+      obj('rc2_2', { k: 'scenario', id: 'mos_stolovaya', complete: true }, 'Have lunch at the stolovaya: the first course, the second and kompot', 'تناول الغداء في «الستولوفايا»: الطبق الأول والثاني و«الكومبوت»', { pin: { place: 'mos_stolovaya' } }),
+      obj('rc2_3', { k: 'scenario', id: 'mos_metro', complete: true }, 'Get a Troika card for the Metro', 'احصل على بطاقة «ترويكا» للمترو', { pin: { place: 'mos_metro' } }),
+      obj('rc2_4', { k: 'purchases', n: 4 }, 'Buy 4 things by talking in Russian', 'اشترِ 4 أشياء بالحديث بالروسية'),
+    ],
+  },
+  {
+    n: 3,
+    title: { ja: 'Разговорный клуб', en: 'The conversation club', ar: 'نادي المحادثة' },
+    minDays: 3,
+    reward: 400000,
+    rewardTitle: 't_razgovorchivy',
+    rewardCulture: ['cc_tsvety'],
+    opens: [o('shop', 'tsvety'), o('place', 'mos_tsvety'), o('place', 'mos_klub'), o('feature', 'gift'), o('interaction', 'anya_gift'), o('interaction', 'misha_gift'), o('interaction', 'leila_gift')],
+    beats: { open: 'b_rc3_open', close: RU_EPILOGUE },
+    objectives: [
+      obj('rc3_1', { k: 'scenario', id: 'mos_leila', complete: true }, 'Meet Leila at the conversation club', 'قابل ليلى في نادي المحادثة', { pin: { friend: 'leila' } }),
+      obj('rc3_2', { k: 'scenario', id: 'mos_tsvety', complete: true }, 'Buy flowers at Rustam’s kiosk (an odd number!)', 'اشترِ زهورًا من كشك رستم (عددًا فرديًا!)', { pin: { place: 'mos_tsvety' } }),
+      obj('rc3_3', { k: 'scenario', id: 'mos_bulochnaya', complete: true }, 'Buy bread at Galina Petrovna’s bulochnaya', 'اشترِ خبزًا من مخبز غالينا بتروفنا', { pin: { place: 'mos_bulochnaya' } }),
+      obj('rc3_4', { k: 'culture', n: 5 }, 'Collect 5 Moscow culture cards', 'اجمع 5 بطاقات ثقافية عن موسكو'),
+    ],
+  },
+];
+
+const B = (who: string, ru: string, en: string, ar: string): BeatLine => ({ who, line: { ja: ru, en, ar } });
+const beat = (id: string, place: string, lines: BeatLine[], more: Partial<Beat> = {}): Beat => ({ id, place, lines, ...more });
+
+const BEATS: Beat[] = [
+  beat('b_rc1_open', 'mos_kofeinya', [
+    B('dasha', 'Здравствуйте! Вы живёте с Аней, правда? Добро пожаловать!', 'Hello! You live with Anya, right? Welcome!', 'مرحبًا! أنت تسكن مع آنيا، صحيح؟ أهلًا وسهلًا!'),
+    B('dasha', 'Аня сейчас дома, это рядом.', 'Anya is at home now, it’s close by.', 'آنيا في البيت الآن، إنه قريب.'),
+    B('dasha', 'А завтра — кофе здесь, в «Зерне»!', 'And tomorrow, coffee here, at «Zerno»!', 'وغدًا، القهوة هنا، في «زيرنو»!'),
+  ]),
+  beat(
+    'b_rc1_close',
+    'mos_kvartira',
+    [
+      B('anya', 'Молодец, {name}! Ты уже немного говоришь по-русски.', 'Well done, {name}! You already speak a little Russian.', 'أحسنت يا {name}! أنت تتكلّم قليلًا من الروسية بالفعل.'),
+      B('anya', 'Какая у тебя мечта здесь, в Москве?', 'What is your dream here in Moscow?', 'ما هو حلمك هنا في موسكو؟'),
+    ],
+    { ask: 'dream' },
+  ),
+  beat('b_rc2_open', 'mos_dvor', [
+    B('anya', 'Миша живёт на пятом этаже. Он очень любит хоккей!', 'Misha lives on the fifth floor. He loves ice hockey!', 'ميشا يسكن في الطابق الخامس. يحب هوكي الجليد كثيرًا!'),
+    B('anya', 'А самый вкусный борщ — в столовой у Нины Ивановны.', 'And the tastiest borscht is at Nina Ivanovna’s stolovaya.', 'وأشهى «بورش» في مطعم نينا إيفانوفنا.'),
+  ]),
+  beat('b_rc2_close', 'mos_kvartira', [B('anya', 'Здорово, {name}! Теперь ты знаешь наш район.', 'Great, {name}! Now you know our district.', 'رائع يا {name}! الآن تعرف حيّنا.')], { ask: 'diary' }),
+  beat('b_rc3_open', 'mos_tsvety', [
+    B('anya', 'В четверг — разговорный клуб. А по дороге купим цветы у Рустама!', 'On Thursday, the conversation club. And on the way we’ll buy flowers from Rustam!', 'يوم الخميس نادي المحادثة. وفي الطريق نشتري زهورًا من رستم!'),
+  ]),
+  beat(RU_EPILOGUE, 'mos_kvartira', [
+    B('anya', 'Какой месяц, {name}! Кофе, пирожки, борщ и метро.', 'What a month, {name}! Coffee, pirozhki, borscht and the Metro.', 'يا له من شهر يا {name}! القهوة والفطائر و«البورش» والمترو.'),
+    B('anya', 'И теперь у тебя три друга в Москве.', 'And now you have three friends in Moscow.', 'والآن لديك ثلاثة أصدقاء في موسكو.'),
+    B('anya', 'Это только начало. До скорого!', 'This is only the beginning. See you soon!', 'هذه مجرد البداية. إلى اللقاء قريبًا!'),
+  ]),
+  beat('b_dream_step', 'mos_kvartira', [B('anya', 'Отлично! Уже почти всё.', 'Excellent! You’re nearly there.', 'ممتاز! اقتربت.')]),
+  beat('b_phone_fund', 'mos_kvartira', [B('anya', 'Вот, немного денег. У тебя всё получится!', 'Here, a little money. You’ll manage!', 'خذ، قليل من المال. ستنجح!')]),
+  beat('b_welcome_back', 'mos_kvartira', [
+    B('anya', 'Ты снова здесь! Как я рада!', 'You’re back! I’m so glad!', 'عدت من جديد! كم أنا سعيدة!'),
+    B('anya', 'Продолжаем потихоньку.', 'We carry on, little by little.', 'نكمل شيئًا فشيئًا.'),
+  ]),
+  beat('b_rankup', 'mos_kofeinya', [B('dasha', 'Отлично! Молодец!', 'Excellent! Well done!', 'ممتاز! أحسنت!')]),
+  beat('b_dream_gift', 'mos_bulochnaya', [
+    B('galina', 'Хороший подарок! Дома всем понравится.', 'A good present! Everyone at home will like it.', 'هدية جيدة! سيعجب الجميع في البيت.'),
+    B('anya', 'Счастливого пути домой, {name}, и возвращайся скорее!', 'Have a good trip home, {name}, and come back soon!', 'رحلة سعيدة إلى البيت يا {name}، وعد قريبًا!'),
+  ]),
+  beat('b_dream_friends', 'mos_kvartira', [
+    B('anya', 'Теперь мы настоящие друзья, {name}!', 'We’re real friends now, {name}!', 'نحن الآن أصدقاء حقيقيون يا {name}!'),
+    B('leila', 'А в четверг — разговорный клуб, как всегда!', 'And on Thursday, the conversation club, as always!', 'ويوم الخميس نادي المحادثة كالعادة!'),
+  ]),
+];
+export const RU_BEATS: Record<string, Beat> = Object.fromEntries(BEATS.map((b) => [b.id, b]));
+
+const step = (id: string, gate: number, pred: DreamStep['pred'], en: string, ar: string): DreamStep => ({ id, gate, pred, text: { en, ar } });
+
+export const RU_DREAMS: DreamDef[] = [
+  {
+    id: 'gift',
+    name: { ja: 'Подарок из Москвы', reading: 'Podarok iz Moskvy', en: 'A present from Moscow', ar: 'هدية من موسكو' },
+    horizon: 'short',
+    items: ['mos_pryanik'],
+    title: 't_dream_gift',
+    beat: 'b_dream_gift',
+    sticker: 'st_gift',
+    defaultFor: ['travel', 'relocation'],
+    steps: [
+      step('gift_1', 1, { k: 'scenario', id: 'mos_kofeinya', complete: true }, 'Have your first coffee in Moscow', 'اشرب قهوتك الأولى في موسكو'),
+      step('gift_2', 2, { k: 'scenario', id: 'mos_bulochnaya', complete: true }, 'Get to know Galina Petrovna’s bulochnaya', 'تعرّف على مخبز غالينا بتروفنا'),
+      step('gift_3', 3, { k: 'own', item: 'mos_pryanik' }, 'Buy a Tula gingerbread to take home', 'اشترِ كعكة «تولا» بالعسل لتأخذها إلى البيت'),
+    ],
+  },
+  {
+    id: 'friends',
+    name: { ja: 'Друзья в Москве', reading: 'Druzya v Moskve', en: 'Friends in Moscow', ar: 'أصدقاء في موسكو' },
+    horizon: 'short',
+    items: [],
+    title: 't_dream_friends',
+    beat: 'b_dream_friends',
+    sticker: 'st_friends',
+    defaultFor: ['casual', 'work'],
+    steps: [
+      step('friends_1', 1, { k: 'scenario', id: 'mos_anya', complete: true }, 'Meet your flatmate', 'تعرّف على شريكتك في السكن'),
+      step('friends_2', 3, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Become good friends with Anya, Misha and Leila (2 hearts each)', 'كوّن صداقة جيدة مع آنيا وميشا وليلى (قلبان لكل منهم)'),
+      step('friends_3', 3, { k: 'culture_said', n: 2 }, 'Say 2 Moscow phrases from your culture cards', 'قل عبارتين موسكوفيتين من بطاقاتك الثقافية'),
+    ],
+  },
+];
+
+const title = (id: string, ru: string, en: string, ar: string, source: TitleDef['source']): TitleDef => ({ id, name: { ja: ru, en, ar }, source });
+export const RU_TITLES: TitleDef[] = [
+  title('t_privet_moskva', 'Привет, Москва', 'Hello, Moscow', 'مرحبًا يا موسكو', { kind: 'chapter', n: 1 }),
+  title('t_moy_rayon', 'Свой человек', 'One of us', 'واحد منّا', { kind: 'chapter', n: 2 }),
+  title('t_razgovorchivy', 'Душа компании', 'Life of the party', 'روح المجموعة', { kind: 'chapter', n: 3 }),
+  title('t_dream_gift', 'Щедрая душа', 'Generous soul', 'روح كريمة', { kind: 'dream', id: 'gift' }),
+  title('t_dream_friends', 'Друзья навсегда', 'Friends forever', 'أصدقاء إلى الأبد', { kind: 'dream', id: 'friends' }),
+];
+
+const card = (id: string, trigger: CultureCard['trigger'], phrase: [string, string, string], en: string, ar: string, more: Partial<CultureCard> = {}): CultureCard => ({ id, trigger, phrase: { ja: phrase[0], en: phrase[1], ar: phrase[2] }, text: { en, ar }, ...more });
+
+export const RU_CULTURE: CultureCard[] = [
+  card('cc_tapochki', { on: 'scenario_done', ids: ['mos_anya'] }, ['Вот тапочки.', 'Here are some slippers.', 'تفضّل، هذا خفّ للبيت.'],
+    'In a Russian home, shoes come off at the door, and the hosts hand you тапочки, house slippers, even when you are only a guest for tea. Streets are muddy half the year, and the floor is where children play.',
+    'في البيت الروسي تُخلع الأحذية عند الباب، ويقدّم لك أصحاب البيت «تابوتشكي»، أي خفًّا منزليًا، حتى لو جئت ضيفًا لشرب الشاي فقط. فالشوارع موحلة نصف السنة، والأرض هي مكان لعب الأطفال.', { say: true }),
+  card('cc_ty_vy', { on: 'talk_start', ids: ['leila'] }, ['Давай на «ты»!', 'Let’s say ty to each other!', 'لنتخاطب بـ «تي»!'],
+    'Russian has two yous: ты for friends, family and children, вы for strangers, older people, staff and anyone you respect. Moving from вы to ты is a small event: one of you offers 「Давай на «ты»!」. With shop staff, always вы.',
+    'في الروسية صيغتان للمخاطَب: «تي» للأصدقاء والعائلة والأطفال، و«في» للغرباء والكبار في السن والموظفين ومن تحترمه. والانتقال من «في» إلى «تي» حدث صغير: يقترح أحدكما «Давай на «ты»!». ومع موظفي المحلات، «في» دائمًا.'),
+  card('cc_kofe', { on: 'scenario_done', ids: ['mos_kofeinya'] }, ['Капучино и сырники, пожалуйста.', 'A cappuccino and syrniki, please.', 'كابتشينو و«سيرنيكي» من فضلك.'],
+    'Moscow has fallen in love with coffee: there is a кофейня on every corner, and a breakfast of syrniki (little fried curd-cheese pancakes) with smetana or jam is a Russian classic.',
+    'وقعت موسكو في حب القهوة: في كل زاوية مقهى، وفطور «السيرنيكي» (فطائر صغيرة مقلية من جبن القريش) مع القشدة الحامضة أو المربى من كلاسيكيات المطبخ الروسي.', { say: true }),
+  card('cc_kartoy', { on: 'payment', ids: ['kofeinya'] }, ['Картой, пожалуйста.', 'By card, please.', 'بالبطاقة من فضلك.'],
+    'Moscow pays by card or phone almost everywhere, even for a pirozhok or one Metro ride. The till asks 「Картой или наличными?」, card or cash. Some flower kiosks and markets still prefer cash.',
+    'موسكو تدفع بالبطاقة أو بالهاتف في كل مكان تقريبًا، حتى ثمن فطيرة أو رحلة مترو واحدة. يسألك أمين الصندوق «Картой или наличными؟»، بالبطاقة أم نقدًا. وبعض أكشاك الزهور والأسواق ما زالت تفضّل النقد.', { say: true }),
+  card('cc_khleb', { on: 'scenario_done', ids: ['mos_bulochnaya'] }, ['Хлеб — всему голова.', 'Bread is the head of everything.', 'الخبز رأس كل شيء.'],
+    'A Russian proverb says bread is the head of everything, and a meal without it feels unfinished. Black rye bread, like Borodinsky with its coriander seeds, is the taste of home for many Russians abroad.',
+    'يقول مثل روسي إن الخبز رأس كل شيء، والوجبة من دونه تبدو ناقصة. والخبز الأسود من الجاودار، مثل «البوروديني» ببذور الكزبرة، هو طعم البيت لكثير من الروس في الغربة.', { say: true }),
+  card('cc_otchestvo', { on: 'scenario_done', ids: ['mos_bulochnaya'] }, ['Спасибо, Галина Петровна!', 'Thank you, Galina Petrovna!', 'شكرًا يا غالينا بتروفنا!'],
+    'Russians have a middle name from their father: Галина Петровна is Galina, daughter of Пётр. Older people and teachers are called by name and patronymic, with вы. It is the polite way, warmer than a surname.',
+    'للروس اسم أوسط مأخوذ من اسم الأب: غالينا بتروفنا هي غالينا ابنة بيوتر. ويُنادى كبار السن والمعلمون بالاسم واسم الأب، مع «في». إنها الطريقة المهذبة، وهي أدفأ من اسم العائلة.', { say: true }),
+  card('cc_stolovaya', { on: 'scenario_done', ids: ['mos_stolovaya'] }, ['Первое, второе и компот.', 'The first course, the second and kompot.', 'الطبق الأول والثاني و«الكومبوت».'],
+    'A Russian lunch has a shape: первое, a soup (borscht, chicken soup), then второе, a main dish, and a drink, often kompot, a sweet drink of stewed fruit and berries. A столовая serves it fast and cheap, on a tray.',
+    'للغداء الروسي شكل ثابت: «الأول» وهو حساء (بورش، حساء الدجاج)، ثم «الثاني» وهو الطبق الرئيسي، ومشروب غالبًا «كومبوت»، مشروب حلو من الفواكه والتوت المطبوخ. و«الستولوفايا» تقدّمه بسرعة ورخص، على صينية.', { say: true }),
+  card('cc_metro', { on: 'scenario_done', ids: ['mos_metro'] }, ['Осторожно, двери закрываются!', 'Careful, the doors are closing!', 'انتبه، الأبواب تُغلق!'],
+    'Moscow’s Metro is famous for stations like palaces, with chandeliers and mosaics. A Troika card pays every ride; touch it to the yellow circle at the turnstile. Every Muscovite knows the voice that says 「Осторожно, двери закрываются!」.',
+    'مترو موسكو مشهور بمحطات كالقصور، فيها ثريات وفسيفساء. وبطاقة «ترويكا» تدفع كل رحلة؛ ضعها على الدائرة الصفراء عند البوابة. وكل سكان موسكو يعرفون الصوت الذي يقول «Осторожно, двери закрываются!».', { say: true }),
+  card('cc_khokkey', { on: 'talk_start', ids: ['misha'] }, ['Ты любишь хоккей?', 'Do you like ice hockey?', 'هل تحب هوكي الجليد؟'],
+    'Ice hockey is a national passion in Russia: winters are long, every courtyard can become a rink, and Moscow has several big clubs. A match is loud, friendly and full of families.',
+    'هوكي الجليد شغف وطني في روسيا: الشتاء طويل، وكل فناء يمكن أن يصبح حلبة تزلّج، وفي موسكو عدة أندية كبيرة. والمباراة صاخبة وودية ومليئة بالعائلات.', { say: true }),
+  card('cc_tsvety', { on: 'scenario_done', ids: ['mos_tsvety'] }, ['Пять роз, пожалуйста.', 'Five roses, please.', 'خمس وردات من فضلك.'],
+    'Russians give flowers often: for a birthday, a visit, the first day of school, and above all on 8 March. Always an odd number of stems; even numbers are for funerals. Flower kiosks stay open all night.',
+    'يهدي الروس الزهور كثيرًا: في أعياد الميلاد والزيارات وأول يوم دراسي، وقبل كل شيء في الثامن من مارس. ودائمًا بعدد فردي؛ فالعدد الزوجي للجنازات. وأكشاك الزهور تبقى مفتوحة طوال الليل.', { say: true }),
+];
+
+export const RU_DAILY: DailyTemplate[] = [
+  { id: 'g_conv2', slot: 'speak', counter: 'conv_distinct', target: 2, text: { en: 'Finish 2 different conversations', ar: 'أنهِ محادثتين مختلفتين' } },
+  { id: 'g_indep6', slot: 'speak', counter: 'indep_lines', target: 6, text: { en: 'Say 6 lines in your own words', ar: 'قل 6 جمل بكلماتك أنت' } },
+  { id: 'g_newphrase2', slot: 'speak', counter: 'new_intents', target: 2, text: { en: 'Use 2 new ways of saying things', ar: 'استخدم طريقتين جديدتين للتعبير' } },
+  { id: 'g_buy', slot: 'do', counter: 'purchase', target: 1, requires: { chapter: 1 }, text: { en: 'Buy something in Russian', ar: 'اشترِ شيئًا باللغة الروسية' } },
+  { id: 'g_friend', slot: 'do', counter: 'friend_contact', target: 1, requires: { chapter: 2, friends: true }, text: { en: 'Spend time with a friend', ar: 'اقضِ وقتًا مع صديق' } },
+  { id: 'g_place', slot: 'do', counter: 'places_distinct', target: 2, text: { en: 'Talk to people in 2 different places', ar: 'تحدّث مع أشخاص في مكانين مختلفين' } },
+  { id: 'g_review8', slot: 'review', counter: 'review_checked', target: 8, requires: { vocabCards: true }, text: { en: 'Review 8 words that are due', ar: 'راجع 8 كلمات مستحقة' } },
+  { id: 'g_culture', slot: 'review', counter: 'culture_new', target: 1, requires: { unseenCulture: true }, text: { en: 'Learn one new thing about Moscow', ar: 'تعلّم شيئًا جديدًا عن موسكو' } },
+];
+
+/** tag -> dictionary words (the dream's 「5 words for getting around」 and the review weighting read them) */
+export const RU_WORD_TAGS: Record<string, string[]> = {
+  transport: ['метро', 'поездку', 'карта', 'карту', 'двери'],
+  numbers: ['один', 'два', 'три', 'пять', 'семь'],
+  cafe: ['кофе', 'капучино', 'чай', 'сырники', 'круассан'],
+};

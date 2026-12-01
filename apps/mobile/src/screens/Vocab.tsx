@@ -91,7 +91,10 @@ function WordList() {
   const items = useMemo(() => {
     const k = q.trim().toLowerCase();
     if (!k) return vocab;
-    return vocab.filter((v) => v.s.includes(k) || v.rom.toLowerCase().includes(k) || (v.meaning.en ?? '').toLowerCase().includes(k) || (v.meaning.ar ?? '').includes(k));
+    // 「privet」 finds 「privét」 (Russian's stress mark), 「hola」 finds 「Hola」
+    const bare = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const kb = bare(k);
+    return vocab.filter((v) => v.s.toLowerCase().includes(k) || bare(v.rom).includes(kb) || (v.meaning.en ?? '').toLowerCase().includes(k) || (v.meaning.ar ?? '').includes(k));
   }, [vocab, q]);
 
   if (vocab.length === 0) {

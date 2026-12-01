@@ -221,7 +221,7 @@ function buildQuote(pack: GamePack, state: GameState, view: GameView, req: Quote
   }
   const av = availability(pack, state, view, s);
   if (av !== 'ok') return blocked(req, qty, av);
-  const maxQty = s.item?.once ? 1 : BALANCE.maxQty;
+  const maxQty = s.item?.once ? 1 : (shop.maxQty ?? BALANCE.maxQty);
   if (!Number.isInteger(qty) || qty < 1 || qty > maxQty) return blocked(req, qty, 'qty');
 
   const sc = (x: number) => scaleAmount(x, pack.economy, pack.currency);

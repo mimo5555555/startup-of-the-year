@@ -385,6 +385,22 @@ html[lang='ar'] .label {
   display: inline;
   padding: 0;
 }
+/* Russian with its reading aid: each word over its Latin spelling (stress marked), the words spaced */
+.ja.translit {
+  font-family: var(--font-body);
+  line-height: 1.25;
+}
+.ja.translit .tok.sp {
+  margin-inline-start: 0.3em;
+}
+.ja.translit .rm {
+  font-size: 0.5em;
+  font-weight: 600;
+}
+.ja.translit .tok.punct .rm {
+  display: block;
+  visibility: hidden;
+}
 /* an opening mark (¡ ¿ « 「) and the word after it: never split across lines */
 .glue {
   white-space: nowrap;

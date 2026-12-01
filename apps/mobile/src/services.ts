@@ -1,12 +1,14 @@
 import { WebSpeechStt, WebSpeechTts, collectAudioReport, requestMicrophone, speechNormalize, type SpeakOptions } from '@lw/engine';
 import { parseNumbers, setSpeechNormalizer } from '@lw/content';
 import { RecordedVoiceTts, withRecordedVoices } from './voice/RecordedVoiceTts';
-import { TARGET_LOCALE, VOICE_BASE } from './target';
+import { RU_DEVICE_SPEAKERS } from './voice/voices-ru';
+import { TARGET, TARGET_LOCALE, VOICE_BASE } from './target';
 
 // One speech stack for the whole app. Native builds replace these with on-device engines.
 // A line plays from its recorded file when there is one (Japanese: public/voice, VOICEVOX; German: public/voice-de, Dutch:
-// public/voice-nl and Spanish: public/voice-es, Piper), else the device voice of the language says it.
-export const tts = new RecordedVoiceTts(new WebSpeechTts({ locale: TARGET_LOCALE }), { base: VOICE_BASE });
+// public/voice-nl, Spanish: public/voice-es and Russian: public/voice-ru, Piper), else the device voice of the language says it.
+// Moscow's women always speak with the device's voice (voices-ru.ts).
+export const tts = new RecordedVoiceTts(new WebSpeechTts({ locale: TARGET_LOCALE }), { base: VOICE_BASE, ...(TARGET === 'ru' ? { deviceSpeakers: RU_DEVICE_SPEAKERS } : {}) });
 export const stt = new WebSpeechStt();
 // the e2e scripts read how many lines found a recording
 if (typeof window !== 'undefined') Object.assign(window, { __lwVoice: tts.stats });

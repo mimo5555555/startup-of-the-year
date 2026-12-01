@@ -15,7 +15,7 @@ export function yenFormat(amount: number, cur: CurrencyDef): string {
   const abs = Math.abs(a);
   const major = Math.floor(abs / cur.minorPerMajor);
   let num = group(String(major), cur.groupSep);
-  if (cur.minorPerMajor > 1) {
+  if (cur.minorPerMajor > 1 && !(cur.wholeWithoutMinor && abs % cur.minorPerMajor === 0)) {
     const decimals = String(cur.minorPerMajor - 1).length;
     num += cur.decimalSep + String(abs % cur.minorPerMajor).padStart(decimals, '0');
   }

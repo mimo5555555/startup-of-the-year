@@ -11,9 +11,10 @@ import { VOICE_CREDITS } from '../voice/voices';
 import { DE_VOICE_CREDITS } from '../voice/voices-de';
 import { NL_VOICE_CREDITS } from '../voice/voices-nl';
 import { ES_VOICE_CREDITS } from '../voice/voices-es';
+import { RU_VOICE_CREDITS } from '../voice/voices-ru';
 import { tts } from '../services';
 import { GoenPurchases } from '../components/game/GoenPurchases';
-import { TARGET, TARGETS, TARGET_NAMES, chooseTarget, IS_JAPANESE } from '../target';
+import { TARGET, TARGETS, TARGET_NAMES, chooseTarget, IS_JAPANESE, IS_RUSSIAN } from '../target';
 
 /** Taps on the version line that switch the QA tools on or off (docs/GAME_DESIGN.md §15.1 rule 8). */
 const DEV_TAPS = 7;
@@ -127,9 +128,10 @@ export function Settings() {
 
         <section className="group">
           <h2 className="h2">{t('st.reading')}</h2>
-          {/* furigana and romaji are Japanese reading aids: German is read as written */}
+          {/* furigana and romaji are Japanese reading aids, the Latin letters Russian's; German, Dutch and Spanish are read as written */}
           {IS_JAPANESE && <Switch on={settings.furigana} onChange={(v) => update({ furigana: v })} label={t('st.furigana')} sub={t('st.furigana.sub')} />}
           {IS_JAPANESE && <Switch on={settings.romaji} onChange={(v) => update({ romaji: v })} label={t('st.romaji')} sub={t('st.romaji.sub')} />}
+          {IS_RUSSIAN && <Switch on={settings.romaji} onChange={(v) => update({ romaji: v })} label={t('st.translit')} sub={t('st.translit.sub')} />}
           <Switch on={settings.autoTranslate} onChange={(v) => update({ autoTranslate: v })} label={t('st.autoTranslate')} />
         </section>
 
@@ -158,11 +160,11 @@ export function Settings() {
           <p dir="auto">{t('st.about1')}</p>
           <p dir="auto">{t('st.about2')}</p>
           <p dir="auto">{t('st.about3')}</p>
-          {/* the recorded voices' credits: VOICEVOX's for Japanese; Piper's open voices for German, Dutch and Spanish, once their lines are recorded */}
+          {/* the recorded voices' credits: VOICEVOX's for Japanese; Piper's open voices for German, Dutch, Spanish and Russian, once their lines are recorded */}
           {(IS_JAPANESE || recorded) && (
             <p dir="auto" data-voice-credits>
               {t('st.voiceCredits', { names: '' })}
-              <bdi dir="ltr">{{ ja: VOICE_CREDITS, de: DE_VOICE_CREDITS, nl: NL_VOICE_CREDITS, es: ES_VOICE_CREDITS }[TARGET]}</bdi>
+              <bdi dir="ltr">{{ ja: VOICE_CREDITS, de: DE_VOICE_CREDITS, nl: NL_VOICE_CREDITS, es: ES_VOICE_CREDITS, ru: RU_VOICE_CREDITS }[TARGET]}</bdi>
             </p>
           )}
           <p className="version" dir="ltr" onClick={tapVersion} style={{ minHeight: 44, display: 'flex', alignItems: 'center', opacity: 0.6, fontSize: 13 }}>

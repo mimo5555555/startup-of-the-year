@@ -26,6 +26,11 @@ export interface RecordedVoiceOptions {
   startMs?: number;
   /** a line that never reports its end is ended after this (ms): speak() never hangs */
   maxMs?: number;
+  /**
+   * Speakers who have no recorded voice and always speak with the device's (Moscow's women: the open Russian voices are men's). Without
+   * it, a line of theirs that the narrator recorded would play in the narrator's voice.
+   */
+  deviceSpeakers?: ReadonlySet<string>;
 }
 
 /** What the player found for each line (the e2e coverage report reads it). */
@@ -69,6 +74,7 @@ export class RecordedVoiceTts implements TtsPort {
   private readonly createAudio: () => AudioLike | null;
   private readonly startMs: number;
   private readonly maxMs: number;
+  private readonly deviceSpeakers: ReadonlySet<string>;
 
   constructor(private readonly inner: TtsPort, opts: RecordedVoiceOptions = {}) {
     this.base = opts.base ?? '/voice/';
@@ -76,6 +82,7 @@ export class RecordedVoiceTts implements TtsPort {
     this.createAudio = opts.createAudio ?? defaultAudio;
     this.startMs = opts.startMs ?? 5000;
     this.maxMs = opts.maxMs ?? 30000;
+    this.deviceSpeakers = opts.deviceSpeakers ?? new Set();
   }
 
   /** Fetch the manifest once; a missing or broken one just means every line uses the wrapped engine. */
@@ -100,7 +107,7 @@ export class RecordedVoiceTts implements TtsPort {
   /** URL of the recorded line: the speaker's own, else the narrator's, else any voice's; null when there is none */
   fileFor(text: string, who?: string): string | null {
     const e = this.manifest?.entries;
-    if (!e) return null;
+    if (!e || (who && this.deviceSpeakers.has(who))) return null;
     const hash = (who && e[voiceEntryKey(who, text)]) || e[voiceEntryKey(NARRATOR, text)] || this.anyVoice.get(voiceTextKey(text));
     return hash ? `${this.base}${hash}.mp3` : null;
   }
@@ -117,7 +124,7 @@ export class RecordedVoiceTts implements TtsPort {
   private sentenceParts(text: string, who?: string): Array<{ text: string; url: string | null }> | null {
     const e = this.manifest?.entries;
     const name = this.playerName;
-    if (!e || !name) return null;
+    if (!e || !name || (who && this.deviceSpeakers.has(who))) return null;
     const sentences = splitSentences(text);
     if (sentences.length < 2) return null;
     const parts = sentences.map((s) => {

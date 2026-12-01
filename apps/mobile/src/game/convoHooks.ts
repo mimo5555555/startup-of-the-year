@@ -32,8 +32,8 @@ import { lastBought, lastVar, regularFlags } from './regulars';
 import { LEXICON, IS_JAPANESE } from '../target';
 import { PACK } from './pack';
 
-/** Slot option ids of `qty` (slots/shop.ts) and of `payMethod`. */
-const QTY: Record<string, number> = { one: 1, two: 2, three: 3 };
+/** Slot option ids of `qty` (slots/shop.ts; Moscow's flower kiosk counts stems up to seven) and of `payMethod`. */
+const QTY: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 };
 const METHODS: PayMethod[] = ['cash', 'card', 'ic'];
 
 /** Extra slots that REPLACE the main item when changed later (a present picked at the `goods` node), not an add-on like the ramen egg. */

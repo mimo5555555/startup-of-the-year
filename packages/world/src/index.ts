@@ -22,6 +22,7 @@ export { TOKYO_DISTRICT } from './district';
 export { BERLIN_DISTRICT, BERLIN_SHOPS, BERLIN_SPAWNS, buildBerlinCity } from './berlin';
 export { AMSTERDAM_DISTRICT, AMSTERDAM_SHOPS, AMSTERDAM_SPAWNS, BRIDGE, CANAL, buildAmsterdamCity } from './amsterdam';
 export { FOUNTAIN, MADRID_DISTRICT, MADRID_SHOPS, MADRID_SPAWNS, PLAZA, buildMadridCity } from './madrid';
+export { BULVAR, MOSCOW_DISTRICT, MOSCOW_SHOPS, MOSCOW_SPAWNS, POND, buildMoscowCity } from './moscow';
 export type { District } from './district';
 export type { BuildCtx, Pickable } from './buildctx';
 export { SHOP_BUILDERS, FRONT_OVERRIDES, FRONT_STYLES, RIDE_SKINS } from './buildings';

@@ -137,7 +137,8 @@ export interface GiftLines {
 
 /** `give_gift`: name the present (giftItem / giftFood, or a bare hand-over), the friend's reaction by taste, a reply, goodbye */
 export function buildGiveGift(c: GiftLines): Scenario {
-  const give = (id: string, slot: string): IntentDef => ({ id, slot, slotRequired: true, next: 'react', step: 'give', ideal: c.ideal });
+  // naming the present beats the bare hand-over words, however short its name (Russian 「роза」 against 「для тебя」)
+  const give = (id: string, slot: string): IntentDef => ({ id, slot, slotRequired: true, next: 'react', step: 'give', boost: 6, ideal: c.ideal });
   return {
     id: 'give_gift',
     locationId: c.locationId,

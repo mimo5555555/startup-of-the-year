@@ -205,13 +205,13 @@ describe('learning Dutch', () => {
     }
   });
 
-  it('keeps Tokyo’s lessons and Mini-theatre out of Amsterdam’s menu, and offers all four languages', async () => {
+  it('keeps Tokyo’s lessons and Mini-theatre out of Amsterdam’s menu, and offers all five languages', async () => {
     putSaved('lw.target', 'nl');
     const nl = await import('../src/game/worldSync');
     expect(nl.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'wallet'], study: ['vocab', 'stats', 'settings'] });
     const t = await import('../src/target');
-    expect(t.TARGETS).toEqual(['ja', 'de', 'nl', 'es']);
-    expect(t.TARGET_NAMES).toEqual({ ja: '日本語', de: 'Deutsch', nl: 'Nederlands', es: 'Español' });
+    expect(t.TARGETS).toEqual(['ja', 'de', 'nl', 'es', 'ru']);
+    expect(t.TARGET_NAMES).toEqual({ ja: '日本語', de: 'Deutsch', nl: 'Nederlands', es: 'Español', ru: 'Русский' });
   });
 });
 
@@ -310,5 +310,77 @@ describe('learning Spanish', () => {
     expect(handOverOption(MADRID_PACK, 'mad_aceite')?.ja).toBe('una lata de aceite');
     const owned = { ...st, owned: { ...st.owned, 'mad_aceite': { ...(st.owned['mad_aceite'] ?? {}), qty: 1 } } } as typeof st;
     expect(giftChoices(MADRID_PACK, owned).map((c) => c.itemId)).toContain('mad_aceite');
+  });
+});
+
+describe('learning Russian', () => {
+  it('reads Moscow’s registries, the Moscow pack and the Russian engine, and saves under its own prefix', async () => {
+    putSaved('lw.target', 'ru');
+    const t = await import('../src/target');
+    const { MOSCOW_PACK, MOSCOW_SIGNS, RU_LEXICON } = await import('@lw/content');
+    const { targetLanguage } = await import('@lw/engine');
+    const { PACK } = await import('../src/game/pack');
+    expect(t.TARGET).toBe('ru');
+    expect(t.IS_RUSSIAN).toBe(true);
+    expect(t.IS_JAPANESE || t.IS_GERMAN || t.IS_DUTCH || t.IS_SPANISH).toBe(false);
+    expect(t.LEXICON).toBe(RU_LEXICON);
+    expect(t.SIGNS).toBe(MOSCOW_SIGNS);
+    expect(t.STORE_PREFIX).toBe('lw.ru.v1.');
+    expect(t.TARGET_LOCALE).toBe('ru-RU');
+    expect(t.VOICE_BASE).toBe('voice-ru/');
+    expect(t.TARGET_OWN_NAME).toBe('Русский');
+    expect(t.scenarioById('mos_kofeinya')).toBeDefined();
+    expect(t.scenarioById('mad_bar')).toBeUndefined();
+    expect(t.CHARACTERS.map((c) => c.id)).toContain('dasha');
+    expect(t.segmentFree('два капучино, пожалуйста').map((x) => x.s)).toEqual(['два', 'капучино', ',', 'пожалуйста']);
+    for (const s of MOSCOW_SIGNS) expect(RU_LEXICON.get(s.lex), s.id).toBeDefined();
+    expect(targetLanguage().id).toBe('ru');
+    expect(PACK).toBe(MOSCOW_PACK);
+  });
+
+  it('speaks of Russian and Moscow in the app’s own words, and writes amounts in rubles', async () => {
+    putSaved('lw.target', 'ru');
+    const { translate } = await import('../src/i18n');
+    expect(translate('en', 'app.tagline')).toBe('Walk around Moscow. Talk to people. Learn Russian by using it.');
+    expect(translate('en', 'audio.speaker.noVoice')).toBe('No Russian voice installed');
+    expect(translate('ar', 'audio.speaker.noVoice')).toContain('روسي');
+    expect(translate('en', 'quests.reward', { n: '300000' })).toBe('Reward: 3 000 ₽');
+    expect(translate('en', 'quests.reward', { n: '2150' })).toBe('Reward: 21,50 ₽');
+    expect(translate('en', 'ob.learn.ru')).toBe('Russian in Moscow');
+  });
+
+  it('prices in conversations read the Russian way; the notebook starts with Russian greetings; the reading aid is on', async () => {
+    putSaved('lw.target', 'ru');
+    const { yenVar } = await import('../src/game/convoHooks');
+    const v = yenVar(25000);
+    expect(v.gloss?.en).toBe('250 rubles');
+    expect(v.ja).toBe('250 ₽');
+    const { useStore } = await import('../src/store');
+    expect(useStore.getState().settings.romaji).toBe(true);
+    useStore.getState().completeOnboarding({ name: 'Sam', l1: 'en', level: 'A1', goal: 'travel', age: 'adults', topics: ['food', 'music', 'travel'], avatar: {} as never, createdAt: new Date().toISOString() });
+    const vocab = useStore.getState().vocab;
+    expect(vocab.map((v) => v.s)).toEqual(['Здравствуйте!', 'Привет!', 'Пожалуйста.', 'Спасибо!', 'До свидания!']);
+    expect(vocab[1]!.rom).toBe('privét!');
+    expect(saved('lw.v1.state')).toBeNull();
+  });
+
+  it('keeps Tokyo’s lessons and Mini-theatre out of Moscow’s menu', async () => {
+    putSaved('lw.target', 'ru');
+    const ru = await import('../src/game/worldSync');
+    expect(ru.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'wallet'], study: ['vocab', 'stats', 'settings'] });
+  });
+
+  it('Moscow’s friends: presents named in Russian, the gingerbread among them', async () => {
+    putSaved('lw.target', 'ru');
+    const { handOverOption, giftChoices } = await import('../src/game/friendsLogic');
+    const { MOSCOW_PACK } = await import('@lw/content');
+    const { createGameState } = await import('@lw/game');
+    const st = createGameState(MOSCOW_PACK, Date.UTC(2030, 0, 1));
+    expect(handOverOption(MOSCOW_PACK, 'bulochnaya:vishnya')?.ja).toBe('пирожок с вишней');
+    expect(handOverOption(MOSCOW_PACK, 'tsvety:rozy')?.ja).toBe('роза');
+    expect(handOverOption(MOSCOW_PACK, 'mos_pryanik')?.ja).toBe('тульский пряник');
+    expect(handOverOption(MOSCOW_PACK, 'stolovaya:borshch')).toBeUndefined();
+    const owned = { ...st, owned: { ...st.owned, mos_pryanik: { ...(st.owned['mos_pryanik'] ?? {}), qty: 1 } } } as typeof st;
+    expect(giftChoices(MOSCOW_PACK, owned).map((c) => c.itemId)).toContain('mos_pryanik');
   });
 });

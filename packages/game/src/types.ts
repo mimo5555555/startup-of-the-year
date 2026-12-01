@@ -134,6 +134,8 @@ export interface CurrencyDef {
   groupSep: string;
   decimalSep: string;
   roundTo: number;
+  /** a whole amount is written without its minor part (Moscow writes 「250 ₽」, not 「250,00 ₽」; 「21,50 ₽」 keeps the kopecks) */
+  wholeWithoutMinor?: boolean;
   /** spoken unit, e.g. 円 */
   spoken?: string;
 }
@@ -201,6 +203,8 @@ export interface ShopDef {
   points?: true;
   /** item and menu ids sold here */
   sells: string[];
+  /** the most of one thing in one purchase, when it is not BALANCE.maxQty (Moscow's flower kiosk sells flowers by the stem, up to seven) */
+  maxQty?: number;
 }
 
 /** A consumable keyed by shop and slot option id (§5.1). */

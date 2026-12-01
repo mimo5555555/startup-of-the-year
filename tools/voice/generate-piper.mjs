@@ -1,8 +1,8 @@
-// Records every static line of Berlin (de), Amsterdam (nl) or Madrid (es) with Piper into apps/mobile/public/voice-<lang>/<hash>.mp3 + manifest.json,
+// Records every static line of Berlin (de), Amsterdam (nl), Madrid (es) or Moscow (ru) with Piper into apps/mobile/public/voice-<lang>/<hash>.mp3 + manifest.json,
 // the way generate.mjs records the Japanese ones with VOICEVOX. The lines come from tools/voice/lines-<lang>.ts, the voices from
 // apps/mobile/src/voice/voices-<lang>.ts (a model, a pitch and a pace per character), the key from apps/mobile/src/voice/key.ts.
 // Incremental and resumable: existing files are kept.
-//   PIPER_PYTHON=<python with piper-tts> PIPER_MODELS=<dir with the .onnx models> node tools/voice/generate-piper.mjs <de|nl|es> [--dry] [--limit N]
+//   PIPER_PYTHON=<python with piper-tts> PIPER_MODELS=<dir with the .onnx models> node tools/voice/generate-piper.mjs <de|nl|es|ru> [--dry] [--limit N]
 // A voice of a model with several speakers names its `speaker` (Madrid's Sharvard voices).
 import { createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
@@ -13,8 +13,8 @@ import { createServer } from 'vite';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const args = process.argv.slice(2);
-const LANG = args.find((a) => a === 'de' || a === 'nl' || a === 'es');
-if (!LANG) throw new Error('which language? node tools/voice/generate-piper.mjs <de|nl|es>');
+const LANG = args.find((a) => a === 'de' || a === 'nl' || a === 'es' || a === 'ru');
+if (!LANG) throw new Error('which language? node tools/voice/generate-piper.mjs <de|nl|es|ru>');
 const OUT = `${ROOT}apps/mobile/public/voice-${LANG}/`;
 const WORK = process.env.PIPER_WORK ?? `${tmpdir()}/lw-voice-${LANG}/`;
 const dry = args.includes('--dry');
@@ -40,8 +40,8 @@ const vite = await createServer({
 const linesMod = await vite.ssrLoadModule(`/tools/voice/lines-${LANG}.ts`);
 const voicesMod = await vite.ssrLoadModule(`/apps/mobile/src/voice/voices-${LANG}.ts`);
 const { voiceEntryKey, voiceTextKey } = await vite.ssrLoadModule('/apps/mobile/src/voice/key.ts');
-const voiceLines = { de: linesMod.voiceLinesDe, nl: linesMod.voiceLinesNl, es: linesMod.voiceLinesEs }[LANG];
-const VOICES = { de: voicesMod.DE_VOICES, nl: voicesMod.NL_VOICES, es: voicesMod.ES_VOICES }[LANG];
+const voiceLines = { de: linesMod.voiceLinesDe, nl: linesMod.voiceLinesNl, es: linesMod.voiceLinesEs, ru: linesMod.voiceLinesRu }[LANG];
+const VOICES = { de: voicesMod.DE_VOICES, nl: voicesMod.NL_VOICES, es: voicesMod.ES_VOICES, ru: voicesMod.RU_VOICES }[LANG];
 await vite.close();
 
 // one job per (voice, text key); the voice's settings are part of the hash, so a new pitch or model records it again

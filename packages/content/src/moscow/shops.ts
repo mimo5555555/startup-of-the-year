@@ -9,7 +9,7 @@ import { PAY_CHIPS_RU, askToPayRu, payIntentsRu, saleDoneRu, shortOfMoneyRu } fr
 /** kopecks, by slot option (the flowers by the stem) */
 export const MOSCOW_PRICES: Record<string, number> = {
   kapuchino: 25000, latte: 28000, amerikano: 20000, chai: 15000, syrniki: 32000, kruassan: 18000,
-  baton: 6000, borodinsky: 7500, kapusta: 5500, vishnya: 6000,
+  baton: 6000, borodinsky: 7500, kapusta: 5500, vishnya: 6000, pryanik: 35000,
   borshch: 18000, sup: 15000, pelmeni: 25000, grechka: 22000, kompot: 6000,
   poezdka: 9000, karta: 8000, popolnenie: 50000,
   rozy: 15000, tyulpany: 9000, khrizantemy: 12000,
@@ -145,10 +145,25 @@ export const MOS_BULOCHNAYA = shop('mos_bulochnaya', 'galina', 'A1', ['Bread at 
     }),
     node({
       id: 'more',
-      say: [say(L('Ещё что-нибудь? Пирожки только из печи.', 'Anything else? The pirozhki are fresh from the oven.', 'شيء آخر؟ الفطائر خرجت للتو من الفرن.'))],
-      suggestions: [S('Да, пирожок с капустой, пожалуйста.', 'Yes, a pirozhok with cabbage, please.', 'نعم، فطيرة بالملفوف من فضلك.'), S('Пирожок с вишней, пожалуйста.', 'A pirozhok with cherries, please.', 'فطيرة بالكرز من فضلك.'), S('Нет, спасибо, всё.', 'No, thanks, that’s all.', 'لا، شكرًا، هذا كل شيء.')],
+      say: [
+        say(
+          L(
+            'Ещё что-нибудь? Пирожки только из печи, а тульский пряник — хороший подарок.',
+            'Anything else? The pirozhki are fresh from the oven, and a Tula gingerbread makes a good present.',
+            'شيء آخر؟ الفطائر خرجت للتو من الفرن، وكعكة «تولا» بالعسل هدية جيدة.',
+          ),
+        ),
+      ],
+      suggestions: [
+        S('Да, пирожок с капустой, пожалуйста.', 'Yes, a pirozhok with cabbage, please.', 'نعم، فطيرة بالملفوف من فضلك.'),
+        S('Пирожок с вишней, пожалуйста.', 'A pirozhok with cherries, please.', 'فطيرة بالكرز من فضلك.'),
+        S('И тульский пряник, пожалуйста.', 'And a Tula gingerbread, please.', 'وكعكة «تولا» بالعسل من فضلك.'),
+        S('Нет, спасибо, всё.', 'No, thanks, that’s all.', 'لا، شكرًا، هذا كل شيء.'),
+      ],
       intents: [
         { id: 'pie', slot: 'pirozhok', slotRequired: true, next: 'pay', step: 'more', request: true, ideal: L('Пирожок с капустой, пожалуйста.', 'A pirozhok with cabbage, please.', 'فطيرة بالملفوف من فضلك.') },
+        // the present to take home (the dream 「Подарок из Москвы」)
+        { id: 'gingerbread', slot: 'pryanik', slotRequired: true, next: 'pay', step: 'more', request: true, ideal: L('Тульский пряник, пожалуйста.', 'A Tula gingerbread, please.', 'كعكة «تولا» بالعسل من فضلك.') },
         { id: 'which_pie', any: ['пирожок', 'пирожки'], stay: true, reply: L('С капустой или с вишней?', 'With cabbage or with cherries?', 'بالملفوف أم بالكرز؟') },
         { id: 'no_more', any: NO_MORE, next: 'pay', step: 'more' },
       ],

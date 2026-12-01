@@ -33,6 +33,8 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
     opt('kapusta', 'пирожок с капустой', ['капуст'], ['cabbage pirozhok', 'with cabbage', 'cabbage'], ['فطيرة بالملفوف', 'ملفوف'], { en: 'pirozhok with cabbage', ar: 'فطيرة بالملفوف' }),
     opt('vishnya', 'пирожок с вишней', ['вишн', 'вишней'], ['cherry pirozhok', 'with cherries', 'cherry'], ['فطيرة بالكرز', 'كرز'], { en: 'pirozhok with cherries', ar: 'فطيرة بالكرز' }),
   ],
+  // the present to take home, at the bulochnaya
+  pryanik: [opt('pryanik', 'тульский пряник', ['пряник', 'тульск'], ['tula gingerbread', 'gingerbread', 'pryanik'], ['كعكة تولا', 'كعكة العسل', 'بريانيك'], { en: 'a Tula gingerbread', ar: 'كعكة «تولا» بالعسل' })],
   // the stolovaya: the first course, the second, the drink
   soup: [
     opt('borshch', 'борщ', ['борща'], ['borscht', 'beetroot soup'], ['بورش', 'حساء الشمندر'], { en: 'borscht (beetroot soup)', ar: '«بورش» (حساء الشمندر)' }),
@@ -76,6 +78,23 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
     opt('movies', 'кино', ['фильм', 'сериал'], ['movies', 'films', 'cinema'], ['الأفلام', 'السينما'], { en: 'films', ar: 'الأفلام' }),
     opt('books', 'читать', ['читаю', 'книг', 'чтение'], ['reading', 'books'], ['القراءة', 'الكتب'], { en: 'reading', ar: 'القراءة' }),
     opt('drawing', 'рисовать', ['рисую', 'рисов', 'живопис'], ['drawing', 'painting', 'art'], ['الرسم', 'أرسم'], { en: 'drawing', ar: 'الرسم' }),
+  ],
+  // the hand-over of a present (social.ts), as said after 「У меня для тебя …」: the option ids are the menu's and the catalog's
+  giftItem: [opt('pryanik', 'тульский пряник', ['пряник', 'тульск'], ['a tula gingerbread', 'gingerbread'], ['كعكة تولا', 'كعكة العسل'], { en: 'a Tula gingerbread', ar: 'كعكة «تولا» بالعسل' })],
+  giftFood: [
+    opt('kapuchino', 'капучино', ['капуч'], ['a cappuccino', 'cappuccino'], ['كابتشينو'], { en: 'a cappuccino', ar: 'كابتشينو' }),
+    opt('latte', 'латте', ['лате'], ['a latte', 'latte'], ['لاتيه'], { en: 'a latte', ar: 'لاتيه' }),
+    opt('amerikano', 'американо', ['американ'], ['an americano', 'americano'], ['أمريكانو'], { en: 'an americano', ar: 'أمريكانو' }),
+    opt('chai', 'чай', ['чая', 'чаю'], ['a tea', 'tea'], ['شاي'], { en: 'a tea', ar: 'شاي' }),
+    opt('syrniki', 'сырники', ['сырник'], ['syrniki', 'cheese pancakes'], ['سيرنيكي'], { en: 'syrniki', ar: '«سيرنيكي»' }),
+    opt('baton', 'батон', ['батона'], ['a white loaf', 'loaf'], ['رغيف أبيض'], { en: 'a white loaf', ar: 'رغيف أبيض' }),
+    opt('borodinsky', 'бородинский', ['бородин'], ['a borodinsky loaf', 'rye bread'], ['خبز بوروديني'], { en: 'a Borodinsky loaf', ar: 'رغيف «بوروديني»' }),
+    opt('kruassan', 'круассан', ['круасан'], ['a croissant', 'croissant'], ['كرواسون'], { en: 'a croissant', ar: 'كرواسون' }),
+    opt('kapusta', 'пирожок с капустой', ['с капустой', 'капуст'], ['a cabbage pirozhok', 'cabbage pirozhok'], ['فطيرة بالملفوف'], { en: 'a pirozhok with cabbage', ar: 'فطيرة بالملفوف' }),
+    opt('vishnya', 'пирожок с вишней', ['с вишней', 'вишн'], ['a cherry pirozhok', 'cherry pirozhok'], ['فطيرة بالكرز'], { en: 'a pirozhok with cherries', ar: 'فطيرة بالكرز' }),
+    opt('rozy', 'роза', ['роз', 'розочк'], ['a rose', 'rose'], ['وردة'], { en: 'a rose', ar: 'وردة' }),
+    opt('tyulpany', 'тюльпан', ['тюльпан'], ['a tulip', 'tulip'], ['تيوليب', 'زهرة تيوليب'], { en: 'a tulip', ar: 'زهرة تيوليب' }),
+    opt('khrizantemy', 'хризантема', ['хризантем'], ['a chrysanthemum', 'chrysanthemum'], ['أقحوان'], { en: 'a chrysanthemum', ar: 'زهرة أقحوان' }),
   ],
   payMethod: [
     opt('card', 'картой', ['карта', 'карту', 'по карте', 'карточкой', 'телефоном', 'телефон'], ['card', 'by card', 'credit card'], ['بطاقة', 'بالبطاقة'], { en: 'by card', ar: 'بالبطاقة' }),

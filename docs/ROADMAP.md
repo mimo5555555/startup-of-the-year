@@ -496,15 +496,42 @@ game, a bigger city with better conversations, and the same game for German, Dut
     conversations with and without the game's hooks, cash only, EN and AR; a typed route through each shop with its charge in rubles; the
     odd number of flowers; Latin typing; the friends; Russian vs English; ты and вы).
 
+- **Russian step 2: Moscow in the app** (done): Russian is the fifth language to learn, playable from onboarding to the end of Chapter 3
+  off Chistye Prudy.
+  * The Moscow game pack (`@lw/content` moscow/game): rubles and kopecks written the Russian way (250 ₽, 1 234,50 ₽; a whole amount
+    without its kopecks, `CurrencyDef.wholeWithoutMinor`), 400 ₽ an hour as the reference wage (what a café job pays; at the legal
+    minimum a cappuccino would cost more than an hour's work), 3 000 ₽ to start, НДС included (22 %, 10 % on bread, none on the Metro),
+    shoes off at home. Five shops and their menus; a Tula gingerbread at Galina's bulochnaya, the present to take home (the dream
+    「Подарок из Москвы」); three friends (facts, perks at three hearts) and the hand-over of a present in ты (`give_gift`: a pirozhok, a
+    rose, the gingerbread, …); Chapters 1–3 (Привет, Москва; Мой район; Разговорный клуб) with beats, two dreams, titles, ten culture
+    cards (тапочки, ты and вы, name and patronymic, первое-второе-компот, 「Осторожно, двери закрываются!」, an odd number of flowers, …)
+    and the daily goals; passes the pack check at level 5. Nothing said to or by the player guesses their gender.
+  * The flower kiosk sells a bunch of up to seven stems (`ShopDef.maxQty`; the game's limit is three of anything elsewhere), and the app
+    counts quantities up to seven.
+  * App: Русский in onboarding (five languages, none 「coming soon」 any more), the target switch and Settings; the notebook's Russian
+    starters; amounts in the app's own words in rubles; a ruble coin on the wallet; the Shift screen's Russian table (for a Moscow job
+    later). The reading aid: the Latin spelling with its stress (privét) under each word, on by default for Russian, a switch in
+    Settings; the notebook's search ignores the stress marks.
+  * A Moscow street in 3D: pastel pre-revolutionary blocks with white window frames and pediments, the five shop fronts (the red «М» on a
+    post), a street with tram rails, the boulevard with lime trees, birches, benches and the pond; the entrance of your block (Anya), the
+    archway into the courtyard (Misha), the conversation club (Leila); 17 Russian signs.
+  * Voices: 493 recorded lines for the narrator, Misha and Rustam (Piper's denis and dmitri, CC0, credited in Settings). The two other
+    Russian voices for Piper are not free to use (Irina's licence unknown, Ruslan's non-commercial) and both free ones are men's, so
+    Moscow's women speak with the device's Russian voice; the player never plays a man's recording for them (`deviceSpeakers`).
+  * The shared gift hand-over: naming the present now always beats the bare hand-over words (Russian 「роза」 against 「для тебя」).
+  * ~110 new words. Tests: the pack, the gift hand-over, the street, the target, the voice lines; an e2e in the real UI (EN and AR):
+    onboarding, Anya with the reading aid, «Зерно» (570 ₽), the bulochnaya and the gingerbread (410 ₽), Misha in his recorded voice, the
+    stolovaya (460 ₽), four roses refused and five sold (750 ₽), the gingerbread handed to Anya, back to Japanese.
+
 ## Next
 
-1. **Russian step 2: Moscow in the app**: the Moscow game pack (rubles at the Russian minimum wage, the catalog, the people, Chapters
-   1–3 with beats, culture cards, titles, a dream and the daily goals), Russian as the fifth learning language (the target switch,
-   onboarding, where it leaves 「coming soon」, and Settings), the reading aid shown under each word as romaji is for Japanese, a Moscow
-   street in 3D, and recorded Russian voices (Piper's ru_RU models).
-2. **Listen to the voices** and adjust a character's pitch or pace in `voices-de.ts` / `voices-nl.ts` / `voices-es.ts` where needed
-   (re-run `PIPER_PYTHON=… PIPER_MODELS=… node tools/voice/generate-piper.mjs <de|nl|es>`). Nathalie was trained on Flemish speech: if
-   her accent jars in Amsterdam, a Netherlands-Dutch woman's voice from Piper's MLS model (CC BY 4.0, needs a credit) can replace it.
+1. **AI video calls**: talking with an AI character on a video call, on subjects or as an interview, that reacts to what the learner says
+   and builds the conversation on it.
+2. **Listen to the voices** and adjust a character's pitch or pace in `voices-de.ts` / `voices-nl.ts` / `voices-es.ts` / `voices-ru.ts`
+   where needed (re-run `PIPER_PYTHON=… PIPER_MODELS=… node tools/voice/generate-piper.mjs <de|nl|es|ru>`). Nathalie was trained on
+   Flemish speech: if her accent jars in Amsterdam, a Netherlands-Dutch woman's voice from Piper's MLS model (CC BY 4.0, needs a credit)
+   can replace it. Moscow's women use the device's voice until a free Russian woman's voice exists for Piper.
+3. **Russian step 3**: Moscow's regulars and small talk, the friends' chats of the day.
 
 ## Other languages (German in Berlin first)
 

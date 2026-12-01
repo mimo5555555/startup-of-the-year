@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { customerVoice, LEXICON, MADRID_CHARACTERS, resolveLine, SCENARIOS } from '@lw/content';
+import { customerVoice, LEXICON, MADRID_CHARACTERS, MOSCOW_CHARACTERS, resolveLine, SCENARIOS } from '@lw/content';
 import { NullTts, collectAudioReport } from '@lw/engine';
 import { splitSentences, voiceEntryKey, voiceTextKey, type VoiceManifest } from '../src/voice/key';
 import { RecordedVoiceTts, withRecordedVoices, type AudioLike } from '../src/voice/RecordedVoiceTts';
@@ -11,6 +11,8 @@ import { readingNl, voiceLinesNl } from '../../../tools/voice/lines-nl';
 import { NL_VOICES } from '../src/voice/voices-nl';
 import { readingEs, voiceLinesEs } from '../../../tools/voice/lines-es';
 import { ES_VOICES } from '../src/voice/voices-es';
+import { readingRu, voiceLinesRu } from '../../../tools/voice/lines-ru';
+import { RU_DEVICE_SPEAKERS, RU_VOICES } from '../src/voice/voices-ru';
 
 /** An audio element that plays (or fails) when the test says so. */
 class FakeAudio implements AudioLike {
@@ -466,5 +468,57 @@ describe('Spanish voice lines (Madrid)', () => {
     expect(has('concha', 'Buenos días. ¿Tiene cita previa?')).toBe(true);
     expect(has('concha', 'Con cita previa, su pasaporte y su contrato de alquiler, es muy rápido.')).toBe(true);
     expect(has('narrator', 'Quiero empadronarme.')).toBe(true);
+  });
+});
+
+describe('Russian voice lines (Moscow)', () => {
+  const lines = voiceLinesRu();
+  const has = (voice: string, text: string) => lines.some((l) => l.voice === voice && l.text === text);
+  it('collects every Moscow line for a recorded voice, never a line with a runtime variable, never a woman’s line in a man’s voice', () => {
+    expect(lines.length).toBeGreaterThan(400);
+    for (const l of lines) {
+      expect(RU_VOICES[l.voice], l.voice).toBeDefined();
+      expect(l.text, l.text).not.toMatch(/[{}…]/);
+    }
+    expect(has('narrator', 'Капучино, пожалуйста.')).toBe(true);
+    expect(has('narrator', 'Здравствуйте!')).toBe(true);
+    expect(has('narrator', 'Хлеб — всему голова.')).toBe(true);
+    expect(has('narrator', 'пряник')).toBe(true);
+    expect(has('narrator', 'И тульский пряник, пожалуйста.')).toBe(true);
+    expect(has('rustam', 'Здравствуйте! Какие цветы вам?')).toBe(true);
+    expect(has('rustam', 'Ой, нет! Чётное число цветов дарят только на похоронах. Давайте три или пять?')).toBe(true);
+    expect(has('misha', 'Отлично! В субботу играет наша команда. Пойдём вместе на матч?')).toBe(true);
+    expect(has('misha', 'Я программист в банке.')).toBe(true);
+    expect(has('misha', 'Правда? Как здорово! Огромное спасибо!')).toBe(true);
+    // the women speak with the device's voice: none of their lines is recorded, in any voice
+    for (const w of ['dasha', 'galina', 'nina', 'olga', 'anya', 'leila']) expect(lines.some((l) => l.voice === w), w).toBe(false);
+    expect(lines.some((l) => l.text === 'Здравствуйте! Что будете заказывать?')).toBe(false);
+    expect(lines.some((l) => /₽/.test(l.text) && l.voice !== 'narrator')).toBe(false);
+  });
+
+  it('reads prices the way Moscow says them', () => {
+    expect(readingRu('С вас 250 ₽.')).toBe('С вас двести пятьдесят рублей.');
+    expect(readingRu('С вас 1 200 ₽.')).toBe('С вас тысяча двести рублей.');
+    expect(readingRu('21,50 ₽')).toBe('двадцать один рубль пятьдесят копеек');
+  });
+
+  it('gives the men voices of their own, and every woman of the street the device’s voice', () => {
+    const sig = Object.values(RU_VOICES).map((v) => `${v.model}:${v.pitch}:${v.speed}`);
+    expect(new Set(sig).size).toBe(sig.length);
+    for (const c of MOSCOW_CHARACTERS) expect(!!RU_VOICES[c.id] !== RU_DEVICE_SPEAKERS.has(c.id), c.id).toBe(true);
+    expect(RU_VOICES.narrator!.model).toBe('ru_RU-denis-medium');
+    // a shift's customers: a man in a recorded voice, a woman in the device's
+    expect(RU_VOICES.customer_m).toBeDefined();
+    expect(RU_DEVICE_SPEAKERS.has('customer')).toBe(true);
+  });
+
+  it('a woman’s line never plays a man’s recording, even one the narrator made of the same words', async () => {
+    const manifest: VoiceManifest = { v: 1, voices: {}, entries: { [voiceEntryKey('narrator', 'Спасибо.')]: 'aaaa', [voiceEntryKey('misha', 'Спасибо.')]: 'bbbb' } };
+    const inner = new NullTts();
+    const tts = new RecordedVoiceTts(inner, { base: '/voice-ru/', fetchManifest: async () => manifest, createAudio: () => new FakeAudio(), deviceSpeakers: RU_DEVICE_SPEAKERS });
+    await tts.load();
+    expect(tts.fileFor('Спасибо.', 'misha')).toBe('/voice-ru/bbbb.mp3');
+    expect(tts.fileFor('Спасибо.', 'dasha')).toBeNull();
+    expect(tts.fileFor('Спасибо.')).toBe('/voice-ru/aaaa.mp3');
   });
 });

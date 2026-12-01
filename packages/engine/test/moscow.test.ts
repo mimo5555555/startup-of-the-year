@@ -9,7 +9,7 @@ import { ConversationSession, RU, classifyInput, evaluateSession, isRussian, tar
 
 const QTY: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 };
 /** the item slots, in the order the first one is counted by `qty` */
-const ITEM_SLOTS = ['coffee', 'bread', 'soup', 'troika', 'flower', 'main', 'coffeeFood', 'pirozhok', 'stolDrink'];
+const ITEM_SLOTS = ['coffee', 'bread', 'soup', 'troika', 'flower', 'main', 'coffeeFood', 'pirozhok', 'pryanik', 'stolDrink'];
 
 function till(kopecks: number) {
   const log = { charges: [] as Array<{ kopecks: number; slots: Record<string, string> }> };
@@ -84,10 +84,11 @@ const MEETS = ['mos_anya', 'mos_misha', 'mos_leila'];
 
 describe('the Moscow street: every chip is understood', () => {
   it('has the five shops and the three friends, and Japanese stays the default language', () => {
-    expect(MOSCOW_SCENARIOS.map((s) => s.id)).toEqual([...SHOPS, ...MEETS]);
+    expect(MOSCOW_SCENARIOS.map((s) => s.id)).toEqual([...SHOPS, ...MEETS, 'give_gift']);
     expect(targetLanguage().id).toBe('ja');
   });
-  for (const sc of MOSCOW_SCENARIOS) {
+  // the hand-over of a present needs the game's {gift} (moscow-friends.test.ts)
+  for (const sc of MOSCOW_SCENARIOS.filter((x) => x.id !== 'give_gift')) {
     const shop = SHOPS.includes(sc.id);
     const modes: Array<[string, () => Partial<SessionOptions>]> = shop
       ? [
@@ -146,6 +147,18 @@ describe('the shops, typed', () => {
     expect(last(s)).toBe('С вас 135 ₽. Картой или наличными?');
     say(s, 'Вот, пожалуйста.');
     expect(c.log.charges.map((x) => x.kopecks)).toEqual([13500]);
+  });
+
+  it('the bulochnaya: a loaf and a Tula gingerbread to take home: 410 ₽', () => {
+    const c = till(1_000_000);
+    const s = open('mos_bulochnaya', 'en', { game: c.hooks, flags: { priced: true } });
+    say(s, 'Батон, пожалуйста.');
+    expect(last(s)).toContain('тульский пряник');
+    expect(say(s, 'И тульский пряник, пожалуйста.').learner.intentId).toBe('gingerbread');
+    expect(last(s)).toBe('С вас 410 ₽. Картой или наличными?');
+    say(s, 'Картой.');
+    expect(c.log.charges.map((x) => x.kopecks)).toEqual([41000]);
+    expect(c.log.charges[0]!.slots.pryanik).toBe('pryanik');
   });
 
   it('the stolovaya: borscht with smetana, buckwheat with a cutlet, a kompot: 460 ₽', () => {

@@ -1,5 +1,5 @@
-// The language being learned (German step 3, Dutch step 2, Spanish step 2): Japanese in Tokyo (the default), German in Berlin, Dutch in
-// Amsterdam or Spanish in Madrid.
+// The language being learned (German step 3, Dutch step 2, Spanish step 2, Russian step 2): Japanese in Tokyo (the default), German in
+// Berlin, Dutch in Amsterdam, Spanish in Madrid or Russian in Moscow.
 // It is read once, before any store loads, from `lw.target`; changing it saves the choice and reloads the app, so every module sees
 // one language for the whole run. Each language keeps its own saves (profile, notebook, game), so switching never touches another's.
 //
@@ -20,6 +20,11 @@ import {
   MADRID_CHARACTERS,
   MADRID_SCENARIOS,
   MADRID_SIGNS,
+  MOSCOW_CHARACTERS,
+  MOSCOW_SCENARIOS,
+  MOSCOW_SIGNS,
+  RU_LEXICON,
+  RU_SLOTS,
   LEXICON as JA_LEXICON,
   NL_LEXICON,
   NL_SLOTS,
@@ -34,13 +39,13 @@ import {
   type SlotOption,
   type Token,
 } from '@lw/content';
-import { DE, ES, JA, NL, setTargetLanguage, type TargetLanguage } from '@lw/engine';
+import { DE, ES, JA, NL, RU, setTargetLanguage, type TargetLanguage } from '@lw/engine';
 
-export type Target = 'ja' | 'de' | 'nl' | 'es';
+export type Target = 'ja' | 'de' | 'nl' | 'es' | 'ru';
 /** the languages one can learn, in the pickers' order */
-export const TARGETS: readonly Target[] = ['ja', 'de', 'nl', 'es'];
+export const TARGETS: readonly Target[] = ['ja', 'de', 'nl', 'es', 'ru'];
 /** each language's name in itself, on the pickers and the microphone's switch */
-export const TARGET_NAMES: Record<Target, string> = { ja: '日本語', de: 'Deutsch', nl: 'Nederlands', es: 'Español' };
+export const TARGET_NAMES: Record<Target, string> = { ja: '日本語', de: 'Deutsch', nl: 'Nederlands', es: 'Español', ru: 'Русский' };
 export const TARGET_KEY = 'lw.target';
 /** the UI language picked during onboarding, carried over the reload into the other language's first run */
 export const PENDING_UI_KEY = 'lw.target.ui';
@@ -48,7 +53,7 @@ export const PENDING_UI_KEY = 'lw.target.ui';
 function readTarget(): Target {
   try {
     const v = globalThis.localStorage?.getItem(TARGET_KEY);
-    return v === 'de' || v === 'nl' || v === 'es' ? v : 'ja';
+    return v === 'de' || v === 'nl' || v === 'es' || v === 'ru' ? v : 'ja';
   } catch {
     return 'ja';
   }
@@ -59,12 +64,13 @@ export const IS_JAPANESE = TARGET === 'ja';
 export const IS_GERMAN = TARGET === 'de';
 export const IS_DUTCH = TARGET === 'nl';
 export const IS_SPANISH = TARGET === 'es';
+export const IS_RUSSIAN = TARGET === 'ru';
 
 interface TargetSetup {
   /** the engine's view of the language: matching, numbers, reactions */
   tl: TargetLanguage;
   /** BCP-47 (speech recognition and the browser voice) */
-  locale: 'ja-JP' | 'de-DE' | 'nl-NL' | 'es-ES';
+  locale: 'ja-JP' | 'de-DE' | 'nl-NL' | 'es-ES' | 'ru-RU';
   /** prefix of the main store (profile, notebook, settings): Japanese keeps the one it always had */
   storePrefix: string;
   /** where the recorded lines are (public/) */
@@ -81,6 +87,7 @@ const SETUP: Record<Target, () => TargetSetup> = {
   de: () => ({ tl: DE, locale: 'de-DE', storePrefix: 'lw.de.v1.', voiceBase: 'voice-de/', lexicon: DE_LEXICON, scenarios: BERLIN_SCENARIOS, characters: BERLIN_CHARACTERS, slots: DE_SLOTS, signs: BERLIN_SIGNS }),
   nl: () => ({ tl: NL, locale: 'nl-NL', storePrefix: 'lw.nl.v1.', voiceBase: 'voice-nl/', lexicon: NL_LEXICON, scenarios: AMSTERDAM_SCENARIOS, characters: AMSTERDAM_CHARACTERS, slots: NL_SLOTS, signs: AMSTERDAM_SIGNS }),
   es: () => ({ tl: ES, locale: 'es-ES', storePrefix: 'lw.es.v1.', voiceBase: 'voice-es/', lexicon: ES_LEXICON, scenarios: MADRID_SCENARIOS, characters: MADRID_CHARACTERS, slots: ES_SLOTS, signs: MADRID_SIGNS }),
+  ru: () => ({ tl: RU, locale: 'ru-RU', storePrefix: 'lw.ru.v1.', voiceBase: 'voice-ru/', lexicon: RU_LEXICON, scenarios: MOSCOW_SCENARIOS, characters: MOSCOW_CHARACTERS, slots: RU_SLOTS, signs: MOSCOW_SIGNS }),
 };
 const S = SETUP[TARGET]();
 
@@ -102,7 +109,7 @@ export const SLOTS: Record<string, SlotOption[]> = S.slots;
 export const SIGNS: typeof JA_SIGNS = S.signs;
 export const scenarioById = (id: string): Scenario | undefined => SCENARIOS.find((s) => s.id === id);
 
-/** Free text into tokens: Japanese by the dictionary's longest match, German, Dutch and Spanish word by word. */
+/** Free text into tokens: Japanese by the dictionary's longest match, German, Dutch, Spanish and Russian word by word. */
 export const segmentFree = (text: string, lex: Lexicon = LEXICON, maxLen?: number): Token[] => (IS_JAPANESE ? jaSegmentFree(text, lex, maxLen) : segmentWords(text, lex));
 
 /** Saves the choice and restarts the app in that language (its own saves load). */

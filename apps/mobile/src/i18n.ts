@@ -111,25 +111,44 @@ const TO_SPANISH: Array<[string, string]> = [
   ['اليابان', 'إسبانيا'],
   ['طوكيو', 'مدريد'],
 ];
-const SWAPS = { ja: null, de: TO_GERMAN, nl: TO_DUTCH, es: TO_SPANISH }[TARGET];
+const TO_RUSSIAN: Array<[string, string]> = [
+  ['Japanese', 'Russian'],
+  ['Japan', 'Russia'],
+  ['Tokyo', 'Moscow'],
+  ['日本語', 'Русский'],
+  ['こんにちは', 'Привет'],
+  ['باليابانية', 'بالروسية'],
+  ['اليابانية', 'الروسية'],
+  ['الياباني', 'الروسي'],
+  ['يابانيًا', 'روسيًا'],
+  ['يابانية', 'روسية'],
+  ['ياباني', 'روسي'],
+  ['اليابان', 'روسيا'],
+  ['طوكيو', 'موسكو'],
+];
+const SWAPS = { ja: null, de: TO_GERMAN, nl: TO_DUTCH, es: TO_SPANISH, ru: TO_RUSSIAN }[TARGET];
 const forTarget = (s: string): string => (SWAPS ? SWAPS.reduce((acc, [a, b]) => acc.replaceAll(a, b), s) : s);
 
-/** cents as the language being learned writes them: German and Spanish 3000 -> 30,00 €, Dutch 3000 -> € 30,00 */
+/** cents as the language being learned writes them: German and Spanish 3000 -> 30,00 €, Dutch 3000 -> € 30,00; Russian kopecks 300000 -> 3 000 ₽ */
 const euros = (cents: number): string => {
   const neg = cents < 0;
   const c = Math.abs(Math.round(cents));
+  if (TARGET === 'ru') {
+    const rubles = String(Math.floor(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return `${neg ? '−' : ''}${rubles}${c % 100 ? `,${String(c % 100).padStart(2, '0')}` : ''} ₽`;
+  }
   const whole = String(Math.floor(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const body = `${whole},${String(c % 100).padStart(2, '0')}`;
   return `${neg ? '−' : ''}${TARGET === 'nl' ? `€ ${body}` : `${body} €`}`;
 };
 
 /** strings that name the languages one can learn: they say what they say whichever language is being learned */
-const OWN_WORDS = new Set<string>(['app.tagline.ja', 'app.tagline.de', 'app.tagline.nl', 'app.tagline.es', 'ob.learn.ja', 'ob.learn.de', 'ob.learn.nl', 'ob.learn.es', 'ob.learn.title', 'ob.learn.note', 'st.learn']);
+const OWN_WORDS = new Set<string>(['app.tagline.ja', 'app.tagline.de', 'app.tagline.nl', 'app.tagline.es', 'app.tagline.ru', 'ob.learn.ja', 'ob.learn.de', 'ob.learn.nl', 'ob.learn.es', 'ob.learn.ru', 'ob.learn.title', 'ob.learn.note', 'st.learn']);
 
 export function translate(lang: UiLang, key: StringKey, vars?: Record<string, string | number>): string {
   const raw = STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
   let s = OWN_WORDS.has(key) ? raw : forTarget(raw);
-  // learning German or Dutch, an amount the string writes as yen (¥{n}) is the pack's cents: it reads in euros
+  // learning German, Dutch or Spanish, an amount the string writes as yen (¥{n}) is the pack's cents: it reads in euros (Russian: kopecks, in rubles)
   if (TARGET !== 'ja' && vars)
     s = s.replace(/¥\{(\w+)\}/g, (m, k: string) => {
       const v = vars[k];

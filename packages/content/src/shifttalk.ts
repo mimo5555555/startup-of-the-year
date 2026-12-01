@@ -15,15 +15,19 @@ import {
   normJa,
   parseDutchNumbers,
   parseGermanNumbers,
+  parseRussianNumbers,
   parseSpanishNumbers,
   romajiAsKana,
+  rubleText,
+  ruContains,
+  ruMatchForms,
 } from '@lw/core';
 import type { Line } from './types';
 import { L } from './tokyo/dsl';
 import { parseNumbers, yenToJa } from './tokyo/game/jp-language';
 
 export type ShiftBand = 'perfect' | 'nice' | 'almost' | 'retry';
-export type ShiftLangId = 'ja' | 'de' | 'nl' | 'es';
+export type ShiftLangId = 'ja' | 'de' | 'nl' | 'es' | 'ru';
 
 export interface ShiftTalk {
   id: ShiftLangId;
@@ -151,8 +155,8 @@ export const JA_SHIFT_TALK: ShiftTalk = {
 // German and Dutch: words between spaces, a price as one piece
 // ---------------------------------------------------------------------------------------------------------------
 
-/** a price as German or Dutch write it: 3,50 € or € 3,50 (thousands with a point) */
-const PRICE = /€\s?\d[\d.]*,\d\d|\d[\d.]*,\d\d\s?€/g;
+/** a price as German or Dutch write it: 3,50 € or € 3,50 (thousands with a point); or as Russian does: 1 250 ₽, 21,50 ₽ */
+const PRICE = /€\s?\d[\d.]*,\d\d|\d[\d.]*,\d\d\s?€|\d{1,3}(?:[ \u00a0]\d{3})*(?:,\d\d)?\s?₽/g;
 
 /** holds a price's space while the sentence is split at its spaces (not a space itself: \s matches a no-break space) */
 const GLUE = '';
@@ -164,7 +168,7 @@ export function latinPieces(markup: string): string[] {
     .replace(PRICE, (m) => m.replace(/\s/g, GLUE))
     .split(/\s+/)
     .map((w) => w.replace(/^[¿¡„“"'(«]+|[.,!?;:…"“”')»]+$/gu, ''))
-    .filter((w) => /[\p{L}\p{N}€]/u.test(w))
+    .filter((w) => /[\p{L}\p{N}€₽]/u.test(w))
     .map((w) => w.replaceAll(GLUE, ' '));
 }
 
@@ -172,11 +176,11 @@ export function latinPieces(markup: string): string[] {
 const firstSentence = (markup: string): string => markup.replace(/\|/g, ' ').split(/[.!?]/)[0] ?? '';
 
 function latinTalk(o: {
-  id: 'de' | 'nl' | 'es';
+  id: 'de' | 'nl' | 'es' | 'ru';
   amount(n: number): string;
   total(a: string): string;
   change(a: string): string;
-  /** the numbers of an utterance, in euros */
+  /** the numbers of an utterance, in euros (rubles) */
   numbers(text: string): number[];
   fold(text: string): string;
   contains(text: string, key: string): boolean;
@@ -331,7 +335,51 @@ export const ES_SHIFT_TALK: ShiftTalk = latinTalk({
   },
 });
 
-export const SHIFT_TALK: Record<ShiftLangId, ShiftTalk> = { ja: JA_SHIFT_TALK, de: DE_SHIFT_TALK, nl: NL_SHIFT_TALK, es: ES_SHIFT_TALK };
+/**
+ * Moscow: a boss who says ты to the staff. No line guesses the player's gender: the ranks are nouns that fit anyone (стажёр, профи, опора,
+ * звезда, правая рука) and nothing is 「готов / готова」.
+ */
+export const RU_SHIFT_TALK: ShiftTalk = latinTalk({
+  id: 'ru',
+  amount: (n) => rubleText(Math.max(0, Math.round(n))).written,
+  total: (a) => `С вас ${a}.`,
+  change: (a) => `Ваша сдача — ${a}.`,
+  numbers: (text) => parseRussianNumbers(text).numbers,
+  fold: (text) => ruMatchForms(text).folded,
+  contains: ruContains,
+  rest: {
+    thanksWrong: ['Спокойной ночи!', 'Извините!', 'Не за что.', 'Будьте здоровы!'],
+    welcome: 'Здравствуйте!',
+    example: { digits: '1 234', words: 'тысяча двести тридцать четыре рубля' },
+    placeholderThanks: 'Спасибо за покупку!',
+    changeWord: 'сдача',
+    helping: 'помогать',
+    ranks: [
+      { ja: 'стажёр', reading: '' },
+      { ja: 'профи', reading: '' },
+      { ja: 'опора', reading: '' },
+      { ja: 'звезда', reading: '' },
+      { ja: 'правая рука', reading: '' },
+    ],
+    refuse: L('На сегодня хватит. Отдыхай!', 'That’s enough for today. Get some rest!', 'يكفي لهذا اليوم. ارتح!'),
+    retry: L('Ничего страшного. Попробуем ещё раз.', 'Never mind. Let’s try again.', 'لا بأس. لنحاول مرة أخرى.'),
+    bands: {
+      perfect: L('Отлично!', 'Excellent!', 'ممتاز!'),
+      nice: L('Очень хорошо!', 'Very good!', 'جيد جدًا!'),
+      almost: L('Почти! Ещё чуть-чуть.', 'Almost! A little more.', 'تقريبًا! قليلًا بعد.'),
+      retry: L('Ничего страшного. Попробуем ещё раз.', 'Never mind. Let’s try again.', 'لا بأس. لنحاول مرة أخرى.'),
+    },
+    rankUp: [
+      null,
+      L('Теперь ты профи! Повышаю зарплату.', 'You’re a pro now! I’m raising your wage.', 'أصبحت محترفًا الآن! سأرفع أجرك.'),
+      L('Теперь ты наша опора! Повышаю зарплату.', 'We can count on you now! I’m raising your wage.', 'أصبحت سندنا الآن! سأرفع أجرك.'),
+      L('Ты звезда! Повышаю зарплату.', 'You’re a star! I’m raising your wage.', 'أنت نجم! سأرفع أجرك.'),
+      L('Теперь ты моя правая рука! Повышаю зарплату.', 'You’re my right hand now! I’m raising your wage.', 'أصبحت يدي اليمنى الآن! سأرفع أجرك.'),
+    ],
+  },
+});
+
+export const SHIFT_TALK: Record<ShiftLangId, ShiftTalk> = { ja: JA_SHIFT_TALK, de: DE_SHIFT_TALK, nl: NL_SHIFT_TALK, es: ES_SHIFT_TALK, ru: RU_SHIFT_TALK };
 
 /**
  * The recorded voice of a customer: Tokyo's one customer voice; in Berlin and Amsterdam a woman's or a man's, fixed per customer
