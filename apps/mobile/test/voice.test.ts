@@ -490,6 +490,17 @@ describe('Russian voice lines (Moscow)', () => {
     expect(has('misha', 'Отлично! В субботу играет наша команда. Пойдём вместе на матч?')).toBe(true);
     expect(has('misha', 'Я программист в банке.')).toBe(true);
     expect(has('misha', 'Правда? Как здорово! Огромное спасибо!')).toBe(true);
+    // Russian step 3: Rustam's small talk as a regular's florist, Misha's chat of the day, the learner's chips in the narrator's voice
+    expect(has('rustam', 'Здравствуйте! Рад вас снова видеть! Какие цветы вам сегодня?')).toBe(true);
+    expect(has('rustam', 'Здравствуйте! Какой сегодня мороз! Вам нравится зима?')).toBe(true);
+    expect(has('rustam', 'Мне тоже! Итак, какие цветы вам?')).toBe(true);
+    expect(has('misha', 'А какой спорт у вас в стране самый популярный?')).toBe(true);
+    expect(has('misha', 'Вкусно! А я больше всего люблю шашлык.')).toBe(true);
+    expect(has('narrator', 'Да, я люблю зиму.')).toBe(true);
+    expect(has('narrator', '«Шукран» значит «спасибо».')).toBe(true);
+    // the women's chats and small talk stay the device's
+    expect(lines.some((l) => l.text === 'Вкусно! А я обожаю бабушкины блины.')).toBe(false);
+    expect(lines.some((l) => l.text === 'Здравствуйте! Рада вас снова видеть! Что будете заказывать?')).toBe(false);
     // the women speak with the device's voice: none of their lines is recorded, in any voice
     for (const w of ['dasha', 'galina', 'nina', 'olga', 'anya', 'leila']) expect(lines.some((l) => l.voice === w), w).toBe(false);
     expect(lines.some((l) => l.text === 'Здравствуйте! Что будете заказывать?')).toBe(false);

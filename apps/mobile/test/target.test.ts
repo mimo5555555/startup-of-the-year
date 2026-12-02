@@ -370,6 +370,42 @@ describe('learning Russian', () => {
     expect(ru.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'calls', 'wallet'], study: ['vocab', 'stats', 'settings'] });
   });
 
+  it('a Moscow regular gets the regular’s flag and small talk Moscow has lines for, in every shop, any day of the year', async () => {
+    putSaved('lw.target', 'ru');
+    const { regularFlags } = await import('../src/game/regulars');
+    const { MOSCOW_PACK, MOSCOW_TALK_TOPICS, MOSCOW_SHOP_TALK } = await import('@lw/content');
+    const { createGameState } = await import('@lw/game');
+    const base = createGameState(MOSCOW_PACK, Date.UTC(2030, 0, 1));
+    const shops = MOSCOW_PACK.scenarioMeta.filter((m) => m.kind === 'shop');
+    expect(shops.map((m) => m.id).sort()).toEqual(Object.keys(MOSCOW_SHOP_TALK).sort());
+    for (const meta of shops) {
+      expect(regularFlags(MOSCOW_PACK, base, meta)).toEqual({});
+      for (let plays = 1; plays <= 9; plays++) {
+        for (let day = 0; day < 365; day += 13) {
+          const state = { ...base, chapter: { ...base.chapter, n: 3 }, runs: { [meta.id]: { ...(base.runs[meta.id] ?? {}), count: plays } as never } };
+          const flags = regularFlags(MOSCOW_PACK, state, meta, Date.UTC(2030, 0, 1) + day * 86_400_000);
+          expect(flags.regular, `${meta.id} ${plays}`).toBe(true);
+          for (const f of Object.keys(flags).filter((k) => k.startsWith('talk_'))) expect(MOSCOW_TALK_TOPICS[f.slice(5)], `${meta.id} ${f}`).toBeDefined();
+        }
+      }
+    }
+  });
+
+  it('Moscow’s friends: a chat of the day at a Russian topic, a callback naming the hobby and the food in Russian', async () => {
+    putSaved('lw.target', 'ru');
+    const { planFriendConvo, pickCallback } = await import('../src/game/friendsLogic');
+    const { MOSCOW_PACK, moscowScenarioById } = await import('@lw/content');
+    const { createGameState, emptyFriend } = await import('@lw/game');
+    const st = createGameState(MOSCOW_PACK, Date.UTC(2030, 0, 1));
+    const sc = moscowScenarioById('smalltalk_anya')!;
+    const plan = planFriendConvo(MOSCOW_PACK, st, { scenarioId: 'smalltalk_anya', characterId: 'anya' }, { nodeIds: Object.keys(sc.nodes), interests: ['food'], rng: () => 0.3 })!;
+    expect(plan.kind).toBe('talk');
+    expect(plan.startNode && sc.nodes[plan.startNode]).toBeTruthy();
+    const f = { ...emptyFriend(0), ap: 9999, facts: { hobby: 'movies', favFood: 'pizza' } };
+    const cb = pickCallback(f, 5, 3)!;
+    expect(Object.values(cb.vars)[0]?.ja).toMatch(/^(кино|пиццу)$/);
+  });
+
   it('Moscow’s friends: presents named in Russian, the gingerbread among them', async () => {
     putSaved('lw.target', 'ru');
     const { handOverOption, giftChoices } = await import('../src/game/friendsLogic');

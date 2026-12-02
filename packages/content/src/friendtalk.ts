@@ -75,7 +75,8 @@ function topicNodes(c: SmalltalkLines, f: string, t: FriendTopic, others: string
       emotion: 'neutral',
       say: [say(t.ask)],
       suggestions: [...t.chips],
-      intents: [...(t.remember ? [t.remember] : []), { id: 'answer', any: [...t.keys, ...c.common], next: `f_${t.id}`, step: 'answer' }, { id: 'unsure', any: c.unsure, next: `f_${t.id}` }],
+      // naming what is remembered (a food, a sport) beats the topic's common words, however short its name (Russian 「пицца」 against 「нравится」)
+      intents: [...(t.remember ? [{ boost: 6, ...t.remember }] : []), { id: 'answer', any: [...t.keys, ...c.common], next: `f_${t.id}`, step: 'answer' }, { id: 'unsure', any: c.unsure, next: `f_${t.id}` }],
     }),
     node({
       id: `f_${t.id}`,

@@ -3,7 +3,7 @@
 // or not, EN and AR; each shop has a typed route that charges the menu price in rubles; the flower kiosk teaches the odd number; a
 // learner may type in Latin letters; Russian is told from English; ты to staff gets a note with вы, вы to a friend a soft one.
 import { describe, expect, it } from 'vitest';
-import { MOSCOW_PRICES, MOSCOW_SCENARIOS, moscowCharacterById, moscowScenarioById, type L1, type Vars } from '@lw/content';
+import { MOSCOW_PRICES, MOSCOW_SCENARIOS, MOSCOW_SHOP_TALK, MOSCOW_TALK_TOPICS, moscowCharacterById, moscowScenarioById, type L1, type Vars } from '@lw/content';
 import { rubleText } from '@lw/core';
 import { ConversationSession, RU, classifyInput, evaluateSession, isRussian, targetLanguage, type SessionGameHooks, type SessionOptions, type SubmitResult } from '../src';
 
@@ -84,11 +84,11 @@ const MEETS = ['mos_anya', 'mos_misha', 'mos_leila'];
 
 describe('the Moscow street: every chip is understood', () => {
   it('has the five shops and the three friends, and Japanese stays the default language', () => {
-    expect(MOSCOW_SCENARIOS.map((s) => s.id)).toEqual([...SHOPS, ...MEETS, 'give_gift']);
+    expect(MOSCOW_SCENARIOS.map((s) => s.id)).toEqual([...SHOPS, ...MEETS, 'smalltalk_anya', 'smalltalk_misha', 'smalltalk_leila', 'give_gift']);
     expect(targetLanguage().id).toBe('ja');
   });
-  // the hand-over of a present needs the game's {gift} (moscow-friends.test.ts)
-  for (const sc of MOSCOW_SCENARIOS.filter((x) => x.id !== 'give_gift')) {
+  // the hand-over of a present needs the game's {gift}, and a chat of the day is entered at its topic (moscow-friends.test.ts)
+  for (const sc of MOSCOW_SCENARIOS.filter((x) => x.id !== 'give_gift' && !x.id.startsWith('smalltalk_'))) {
     const shop = SHOPS.includes(sc.id);
     const modes: Array<[string, () => Partial<SessionOptions>]> = shop
       ? [
@@ -264,5 +264,81 @@ describe('Russian or not, ты and вы', () => {
     const s = open('mos_stolovaya');
     expect(say(s, 'Спасибо!').character.line.written).toBe('Не за что.');
     expect(say(s, 'Помедленнее, пожалуйста.').character.line.written).toBe('Конечно. Говорю медленнее.');
+  });
+});
+
+describe('regulars and small talk (Russian step 3)', () => {
+  const first = (s: ConversationSession) => s.turns[0]!.line.written;
+  it('every shop has a regular’s greeting and small talk; the friends have none', () => {
+    expect(Object.keys(MOSCOW_SHOP_TALK).sort()).toEqual([...SHOPS].sort());
+  });
+  for (const [id, shop] of Object.entries(MOSCOW_SHOP_TALK)) {
+    it(`${id}: a regular is greeted as one`, () => {
+      expect(first(open(id, 'en', { flags: { regular: true } }))).toBe(shop.regular.ja);
+      // a first visit: the plain opening
+      const sc = moscowScenarioById(id)!;
+      expect(first(open(id))).toBe(sc.nodes[sc.start]!.say.at(-1)!.line.ja);
+    });
+    for (const [topic, tp] of Object.entries(MOSCOW_TALK_TOPICS)) {
+      it(`${id}, ${topic}: the remark, yes and no in chips, back to the shop`, () => {
+        const s = open(id, topic === 'winter' ? 'ar' : 'en', { flags: { regular: true, [`talk_${topic}`]: true } });
+        expect(first(s)).toBe(`${shop.hello.ja} ${tp.remark.ja}`);
+        expect(s.suggestions().slice(0, 2).map((c) => c.written)).toEqual([tp.yes.ja, tp.no.ja]);
+        const yes = s.pickSuggestion(0);
+        expect(yes.learner.intentId).toBe(`talk_yes_${topic}`);
+        expect(yes.character.line.written).toBe(`${tp.yesReply.ja} ${shop.ask.ja}`);
+        expect(s.nodeId).toBe(moscowScenarioById(id)!.start);
+        expect(s.suggestions().map((c) => c.written)).not.toContain(tp.yes.ja);
+        const own = s.pickSuggestion(0);
+        expect(own.learner.matched, `${id}: the shop's own first chip after the small talk`).toBe(true);
+        expect(own.character.kind).not.toBe('fallback');
+        for (const tk of [...yes.character.line.tokens, ...s.turns[0]!.line.tokens]) if (!tk.punct && !tk.raw) expect(tk.gloss, `${id} ${topic}: ${tk.s}`).toBeDefined();
+
+        const no = open(id, 'en', { flags: { [`talk_${topic}`]: true } }).pickSuggestion(1);
+        expect(no.learner.intentId).toBe(`talk_no_${topic}`);
+        expect(no.character.line.written).toBe(`${tp.noReply.ja} ${shop.ask.ja}`);
+      });
+    }
+  }
+
+  it('says вы in every shop: the remark, the reply, the way back to business', () => {
+    expect(first(open('mos_kofeinya', 'en', { flags: { talk_summer: true } }))).toBe('Здравствуйте! Какая сегодня жара! Вам нравится лето?');
+    expect(first(open('mos_metro', 'en', { flags: { talk_weekend_now: true } }))).toBe('Здравствуйте. Наконец-то выходные! Вы сегодня отдыхаете?');
+    expect(first(open('mos_tsvety', 'en', { flags: { regular: true } }))).toBe('Здравствуйте! Рад вас снова видеть! Какие цветы вам сегодня?');
+    const s = open('mos_bulochnaya', 'en', { flags: { talk_weekend_before: true } });
+    expect(s.pickSuggestion(0).character.line.written).toBe('Отлично! Хорошо вам отдохнуть! Итак, что вам?');
+  });
+
+  it('answers in your own words, typed in Cyrillic or Latin letters, and an order is still an order while the small talk is on', () => {
+    const said = (topic: string, text: string, id = 'mos_kofeinya') => say(open(id, 'en', { flags: { [`talk_${topic}`]: true } }), text).learner.intentId;
+    expect(said('winter', 'Нет, мне очень холодно.')).toBe('talk_no_winter');
+    expect(said('winter', 'Да, я очень люблю зиму.')).toBe('talk_yes_winter');
+    expect(said('spring', 'Не очень, если честно.')).toBe('talk_no_spring');
+    expect(said('spring', 'Да, конечно!')).toBe('talk_yes_spring');
+    expect(said('summer', 'Нет, слишком жарко.')).toBe('talk_no_summer');
+    expect(said('summer', 'da, lyublyu leto')).toBe('talk_yes_summer');
+    // 「не нравится」 is a no, though 「нравится」 is a yes
+    expect(said('autumn', 'Мне не нравится осень.')).toBe('talk_no_autumn');
+    expect(said('weekend_before', 'Нет, пока нет.')).toBe('talk_no_weekend_before');
+    expect(said('weekend_before', 'Да, поеду на дачу.')).toBe('talk_yes_weekend_before');
+    expect(said('weekend_now', 'Нет, мне надо работать.')).toBe('talk_no_weekend_now');
+    expect(said('weekend_now', 'Да, у меня выходной.')).toBe('talk_yes_weekend_now');
+    expect(said('weekend_after', 'Отлично, спасибо!')).toBe('talk_yes_weekend_after');
+    expect(said('weekend_after', 'Так себе.')).toBe('talk_no_weekend_after');
+    expect(said('weekend_after', 'Не очень хорошо.')).toBe('talk_no_weekend_after');
+    // an order while the small talk is on: the shop's own intent
+    expect(said('summer', 'Капучино, пожалуйста.')).toBe('order');
+    expect(said('autumn', 'Пять роз, пожалуйста.', 'mos_tsvety')).toBe('pick_odd');
+  });
+
+  it('the small talk keeps the shop’s sale whole: a regular’s coffee at «Зерно», after the weather, by card: 570 ₽', () => {
+    const c = till(1_000_000);
+    const s = open('mos_kofeinya', 'ar', { game: c.hooks, flags: { priced: true, regular: true, talk_winter: true } });
+    expect(say(s, 'Да, люблю зиму!').character.line.written).toBe('Как здорово! Мне тоже. Итак, что будете заказывать?');
+    say(s, 'Капучино, пожалуйста.');
+    say(s, 'И сырники, пожалуйста.');
+    expect(last(s)).toBe('С вас 570 ₽. Картой или наличными?');
+    say(s, 'Картой.');
+    expect(c.log.charges.map((x) => x.kopecks)).toEqual([57000]);
   });
 });

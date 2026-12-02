@@ -1,5 +1,6 @@
 // Moscow's people in the game (Russian step 2): the three friends (ты from the first word), what you can do with each character, and the
-// game's view of every conversation (kind, register, what it sells and for which menu ids). Every shop says вы.
+// game's view of every conversation (kind, register, what it sells and for which menu ids). Every shop says вы. Russian step 3: a friend's
+// chat of the day once the first meeting is done.
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
 
@@ -59,6 +60,15 @@ export const RU_FRIENDS: FriendDef[] = [
 
 const scenario = (id: string, scenarioId: string, en: string, ar: string, ch = 1): Interaction => ({ id, kind: 'scenario', scenarioId, label: { en, ar }, ch });
 const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'قدّم هدية' }, ch: 3 });
+/** a chat on any day (`smalltalk_<who>`, social.ts), once the first meeting is done; listed first, so it is what Talk does from then on */
+const talk = (who: string, met: string, ch = 1): Interaction => ({
+  id: `${who}_talk`,
+  kind: 'scenario',
+  scenarioId: `smalltalk_${who}`,
+  label: { en: 'Small talk', ar: 'دردشة' },
+  ch,
+  gate: { k: 'scenario', id: met, complete: true },
+});
 
 /** characterId -> what you can do with them (the first open one is what Talk does) */
 export const RU_INTERACTIONS: Record<string, Interaction[]> = {
@@ -67,9 +77,9 @@ export const RU_INTERACTIONS: Record<string, Interaction[]> = {
   nina: [scenario('nina_shop', 'mos_stolovaya', 'Have lunch', 'تناول الغداء', 2)],
   olga: [scenario('olga_shop', 'mos_metro', 'Buy a ticket', 'اشترِ تذكرة', 2)],
   rustam: [scenario('rustam_shop', 'mos_tsvety', 'Buy flowers', 'اشترِ زهورًا', 3)],
-  anya: [scenario('anya_talk', 'mos_anya', 'Talk', 'تحدّث'), gift('anya')],
-  misha: [scenario('misha_talk', 'mos_misha', 'Talk', 'تحدّث', 2), gift('misha')],
-  leila: [scenario('leila_talk', 'mos_leila', 'Talk', 'تحدّث', 3), gift('leila')],
+  anya: [talk('anya', 'mos_anya'), scenario('anya_meet', 'mos_anya', 'Our first chat', 'حديثنا الأول'), gift('anya')],
+  misha: [talk('misha', 'mos_misha', 2), scenario('misha_meet', 'mos_misha', 'Our first chat', 'حديثنا الأول', 2), gift('misha')],
+  leila: [talk('leila', 'mos_leila', 3), scenario('leila_meet', 'mos_leila', 'Our first chat', 'حديثنا الأول', 3), gift('leila')],
 };
 
 const map = (shop: string, options: string[]): Record<string, string> => Object.fromEntries(options.map((o) => [o, `${shop}:${o}`]));
@@ -84,6 +94,13 @@ export const RU_SCENARIO_META: ScenarioMeta[] = [
   { id: 'mos_anya', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mos_kvartira', friendId: 'anya', culture: ['cc_tapochki'] },
   { id: 'mos_misha', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mos_dvor', friendId: 'misha', culture: ['cc_khokkey'] },
   { id: 'mos_leila', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mos_klub', friendId: 'leila', culture: ['cc_ty_vy'] },
-  // the hand-over of a present (social.ts): hearts, not rubles
+  // a friend's chat on any day and the hand-over of a present (social.ts): hearts, not rubles
+  ...(
+    [
+      ['anya', 'mos_kvartira'],
+      ['misha', 'mos_dvor'],
+      ['leila', 'mos_klub'],
+    ] as const
+  ).map(([id, place]): ScenarioMeta => ({ id: `smalltalk_${id}`, kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place, friendId: id })),
   { id: 'give_gift', kind: 'friend', band: 'A1', register: 'casual', pay: 'none' },
 ];

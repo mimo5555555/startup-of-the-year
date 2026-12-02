@@ -544,6 +544,23 @@ game, a bigger city with better conversations, and the same game for German, Dut
     limit), the app's call logic, client and memory; an e2e in the real UI (EN and AR) with a scripted partner: a call with Yuki, the
     summary, calling again with her memory, an interview with the host, a busy line, the calls switched off.
 
+- **Russian step 3: Moscow's regulars and small talk** (done).
+  * The five shops know you (`moscow/smalltalk.ts`): from the second visit a regular's greeting (Dasha 「Рада вас снова видеть!」,
+    Rustam 「Рад вас снова видеть!」), and on some visits small talk about the season or the weekend, always with вы (「Какой сегодня
+    мороз! Вам нравится зима?」); you answer yes or no in a chip or your own words, Cyrillic or Latin letters, they reply and go back
+    to the shop's own question. 「не нравится」 and 「не очень」 are a no, though 「нравится」 and 「очень」 are a yes.
+  * The friends' chat of the day (`smalltalk_anya`, `_misha`, `_leila`), once the first meeting is done: eight shared topics (the
+    weather, the weekend, food, music, travel, their Russian, sport, what they watch) and one of each friend's own (Anya's courtyards,
+    Misha's hockey, Leila's Arabic word); a fact about them after the reaction; the greeting's callbacks (「Ты всё ещё любишь кино?」,
+    「Хочешь сегодня пиццу?」, the dream); the favourite food (the new `chatfood` slot, in the accusative the callback needs) and a sport
+    remembered from the learner's own words. No line asks the player for a past tense or a word that shows their gender.
+  * The shared chat builder: naming a remembered food or sport now always beats the topic's common words (Russian 「пицца」 against
+    「нравится」), in every city.
+  * About 140 new words; 238 more recorded lines (Rustam's small talk, Misha's chats, the learner's chips), 731 Russian lines in all.
+  * Tests: every shop's regular greeting and every topic with yes and no; answers in the learner's own words; a sale kept whole after the
+    small talk; every friend's chat at every topic (EN and AR), callbacks, remembered food and sport, ты without a note; the app's
+    regular flags and chat planning for Moscow; the e2e (EN and AR) now has small talk at «Зерно», a regular's return and Anya's chat.
+
 ## Next
 
 1. **Turn the AI calls on**: add `ANTHROPIC_API_KEY` to the Vercel project's environment variables (Production), then redeploy. Try a
@@ -553,7 +570,8 @@ game, a bigger city with better conversations, and the same game for German, Dut
    where needed (re-run `PIPER_PYTHON=… PIPER_MODELS=… node tools/voice/generate-piper.mjs <de|nl|es|ru>`). Nathalie was trained on
    Flemish speech: if her accent jars in Amsterdam, a Netherlands-Dutch woman's voice from Piper's MLS model (CC BY 4.0, needs a credit)
    can replace it. Moscow's women use the device's voice until a free Russian woman's voice exists for Piper.
-3. **Russian step 3**: Moscow's regulars and small talk, the friends' chats of the day.
+3. **Russian step 4**: Chapters 4–6 in Moscow: hang-outs at three hearts (Anya's courtyards, a hockey match with Misha, Leila's
+   chak-chak), new places (an apteka, a café-bar, the MFC for the registration), the chapters' beats, titles and culture cards.
 
 ## Other languages (German in Berlin first)
 

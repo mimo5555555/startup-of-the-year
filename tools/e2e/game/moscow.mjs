@@ -3,7 +3,8 @@
 //   (its own saves) and onboarding goes on in the UI language just picked -> Dasha's welcome beat at «Зерно» -> Anya at the entrance, typed:
 //   Меня зовут Сэм, Я из Египта, Я люблю готовить, the Latin letters (stress marked) under every word -> «Зерно»: a cappuccino and syrniki
 //   (С вас 570 ₽) by card: exactly 570 ₽ -> the bulochnaya: a loaf and a Tula gingerbread, cash: exactly 410 ₽, the gingerbread in the bag ->
-//   Chapter 2: Misha at the archway (hockey) in his recorded voice, the stolovaya (borscht, buckwheat, kompot: exactly 460 ₽) -> Chapter 3:
+//   Russian step 3: small talk at «Зерно» as a regular (вы), a plain return, Anya's chat of the day -> Chapter 2: Misha at the archway
+//   (hockey) in his recorded voice, the stolovaya (borscht, buckwheat, kompot: exactly 460 ₽) -> Chapter 3:
 //   the flower kiosk: four roses refused (even numbers are for funerals), five: exactly 750 ₽ -> the gingerbread handed to Anya from the
 //   Friends screen -> Settings: back to Japanese -> Tokyo, its save untouched, the Russian save kept. After every step: no horizontal
 //   scroll, no console error, the wallet = its ledger.
@@ -57,13 +58,19 @@ async function pick(i = 0) {
   await t.sleep(250);
   return lastLine();
 }
-async function talkTo(id) {
+async function talkTo(id, opt) {
   await settle();
   await page.evaluate((x) => window.__world.teleportNear(x), id);
   await page.waitForFunction((x) => window.__world.nearby === x, id, { timeout: 20000 });
   await t.sleep(900);
   await page.locator('.talk-btn').click();
   await t.sleep(600);
+  // several things to do with this character: the Interaction sheet, pick the one asked for
+  if (opt) {
+    await page.waitForSelector(`[data-opt="${opt}"]`, { timeout: 15000 });
+    await page.locator(`[data-opt="${opt}"]`).click();
+    await t.sleep(600);
+  }
   await page.waitForSelector('.prep, .convo', { timeout: 25000 });
   if (await page.locator('.prep').count()) await page.locator('.prep-foot .prep-link').click();
   await page.waitForSelector('.convo', { timeout: 25000 });
@@ -87,6 +94,12 @@ const setChapter = async (n) => {
   }, n);
   await t.sleep(1200);
 };
+const setVisits = (id, n) =>
+  page.evaluate(([sid, count]) => {
+    const lw = window.__lw;
+    const g = lw.getGame();
+    lw.useGame.getState().setGame({ ...g, runs: { ...g.runs, [sid]: { ...g.runs[sid], count } } });
+  }, [id, n]);
 const voiceStats = () => page.evaluate(() => ({ ...window.__lwVoice, missed: [...window.__lwVoice.missed] }));
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -176,6 +189,51 @@ assert.equal(spent(g0, g), 41000, 'exactly 410 ₽: a loaf and a gingerbread');
 assert.equal(g.owned.mos_pryanik?.qty, 1, 'the gingerbread is in the bag');
 await check('after the bulochnaya');
 step('the bulochnaya: a loaf and a Tula gingerbread, cash: exactly 410 ₽');
+
+// Russian step 3: Dasha knows you now. A visit with small talk (the third in turn, with вы), then a plain return (the fourth)
+await setVisits('mos_kofeinya', 2);
+await talkTo('dasha');
+const remark = await lastLine();
+assert.ok(remark.startsWith('Здравствуйте! ') && remark !== 'Здравствуйте! Что будете заказывать?', `Dasha makes small talk (${remark})`);
+assert.ok(/(Вам нравится|У вас есть планы|Вы сегодня отдыхаете|Как прошли выходные)/.test(remark), `with вы (${remark})`);
+const cs = await chips();
+assert.ok(/^(Да|Очень хорошо)/.test(cs[0]), `the yes chip is on top (${cs.join(' | ')})`);
+await t.shot('smalltalk');
+const talkReply = await pick(0);
+assert.ok(talkReply.endsWith('Итак, что будете заказывать?'), `a reply, then back to the coffee (${talkReply})`);
+assert.ok(!(await chips()).includes(cs[0]), 'answered: the small talk chips are gone');
+g0 = await liveGame(page);
+await type('Капучино, пожалуйста.');
+assert.equal(await type('Нет, спасибо, это всё.'), 'С вас 250 ₽. Картой или наличными?');
+await type('Картой.');
+await finishConvo();
+assert.equal(spent(g0, await liveGame(page)), 25000, 'exactly 250 ₽ for the cappuccino');
+await check('after the small talk');
+step(`small talk at «Зерно»: 「${remark}」 → ${cs[0]} → 「${talkReply}」; a cappuccino, 250 ₽`);
+await setVisits('mos_kofeinya', 3);
+await talkTo('dasha');
+assert.equal(await lastLine(), 'Здравствуйте! Рада вас снова видеть! Что будете заказывать?', 'a regular is greeted as one');
+await type('Американо, пожалуйста.');
+await type('Нет, спасибо, это всё.');
+await type('Картой.');
+await finishConvo();
+await check('after the return');
+step('a plain return: 「Рада вас снова видеть!」, an americano');
+
+// Anya's chat of the day (Small talk on the Interaction sheet, now the first meeting is done): greet, answer, react, goodbye
+await talkTo('anya', 'anya_talk');
+const hello = await lastLine();
+assert.ok(hello.startsWith('Привет, Sam!'), `Anya greets by name (${hello})`);
+const ask = await type('Привет! Хорошо, спасибо.');
+assert.ok(ask.endsWith('?'), `Anya asks today’s question (${ask})`);
+await t.shot('chat');
+const react = await pick(0);
+assert.ok(react.length > 3, `Anya reacts (${react})`);
+assert.equal(await type('Правда? Как здорово!'), 'Было очень приятно поболтать! До завтра!');
+await type('До завтра!');
+await finishConvo();
+await check('after the chat');
+step(`a chat with Anya: 「${hello}」 → 「${ask}」 → 「${react}」`);
 
 // Chapter 2: Misha at the archway, in his recorded voice; the stolovaya
 await setChapter(2);
