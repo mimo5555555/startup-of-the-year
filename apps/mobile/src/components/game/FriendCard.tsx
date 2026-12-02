@@ -24,6 +24,8 @@ export interface FriendCardProps {
   onTalk(): void;
   onGift(): void;
   onMessage(): void;
+  /** a video call with this friend (AI calls) */
+  onCall?(): void;
   onListen(beat: string): void;
 }
 
@@ -45,7 +47,7 @@ export function nextText(t: (k: StringKey, v?: Record<string, string | number>) 
  * buttons Talk, Gift and Message (Message only once the phone is owned; Talk and Gift are always real buttons: a daily limit is said in
  * words on the gift sheet, never a dead end).
  */
-export function FriendCard({ row, who, open, onToggle, messageOpen, onTalk, onGift, onMessage, onListen }: FriendCardProps) {
+export function FriendCard({ row, who, open, onToggle, messageOpen, onTalk, onGift, onMessage, onListen, onCall }: FriendCardProps) {
   const { t, lang } = useT();
   const furigana = useStore((s) => s.settings.furigana);
   const romaji = useStore((s) => s.settings.romaji);
@@ -143,6 +145,11 @@ export function FriendCard({ row, who, open, onToggle, messageOpen, onTalk, onGi
             <button className="btn soft" data-act="gift" onClick={onGift} disabled={!row.actions.talk}>
               <Icon name="gift" size={18} /> {t('social.giftBtn')}
             </button>
+            {onCall && (
+              <button className="btn soft" data-act="call" onClick={onCall}>
+                <Icon name="video" size={18} /> {t('social.call')}
+              </button>
+            )}
             {messageOpen && (
               <button className="btn soft" data-act="message" onClick={onMessage}>
                 <Icon name="phone" size={18} /> {t('social.message')}

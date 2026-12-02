@@ -52,7 +52,9 @@ export type Screen =
   /** the crane game at the game centre (a tap on a crane machine) */
   | 'crane'
   /** the Mini-theatre: episodes with timed subtitles and the town's song (the menu) */
-  | 'theatre';
+  | 'theatre'
+  /** AI video calls: a chat or an interview with an AI character (the menu, a friend's card) */
+  | 'calls';
 
 export interface Profile {
   name: string;

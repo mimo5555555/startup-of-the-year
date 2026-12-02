@@ -21,6 +21,7 @@ import { Season } from './screens/Season';
 import { Ears } from './screens/Ears';
 import { Crane } from './screens/Crane';
 import { Theatre } from './screens/Theatre';
+import { Calls } from './screens/Calls';
 import { WordSheet } from './components/WordSheet';
 import { Toasts } from './components/Toasts';
 import { dirOf } from './i18n';
@@ -96,6 +97,7 @@ export default function App() {
       {screen === 'ears' && <Ears />}
       {screen === 'crane' && <Crane />}
       {screen === 'theatre' && <Theatre />}
+      {screen === 'calls' && <Calls />}
       <ConversationHost />
       <BeatGate />
       <CultureCardHost />

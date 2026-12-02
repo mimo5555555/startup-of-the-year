@@ -8,7 +8,10 @@ import { TARGET, TARGET_LOCALE, VOICE_BASE } from './target';
 // A line plays from its recorded file when there is one (Japanese: public/voice, VOICEVOX; German: public/voice-de, Dutch:
 // public/voice-nl, Spanish: public/voice-es and Russian: public/voice-ru, Piper), else the device voice of the language says it.
 // Moscow's women always speak with the device's voice (voices-ru.ts).
-export const tts = new RecordedVoiceTts(new WebSpeechTts({ locale: TARGET_LOCALE }), { base: VOICE_BASE, ...(TARGET === 'ru' ? { deviceSpeakers: RU_DEVICE_SPEAKERS } : {}) });
+const deviceVoice = new WebSpeechTts({ locale: TARGET_LOCALE });
+export const tts = new RecordedVoiceTts(deviceVoice, { base: VOICE_BASE, ...(TARGET === 'ru' ? { deviceSpeakers: RU_DEVICE_SPEAKERS } : {}) });
+/** the device's own voice of the language, for lines no one recorded: what an AI character says on a video call */
+export const deviceTts = deviceVoice;
 export const stt = new WebSpeechStt();
 // the e2e scripts read how many lines found a recording
 if (typeof window !== 'undefined') Object.assign(window, { __lwVoice: tts.stats });

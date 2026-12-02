@@ -8,8 +8,27 @@ function shade(hex: string, k: number) {
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
 }
 
-/** Flat portrait drawn from the same spec as the 3D avatar, with a talking state for the mouth. */
-export function Portrait({ spec, talking = false, size = 56, className = '' }: { spec: AvatarSpec; talking?: boolean; size?: number; className?: string }) {
+export type PortraitMood = 'neutral' | 'happy' | 'excited' | 'surprised' | 'thinking' | 'sad';
+
+/** the brows of a mood (none for neutral: the portrait as it always looked) */
+const BROWS: Record<Exclude<PortraitMood, 'neutral'>, string> = {
+  happy: 'M34 40q5.5-3 11 0M55 40q5.5-3 11 0',
+  excited: 'M34 38q5.5-4 11 0M55 38q5.5-4 11 0',
+  surprised: 'M34 36q5.5-5 11 0M55 36q5.5-5 11 0',
+  thinking: 'M34 41h11M55 37q5.5-3 11 1',
+  sad: 'M34 41q6-3 11-3M55 38q5 0 11 3',
+};
+/** the mouth of a mood when not talking: a line (stroke) or an open mouth (fill) */
+const MOUTHS: Record<Exclude<PortraitMood, 'neutral'>, { d: string; fill: boolean }> = {
+  happy: { d: 'M43 60q7 6 14 0', fill: false },
+  excited: { d: 'M42 59q8 9 16 0z', fill: true },
+  surprised: { d: 'M50 58.4a2.8 3.6 0 1 0 0.01 0z', fill: true },
+  thinking: { d: 'M45 62.5h9', fill: false },
+  sad: { d: 'M43 64q7-5 14 0', fill: false },
+};
+
+/** Flat portrait drawn from the same spec as the 3D avatar, with a talking state for the mouth and, on a video call, a mood. */
+export function Portrait({ spec, talking = false, size = 56, className = '', mood = 'neutral' }: { spec: AvatarSpec; talking?: boolean; size?: number; className?: string; mood?: PortraitMood }) {
   const hair = spec.hair.color;
   const hairDark = shade(hair, 0.8);
   const skin = spec.skin;
@@ -66,7 +85,14 @@ export function Portrait({ spec, talking = false, size = 56, className = '' }: {
       </g>
       <ellipse cx="32" cy="58" rx="4.6" ry="2.6" fill="#ff9fa8" opacity=".65" />
       <ellipse cx="68" cy="58" rx="4.6" ry="2.6" fill="#ff9fa8" opacity=".65" />
-      {acc.has('mask') ? <rect x="34" y="55" width="32" height="14" rx="5" fill="#f3f3f6" /> : <ellipse className="mouth" cx="50" cy="62" rx="4.6" ry="2.2" fill="#8a3b45" />}
+      {mood !== 'neutral' && <path className="brows" d={BROWS[mood]} fill="none" stroke={hairDark} strokeWidth="2" strokeLinecap="round" />}
+      {acc.has('mask') ? (
+        <rect x="34" y="55" width="32" height="14" rx="5" fill="#f3f3f6" />
+      ) : mood === 'neutral' || talking ? (
+        <ellipse className="mouth" cx="50" cy="62" rx="4.6" ry="2.2" fill="#8a3b45" />
+      ) : (
+        <path className="mouth" data-mood={mood} d={MOUTHS[mood].d} fill={MOUTHS[mood].fill ? '#8a3b45' : 'none'} stroke="#8a3b45" strokeWidth="2.2" strokeLinecap="round" />
+      )}
       {acc.has('glasses') && (
         <g fill="none" stroke="#2b2b36" strokeWidth="1.8">
           <circle cx="39.5" cy="49" r="8" />

@@ -2,6 +2,7 @@
 
 export const en = {
   'hud.wallet': 'Wallet',
+  'hud.calls': 'Video calls',
   'hud.ic': 'IC card',
   'hud.points': 'Points',
   'hud.workHours': '≈ {n} h of work',
@@ -32,6 +33,7 @@ export const en = {
 
 export const ar: Record<keyof typeof en, string> = {
   'hud.wallet': 'المحفظة',
+  'hud.calls': 'مكالمات الفيديو',
   'hud.ic': 'بطاقة IC',
   'hud.points': 'النقاط',
   'hud.workHours': '≈ {n} ساعة عمل',

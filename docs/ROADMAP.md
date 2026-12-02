@@ -523,10 +523,32 @@ game, a bigger city with better conversations, and the same game for German, Dut
     onboarding, Anya with the reading aid, «Зерно» (570 ₽), the bulochnaya and the gingerbread (410 ₽), Misha in his recorded voice, the
     stolovaya (460 ₽), four roses refused and five sold (750 ₽), the gingerbread handed to Anya, back to Japanese.
 
+- **AI video calls** (done): a video call with an AI character in the language being learned, in every city.
+  * Who: the city's friends (from their chapter on) or a host, who also runs the interviews. What: ten subjects to chat about
+    (getting to know each other, food, travel, life in the city, customs, …) or five interviews (a café job, an office job, a room in a
+    shared flat, a place on a course, a podcast about newcomers). How simply they speak: A1 to B2.
+  * The character answers in the language being learned, one to three short spoken sentences at the learner's level, reacts to what the
+    learner said and asks one question that builds on it; ты/вы, du/Sie, tú/usted and casual/polite Japanese as the role asks. Each turn
+    also brings a translation, the Japanese reading in hiragana, a mood for the face, two or three things to say next, the words that may
+    be new (tappable, saved to the notebook), and at most one gentle correction of the learner's last line. At the end: what went well,
+    tips, the corrections, the words, XP, and up to five notes the character keeps for the next call (on the device only).
+  * The screen: the character's portrait with a mood (smile, surprise, thinking, …) that talks while the device voice speaks, a timer,
+    the learner's own tile (their avatar, or the front camera on request, which never leaves the device), captions with furigana,
+    romaji or the Russian Latin letters, the microphone or typing, the transcript, hanging up. Not offered to kids; a teen's character is
+    told to keep it suitable. Off (and saying so) without the server's key, offline, or when the line is busy, with a retry.
+  * The server (`api/call.ts`, `api/_lib/callcore.ts`): checks every field of a request, builds the system prompt (the character, the
+    learner, the level, the subject, the memory, the rules of a safe, honest conversation partner), asks Claude (claude-opus-5-5, low
+    effort, structured JSON output, the call cached from turn to turn, the server-side fallback on a refusal), cleans the answer, keeps
+    nothing; a rough limit per address. `ANTHROPIC_API_KEY` turns it on; `AI_CALL_MODEL` and `AI_CALL_HOURLY` adjust it.
+  * Tests: the server against a fake model (requests refused, prompt and messages, the parameters, the clean-up, refusals and errors, the
+    limit), the app's call logic, client and memory; an e2e in the real UI (EN and AR) with a scripted partner: a call with Yuki, the
+    summary, calling again with her memory, an interview with the host, a busy line, the calls switched off.
+
 ## Next
 
-1. **AI video calls**: talking with an AI character on a video call, on subjects or as an interview, that reacts to what the learner says
-   and builds the conversation on it.
+1. **Turn the AI calls on**: add `ANTHROPIC_API_KEY` to the Vercel project's environment variables (Production), then redeploy. Try a
+   call in each language, and check the cost per call on the Anthropic console; `AI_CALL_MODEL` can name a faster or cheaper model if a
+   turn feels slow.
 2. **Listen to the voices** and adjust a character's pitch or pace in `voices-de.ts` / `voices-nl.ts` / `voices-es.ts` / `voices-ru.ts`
    where needed (re-run `PIPER_PYTHON=… PIPER_MODELS=… node tools/voice/generate-piper.mjs <de|nl|es|ru>`). Nathalie was trained on
    Flemish speech: if her accent jars in Amsterdam, a Netherlands-Dutch woman's voice from Piper's MLS model (CC BY 4.0, needs a credit)

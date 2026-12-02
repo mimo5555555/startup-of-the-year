@@ -21,7 +21,10 @@
     "@types/node": "^22.10.0",
     "playwright-core": "^1.49.0",
     "typescript": "^5.7.0",
-    "vitest": "^3.2.4",
-    "vite": "^6.0.0"
+    "vite": "^6.0.0",
+    "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
   }
 }

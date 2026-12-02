@@ -184,6 +184,15 @@ const P: Record<string, ReactNode> = {
     </>
   ),
   message: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+  // a video camera: the AI calls
+  video: (
+    <>
+      <rect x="2" y="6" width="14" height="12" rx="2" />
+      <path d="m16 10 6-3v10l-6-3z" />
+    </>
+  ),
+  // the red button of a call: a handset, hung up
+  hangup: <path d="M3 14.5c5-4.7 13-4.7 18 0l-2.2 2.6-3.6-1.4v-2.4a12 12 0 0 0-6.4 0v2.4l-3.6 1.4z" />,
   gift: (
     <>
       <rect x="3" y="8" width="18" height="4" rx="1" />

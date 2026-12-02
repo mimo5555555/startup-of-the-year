@@ -89,11 +89,11 @@ describe('learning German', () => {
   it('keeps Tokyo’s lessons and Mini-theatre out of Berlin’s menu; Japanese keeps them', async () => {
     putSaved('lw.target', 'de');
     const de = await import('../src/game/worldSync');
-    expect(de.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'wallet'], study: ['vocab', 'stats', 'settings'] });
+    expect(de.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'calls', 'wallet'], study: ['vocab', 'stats', 'settings'] });
     wipeSaved();
     vi.resetModules();
     const ja = await import('../src/game/worldSync');
-    expect(ja.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'wallet', 'lessons'], study: ['vocab', 'theatre', 'stats', 'settings'] });
+    expect(ja.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'calls', 'wallet', 'lessons'], study: ['vocab', 'theatre', 'stats', 'settings'] });
   });
 
   it('Berlin’s friends: a chat of the day at a German topic, a callback naming the hobby in German, presents named in German', async () => {
@@ -208,7 +208,7 @@ describe('learning Dutch', () => {
   it('keeps Tokyo’s lessons and Mini-theatre out of Amsterdam’s menu, and offers all five languages', async () => {
     putSaved('lw.target', 'nl');
     const nl = await import('../src/game/worldSync');
-    expect(nl.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'wallet'], study: ['vocab', 'stats', 'settings'] });
+    expect(nl.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'calls', 'wallet'], study: ['vocab', 'stats', 'settings'] });
     const t = await import('../src/target');
     expect(t.TARGETS).toEqual(['ja', 'de', 'nl', 'es', 'ru']);
     expect(t.TARGET_NAMES).toEqual({ ja: '日本語', de: 'Deutsch', nl: 'Nederlands', es: 'Español', ru: 'Русский' });
@@ -265,7 +265,7 @@ describe('learning Spanish', () => {
   it('keeps Tokyo’s lessons and Mini-theatre out of Madrid’s menu', async () => {
     putSaved('lw.target', 'es');
     const es = await import('../src/game/worldSync');
-    expect(es.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'wallet'], study: ['vocab', 'stats', 'settings'] });
+    expect(es.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'calls', 'wallet'], study: ['vocab', 'stats', 'settings'] });
   });
 
   it('a Madrid regular gets the regular’s flag and small talk Madrid has lines for, in every shop, any day of the year', async () => {
@@ -367,7 +367,7 @@ describe('learning Russian', () => {
   it('keeps Tokyo’s lessons and Mini-theatre out of Moscow’s menu', async () => {
     putSaved('lw.target', 'ru');
     const ru = await import('../src/game/worldSync');
-    expect(ru.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'wallet'], study: ['vocab', 'stats', 'settings'] });
+    expect(ru.menuIds({ friends: true, phoneIcon: false })).toEqual({ play: ['quests', 'friends', 'calls', 'wallet'], study: ['vocab', 'stats', 'settings'] });
   });
 
   it('Moscow’s friends: presents named in Russian, the gingerbread among them', async () => {

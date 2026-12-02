@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { FriendCard } from '../components/game/FriendCard';
+import { useCalls } from '../calls/callStore';
 import { GiftSheet } from '../components/game/GiftSheet';
 import { characterById } from '../content';
 import { openScreen, startConversation } from '../game/bridge';
@@ -88,6 +89,10 @@ export function Friends() {
                   onGift={() => setGiftFor(row.def.id)}
                   onMessage={() => openScreen('phone', { friendId: row.def.id })}
                   onListen={listen}
+                  onCall={() => {
+                    useCalls.getState().setPending(row.def.id);
+                    go('calls');
+                  }}
                 />
               );
             })}
