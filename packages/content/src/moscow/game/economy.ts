@@ -12,8 +12,11 @@ export const RUB: CurrencyDef = { code: 'RUB', symbol: '₽', minorPerMajor: 100
  */
 export const RU_ECONOMY: EconomyDef = { refWage: 40000, incomeScale: 40000 / 1150, startCash: 300000, walletCap: 99_999_999, bigTicket: 300000 };
 
-/** Prices include НДС (VAT): 22 % standard (cafés, the canteen, flowers), 10 % for basic food (bread, pirozhki), none on city transport. */
-export const RU_TAX: TaxRegime = { inclusive: true, rates: { standard: 0.22, food: 0.1, transport: 0 }, takeOutRate: 0.1, eatInRate: 0.22 };
+/**
+ * Prices include НДС (VAT): 22 % standard (cafés, the canteen, flowers, the café-bar), 10 % for basic food (bread, pirozhki) and for
+ * medicines, none on city transport.
+ */
+export const RU_TAX: TaxRegime = { inclusive: true, rates: { standard: 0.22, food: 0.1, medicine: 0.1, transport: 0 }, takeOutRate: 0.1, eatInRate: 0.22 };
 
 /** No haggling in the shops; a small tip in cafés (none at the canteen's till); shoes off at home, slippers on. */
 export const RU_RULES: PackRules = { negotiation: {}, haggling: false, shoesOff: true, tipping: 'small', pointsCard: false, deliveryFee: 0 };

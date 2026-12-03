@@ -1,6 +1,6 @@
 // Moscow's people in the game (Russian step 2): the three friends (ты from the first word), what you can do with each character, and the
 // game's view of every conversation (kind, register, what it sells and for which menu ids). Every shop says вы. Russian step 3: a friend's
-// chat of the day once the first meeting is done.
+// chat of the day once the first meeting is done. Russian step 4: the hang-outs at three hearts and the places of Chapters 4-6.
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
 
@@ -70,6 +70,16 @@ const talk = (who: string, met: string, ch = 1): Interaction => ({
   gate: { k: 'scenario', id: met, complete: true },
 });
 
+/** a hang-out (hangouts.ts) once the friend is at three hearts, from Chapter 4 */
+const hang = (who: string, scenarioId: string): Interaction => ({
+  id: `${who}_hang`,
+  kind: 'scenario',
+  scenarioId,
+  label: { en: 'Hang out', ar: 'اقضيا وقتًا معًا' },
+  ch: 4,
+  gate: { k: 'hearts', friend: who, atLeast: 3 },
+});
+
 /** characterId -> what you can do with them (the first open one is what Talk does) */
 export const RU_INTERACTIONS: Record<string, Interaction[]> = {
   dasha: [scenario('dasha_shop', 'mos_kofeinya', 'Order a coffee', 'اطلب قهوة')],
@@ -77,9 +87,13 @@ export const RU_INTERACTIONS: Record<string, Interaction[]> = {
   nina: [scenario('nina_shop', 'mos_stolovaya', 'Have lunch', 'تناول الغداء', 2)],
   olga: [scenario('olga_shop', 'mos_metro', 'Buy a ticket', 'اشترِ تذكرة', 2)],
   rustam: [scenario('rustam_shop', 'mos_tsvety', 'Buy flowers', 'اشترِ زهورًا', 3)],
-  anya: [talk('anya', 'mos_anya'), scenario('anya_meet', 'mos_anya', 'Our first chat', 'حديثنا الأول'), gift('anya')],
-  misha: [talk('misha', 'mos_misha', 2), scenario('misha_meet', 'mos_misha', 'Our first chat', 'حديثنا الأول', 2), gift('misha')],
-  leila: [talk('leila', 'mos_leila', 3), scenario('leila_meet', 'mos_leila', 'Our first chat', 'حديثنا الأول', 3), gift('leila')],
+  anya: [talk('anya', 'mos_anya'), scenario('anya_meet', 'mos_anya', 'Our first chat', 'حديثنا الأول'), gift('anya'), hang('anya', 'hang_anya_dvory')],
+  misha: [talk('misha', 'mos_misha', 2), scenario('misha_meet', 'mos_misha', 'Our first chat', 'حديثنا الأول', 2), gift('misha'), hang('misha', 'hang_misha_khokkey')],
+  leila: [talk('leila', 'mos_leila', 3), scenario('leila_meet', 'mos_leila', 'Our first chat', 'حديثنا الأول', 3), gift('leila'), hang('leila', 'hang_leila_chakchak')],
+  // Chapters 4-6 (places.ts)
+  boris: [scenario('boris_shop', 'mos_apteka', 'Get something for a cold', 'اشترِ شيئًا لنزلة البرد', 4)],
+  kostya: [scenario('kostya_bar', 'mos_kafebar', 'An evening at «Ogonyok»', 'أمسية في «أوغونيوك»', 5)],
+  svetlana: [scenario('svetlana_desk', 'mos_mfc', 'Get your registration', 'احصل على تسجيلك', 6)],
 };
 
 const map = (shop: string, options: string[]): Record<string, string> => Object.fromEntries(options.map((o) => [o, `${shop}:${o}`]));
@@ -103,4 +117,16 @@ export const RU_SCENARIO_META: ScenarioMeta[] = [
     ] as const
   ).map(([id, place]): ScenarioMeta => ({ id: `smalltalk_${id}`, kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place, friendId: id })),
   { id: 'give_gift', kind: 'friend', band: 'A1', register: 'casual', pay: 'none' },
+  // the hang-outs at three hearts (hangouts.ts): hearts, one every few days
+  ...(
+    [
+      ['hang_anya_dvory', 'anya', 'mos_dvor'],
+      ['hang_misha_khokkey', 'misha', 'mos_arena'],
+      ['hang_leila_chakchak', 'leila', 'mos_klub'],
+    ] as const
+  ).map(([id, friendId, place]): ScenarioMeta => ({ id, kind: 'hangout', band: 'A1', register: 'casual', pay: 'none', real: true, heart: 3, place, friendId })),
+  // Chapters 4-6 (places.ts): the apteka and the café-bar sell; the registration at the MFC costs nothing
+  shopMeta('mos_apteka', ['cc_apteka'], { shopId: 'apteka', itemSlot: 'simptom', payStep: 'pay', itemMap: map('apteka', ['gorlo', 'golova', 'kashel', 'nasmork']) }),
+  shopMeta('mos_kafebar', ['cc_tost'], { shopId: 'kafebar', itemSlot: 'barDrink', extraSlots: ['zakuska'], qtySlot: 'qty', payStep: 'pay', itemMap: map('kafebar', ['pivo', 'mors', 'tarkhun', 'grenki', 'draniki']) }),
+  { id: 'mos_mfc', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'mos_mfc', culture: ['cc_registratsiya'] },
 ];

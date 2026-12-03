@@ -115,6 +115,23 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
     opt('couscous', 'кускус', ['кускус'], ['couscous'], ['كسكس'], { en: 'couscous', ar: 'كسكس' }),
     opt('chocolate', 'шоколад', ['шоколад'], ['chocolate'], ['شوكولاتة'], { en: 'chocolate', ar: 'شوكولاتة' }),
   ],
+  // the apteka: what is wrong, said after 「У меня болит …」 or 「У меня …」 (each complaint has its remedy, the item sold)
+  simptom: [
+    opt('gorlo', 'горло', ['горл', 'болит горло'], ['sore throat', 'throat'], ['الحلق', 'التهاب الحلق'], { en: 'a sore throat', ar: 'التهاب الحلق' }),
+    opt('golova', 'голова', ['голов', 'болит голова'], ['headache', 'head'], ['صداع', 'الرأس'], { en: 'a headache', ar: 'صداع' }),
+    opt('kashel', 'кашель', ['кашл', 'кашел'], ['cough'], ['سعال', 'كحة'], { en: 'a cough', ar: 'سعال' }),
+    opt('nasmork', 'насморк', ['простуд', 'нос'], ['runny nose', 'a cold', 'cold'], ['زكام', 'سيلان الأنف', 'نزلة برد'], { en: 'a runny nose', ar: 'سيلان الأنف' }),
+  ],
+  // the café-bar «Огонёк»: the drink (the beer only for an adult) and something to go with it
+  barDrink: [
+    opt('pivo', 'пиво', ['пив', 'бокал пива'], ['beer', 'a beer'], ['بيرة'], { en: 'beer', ar: 'بيرة' }),
+    opt('mors', 'морс', ['клюкв'], ['mors', 'berry drink', 'cranberry juice'], ['مورس', 'عصير التوت'], { en: 'mors (a cold berry drink)', ar: '«مورس» (مشروب توت بارد)' }),
+    opt('tarkhun', 'тархун', ['лимонад'], ['tarkhun', 'tarragon lemonade', 'lemonade'], ['ترخون', 'عصير ليمون'], { en: 'tarkhun (a green tarragon lemonade)', ar: '«ترخون» (عصير ليمون أخضر بالطرخون)' }),
+  ],
+  zakuska: [
+    opt('grenki', 'гренки', ['гренк', 'гренок', 'чеснок'], ['croutons', 'garlic croutons', 'toast'], ['خبز محمص', 'خبز بالثوم'], { en: 'garlic croutons (grenki)', ar: 'خبز محمّص بالثوم' }),
+    opt('draniki', 'драники', ['драник', 'оладь'], ['draniki', 'potato pancakes'], ['درانيكي', 'فطائر البطاطا'], { en: 'draniki (potato pancakes)', ar: '«درانيكي» (فطائر البطاطا)' }),
+  ],
   payMethod: [
     opt('card', 'картой', ['карта', 'карту', 'по карте', 'карточкой', 'телефоном', 'телефон'], ['card', 'by card', 'credit card'], ['بطاقة', 'بالبطاقة'], { en: 'by card', ar: 'بالبطاقة' }),
     opt('cash', 'наличными', ['наличные', 'наличка', 'наличкой', 'кэш'], ['cash', 'in cash'], ['نقدًا', 'كاش'], { en: 'in cash', ar: 'نقدًا' }),

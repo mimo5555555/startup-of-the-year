@@ -64,8 +64,8 @@ export type StringKey = Key;
 
 /**
  * Learning German or Dutch, the app's own words name the language and the city being learned: "Japanese" reads "German" or "Dutch",
- * Tokyo reads Berlin or Amsterdam (the screens that are Tokyo's alone are not reachable from there). Longest words first, so
- * 「باليابانية」 is not cut.
+ * Tokyo reads Berlin or Amsterdam (the screens that are Tokyo's alone are not reachable from there), and the yen reads as the pack's own
+ * money ("Not enough rubles"). Longest words first, so 「باليابانية」 is not cut.
  */
 const TO_GERMAN: Array<[string, string]> = [
   ['Japanese', 'German'],
@@ -82,6 +82,10 @@ const TO_GERMAN: Array<[string, string]> = [
   ['ياباني', 'ألماني'],
   ['اليابان', 'ألمانيا'],
   ['طوكيو', 'برلين'],
+  // the money: a word that names the yen names the pack's euros
+  ['yen', 'euros'],
+  ['Yen', 'Euros'],
+  ['الين', 'اليورو'],
 ];
 const TO_DUTCH: Array<[string, string]> = [
   ['Japanese', 'Dutch'],
@@ -97,6 +101,10 @@ const TO_DUTCH: Array<[string, string]> = [
   ['ياباني', 'هولندي'],
   ['اليابان', 'هولندا'],
   ['طوكيو', 'أمستردام'],
+  // the money: a word that names the yen names the pack's euros
+  ['yen', 'euros'],
+  ['Yen', 'Euros'],
+  ['الين', 'اليورو'],
 ];
 const TO_SPANISH: Array<[string, string]> = [
   ['Japanese', 'Spanish'],
@@ -112,6 +120,10 @@ const TO_SPANISH: Array<[string, string]> = [
   ['ياباني', 'إسباني'],
   ['اليابان', 'إسبانيا'],
   ['طوكيو', 'مدريد'],
+  // the money: a word that names the yen names the pack's euros
+  ['yen', 'euros'],
+  ['Yen', 'Euros'],
+  ['الين', 'اليورو'],
 ];
 const TO_RUSSIAN: Array<[string, string]> = [
   ['Japanese', 'Russian'],
@@ -127,6 +139,10 @@ const TO_RUSSIAN: Array<[string, string]> = [
   ['ياباني', 'روسي'],
   ['اليابان', 'روسيا'],
   ['طوكيو', 'موسكو'],
+  // the money: a word that names the yen names the pack's rubles
+  ['yen', 'rubles'],
+  ['Yen', 'Rubles'],
+  ['الين', 'الروبل'],
 ];
 const SWAPS = { ja: null, de: TO_GERMAN, nl: TO_DUTCH, es: TO_SPANISH, ru: TO_RUSSIAN }[TARGET];
 const forTarget = (s: string): string => (SWAPS ? SWAPS.reduce((acc, [a, b]) => acc.replaceAll(a, b), s) : s);

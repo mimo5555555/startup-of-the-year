@@ -83,12 +83,27 @@ const SHOPS = ['mos_kofeinya', 'mos_bulochnaya', 'mos_stolovaya', 'mos_metro', '
 const MEETS = ['mos_anya', 'mos_misha', 'mos_leila'];
 
 describe('the Moscow street: every chip is understood', () => {
-  it('has the five shops and the three friends, and Japanese stays the default language', () => {
-    expect(MOSCOW_SCENARIOS.map((s) => s.id)).toEqual([...SHOPS, ...MEETS, 'smalltalk_anya', 'smalltalk_misha', 'smalltalk_leila', 'give_gift']);
+  it('has the five shops and the three friends (their chats, the gift, the hang-outs and the places of Chapters 4-6 after), and Japanese stays the default language', () => {
+    expect(MOSCOW_SCENARIOS.map((s) => s.id)).toEqual([
+      ...SHOPS,
+      ...MEETS,
+      'smalltalk_anya',
+      'smalltalk_misha',
+      'smalltalk_leila',
+      'give_gift',
+      // Russian step 4 (moscow-friends.test.ts, moscow-places.test.ts)
+      'hang_anya_dvory',
+      'hang_misha_khokkey',
+      'hang_leila_chakchak',
+      'mos_apteka',
+      'mos_kafebar',
+      'mos_mfc',
+    ]);
     expect(targetLanguage().id).toBe('ja');
   });
-  // the hand-over of a present needs the game's {gift}, and a chat of the day is entered at its topic (moscow-friends.test.ts)
-  for (const sc of MOSCOW_SCENARIOS.filter((x) => x.id !== 'give_gift' && !x.id.startsWith('smalltalk_'))) {
+  // the hand-over of a present needs the game's {gift}, and a chat of the day is entered at its topic (moscow-friends.test.ts); the
+  // hang-outs and the places of Chapters 4-6 are walked in moscow-friends.test.ts and moscow-places.test.ts
+  for (const sc of MOSCOW_SCENARIOS.filter((x) => SHOPS.includes(x.id) || MEETS.includes(x.id))) {
     const shop = SHOPS.includes(sc.id);
     const modes: Array<[string, () => Partial<SessionOptions>]> = shop
       ? [
@@ -269,8 +284,8 @@ describe('Russian or not, ты and вы', () => {
 
 describe('regulars and small talk (Russian step 3)', () => {
   const first = (s: ConversationSession) => s.turns[0]!.line.written;
-  it('every shop has a regular’s greeting and small talk; the friends have none', () => {
-    expect(Object.keys(MOSCOW_SHOP_TALK).sort()).toEqual([...SHOPS].sort());
+  it('every shop has a regular’s greeting and small talk (the apteka and the café-bar of Russian step 4 too); the friends and the MFC have none', () => {
+    expect(Object.keys(MOSCOW_SHOP_TALK).sort()).toEqual([...SHOPS, 'mos_apteka', 'mos_kafebar'].sort());
   });
   for (const [id, shop] of Object.entries(MOSCOW_SHOP_TALK)) {
     it(`${id}: a regular is greeted as one`, () => {

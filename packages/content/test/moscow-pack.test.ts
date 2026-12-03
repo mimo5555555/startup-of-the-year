@@ -28,7 +28,7 @@ describe('the Moscow pack', () => {
 
   it('is its own pack: rubles and kopecks, Russian, Moscow; nothing of the other cities', () => {
     expect(MOSCOW_PACK).toMatchObject({ id: 'ru', language: 'ru', district: 'moscow', currency: { code: 'RUB', minorPerMajor: 100, symbolPlacement: 'suffix' } });
-    expect(MOSCOW_PACK.release).toEqual({ lastChapter: 3, epilogue: 'b_rc3_close' });
+    expect(MOSCOW_PACK.release).toEqual({ lastChapter: 6, epilogue: 'b_rc6_close' });
     // the hand-over of a present is the one conversation every city shares by id
     const others = new Set([...JP_PACK.scenarioMeta, ...BERLIN_PACK.scenarioMeta, ...AMSTERDAM_PACK.scenarioMeta, ...MADRID_PACK.scenarioMeta].map((m) => m.id));
     for (const m of MOSCOW_PACK.scenarioMeta) if (m.id !== 'give_gift') expect(others.has(m.id), m.id).toBe(false);
@@ -91,5 +91,29 @@ describe('the Moscow pack', () => {
     expect(haggleLimit(MOSCOW_PACK, 'tsvety', 15000, false)).toBe(0);
     expect(priceDisplay(25000, MOSCOW_PACK.currency, MOSCOW_PACK.economy).text).toBe('250 ₽');
     expect(priceDisplay(123450, MOSCOW_PACK.currency, MOSCOW_PACK.economy).text).toBe('1 234,50 ₽');
+  });
+
+  it('Chapters 4-6: the apteka from Chapter 4, the café-bar from Chapter 5, the MFC free; the hang-outs pay hearts', () => {
+    const view: GameView = {
+      vocab: { total: 0, known: new Set(), dueCount: 0, reviewedKeys: new Set(), reviewedSurfaces: new Set() },
+      discovered: [],
+      lessonsDone: [],
+      streakDays: 0,
+      profile: { age: 'adults', goal: 'casual', level: 'A1', createdAt: '2030-01-15T00:00:00.000Z' },
+    };
+    const state = createGameState(MOSCOW_PACK, new Date(2030, 0, 15, 12).getTime());
+    const at = (n: number) => ({ ...state, chapter: { ...state.chapter, n } });
+    expect(quote(MOSCOW_PACK, at(3), view, { shopId: 'apteka', itemId: 'apteka:gorlo' }).total).toBe(0);
+    expect(quote(MOSCOW_PACK, at(4), view, { shopId: 'apteka', itemId: 'apteka:gorlo' }).total).toBe(35000);
+    expect(quote(MOSCOW_PACK, at(4), view, { shopId: 'kafebar', itemId: 'kafebar:mors' }).total).toBe(0);
+    expect(quote(MOSCOW_PACK, at(5), view, { shopId: 'kafebar', itemId: 'kafebar:mors', qty: 2 }).total).toBe(40000);
+    // a remedy is not a present; medicines pay the reduced НДС
+    expect(MOSCOW_PACK.menu.filter((m) => m.shop === 'apteka').every((m) => m.giftable === false && m.taxClass === 'medicine')).toBe(true);
+    expect(MOSCOW_PACK.tax.rates.medicine).toBe(0.1);
+    const meta = (id: string) => MOSCOW_PACK.scenarioMeta.find((m) => m.id === id);
+    expect(meta('mos_mfc')).toMatchObject({ kind: 'story', pay: 'none', register: 'polite' });
+    for (const id of ['hang_anya_dvory', 'hang_misha_khokkey', 'hang_leila_chakchak']) expect(meta(id), id).toMatchObject({ kind: 'hangout', pay: 'none', heart: 3, register: 'casual' });
+    expect(MOSCOW_PACK.chapters.map((c) => c.n)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(MOSCOW_PACK.chapters.find((c) => c.n === 3)?.beats.close).toBe('b_rc3_close');
   });
 });

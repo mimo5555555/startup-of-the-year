@@ -1,7 +1,8 @@
 // Moscow's friends after the first meeting, through the real engine: the hand-over of a present (`give_gift`, Russian step 2) naming
 // what it is, in ты, every chip understood to the end, the reaction by taste; the chat of the day (`smalltalk_<friend>`, Russian step 3)
 // at every topic the app can enter, every chip understood to the end; a revealed fact after the reaction; the greeting's callbacks
-// answered; the favourite food and the sport remembered from your own words.
+// answered; the favourite food and the sport remembered from your own words; the hang-outs at three hearts (Russian step 4): the
+// courtyards with Anya (вы to the old lady on the bench, noted as said to a stranger), hockey with Misha, chak-chak with Leila.
 import { describe, expect, it } from 'vitest';
 import { MOSCOW_PACK, RU_GIVE_GIFT, RU_SLOTS, RU_SMALLTALK, RU_SMALLTALK_FRIENDS, moscowCharacterById, moscowScenarioById, type L1, type Vars } from '@lw/content';
 import { ConversationSession, RU, classifyInput, evaluateSession, type SessionGameHooks, type SessionOptions, type SubmitResult } from '../src';
@@ -195,6 +196,101 @@ describe('a chat with a friend (smalltalk_<friend>)', () => {
       expect(its[0]).toMatchObject({ id: `${f}_talk`, scenarioId: `smalltalk_${f}`, ch, gate: { k: 'scenario', id: met, complete: true } });
       expect(its[1]).toMatchObject({ id: `${f}_meet`, scenarioId: met });
       expect(MOSCOW_PACK.scenarioMeta.find((m) => m.id === `smalltalk_${f}`)).toMatchObject({ kind: 'talk', friendId: f });
+    }
+  });
+});
+
+describe('hang-outs at three hearts (Russian step 4)', () => {
+  const HANG: Array<[string, string, string[]]> = [
+    ['hang_anya_dvory', 'anya', ['Да, с удовольствием!', 'Как красиво!', 'Жёлтый, как солнце!', 'Здравствуйте! Хотите посмотреть?', 'Да, очень нравятся!']],
+    ['hang_misha_khokkey', 'misha', ['Конечно! Во сколько матч?', 'Горячий шоколад, пожалуйста.', 'Шайбу! Шайбу!', 'Ура! Вот это гол!', 'Очень понравилось!']],
+    ['hang_leila_chakchak', 'leila', ['Спасибо, с удовольствием!', 'Без сахара, пожалуйста.', 'Очень вкусно!', 'Рахмат! По-арабски — «шукран».']],
+  ];
+  for (const [id, who, typed] of HANG) {
+    it(`${id}: every chip is understood to the end, EN and AR`, () => {
+      for (const l1 of ['en', 'ar'] as const) {
+        const { problems, nodes } = walk(() => open(id, who, { l1 }));
+        expect(problems, `${id} ${l1}`).toEqual([]);
+        for (const n of Object.values(moscowScenarioById(id)!.nodes)) if (!n.end) expect(nodes.has(n.id), `${id}: ${n.id}`).toBe(true);
+      }
+    });
+    it(`${id}: typed in your own words, it ends with every step done`, () => {
+      const s = open(id, who);
+      let r: SubmitResult | undefined;
+      for (const line of typed) {
+        r = say(s, line);
+        expect(r.learner.matched, `${id}: "${line}"`).toBe(true);
+      }
+      expect(r!.ended).toBe(true);
+      expect([...s.stepsDone].sort()).toEqual(moscowScenarioById(id)!.steps.map((x) => x.id).sort());
+    });
+  }
+
+  it('Anya’s wall: yellow and pink lead to their own lines; 「не жёлтый, а розовый」 is pink', () => {
+    const y = open('hang_anya_dvory', 'anya');
+    say(y, 'Да!');
+    say(y, 'Как красиво!');
+    say(y, 'Жёлтый.');
+    expect(last(y)).toBe('Жёлтый? Отлично, как старые дома в центре! Ой, смотри: бабушка на скамейке хочет посмотреть рисунок. Предложи ей — на «вы».');
+    const p = open('hang_anya_dvory', 'anya');
+    say(p, 'Конечно!');
+    say(p, 'Какой тихий двор!');
+    expect(say(p, 'Не жёлтый, а розовый.').learner.intentId).toBe('pink');
+    expect(last(p)).toBe('Розовый? Красиво, пусть будет розовый дом! Ой, смотри: бабушка на скамейке хочет посмотреть рисунок. Предложи ей — на «вы».');
+  });
+
+  it('ты to the old lady: Anya whispers the вы form, and the feedback notes it, though the conversation is with a friend', () => {
+    const s = open('hang_anya_dvory', 'anya');
+    say(s, 'Да, с удовольствием!');
+    say(s, 'Как красиво!');
+    say(s, 'Розовый!');
+    expect(say(s, 'Привет! Хочешь посмотреть?').learner.intentId).toBe('ty_slip');
+    expect(last(s)).toBe('Ой, с бабушкой лучше на «вы»: «Здравствуйте! Хотите посмотреть?»');
+    expect(s.nodeId).toBe('pink');
+    say(s, 'Здравствуйте! Хотите посмотреть?');
+    expect(s.nodeId).toBe('bench');
+    const notes = evaluateSession(s, { register: 'casual', friend: true }).corrections.filter((x) => x.kind === 'register');
+    expect(notes.map((x) => x.better), JSON.stringify(notes)).toEqual(['Здравствуйте! Хотите посмотреть?']);
+  });
+
+  it('вы to the stranger gets no note, even with a friend at your side', () => {
+    const s = open('hang_anya_dvory', 'anya');
+    say(s, 'Да, с удовольствием!');
+    say(s, 'Как красиво!');
+    say(s, 'Жёлтый, как солнце!');
+    say(s, 'Здравствуйте! Хотите посмотреть?');
+    expect(evaluateSession(s, { register: 'casual', friend: true }).corrections).toEqual([]);
+  });
+
+  it('Leila’s tea: with sugar and without lead to their own lines', () => {
+    const sweet = open('hang_leila_chakchak', 'leila');
+    say(sweet, 'Спасибо, с удовольствием!');
+    expect(say(sweet, 'С сахаром, пожалуйста.').learner.intentId).toBe('sweet');
+    expect(last(sweet)).toBe('С сахаром? Ну ты сладкоежка! Попробуй чак-чак.');
+    const plain = open('hang_leila_chakchak', 'leila');
+    say(plain, 'Чак-чак? А что это?');
+    expect(last(plain)).toBe('Чак-чак — это татарская сладость: тесто и мёд. А тебе чай с сахаром или без?');
+    expect(say(plain, 'Без сахара.').learner.intentId).toBe('plain');
+    expect(last(plain)).toBe('Правильно! Чак-чак и так очень сладкий. Попробуй!');
+  });
+
+  it('Misha’s match: the chant, the goal, the win; 「болеть」 is to cheer', () => {
+    const s = open('hang_misha_khokkey', 'misha');
+    say(s, 'Да, пойдём!');
+    expect(last(s)).toBe('В семь. На арене холодно! Тебе чай или горячий шоколад?');
+    say(s, 'Чай, пожалуйста.');
+    say(s, 'Давай, давай!');
+    expect(last(s)).toBe('Гол! Гол! Мы забили!');
+    say(s, 'Молодцы!');
+    expect(last(s)).toBe('Мы выиграли! Три — два! Тебе понравилось?');
+    expect(say(s, 'Да, очень!').ended).toBe(true);
+    expect(last(s)).toBe('Теперь ты умеешь болеть! В следующую субботу — опять на хоккей, Сэм!');
+  });
+
+  it('is a hang-out of the pack at three hearts, listed from Chapter 4', () => {
+    for (const [id, who] of HANG) {
+      expect(MOSCOW_PACK.scenarioMeta.find((m) => m.id === id)).toMatchObject({ kind: 'hangout', heart: 3, friendId: who, pay: 'none' });
+      expect(MOSCOW_PACK.interactions[who]!.find((x) => x.scenarioId === id)).toMatchObject({ ch: 4, gate: { k: 'hearts', friend: who, atLeast: 3 } });
     }
   });
 });

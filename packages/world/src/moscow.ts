@@ -3,7 +3,11 @@
 // pre-revolutionary apartment block in pastel yellow, pink, mint or pale blue, with tall white-framed windows, little pediments over them
 // and a green metal roof. In front of them the pavement, a street with tram rails; then the boulevard: lime trees and birches, benches,
 // the pond (Чистые пруды), the green Moscow street lamps. On the south side, the entrance of your block (Anya waits at the door), the
-// archway into the courtyard (Misha) and the conversation club (Leila). Units are metres, +x east, +z south, the north fronts face +z.
+// archway into the courtyard (Misha) and the conversation club (Leila).
+// Russian step 4 adds three fronts to the north side: the MFC «Мои документы» at the west end (Svetlana at the desk, the ticket machine
+// of the queue, the number display), and east of the flower shop the apteka with its green cross (Boris) and the café-bar «Огонёк» with
+// its string of little lights and the hockey on the screen over the bar (Kostya). Units are metres, +x east, +z south, the north fronts
+// face +z.
 import * as THREE from 'three';
 import { Batch, resetJitter } from './batch';
 import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
@@ -12,13 +16,17 @@ import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
 import { asphaltTexture, blobTexture, sidewalkTexture, skyMaterial } from './textures';
 
-/** the five open fronts of the north side, named as the Moscow pack names its shops */
+/** the open fronts of the north side, named as the Moscow pack names its shops */
 export const MOSCOW_SHOPS: ShopBox[] = [
   { id: 'kofeinya', cx: -30, w: 9, d: 9, h: 4.8 },
   { id: 'bulochnaya', cx: -18, w: 8, d: 9, h: 4.6 },
   { id: 'stolovaya', cx: -5, w: 10, d: 10, h: 4.8 },
   { id: 'metro', cx: 8, w: 9, d: 10, h: 5.0 },
   { id: 'tsvety', cx: 21, w: 7, d: 8, h: 4.4 },
+  // Russian step 4: the apteka (Chapter 4), the café-bar (Chapter 5) and the MFC (Chapter 6; no shop of the pack, so it never closes)
+  { id: 'apteka', cx: 28, w: 7, d: 9, h: 4.6 },
+  { id: 'kafebar', cx: 36, w: 9, d: 9, h: 4.6 },
+  { id: 'mfc', cx: -40.25, w: 11.5, d: 10, h: 5.0 },
 ];
 
 const SOUTH_Z = 18.6; // the front plane of the south side
@@ -34,6 +42,10 @@ export const MOSCOW_SPAWNS: NpcSpawn[] = [
   { id: 'nina', x: -5, z: -12.4, face: 0, radius: 5.4, kind: 'scenario', y: 0.12, site: 'stolovaya' },
   { id: 'olga', x: 8, z: -12.4, face: 0, radius: 5.4, kind: 'scenario', y: 0.12, site: 'metro' },
   { id: 'rustam', x: 21, z: -11.6, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'tsvety' },
+  // Russian step 4: behind the apteka's counter, behind the café-bar's bar, at the MFC's desk
+  { id: 'boris', x: 28, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'apteka' },
+  { id: 'kostya', x: 36, z: -12.0, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'kafebar' },
+  { id: 'svetlana', x: -40.25, z: -12.4, face: 0, radius: 5.4, kind: 'scenario', y: 0.12, site: 'mfc' },
   // on the south side, facing the boulevard (-z): Anya at the entrance of your block, Misha at the archway, Leila at the club
   { id: 'anya', x: -22, z: 17.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'kvartira' },
   { id: 'misha', x: -2, z: 17.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'dvor' },
@@ -108,7 +120,7 @@ function buildMoscowFronts(ctx: BuildCtx): void {
   const pick = <T,>(a: readonly T[]) => a[Math.floor(R() * a.length)]!;
   const shop = (id: string) => MOSCOW_SHOPS.find((s) => s.id === id)!;
 
-  // ---------- north side: the five fronts ----------
+  // ---------- north side: the fronts ----------
   // the coffee shop «Зерно»: dark wood, a long counter with the machine, cups on the shelves
   const kof = shop('kofeinya');
   shopFrame(kof, { wall: '#3b2f2a', inner: '#efe3d0', trim: '#1f1915', roof: '#2a221e', floor: '#8a6a4f', ceil: '#f6ede0', openH: 3.3 });
@@ -181,9 +193,58 @@ function buildMoscowFronts(ctx: BuildCtx): void {
   pickAt('kiosk', tsv.cx + 2.2, 1.2, FRONT_Z - 2.3, 0.9);
   mapRect(shopRect(tsv), '#2e5e4e', 'Цветы');
 
+  // the apteka: white and green, a counter with the till, shelves of little boxes behind it, the green cross lit on a bracket by the door
+  const apt = shop('apteka');
+  shopFrame(apt, { wall: '#f4f7f4', inner: '#ffffff', trim: '#1f8a4c', roof: '#dfe6df', floor: '#d3dbd5', ceil: '#ffffff', openH: 3.2 });
+  hangSign('apteka', apt, 'Аптека', 'лекарства · витамины', '#1f8a4c', '#ffffff', 3.2, 1.4, '#ffffff');
+  solid.boxB(apt.cx, 0.12, FRONT_Z - 2.3, 5.0, 0.95, 1.0, '#e8ecea'); // the counter
+  solid.boxB(apt.cx + 1.6, 1.07, FRONT_Z - 2.4, 0.5, 0.3, 0.4, '#5a5f63'); // the till
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) glow.boxB(apt.cx - 2.5 + i * 1.0, 0.5 + r * 0.6, FRONT_Z - 8.55, 0.7, 0.42, 0.06, pick(['#ffffff', '#2e9e5b', '#a8dadc', '#ffd166', '#e76f51', '#f4f7f4']));
+  const crossX = apt.cx + apt.w / 2 - 0.5;
+  solid.boxB(crossX, 3.7, FRONT_Z + 0.25, 0.08, 0.08, 0.5, '#3a3a3a'); // the bracket
+  glow.boxB(crossX, 3.3, FRONT_Z + 0.55, 0.3, 0.9, 0.08, '#2ecc71');
+  glow.boxB(crossX, 3.6, FRONT_Z + 0.55, 0.9, 0.3, 0.08, '#2ecc71');
+  pickAt('krest', crossX, 3.75, FRONT_Z + 0.55, 0.7);
+  mapRect(shopRect(apt), '#1f8a4c', 'Аптека');
+
+  // the café-bar «Огонёк»: dark wood, a bar with a copper tap and glasses of beer and mors, a string of little lights over the opening,
+  // the hockey on the screen over the bar, two round tables
+  const kaf = shop('kafebar');
+  shopFrame(kaf, { wall: '#3a2a24', inner: '#f3e2c4', trim: '#2b1d17', roof: '#2c201b', floor: '#7a5a40', ceil: '#efdcbc', openH: 3.1 });
+  hangSign('kafebar', kaf, 'Огонёк', 'кафе-бар', '#2b1d17', '#ffd9a0', 3.1, 1.4, '#e07a1f');
+  solid.boxB(kaf.cx, 0.12, FRONT_Z - 2.3, 6.6, 1.0, 1.0, '#5a3420'); // the bar
+  solid.boxB(kaf.cx, 1.12, FRONT_Z - 2.3, 6.6, 0.05, 1.05, '#3a2a24'); // its top
+  solid.cyl(kaf.cx + 0.8, 1.17, FRONT_Z - 2.3, 0.05, 0.05, 0.45, '#b87333', { seg: 6 }); // the tap
+  for (let i = 0; i < 4; i++) glow.cyl(kaf.cx - 2.4 + i * 0.6, 1.17, FRONT_Z - 2.25, 0.08, 0.07, 0.24, i % 2 ? '#f2a93b' : '#b3263e', { seg: 8 }); // beer, mors
+  for (let i = 0; i < 11; i++) glow.sphere(kaf.cx - 4.0 + i * 0.8, 2.85 - (i % 2) * 0.08, FRONT_Z + 0.12, 0.07, '#ffd27a', { ws: 6, hs: 5 }); // the little lights
+  glow.boxB(kaf.cx + 2.4, 2.0, FRONT_Z - 8.55, 1.8, 1.05, 0.03, '#eef4f8'); // the screen: the ice
+  glow.boxB(kaf.cx + 2.4, 2.02, FRONT_Z - 8.52, 0.04, 1.0, 0.02, '#c8102e'); // the red line
+  for (const [dx, dy, c] of [[-0.5, 0.3, '#c8102e'], [-0.2, 0.7, '#c8102e'], [0.4, 0.4, '#1f4e9a'], [0.6, 0.8, '#1f4e9a']] as const) glow.boxB(kaf.cx + 2.4 + dx, 2.0 + dy, FRONT_Z - 8.5, 0.1, 0.16, 0.02, c); // the players
+  for (const dx of [-2.6, 1.0]) {
+    solid.cyl(kaf.cx + dx, 0.12, FRONT_Z - 6.6, 0.08, 0.1, 0.75, '#2b1d17', { seg: 8 });
+    solid.cyl(kaf.cx + dx, 0.87, FRONT_Z - 6.6, 0.55, 0.55, 0.05, '#7a5a40', { seg: 14 }); // a round table
+  }
+  mapRect(shopRect(kaf), '#3a2a24', 'Кафе-бар');
+
+  // the MFC «Мои документы»: white and blue, a long desk with its windows, the number display, the ticket machine of the queue by the
+  // door, rows of waiting chairs
+  const mfc = shop('mfc');
+  shopFrame(mfc, { wall: '#eef1f4', inner: '#f7f9fb', trim: '#1f6f8b', roof: '#d8dde2', floor: '#c4c8cc', ceil: '#fafafa', openH: 3.5 });
+  hangSign('mfc', mfc, 'Мои документы', 'МФЦ', '#1f6f8b', '#ffffff', 3.5, 1.5, '#f28c28');
+  solid.boxB(mfc.cx, 0.12, FRONT_Z - 2.3, 5.6, 0.9, 1.1, '#d9dee3'); // the desk
+  for (const dx of [-1.6, 1.6]) glow.boxB(mfc.cx + dx, 1.02, FRONT_Z - 2.5, 0.6, 0.4, 0.04, '#bcd4e6'); // the screens
+  glow.boxB(mfc.cx - 3.6, 2.6, FRONT_Z - 9.6, 2.2, 0.8, 0.04, '#1a1a1a'); // the number display
+  for (let i = 0; i < 3; i++) glow.boxB(mfc.cx - 4.2 + i * 0.6, 2.7, FRONT_Z - 9.55, 0.4, 0.55, 0.02, '#4cd964');
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) solid.boxB(mfc.cx - 1.8 + i * 1.0, 0.12, FRONT_Z - 6.2 - r * 1.6, 0.7, 0.45, 0.6, '#f28c28');
+  const talonX = mfc.cx + mfc.w / 2 - 1.3;
+  solid.boxB(talonX, 0.12, FRONT_Z - 1.4, 0.7, 1.45, 0.5, '#d9dee3'); // the ticket machine
+  glow.boxB(talonX, 1.05, FRONT_Z - 1.13, 0.5, 0.4, 0.02, '#9fd3f2');
+  pickAt('talon', talonX, 1.2, FRONT_Z - 1.2, 0.7);
+  mapRect(shopRect(mfc), '#1f6f8b', 'МФЦ');
+
   // the blocks over the shops, and the blocks between them
   MOSCOW_SHOPS.forEach((s) => dom(ctx, s.cx - s.w / 2, s.cx + s.w / 2, FRONT_Z, s.d, s.h, 15 + Math.floor(R() * 3) * 1.2, pick(FACADE), 1, R));
-  const northGaps: Array<[number, number]> = [[-46, -34.5], [-25.5, -22], [-14, -10], [0, 3.5], [12.5, 17.5], [24.5, 33], [33, 40], [40, 46]];
+  const northGaps: Array<[number, number]> = [[-25.5, -22], [-14, -10], [0, 3.5], [12.5, 17.5], [40.5, 46]];
   northGaps.forEach(([x0, x1]) => {
     dom(ctx, x0, x1, FRONT_Z, 12, 0, 14 + Math.floor(R() * 3) * 1.1, pick(FACADE), 1, R);
     if (x1 - x0 > 3) {

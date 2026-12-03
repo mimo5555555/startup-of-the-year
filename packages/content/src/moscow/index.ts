@@ -7,12 +7,16 @@ export { ANYA, ANYA_MEET, LEILA, LEILA_MEET, MISHA, MISHA_MEET, RU_REACTIONS } f
 export { PAY_CHIPS_RU, askToPayRu, payIntentsRu } from './common';
 export { RU_GIVE_GIFT, RU_SMALLTALK, RU_SMALLTALK_CALLBACKS, RU_SMALLTALK_FRIENDS, RU_TOPICS } from './social';
 export { MOSCOW_SHOP_TALK, MOSCOW_TALK_TOPICS, withMoscowTalk } from './smalltalk';
+export { HANG_ANYA, HANG_LEILA, HANG_MISHA, RU_HANGOUTS } from './hangouts';
+export { BORIS, KOSTYA, MOS_APTEKA, MOS_KAFEBAR, MOS_MFC, RU_PLACES, RU_PLACES_PRICES, RU_PLACE_PEOPLE, SVETLANA } from './places';
 
 import type { Character, Scenario, SignDef } from '../types';
 import { RU_GIVE_GIFT, RU_SMALLTALK } from './social';
 import { withMoscowTalk } from './smalltalk';
 import { DASHA, GALINA, MOS_BULOCHNAYA, MOS_KOFEINYA, MOS_METRO, MOS_STOLOVAYA, MOS_TSVETY, NINA, OLGA, RUSTAM } from './shops';
 import { ANYA, ANYA_MEET, LEILA, LEILA_MEET, MISHA, MISHA_MEET } from './friends';
+import { RU_HANGOUTS } from './hangouts';
+import { BORIS, KOSTYA, MOS_APTEKA, MOS_KAFEBAR, MOS_MFC, SVETLANA } from './places';
 
 /** things on the Moscow street to tap and read (the world's pick id -> the dictionary word), like Tokyo's signs */
 export const MOSCOW_SIGNS: SignDef[] = [
@@ -33,9 +37,19 @@ export const MOSCOW_SIGNS: SignDef[] = [
   { id: 'skameyka', lex: 'скамейка' },
   { id: 'fonar', lex: 'фонарь' },
   { id: 'urna', lex: 'урна' },
+  // Russian step 4: the new fronts
+  { id: 'apteka', lex: 'аптека' },
+  { id: 'krest', lex: 'крест' },
+  { id: 'kafebar', lex: 'кафе' },
+  { id: 'mfc', lex: 'документы' },
+  { id: 'talon', lex: 'талон' },
 ];
 
-/** the street's shops (with their regulars' greetings and small talk), the friends' first meetings and chats of the day, the hand-over of a present */
+/**
+ * the street's shops (with their regulars' greetings and small talk), the friends' first meetings and chats of the day, the hand-over of a
+ * present, the hang-outs at three hearts (`hangouts.ts`) and the places of Chapters 4-6 (`places.ts`: the MFC is an office, without the
+ * shop talk)
+ */
 export const MOSCOW_SCENARIOS: Scenario[] = [
   ...[MOS_KOFEINYA, MOS_BULOCHNAYA, MOS_STOLOVAYA, MOS_METRO, MOS_TSVETY].map(withMoscowTalk),
   ANYA_MEET,
@@ -43,8 +57,11 @@ export const MOSCOW_SCENARIOS: Scenario[] = [
   LEILA_MEET,
   ...RU_SMALLTALK,
   RU_GIVE_GIFT,
+  ...RU_HANGOUTS,
+  ...[MOS_APTEKA, MOS_KAFEBAR].map(withMoscowTalk),
+  MOS_MFC,
 ];
-export const MOSCOW_CHARACTERS: Character[] = [DASHA, GALINA, NINA, OLGA, RUSTAM, ANYA, MISHA, LEILA];
+export const MOSCOW_CHARACTERS: Character[] = [DASHA, GALINA, NINA, OLGA, RUSTAM, ANYA, MISHA, LEILA, BORIS, KOSTYA, SVETLANA];
 export const moscowScenarioById = (id: string): Scenario | undefined => MOSCOW_SCENARIOS.find((s) => s.id === id);
 export const moscowCharacterById = (id: string): Character | undefined => MOSCOW_CHARACTERS.find((c) => c.id === id);
 export { MOSCOW_PACK, RU_LANGUAGE, RUB } from './game';

@@ -33,6 +33,16 @@ export const MOSCOW_SHOP_TALK: Record<string, ShopTalk> = {
     hello: L('Здравствуйте!', 'Hello!', 'مرحبًا!'),
     ask: L('Итак, какие цветы вам?', 'So, which flowers would you like?', 'إذن، أيّ الزهور تريد؟'),
   },
+  mos_apteka: {
+    regular: L('Здравствуйте. Снова к нам? Что вас беспокоит сегодня?', 'Hello. Back again? What seems to be the trouble today?', 'مرحبًا. عدت إلينا مجددًا؟ ما الذي يزعجك اليوم؟'),
+    hello: L('Здравствуйте.', 'Hello.', 'مرحبًا.'),
+    ask: L('Итак, что вас беспокоит?', 'So, what seems to be the trouble?', 'إذن، ما الذي يزعجك؟'),
+  },
+  mos_kafebar: {
+    regular: L('Добрый вечер! Рад вас снова видеть! Что будете пить?', 'Good evening! Nice to see you again! What will you have to drink?', 'مساء الخير! يسعدني أن أراك مجددًا! ماذا ستشرب؟'),
+    hello: L('Добрый вечер!', 'Good evening!', 'مساء الخير!'),
+    ask: L('Итак, что будете пить?', 'So, what will you have to drink?', 'إذن، ماذا ستشرب؟'),
+  },
 };
 
 const LIKE_YES = ['да', 'нравится', 'люблю', 'обожаю', 'конечно', 'очень', 'красив', 'прекрасн', 'здорово', 'отлично'];

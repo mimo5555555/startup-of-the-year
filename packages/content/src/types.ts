@@ -166,6 +166,11 @@ export interface SceneNode {
   /** entering the node charges the learner (`SessionGameHooks.charge`); when the money is not there the engine enters `onShort` instead */
   econ?: 'charge';
   onShort?: string;
+  /**
+   * whom the learner speaks to at this node when it is not the conversation's character: 'polite' for a stranger met during a friend's
+   * hang-out (the feedback then treats the line as said to a stranger, not to the friend)
+   */
+  register?: 'casual' | 'polite';
 }
 
 export interface Scenario {

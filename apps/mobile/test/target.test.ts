@@ -57,6 +57,8 @@ describe('learning German', () => {
     expect(translate('ar', 'audio.speaker.noVoice')).toContain('ألماني');
     expect(translate('en', 'quests.reward', { n: '3,000' })).toBe('Reward: 30,00 €');
     expect(translate('en', 'quests.reward', { n: 123456 })).toBe('Reward: 1.234,56 €');
+    expect(translate('en', 'shop.notEnough')).toBe('Not enough euros');
+    expect(translate('ar', 'hud.enoughYen')).toBe('لديك ما يكفي من اليورو');
   });
 
   it('starts the German notebook with German greetings, and keeps the UI language picked before the restart', async () => {
@@ -347,6 +349,14 @@ describe('learning Russian', () => {
     expect(translate('en', 'quests.reward', { n: '300000' })).toBe('Reward: 3 000 ₽');
     expect(translate('en', 'quests.reward', { n: '2150' })).toBe('Reward: 21,50 ₽');
     expect(translate('en', 'ob.learn.ru')).toBe('Russian in Moscow');
+    // the money is named as Moscow's: the dream tracker, the pay panel, the hints
+    expect(translate('en', 'hud.enoughYen')).toBe('You have enough rubles');
+    expect(translate('ar', 'hud.enoughYen')).toBe('لديك ما يكفي من الروبل');
+    expect(translate('en', 'shop.notEnough')).toBe('Not enough rubles');
+    expect(translate('ar', 'shop.notEnough')).toBe('الروبل لا يكفي');
+    expect(translate('en', 'hud.moreYen', { n: '50,000' })).toBe('500 ₽ to go');
+    expect(translate('en', 'dream.yenLabel')).toBe('Rubles');
+    for (const lang of ['en', 'ar'] as const) for (const k of ['hud.enoughYen', 'shop.notEnough', 'panel.hint.earn', 'wallet.emptyReceipts', 'dream.yenLabel', 'debrief.keepSub', 'prep.peek.echo'] as const) expect(translate(lang, k), `${lang} ${k}`).not.toMatch(/\byen\b|\bYen\b|الين/);
   });
 
   it('prices in conversations read the Russian way; the notebook starts with Russian greetings; the reading aid is on', async () => {

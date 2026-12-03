@@ -1,7 +1,11 @@
 // What Moscow's street sells (Russian step 2): the menus of the five shops (by their conversations' slots), one owned thing (a Tula
-// gingerbread from Galina's bulochnaya, the present to take home) and the shops themselves. Prices in kopecks, НДС included.
+// gingerbread from Galina's bulochnaya, the present to take home) and the shops themselves; from Chapter 4 the apteka and the café-bar
+// «Огонёк» (Russian step 4). Prices in kopecks, НДС included.
 import type { ItemDef, MenuItem, ShopDef } from '@lw/game';
-import { MOSCOW_PRICES as P } from '../shops';
+import { RU_PLACES_PRICES } from '../places';
+import { MOSCOW_PRICES } from '../shops';
+
+const P: Record<string, number> = { ...MOSCOW_PRICES, ...RU_PLACES_PRICES };
 
 const menu = (shop: string, slot: string, option: string, ru: string, en: string, ar: string, taxClass: string, tags: string[], giftable?: boolean): MenuItem => ({
   id: `${shop}:${option}`,
@@ -37,6 +41,17 @@ export const RU_MENU: MenuItem[] = [
   menu('tsvety', 'flower', 'rozy', 'роза', 'Rose (one stem)', 'وردة (واحدة)', 'standard', ['flower'], true),
   menu('tsvety', 'flower', 'tyulpany', 'тюльпан', 'Tulip (one stem)', 'تيوليب (زهرة واحدة)', 'standard', ['flower'], true),
   menu('tsvety', 'flower', 'khrizantemy', 'хризантема', 'Chrysanthemum (one stem)', 'أقحوان (زهرة واحدة)', 'standard', ['flower'], true),
+  // Chapter 4: the apteka (a remedy is not a present; medicines pay the reduced НДС)
+  menu('apteka', 'simptom', 'gorlo', 'леденцы от горла', 'Throat lozenges', 'أقراص للحلق', 'medicine', ['health'], false),
+  menu('apteka', 'simptom', 'golova', 'парацетамол', 'Paracetamol', 'باراسيتامول', 'medicine', ['health'], false),
+  menu('apteka', 'simptom', 'kashel', 'сироп от кашля', 'Cough syrup', 'شراب للسعال', 'medicine', ['health'], false),
+  menu('apteka', 'simptom', 'nasmork', 'спрей для носа', 'Nasal spray', 'بخاخ للأنف', 'medicine', ['health'], false),
+  // Chapter 5: the café-bar (the beer only for an adult; drunk and eaten there)
+  menu('kafebar', 'barDrink', 'pivo', 'пиво', 'Beer', 'بيرة', 'standard', ['drink', 'alcohol'], false),
+  menu('kafebar', 'barDrink', 'mors', 'морс', 'Mors (berry drink)', '«مورس» (مشروب التوت)', 'standard', ['drink', 'sweet'], false),
+  menu('kafebar', 'barDrink', 'tarkhun', 'тархун', 'Tarkhun (tarragon lemonade)', '«ترخون» (عصير ليمون بالطرخون)', 'standard', ['drink', 'sweet'], false),
+  menu('kafebar', 'zakuska', 'grenki', 'гренки', 'Garlic croutons', 'خبز محمّص بالثوم', 'standard', ['food'], false),
+  menu('kafebar', 'zakuska', 'draniki', 'драники', 'Draniki (potato pancakes)', '«درانيكي» (فطائر البطاطا)', 'standard', ['food', 'meal'], false),
 ];
 
 /** a Tula gingerbread from Galina's bulochnaya: the present to take home (the dream 「Подарок из Москвы」) */
@@ -73,4 +88,6 @@ export const RU_SHOPS: ShopDef[] = [
   shop('metro', 'mos_metro', 'Метро', 'tickets', 'تذاكر المترو', 2, ['cash', 'card']),
   // flowers by the stem: a bunch of up to seven (odd numbers only, which the conversation sees to)
   shop('tsvety', 'mos_tsvety', 'Цветы', 'flowers', 'كشك الزهور', 3, ['cash', 'card'], [], { maxQty: 7 }),
+  shop('apteka', 'mos_apteka', 'Аптека', 'pharmacy', 'الصيدلية', 4, ['cash', 'card']),
+  shop('kafebar', 'mos_kafebar', 'Кафе-бар «Огонёк»', 'café-bar', 'المقهى «أوغونيوك»', 5, ['cash', 'card']),
 ];

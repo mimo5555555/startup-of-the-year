@@ -498,11 +498,20 @@ describe('Russian voice lines (Moscow)', () => {
     expect(has('misha', 'Вкусно! А я больше всего люблю шашлык.')).toBe(true);
     expect(has('narrator', 'Да, я люблю зиму.')).toBe(true);
     expect(has('narrator', '«Шукран» значит «спасибо».')).toBe(true);
+    // Russian step 4: Boris at the apteka, Kostya at «Огонёк», the hang-outs and the toast in the narrator's voice; Svetlana is a woman's
+    expect(has('boris', 'Здравствуйте. Что вас беспокоит?')).toBe(true);
+    expect(has('boris', 'Понятно. Советую вот эти леденцы от горла. Будете брать?')).toBe(true);
+    expect(has('kostya', 'Добрый вечер! Что будете пить?')).toBe(true);
+    expect(has('kostya', 'Добрый вечер! Рад вас снова видеть! Что будете пить?')).toBe(true);
+    expect(has('misha', 'Гол! Гол! Мы забили!')).toBe(true);
+    expect(has('narrator', 'За дружбу!')).toBe(true);
+    expect(has('narrator', 'Здравствуйте! Хотите посмотреть?')).toBe(true);
+    expect(lines.some((l) => l.text === 'Здравствуйте. У вас есть талон?')).toBe(false);
     // the women's chats and small talk stay the device's
     expect(lines.some((l) => l.text === 'Вкусно! А я обожаю бабушкины блины.')).toBe(false);
     expect(lines.some((l) => l.text === 'Здравствуйте! Рада вас снова видеть! Что будете заказывать?')).toBe(false);
     // the women speak with the device's voice: none of their lines is recorded, in any voice
-    for (const w of ['dasha', 'galina', 'nina', 'olga', 'anya', 'leila']) expect(lines.some((l) => l.voice === w), w).toBe(false);
+    for (const w of ['dasha', 'galina', 'nina', 'olga', 'anya', 'leila', 'svetlana']) expect(lines.some((l) => l.voice === w), w).toBe(false);
     expect(lines.some((l) => l.text === 'Здравствуйте! Что будете заказывать?')).toBe(false);
     expect(lines.some((l) => /₽/.test(l.text) && l.voice !== 'narrator')).toBe(false);
   });

@@ -1,6 +1,6 @@
 // The Moscow street and boulevard (Russian step 2): built by its own district, with every character's site, every spawn on open ground
-// inside the bounds and in reach of the player, the five open fronts named as the Moscow pack's shops, the pond and the club's board
-// solid, something to tap for every sign, and nothing of the other cities' streets.
+// inside the bounds and in reach of the player, the open fronts named as the Moscow pack's shops (and the MFC, Russian step 4), the pond
+// and the club's board solid, something to tap for every sign, and nothing of the other cities' streets.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFakeDom } from './fakeDom';
 import { MOSCOW_DISTRICT, MOSCOW_SHOPS, MOSCOW_SPAWNS, POND, buildMoscowCity } from '../src/moscow';
@@ -34,8 +34,9 @@ describe('the Moscow street', () => {
   });
 
   it('names its open fronts as the Moscow pack names its shops, every one of them', () => {
-    expect(MOSCOW_SHOPS.map((s) => s.id)).toEqual(['kofeinya', 'bulochnaya', 'stolovaya', 'metro', 'tsvety']);
-    expect(MOSCOW_PACK.shops.map((s) => s.id).sort()).toEqual(MOSCOW_SHOPS.map((s) => s.id).sort());
+    expect(MOSCOW_SHOPS.map((s) => s.id)).toEqual(['kofeinya', 'bulochnaya', 'stolovaya', 'metro', 'tsvety', 'apteka', 'kafebar', 'mfc']);
+    // the MFC is an office, not a shop of the pack: it never closes
+    expect(MOSCOW_PACK.shops.map((s) => s.id).sort()).toEqual(MOSCOW_SHOPS.map((s) => s.id).filter((id) => id !== 'mfc').sort());
     const spans = MOSCOW_SHOPS.map((s) => [s.cx - s.w / 2, s.cx + s.w / 2] as const).sort((a, b) => a[0] - b[0]);
     for (let i = 1; i < spans.length; i++) expect(spans[i]![0], `${i}`).toBeGreaterThanOrEqual(spans[i - 1]![1]);
   });
@@ -61,8 +62,8 @@ describe('the Moscow street', () => {
   it('is Moscow’s own street: no shrine, no other city’s shop, a map of its own', () => {
     expect(city.shrine.busy()).toBe(false);
     expect(city.shrine.info()).toEqual({ meshes: 0, triangles: 0 });
-    for (const id of ['konbini', 'school', 'ramen', 'station', 'bakery', 'spaeti', 'doener', 'ubahn', 'cafe', 'kaas', 'gvb', 'bar', 'panaderia', 'churreria', 'mercado']) expect(city.built.has(id), id).toBe(false);
-    for (const label of ['Кофейня', 'Булочная', 'Столовая', 'Метро', 'Цветы', 'Бульвар', 'Пруд']) expect(city.mapRects.some((r) => r.label === label), label).toBe(true);
+    for (const id of ['konbini', 'school', 'ramen', 'station', 'bakery', 'spaeti', 'doener', 'ubahn', 'cafe', 'kaas', 'gvb', 'bar', 'panaderia', 'churreria', 'mercado', 'farmacia', 'taberna', 'padron', 'apotheke', 'kneipe', 'buergeramt']) expect(city.built.has(id), id).toBe(false);
+    for (const label of ['Кофейня', 'Булочная', 'Столовая', 'Метро', 'Цветы', 'Аптека', 'Кафе-бар', 'МФЦ', 'Бульвар', 'Пруд']) expect(city.mapRects.some((r) => r.label === label), label).toBe(true);
     expect(MOSCOW_DISTRICT.buildCity).toBeDefined();
   });
 
@@ -84,6 +85,13 @@ describe('the Moscow street', () => {
     city.setShopOpen('tsvety', true);
     expect(shutter.visible).toBe(false);
     city.setShopOpen('kvartira', false);
+    // the apteka and the café-bar close too until their chapter
+    for (const id of ['apteka', 'kafebar']) {
+      const n = city.group.children.length;
+      city.setShopOpen(id, false);
+      expect(city.group.children.length, id).toBe(n + 1);
+      city.setShopOpen(id, true);
+    }
   });
 
   it('updates and disposes without trouble', () => {

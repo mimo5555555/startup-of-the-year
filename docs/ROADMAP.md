@@ -561,6 +561,37 @@ game, a bigger city with better conversations, and the same game for German, Dut
     small talk; every friend's chat at every topic (EN and AR), callbacks, remembered food and sport, ты without a note; the app's
     regular flags and chat planning for Moscow; the e2e (EN and AR) now has small talk at «Зерно», a regular's return and Anya's chat.
 
+- **Russian step 4: Moscow Chapters 4–6** (done): the story runs to Chapter 6 (*Хорошие друзья*, *Вечер с друзьями*, *Мой дом —
+  Москва*), whose closing is the new ending before Free Walk, as in Berlin, Amsterdam and Madrid.
+  * Hang-outs at three hearts (`moscow/hangouts.ts`): a walk through the old courtyards with Anya and her sketchbook (through an arch,
+    the colour of a wall to choose, each with its own line, and an old lady on a bench to offer a look with вы), the hockey match with
+    Misha (tea or hot chocolate against the cold of the rink, the stands' 「Шайбу! Шайбу!」, the goal, 3–2), and tea with Leila and the
+    chak-chak her mum sent from Kazan (with sugar or without, thank you in Tatar and in Arabic).
+  * A stranger in a friend's hang-out: a scene node can now say whom the learner speaks to (`register: 'polite'`). The feedback judges
+    that line as said to a stranger, not to the friend: ты to the old lady is noted with its вы form, and вы to her gets no "too
+    distant" note. Anya whispers the вы form too.
+  * Three places on the street (`moscow/places.ts`): the apteka (Ch 4, Boris Arkadyevich: 「У меня болит горло」, the remedy for each
+    complaint, how to take it, 「Выздоравливайте!」; medicines at 10 % НДС), the café-bar «Огонёк» (Ch 5, Kostya: a beer only for an
+    adult, mors or tarkhun for anyone, garlic croutons or draniki, a toast that starts with 「За …!」, since 「На здоровье!」 answers a
+    thank-you, and 「Счёт, пожалуйста」), and the MFC «Мои документы» (Ch 6, Svetlana: the registration at your address with the queue
+    ticket, the passport and migration card, the street, the house and the flat, a signature; the landlady has signed her part). The
+    apteka and the café-bar greet regulars and make small talk like the rest of the street, all with вы. Their fronts: the green cross
+    on its bracket, the café-bar's string of little lights and the hockey on the screen over the bar, the MFC's ticket machine and
+    number display; five new signs to read.
+  * Six culture cards (the apteka, the old courtyards, 「Шайбу!」, chak-chak, the toast, the registration) and three titles that guess
+    no gender (Золотое сердце, Тамада, Как дома).
+  * The money is named after the city's: outside Tokyo the goal tracker, the pay panel and the hints said "yen" ("You have enough yen",
+    "Not enough yen"). They now say rubles in Moscow and euros in Berlin, Amsterdam and Madrid, in English and in Arabic.
+  * 191 new words (694 in all); 344 more Russian lines recorded (1,075 in all, all checked). Boris and Kostya have voices of their own;
+    Svetlana, like Moscow's other women, uses the device's voice.
+  * Tests: the three places through the engine (every chip EN/AR with and without the game's hooks, an adult and a younger player, a
+    regular with small talk; typed routes with their exact charges; the beer only for an adult; 「На здоровье」 is no toast; ты to the
+    pharmacist or the clerk gets the вы note); the hang-outs (every chip, typed routes, both wall colours, both teas, ты to the old lady
+    noted and вы to her not); the pack at level 5 with the apteka from Chapter 4 and the café-bar from Chapter 5; the street (fronts,
+    spawns, signs, the MFC never closed); the voice lines; the money's name per city; and an e2e in the real UI
+    (`tools/e2e/game/moscow-chapters.mjs`: the apteka 350 ₽, Anya's courtyards with the ты note, «Огонёк» 490 ₽ in cash, the MFC; EN
+    and AR).
+
 ## Next
 
 1. **Turn the AI calls on**: add `ANTHROPIC_API_KEY` to the Vercel project's environment variables (Production), then redeploy. Try a
@@ -570,8 +601,8 @@ game, a bigger city with better conversations, and the same game for German, Dut
    where needed (re-run `PIPER_PYTHON=… PIPER_MODELS=… node tools/voice/generate-piper.mjs <de|nl|es|ru>`). Nathalie was trained on
    Flemish speech: if her accent jars in Amsterdam, a Netherlands-Dutch woman's voice from Piper's MLS model (CC BY 4.0, needs a credit)
    can replace it. Moscow's women use the device's voice until a free Russian woman's voice exists for Piper.
-3. **Russian step 4**: Chapters 4–6 in Moscow: hang-outs at three hearts (Anya's courtyards, a hockey match with Misha, Leila's
-   chak-chak), new places (an apteka, a café-bar, the MFC for the registration), the chapters' beats, titles and culture cards.
+3. **Russian step 5**: a job in Moscow, as Berlin, Amsterdam and Madrid have: a shop on the street hires the player from Chapter 2
+   (customers who say вы, totals in rubles heard back in digits or words, separate bills from rank 2).
 
 ## Other languages (German in Berlin first)
 

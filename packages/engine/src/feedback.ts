@@ -549,7 +549,10 @@ export function evaluateSession(session: ConversationSession, opts: FeedbackOpti
   for (const turn of independent) {
     if (!turn.matched && !turn.line.written) continue;
     const text = turn.line.written;
-    const found = (RULES_BY_LANGUAGE[session.lang.id] ?? []).flatMap((r) => r(turn, { ...ctxBase, text }));
+    // a node can name another listener (a stranger met during a friend's hang-out): its line is judged as said to them
+    const nodeRegister = turn.nodeId ? scenario.nodes[turn.nodeId]?.register : undefined;
+    const ctx: RuleCtx = nodeRegister ? { ...ctxBase, text, register: nodeRegister, friend: false } : { ...ctxBase, text };
+    const found = (RULES_BY_LANGUAGE[session.lang.id] ?? []).flatMap((r) => r(turn, ctx));
     // one correction per turn is enough to learn from; keep the most severe
     found.sort((a, b) => b.severity - a.severity);
     // a speech turn the recogniser was unsure of may just be mis-heard: its findings are "maybe" notes (§11.4)

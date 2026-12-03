@@ -75,6 +75,8 @@ export interface Turn {
   global?: boolean;
   /** character turns: this node charged the learner and the money was there (`SessionGameHooks.charge`) */
   charged?: boolean;
+  /** learner turns: the node the line was said at (its `register` can name another listener than the character) */
+  nodeId?: string;
 }
 
 export interface ResolvedSuggestion extends ResolvedLine {
@@ -311,6 +313,7 @@ export class ConversationSession {
       intentId,
       matched: true,
       t: this.now() - this.startedAt,
+      nodeId: this.nodeId,
     };
     if (input.confidence !== undefined) turn.confidence = input.confidence;
     this.turns.push(turn);

@@ -1,7 +1,7 @@
 // Every static Russian line the app can speak in Moscow in a recorded voice, with the voice that speaks it (tools/voice/generate-piper.mjs
 // ru records them). Built from the content's own data, the way lines-es.ts builds Madrid's: the street's conversations (with the hand-over
 // of a present in each friend's voice), the reactions, the story beats, the friends' facts, the culture phrases, the notebook's starters
-// and every dictionary word. Only the narrator, Misha and Rustam have recorded voices (voices-ru.ts): the women's lines are left to the
+// and every dictionary word. Only the narrator, Misha, Rustam, Boris and Kostya have recorded voices (voices-ru.ts): the women's lines are left to the
 // device's Russian voice, never given to a man's. A line with slot variables is recorded once per option; a sentence with any other
 // runtime variable ({name}, a price) is left to the device voice, its other sentences recorded.
 import { MOSCOW_PACK, MOSCOW_SCENARIOS, RU_GIVE_GIFT, RU_LEXICON, RU_REACTIONS, RU_SHIFT_TALK, RU_SLOTS, customerVoice, resolveLine, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
