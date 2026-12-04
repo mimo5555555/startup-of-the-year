@@ -1,7 +1,8 @@
 // Every static Russian line the app can speak in Moscow in a recorded voice, with the voice that speaks it (tools/voice/generate-piper.mjs
 // ru records them). Built from the content's own data, the way lines-es.ts builds Madrid's: the street's conversations (with the hand-over
-// of a present in each friend's voice), the reactions, the story beats, the friends' facts, the culture phrases, the notebook's starters
-// and every dictionary word. Only the narrator, Misha, Rustam, Boris and Kostya have recorded voices (voices-ru.ts): the women's lines are left to the
+// of a present in each friend's voice), the reactions, the story beats, the friends' facts, the culture phrases, the shift at «Зерно»
+// (the guests' orders, the totals, the change and the thanks), the notebook's starters and every dictionary word. Only the narrator,
+// Misha, Rustam, Boris, Kostya and the men among the guests have recorded voices (voices-ru.ts): the women's lines are left to the
 // device's Russian voice, never given to a man's. A line with slot variables is recorded once per option; a sentence with any other
 // runtime variable ({name}, a price) is left to the device voice, its other sentences recorded.
 import { MOSCOW_PACK, MOSCOW_SCENARIOS, RU_GIVE_GIFT, RU_LEXICON, RU_REACTIONS, RU_SHIFT_TALK, RU_SLOTS, customerVoice, resolveLine, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
@@ -67,7 +68,7 @@ function addScenario(s: Scenario) {
 /** the notebook's first five (apps/mobile/src/store.ts RU_STARTERS) */
 export const RU_STARTER_LINES = ['Здравствуйте!', 'Привет!', 'Пожалуйста.', 'Спасибо!', 'До свидания!'];
 
-/** The shifts behind a counter (a job, when Moscow has one): each man customer in his voice, the staff's sentences in the narrator's. */
+/** The shift behind Dasha's counter: each guest in their voice (the men's recorded), the staff's sentences in the narrator's. */
 function addShifts(pack: GamePack, talk: ShiftTalk) {
   for (const job of pack.jobs) {
     const shops = new Set(pack.shops.filter((s) => s.placeId === job.place || s.id === job.place).map((s) => s.id));
@@ -77,7 +78,9 @@ function addShifts(pack: GamePack, talk: ShiftTalk) {
       if (a.task.kind !== 'order') continue;
       const lines = a.task.items.map((i) => price(i.menu) * i.qty);
       const total = lines.reduce((s, x) => s + x, 0);
-      for (const n of [total]) add(NARRATOR, talk.total(n));
+      // separate bills are said as two totals: the first item line, then the rest (shiftLogic.ts splitTotals)
+      const split = (a.task.toggles ?? []).includes('split') && lines.length > 1;
+      for (const n of split ? [lines[0]!, total - lines[0]!] : [total]) add(NARRATOR, talk.total(n));
       if (a.change) add(NARRATOR, talk.change(a.change.paid - total));
       add(NARRATOR, a.thanks[0]!);
     }

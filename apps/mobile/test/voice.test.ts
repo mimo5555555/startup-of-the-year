@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { customerVoice, LEXICON, MADRID_CHARACTERS, MOSCOW_CHARACTERS, resolveLine, SCENARIOS } from '@lw/content';
+import { customerVoice, LEXICON, MADRID_CHARACTERS, MOSCOW_CHARACTERS, MOSCOW_PACK, resolveLine, SCENARIOS } from '@lw/content';
 import { NullTts, collectAudioReport } from '@lw/engine';
 import { splitSentences, voiceEntryKey, voiceTextKey, type VoiceManifest } from '../src/voice/key';
 import { RecordedVoiceTts, withRecordedVoices, type AudioLike } from '../src/voice/RecordedVoiceTts';
@@ -520,6 +520,35 @@ describe('Russian voice lines (Moscow)', () => {
     expect(readingRu('С вас 250 ₽.')).toBe('С вас двести пятьдесят рублей.');
     expect(readingRu('С вас 1 200 ₽.')).toBe('С вас тысяча двести рублей.');
     expect(readingRu('21,50 ₽')).toBe('двадцать один рубль пятьдесят копеек');
+    expect(readingRu('Ваша сдача — 1 400 ₽.')).toBe('Ваша сдача — тысяча четыреста рублей.');
+  });
+
+  it('records the coffee-shop job: the men among the guests in their voice, the staff’s sentences (вы), Dasha’s offer left to the device', () => {
+    const job = MOSCOW_PACK.jobs.find((j) => j.id === 'job_mos_kofeinya')!;
+    // each man's order in the recorded man's voice; a woman's is the device's, never recorded in any voice
+    const men = job.archetypes.filter((a) => customerVoice('ru', a.id) === 'customer_m');
+    expect(men.length).toBeGreaterThan(0);
+    expect(men.length).toBeLessThan(job.archetypes.length);
+    for (const a of men) expect(has('customer_m', a.line.ja), a.id).toBe(true);
+    expect(lines.some((l) => l.voice === 'customer')).toBe(false);
+    expect(has('customer_m', 'Сырники и чай. Мы платим отдельно.')).toBe(true);
+    // the totals and the change as the staff says them, with вы
+    expect(has('narrator', 'С вас 250 ₽.')).toBe(true);
+    expect(has('narrator', 'С вас 1 020 ₽.')).toBe(true);
+    expect(has('narrator', 'Ваша сдача — 640 ₽.')).toBe(true);
+    expect(has('narrator', 'Ваша сдача — 1 400 ₽.')).toBe(true);
+    // separate bills are said as two totals (a cappuccino 250 ₽ + a latte 280 ₽), never as their sum
+    expect(has('narrator', 'С вас 280 ₽.')).toBe(true);
+    expect(has('narrator', 'С вас 150 ₽.')).toBe(true);
+    expect(has('narrator', 'С вас 530 ₽.')).toBe(false);
+    expect(has('narrator', 'Спасибо! Приходите ещё!')).toBe(true);
+    expect(has('narrator', 'Приятного аппетита!')).toBe(true);
+    // the offer: the learner's chips and the culture phrase in the narrator's voice, Dasha's own lines the device's
+    expect(has('narrator', 'А что надо делать?')).toBe(true);
+    expect(has('narrator', 'Мы тут все на «ты».')).toBe(true);
+    expect(lines.some((l) => l.text === 'Здравствуйте! Сегодня у нас очень много гостей. Хотите у нас поработать?')).toBe(false);
+    // a price is only ever the staff's
+    for (const l of lines.filter((x) => /₽/.test(x.text))) expect(l.text, l.text).toMatch(/^(С вас|Ваша сдача —) \d{1,3}(?: \d{3})* ₽\.$/);
   });
 
   it('gives the men voices of their own, and every woman of the street the device’s voice', () => {

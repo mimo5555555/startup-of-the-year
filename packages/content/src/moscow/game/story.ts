@@ -1,9 +1,10 @@
-// Moscow's story, Chapters 1-3 (Russian step 2): arriving in the flat off the boulevard, getting to know the district, and Thursday's
-// conversation club; Chapters 4-6 (Russian step 4): good friends (their chats, a present, the apteka, the hang-outs), an evening out at
-// the café-bar «Огонёк», and the registration at the MFC, whose closing is the ending before Free Walk. The beats (Russian lines, every
-// word in the Russian dictionary), two dreams, titles, culture cards, daily goals, tags. Russian marks gender on adjectives and the past
-// tense, so nothing said to or by the player guesses it: 「Молодец」, never 「рад / рада」 from the player, and no past tense about the
-// player (the titles are Золотое сердце, Тамада, Как дома: no москвич / москвичка).
+// Moscow's story, Chapters 1-3 (Russian step 2): arriving in the flat off the boulevard, getting to know the district (and, Russian step
+// 5, a first shift at Dasha's coffee shop «Зерно»), and Thursday's conversation club; Chapters 4-6 (Russian step 4): good friends (their
+// chats, a present, the apteka, the hang-outs), an evening out at the café-bar «Огонёк», and the registration at the MFC, whose closing
+// is the ending before Free Walk. The beats (Russian lines, every word in the Russian dictionary), two dreams, titles, culture cards,
+// daily goals, tags. Russian marks gender on adjectives and the past tense, so nothing said to or by the player guesses it: 「Молодец」,
+// never 「рад / рада」 from the player, and no past tense about the player (the titles are Золотое сердце, Тамада, Как дома: no москвич /
+// москвичка).
 import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
@@ -35,13 +36,27 @@ export const RU_CHAPTERS: ChapterDef[] = [
     reward: 300000,
     rewardTitle: 't_moy_rayon',
     rewardCulture: ['cc_stolovaya'],
-    opens: [o('shop', 'stolovaya'), o('shop', 'metro'), o('place', 'mos_stolovaya'), o('place', 'mos_metro'), o('place', 'mos_dvor'), o('feature', 'friends')],
+    opens: [
+      o('shop', 'stolovaya'),
+      o('shop', 'metro'),
+      o('place', 'mos_stolovaya'),
+      o('place', 'mos_metro'),
+      o('place', 'mos_dvor'),
+      o('feature', 'friends'),
+      // Russian step 5: Dasha's coffee shop hires
+      o('job', 'job_mos_kofeinya'),
+      o('interaction', 'dasha_shift'),
+    ],
     beats: { open: 'b_rc2_open', close: 'b_rc2_close' },
     objectives: [
       obj('rc2_1', { k: 'scenario', id: 'mos_misha', complete: true }, 'Meet Misha, your neighbour on the fifth floor', 'تعرّف على ميشا، جارك في الطابق الخامس', { pin: { friend: 'misha' } }),
       obj('rc2_2', { k: 'scenario', id: 'mos_stolovaya', complete: true }, 'Have lunch at the stolovaya: the first course, the second and kompot', 'تناول الغداء في «الستولوفايا»: الطبق الأول والثاني و«الكومبوت»', { pin: { place: 'mos_stolovaya' } }),
       obj('rc2_3', { k: 'scenario', id: 'mos_metro', complete: true }, 'Get a Troika card for the Metro', 'احصل على بطاقة «ترويكا» للمترو', { pin: { place: 'mos_metro' } }),
       obj('rc2_4', { k: 'purchases', n: 4 }, 'Buy 4 things by talking in Russian', 'اشترِ 4 أشياء بالحديث بالروسية'),
+      obj('rc2_5', { k: 'shift', job: 'job_mos_kofeinya', n: 1, minAcc: 0.6 }, 'Work your first shift at the coffee shop (all 5 guests)', 'اعمل أول وردية في المقهى (الضيوف الخمسة جميعهم)', {
+        hint: { en: 'Dasha’s coffee shop «Зерно» is full of guests. Talk to Dasha there.', ar: 'مقهى داشا «زيرنو» مليء بالضيوف. تحدّث مع داشا هناك.' },
+        pin: { place: 'mos_kofeinya' },
+      }),
     ],
   },
   {
@@ -305,6 +320,10 @@ export const RU_CULTURE: CultureCard[] = [
   card('cc_registratsiya', { on: 'scenario_done', ids: ['mos_mfc'] }, ['Мне нужна регистрация.', 'I need to register my address.', 'أحتاج إلى تسجيل عنواني.'],
     'A foreigner who lives in Russia must be registered at their address within a few working days of arriving. The host, usually the landlord, files the notice at an MFC «Мои документы» or a post office; you bring your passport and the migration card you were given at the border, and keep the stamped slip.',
     'يجب أن يُسجَّل الأجنبي الذي يسكن في روسيا على عنوانه خلال أيام عمل قليلة من وصوله. ويقدّم المضيف، وهو عادةً صاحب الشقة، الإشعار في مركز «وثائقي» أو في مكتب البريد؛ وتُحضر أنت جواز سفرك وبطاقة الهجرة التي أُعطيت لك على الحدود، وتحتفظ بالقسيمة المختومة.', { say: true }),
+  // Russian step 5: the coffee-shop job
+  card('cc_rabota', { on: 'scenario_done', ids: ['jobintro_mos_kofeinya'] }, ['Мы тут все на «ты».', 'We all say ты here.', 'كلنا هنا نقول «ты».'],
+    'In many Moscow cafés the young staff say ты to each other from the first day, the manager included, but every guest is вы, whatever their age. A small tip, about ten percent, is welcome and never asked for; many guests leave it with the QR code printed on the bill.',
+    'في كثير من مقاهي موسكو يتخاطب الموظفون الشباب بـ «ты» من اليوم الأول، حتى مع المدير، أما كل ضيف فيُخاطَب بـ «вы» مهما كان عمره. والبقشيش الصغير، نحو عشرة في المئة، مرحَّب به ولا يُطلب أبدًا؛ ويتركه كثير من الضيوف عبر رمز QR المطبوع على الفاتورة.', { say: true }),
 ];
 
 export const RU_DAILY: DailyTemplate[] = [
@@ -312,6 +331,7 @@ export const RU_DAILY: DailyTemplate[] = [
   { id: 'g_indep6', slot: 'speak', counter: 'indep_lines', target: 6, text: { en: 'Say 6 lines in your own words', ar: 'قل 6 جمل بكلماتك أنت' } },
   { id: 'g_newphrase2', slot: 'speak', counter: 'new_intents', target: 2, text: { en: 'Use 2 new ways of saying things', ar: 'استخدم طريقتين جديدتين للتعبير' } },
   { id: 'g_buy', slot: 'do', counter: 'purchase', target: 1, requires: { chapter: 1 }, text: { en: 'Buy something in Russian', ar: 'اشترِ شيئًا باللغة الروسية' } },
+  { id: 'g_shift', slot: 'do', counter: 'shift_good', target: 1, requires: { job: true }, text: { en: 'Finish a shift', ar: 'أنهِ وردية' } },
   { id: 'g_friend', slot: 'do', counter: 'friend_contact', target: 1, requires: { chapter: 2, friends: true }, text: { en: 'Spend time with a friend', ar: 'اقضِ وقتًا مع صديق' } },
   { id: 'g_place', slot: 'do', counter: 'places_distinct', target: 2, text: { en: 'Talk to people in 2 different places', ar: 'تحدّث مع أشخاص في مكانين مختلفين' } },
   { id: 'g_review8', slot: 'review', counter: 'review_checked', target: 8, requires: { vocabCards: true }, text: { en: 'Review 8 words that are due', ar: 'راجع 8 كلمات مستحقة' } },

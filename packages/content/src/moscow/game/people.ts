@@ -59,6 +59,8 @@ export const RU_FRIENDS: FriendDef[] = [
 ];
 
 const scenario = (id: string, scenarioId: string, en: string, ar: string, ch = 1): Interaction => ({ id, kind: 'scenario', scenarioId, label: { en, ar }, ch });
+/** a shift behind the counter (game/jobs.ts), from the chapter that opens the job */
+const shift = (who: string, jobId: string, ch: number): Interaction => ({ id: `${who}_shift`, kind: 'shift', jobId, label: { en: 'Work a shift', ar: 'اعمل وردية' }, ch });
 const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'قدّم هدية' }, ch: 3 });
 /** a chat on any day (`smalltalk_<who>`, social.ts), once the first meeting is done; listed first, so it is what Talk does from then on */
 const talk = (who: string, met: string, ch = 1): Interaction => ({
@@ -82,7 +84,7 @@ const hang = (who: string, scenarioId: string): Interaction => ({
 
 /** characterId -> what you can do with them (the first open one is what Talk does) */
 export const RU_INTERACTIONS: Record<string, Interaction[]> = {
-  dasha: [scenario('dasha_shop', 'mos_kofeinya', 'Order a coffee', 'اطلب قهوة')],
+  dasha: [scenario('dasha_shop', 'mos_kofeinya', 'Order a coffee', 'اطلب قهوة'), shift('dasha', 'job_mos_kofeinya', 2)],
   galina: [scenario('galina_shop', 'mos_bulochnaya', 'Buy bread', 'اشترِ خبزًا')],
   nina: [scenario('nina_shop', 'mos_stolovaya', 'Have lunch', 'تناول الغداء', 2)],
   olga: [scenario('olga_shop', 'mos_metro', 'Buy a ticket', 'اشترِ تذكرة', 2)],
@@ -129,4 +131,7 @@ export const RU_SCENARIO_META: ScenarioMeta[] = [
   shopMeta('mos_apteka', ['cc_apteka'], { shopId: 'apteka', itemSlot: 'simptom', payStep: 'pay', itemMap: map('apteka', ['gorlo', 'golova', 'kashel', 'nasmork']) }),
   shopMeta('mos_kafebar', ['cc_tost'], { shopId: 'kafebar', itemSlot: 'barDrink', extraSlots: ['zakuska'], qtySlot: 'qty', payStep: 'pay', itemMap: map('kafebar', ['pivo', 'mors', 'tarkhun', 'grenki', 'draniki']) }),
   { id: 'mos_mfc', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'mos_mfc', culture: ['cc_registratsiya'] },
+  // Dasha hires you (jobs.ts): a normal conversation with the boss that opens the coffee-shop shift and pays once. Polite: she says вы until
+  // you say yes, and then every line you say goes to a guest
+  { id: 'jobintro_mos_kofeinya', kind: 'jobintro', band: 'A1', register: 'polite', pay: 'full', real: true, place: 'mos_kofeinya', culture: ['cc_rabota'] },
 ];

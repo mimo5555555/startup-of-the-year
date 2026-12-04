@@ -592,6 +592,29 @@ game, a bigger city with better conversations, and the same game for German, Dut
     (`tools/e2e/game/moscow-chapters.mjs`: the apteka 350 ₽, Anya's courtyards with the ты note, «Огонёк» 490 ₽ in cash, the MFC; EN
     and AR).
 
+- **Russian step 5: a job in Moscow** (done): Dasha's coffee shop «Зерно» hires the player from Chapter 2, so Moscow has everything
+  Berlin, Amsterdam and Madrid have.
+  * Dasha's offer (`moscow/jobs.ts`): вы until you say yes, as she says to every guest, then ты (「Давай на «ты»: мы тут все на «ты».
+    А гостям говорим «вы».」), and the two things said to a guest: 「Здравствуйте!」 and 「Спасибо! Приходите ещё!」. Those lines are
+    said to a stranger (`register: 'polite'`): a 「Привет!」 or a 「Пока!」 to a guest is whispered back with its вы form and noted in
+    the feedback. Nothing guesses the player's gender (no 「готов / готова」).
+  * Fourteen guests (`moscow/game/jobs.ts`): one kind (「Два чая, пожалуйста.」, 「Можно латте?」), two kinds (a cappuccino and a
+    croissant, americanos and syrniki), a table (「Столик номер пять: три латте и круассан.」) and, from rank 2, separate bills
+    (「Посчитайте отдельно, пожалуйста.」: two totals) or a note and the change (「У меня только тысяча.」). Totals 「С вас 430 ₽.」, the
+    change 「Ваша сдача — 640 ₽.」, heard back in digits or in words (1020, 1 020 or 「тысяча двадцать рублей」); the numbers agree as
+    Russian has them (два чая, два круассана, три латте); the thanks 「Спасибо! Приходите ещё!」, or 「Приятного аппетита!」 with food.
+    No guest calls the staff 「девушка」 or 「молодой человек」. At what a Moscow café pays (400 ₽/h); a perfect shift earns a cappuccino.
+  * Chapter 2 opens the job and asks for a first shift; the daily goals include a shift. A culture card: ты among the staff from the
+    first day, вы to every guest, and the tip left by the QR code on the bill (「Мы тут все на «ты».」).
+  * The recorder records separate bills as their two totals, as Madrid's does, not as their sum.
+  * 52 new words (746 in all); 80 more lines recorded (1,155 in all, all checked): the men among the guests in a man's voice (the women,
+    like Dasha, speak with the device's), the staff's sentences.
+  * Tests: the job beside Berlin's, Amsterdam's and Madrid's (every cart «Зерно»'s goods, every amount said and heard back, the tiles,
+    the thanks, the dictionary, both voices, Chapter 2), Dasha's offer through the engine (every chip EN/AR, typed, a ты slip to a guest
+    whispered back and noted, 「Может быть, потом」), the voice lines, and the e2e (`tools/e2e/game/jobs-eu.mjs --ru`: the offer, a
+    shift answered in digits, words, a sentence and tiles, shifts at rank 4 until split bills and notes came up, the refusal of a third
+    shift; EN and AR).
+
 ## Next
 
 1. **Turn the AI calls on**: add `ANTHROPIC_API_KEY` to the Vercel project's environment variables (Production), then redeploy. Try a
@@ -601,8 +624,10 @@ game, a bigger city with better conversations, and the same game for German, Dut
    where needed (re-run `PIPER_PYTHON=… PIPER_MODELS=… node tools/voice/generate-piper.mjs <de|nl|es|ru>`). Nathalie was trained on
    Flemish speech: if her accent jars in Amsterdam, a Netherlands-Dutch woman's voice from Piper's MLS model (CC BY 4.0, needs a credit)
    can replace it. Moscow's women use the device's voice until a free Russian woman's voice exists for Piper.
-3. **Russian step 5**: a job in Moscow, as Berlin, Amsterdam and Madrid have: a shop on the street hires the player from Chapter 2
-   (customers who say вы, totals in rubles heard back in digits or words, separate bills from rank 2).
+3. **A sixth language** (which one is a choice to make): Berlin, Amsterdam, Madrid and Moscow now have the same features (a street of
+   shops with regulars and small talk, three friends, Chapters 1–6, a job, the AI calls). Each new language goes the same way: its text
+   layer (matching, numbers, money), the engine's target, the city in that language, the city in the app, its voices, Chapters 4–6,
+   then a job.
 
 ## Other languages (German in Berlin first)
 

@@ -1,9 +1,10 @@
-// Jobs in Berlin, Amsterdam and Madrid: Murat's Späti, Femke's café and Rafa's churrería. Every customer's cart is the shop's own goods, every total and change is
-// said and heard back the way the language says it (digits or words), the thanks are matched any way they are typed, the tiles build the
-// phrase, the answer box's example is never anyone's answer, every word is in the dictionary, and Chapter 2 opens the job.
+// Jobs in Berlin, Amsterdam, Madrid and Moscow: Murat's Späti, Femke's café, Rafa's churrería and Dasha's coffee shop «Зерно». Every
+// customer's cart is the shop's own goods, every total and change is said and heard back the way the language says it (digits or words),
+// the thanks are matched any way they are typed, the tiles build the phrase, the answer box's example is never anyone's answer, every word
+// is in the dictionary, and Chapter 2 opens the job.
 import { describe, expect, it } from 'vitest';
 import { generateShift, type CustomerTemplate, type GamePack, type JobDef, type MenuItem } from '@lw/game';
-import { euroText, euroTextEs, euroTextNl } from '@lw/core';
+import { euroText, euroTextEs, euroTextNl, rubleText } from '@lw/core';
 import {
   yenToJa,
   AMSTERDAM_PACK,
@@ -17,8 +18,12 @@ import {
   JA_SHIFT_TALK,
   MADRID_PACK,
   MADRID_SCENARIOS,
+  MOSCOW_PACK,
+  MOSCOW_SCENARIOS,
   NL_LEXICON,
   NL_SHIFT_TALK,
+  RU_LEXICON,
+  RU_SHIFT_TALK,
   customerVoice,
   latinPieces,
   nearAmounts,
@@ -43,6 +48,7 @@ const CITIES: City[] = [
   { name: 'Berlin', pack: BERLIN_PACK, talk: DE_SHIFT_TALK, lex: DE_LEXICON, words: (c) => euroText(c).words, jobId: 'job_spaeti', boss: 'murat', intro: 'jobintro_spaeti', scenarios: BERLIN_SCENARIOS },
   { name: 'Amsterdam', pack: AMSTERDAM_PACK, talk: NL_SHIFT_TALK, lex: NL_LEXICON, words: (c) => euroTextNl(c).words, jobId: 'job_ams_cafe', boss: 'femke', intro: 'jobintro_ams_cafe', scenarios: AMSTERDAM_SCENARIOS },
   { name: 'Madrid', pack: MADRID_PACK, talk: ES_SHIFT_TALK, lex: ES_LEXICON, words: (c) => euroTextEs(c).words, jobId: 'job_mad_churreria', boss: 'rafa', intro: 'jobintro_mad_churreria', scenarios: MADRID_SCENARIOS },
+  { name: 'Moscow', pack: MOSCOW_PACK, talk: RU_SHIFT_TALK, lex: RU_LEXICON, words: (c) => rubleText(c).words, jobId: 'job_mos_kofeinya', boss: 'dasha', intro: 'jobintro_mos_kofeinya', scenarios: MOSCOW_SCENARIOS },
 ];
 
 const menuOf = (pack: GamePack, job: JobDef): MenuItem[] => {

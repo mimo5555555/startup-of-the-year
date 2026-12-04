@@ -243,3 +243,47 @@ describe('the MFC «Мои документы» (вы)', () => {
     expect(notes.map((x) => x.better), JSON.stringify(notes)).toEqual(['А зачем вам миграционная карта?']);
   });
 });
+
+describe('Dasha’s offer (the coffee-shop job, Russian step 5)', () => {
+  const ID = 'jobintro_mos_kofeinya';
+  it('every chip is understood to the end, EN and AR, and reaches every node', () => {
+    for (const l1 of ['en', 'ar'] as const) expect(walk(() => open(ID, l1)).problems, l1).toEqual([]);
+    const { nodes } = walk(() => open(ID));
+    for (const n of Object.values(moscowScenarioById(ID)!.nodes)) if (!n.end) expect(nodes.has(n.id), n.id).toBe(true);
+  });
+
+  it('typed: what to do, yes, then ты among the staff and вы to the guests: the welcome and the thanks; every step done', () => {
+    const s = open(ID);
+    expect(last(s)).toBe('Здравствуйте! Сегодня у нас очень много гостей. Хотите у нас поработать?');
+    say(s, 'А что надо делать?');
+    expect(last(s)).toBe('Гости заказывают кофе, чай и сырники. Вы говорите, сколько это стоит, и берёте деньги. Хотите попробовать?');
+    say(s, 'Да, давайте попробую!');
+    expect(last(s)).toBe('Отлично! Давай на «ты»: мы тут все на «ты». А гостям говорим «вы». Вот гость. Скажи: «Здравствуйте!»');
+    say(s, 'Добрый день!');
+    expect(last(s)).toBe('Молодец! Гость платит и уходит. Скажи: «Спасибо! Приходите ещё!»');
+    expect(say(s, 'Спасибо! Приходите ещё!').ended).toBe(true);
+    expect(last(s)).toBe('Отлично! Можешь начать прямо сейчас.');
+    expect([...s.stepsDone].sort()).toEqual(['accept', 'greet', 'thanks']);
+  });
+
+  it('「Привет!」 or 「Пока!」 to a guest is whispered back with the вы form, and the feedback notes it', () => {
+    const s = open(ID);
+    say(s, 'Да, конечно!');
+    expect(say(s, 'Привет!').learner.intentId).toBe('ty_slip');
+    expect(last(s)).toBe('Ой, гостю лучше «Здравствуйте!»: с гостями мы на «вы».');
+    say(s, 'Здравствуйте!');
+    expect(say(s, 'Спасибо! Пока!').learner.intentId).toBe('ty_slip');
+    expect(last(s)).toBe('Ой, гостю лучше «До свидания!» или «Приходите ещё!»: с гостями мы на «вы».');
+    expect(say(s, 'Спасибо! До свидания!').ended).toBe(true);
+    const notes = evaluateSession(s, { register: 'polite' }).corrections.filter((x) => x.kind === 'register');
+    expect(notes.map((x) => x.better), JSON.stringify(notes)).toContain('Здравствуйте!');
+  });
+
+  it('「Может быть, потом」, a no or a 「не хочу」 leaves the offer for another day; 「Хорошо, давайте!」 is a yes', () => {
+    expect(say(open(ID), 'Может быть, потом.').ended).toBe(true);
+    expect(say(open(ID), 'Нет, сейчас не могу.').ended).toBe(true);
+    expect(say(open(ID), 'Не хочу.').ended).toBe(true);
+    expect(say(open(ID), 'Хорошо, давайте!').learner.intentId).toBe('accept');
+    expect(last(open(ID))).not.toMatch(/\bты\b/);
+  });
+});

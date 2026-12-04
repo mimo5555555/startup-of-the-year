@@ -1,11 +1,12 @@
-// Jobs in Berlin, Amsterdam and Madrid in the REAL UI at 360 px, English or Arabic (--ar): Murat's Späti (default), Femke's café (--nl)
-// or Rafa's churrería (--es). Chapter 2: "Work a shift" on the boss's Interaction sheet, the boss's offer first (Sie, then du / u, then je /
-// tú among staff, usted to the customers), then five customers:
+// Jobs in Berlin, Amsterdam, Madrid and Moscow in the REAL UI at 360 px, English or Arabic (--ar): Murat's Späti (default), Femke's café
+// (--nl), Rafa's churrería (--es) or Dasha's coffee shop «Зерно» (--ru). Chapter 2: "Work a shift" on the boss's Interaction sheet, the
+// boss's offer first (Sie, then du / u, then je / tú / ты among staff, usted / вы to the customers), then five customers:
 // tap the order (and the table), say the total in digits, in words, from tiles or picked from three, the change or the second bill, then
-// the thanks (typed without umlauts once). The result card's pay is the wallet's, and every customer line and staff sentence played has
-// its recording. Then at a high rank until a note (and, at the café, separate bills) came up, and the boss's refusal of a third shift.
+// the thanks (typed without umlauts, accents or ё once). The result card's pay is the wallet's, and every customer line and staff sentence
+// played has its recording (in Moscow, the men's: the women speak with the device's voice). Then at a high rank until a note (and, at the
+// cafés, separate bills) came up, and the boss's refusal of a third shift.
 // After every shift: no horizontal scroll, no console error, the wallet = its ledger.
-// Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/jobs-eu.mjs [--nl | --es] [--ar]
+// Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/jobs-eu.mjs [--nl | --es | --ru] [--ar]
 import assert from 'node:assert/strict';
 import { assertNoConsoleErrors, assertNoHScroll, liveGame, skipBeats, start } from './_common.mjs';
 import { assertPadTargets } from './_jobs.mjs';
@@ -13,8 +14,9 @@ import { assertPadTargets } from './_jobs.mjs';
 const BASE = process.env.BASE ?? 'http://127.0.0.1:5173/';
 const NL = process.argv.includes('--nl');
 const ES = process.argv.includes('--es');
-const CITY_NAME = NL ? 'Amsterdam' : ES ? 'Madrid' : 'Berlin';
-const t = await start(NL ? 'jobs-amsterdam' : ES ? 'jobs-madrid' : 'jobs-berlin');
+const RU = process.argv.includes('--ru');
+const CITY_NAME = NL ? 'Amsterdam' : ES ? 'Madrid' : RU ? 'Moscow' : 'Berlin';
+const t = await start(NL ? 'jobs-amsterdam' : ES ? 'jobs-madrid' : RU ? 'jobs-moscow' : 'jobs-berlin');
 const { page } = t;
 const AR = t.arabic;
 const T0 = Date.now();
@@ -44,18 +46,37 @@ const under100 = (n) => (n < 20 ? W.units[n] : n % 10 === 0 ? W.tens[n / 10] : `
 const ES_UNDER30 = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciseis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiun', 'veintidos', 'veintitres', 'veinticuatro', 'veinticinco', 'veintiseis', 'veintisiete', 'veintiocho', 'veintinueve'];
 const ES_TENS = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
 const esUnder100 = (n) => (n < 30 ? ES_UNDER30[n] : n % 10 ? `${ES_TENS[Math.floor(n / 10)]} y ${ES_UNDER30[n % 10]}` : ES_TENS[n / 10]);
-/** cents in words: 「drei Euro achtzig」, 「zeven euro vijftig」, 「cuatro euros con setenta」 */
+/** Russian whole rubles (Moscow's prices have no kopecks): 「двести пятьдесят рублей」, 「тысяча двадцать рублей」 */
+const RU_UNITS = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
+const RU_TENS = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
+const RU_HUNDREDS = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'];
+const ruUnder1000 = (n) =>
+  [RU_HUNDREDS[Math.floor(n / 100)], n % 100 < 20 ? RU_UNITS[n % 100] : `${RU_TENS[Math.floor((n % 100) / 10)]} ${RU_UNITS[n % 10]}`.trim()].filter(Boolean).join(' ');
+const ruWords = (kopecks) => {
+  const r = Math.floor(kopecks / 100);
+  const k = Math.floor(r / 1000);
+  const thousands = k === 0 ? '' : k === 1 ? 'тысяча' : k === 2 ? 'две тысячи' : k < 5 ? `${RU_UNITS[k]} тысячи` : `${ruUnder1000(k)} тысяч`;
+  const noun = r % 100 >= 11 && r % 100 <= 14 ? 'рублей' : r % 10 === 1 ? 'рубль' : r % 10 >= 2 && r % 10 <= 4 ? 'рубля' : 'рублей';
+  return [thousands, ruUnder1000(r % 1000), noun].filter(Boolean).join(' ');
+};
+/** cents in words: 「drei Euro achtzig」, 「zeven euro vijftig」, 「cuatro euros con setenta」, 「тысяча двадцать рублей」 */
 const words = (cents) => {
+  if (RU) return ruWords(cents);
   if (ES) {
     const e = Math.floor(cents / 100);
     return `${e === 1 ? 'un euro' : `${esUnder100(e)} euros`}${cents % 100 ? ` con ${esUnder100(cents % 100)}` : ''}`;
   }
   return `${under100(Math.floor(cents / 100))} ${W.euro}${cents % 100 ? ` ${under100(cents % 100)}` : ''}`;
 };
-/** cents as written: 3,80 */
-const digits = (cents) => `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')}`;
-/** the price as the shift's tile shows it: 「3,80 €」 or 「€ 3,80」 */
-const tile = (cents) => (NL ? `€ ${digits(cents)}` : `${digits(cents)} €`);
+/** cents as typed: 3,80 (rubles as whole numbers: 1020) */
+const digits = (cents) => (RU ? String(Math.floor(cents / 100)) : `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')}`);
+/** the price as the shift's tile shows it: 「3,80 €」, 「€ 3,80」 or 「1 020 ₽」 */
+const tile = (cents) => (RU ? `${digits(cents).replace(/\B(?=(\d{3})+$)/g, ' ')} ₽` : NL ? `€ ${digits(cents)}` : `${digits(cents)} €`);
+/** the example amount of the answer box (the pack's `example.digits`) */
+const EXAMPLE = RU ? '1 234' : '12,34';
+/** the wallet a new profile starts with (the pack's economy): 30 €, 3 000 ₽ */
+const START_CASH = RU ? 300000 : 3000;
+const MINOR = RU ? 'kopecks' : 'cents';
 
 const MADRID = {
   target: 'es',
@@ -91,8 +112,44 @@ const MADRID = {
   kinds: ['split', 'change'],
 };
 
+const MOSCOW = {
+  target: 'ru',
+  boss: 'dasha',
+  job: 'job_mos_kofeinya',
+  wage: '400 ₽/h',
+  offer: ['Да, конечно!', 'Здравствуйте!', 'Спасибо! Приходите ещё!'],
+  offerAccepted: 'Отлично! Давай на «ты»',
+  price: { kapuchino: 25000, latte: 28000, amerikano: 20000, chai: 15000, syrniki: 32000, kruassan: 18000 },
+  customers: {
+    kz_kapuchino: { items: { kapuchino: 1 } },
+    kz_chai: { items: { chai: 2 } },
+    kz_syrniki: { items: { syrniki: 1 } },
+    kz_latte: { items: { latte: 1 } },
+    kz_two: { items: { kapuchino: 1, kruassan: 1 } },
+    kz_two_b: { items: { amerikano: 2, syrniki: 1 } },
+    kz_two_c: { items: { latte: 1, kruassan: 2 } },
+    kz_table: { items: { kapuchino: 2 }, table: 3 },
+    kz_table_b: { items: { chai: 1, syrniki: 1 }, table: 2 },
+    kz_table_c: { items: { latte: 3, kruassan: 1 }, table: 5 },
+    kz_split: { items: { kapuchino: 1, latte: 1 }, split: true },
+    kz_split_b: { items: { syrniki: 1, chai: 1 }, split: true },
+    kz_note: { items: { kruassan: 2 }, paid: 100000 },
+    kz_note_b: { items: { latte: 1, syrniki: 1 }, paid: 200000 },
+  },
+  totalSentence: (n) => `С вас ${tile(n)}`,
+  totalPieces: (n) => ['С', 'вас', tile(n)],
+  // ё typed as е, the way most people type Russian
+  thanksTyped: ['спасибо, приходите еще', 'Спасибо!'],
+  band: 'Отлично!',
+  refuse: 'На сегодня хватит. Отдыхай!',
+  tables: true,
+  kinds: ['split', 'change'],
+};
+
 const CITY = ES
   ? MADRID
+  : RU
+  ? MOSCOW
   : NL
   ? {
       target: 'nl',
@@ -170,7 +227,7 @@ async function check(where) {
   await assertNoHScroll(page, where);
   assertNoConsoleErrors(t.logs);
   const g = await liveGame(page);
-  assert.equal(g.wallet.cash + g.wallet.ic, 3000 + g.totals.earned - g.totals.spent, `${where}: wallet = ledger totals`);
+  assert.equal(g.wallet.cash + g.wallet.ic, START_CASH + g.totals.earned - g.totals.spent, `${where}: wallet = ledger totals`);
 }
 
 async function settle() {
@@ -265,7 +322,7 @@ async function serve(i, how, shots) {
   const first = a.split ? lines[0] : sum;
   await page.waitForSelector('[data-answer$=":total"]');
   const placeholder = await page.locator('#sh-say').getAttribute('placeholder');
-  assert.ok(placeholder.includes('12,34'), `the example amount (${placeholder})`);
+  assert.ok(placeholder.includes(EXAMPLE), `the example amount (${placeholder})`);
   const h = how(i, 'total');
   await answer(h, h === 'words' ? words(first) : h === 'sentence' ? CITY.totalSentence(first) : digits(first), CITY.totalPieces(first));
   if (shots && h === 'tiles' && !serve.tileShot) serve.tileShot = true;
@@ -332,7 +389,8 @@ await next();
 for (const i of [2, 4, 5]) await page.locator('.chips.wrap .chip').nth(i).click();
 await next();
 await page.waitForFunction(() => !!window.__world && !!window.__lw, null, { timeout: 60000 });
-await page.evaluate(() => window.__lw.useStore.getState().updateSettings({ seenTutorial: true }));
+// (Moscow: the Latin reading aid off, as moscow-chapters.mjs has it, so a line reads as one)
+await page.evaluate((ru) => window.__lw.useStore.getState().updateSettings(ru ? { seenTutorial: true, romaji: false } : { seenTutorial: true }), RU);
 await t.sleep(1500);
 assert.equal((await liveGame(page)).packId, CITY.target, 'the city’s pack');
 await settle();
@@ -342,7 +400,7 @@ await page.evaluate(() => {
   lw.useGame.getState().setGame({ ...g0, chapter: { ...g0.chapter, n: 2 } });
 });
 await t.sleep(1200);
-step(`a ${NL ? 'Dutch' : ES ? 'Spanish' : 'German'} profile in Chapter 2`);
+step(`a ${NL ? 'Dutch' : ES ? 'Spanish' : RU ? 'Russian' : 'German'} profile in Chapter 2`);
 
 // the boss's sheet has the shift; the boss wants a word first
 await settle();
@@ -359,7 +417,7 @@ await page.waitForSelector('.convo', { timeout: 25000 });
 if (await page.locator('.prep').count()) await page.locator('.prep-foot .prep-link').click();
 await page.waitForFunction(() => document.querySelectorAll('.msg.char').length > 0 && !document.querySelector('.bubble.typing'), null, { timeout: 40000 });
 const accepted = await type(CITY.offer[0]);
-assert.ok(accepted.startsWith(CITY.offerAccepted), `the boss offers du / je / tú (${accepted})`);
+assert.ok(accepted.startsWith(CITY.offerAccepted), `the boss offers du / je / tú / ты (${JSON.stringify(await page.locator('.msg.char').last().innerText())})`);
 await type(CITY.offer[1]);
 await type(CITY.offer[2]);
 await page.waitForSelector('.done-card', { timeout: 40000 });
@@ -370,7 +428,7 @@ await page.locator('.panel-foot .btn.primary').click();
 // the debrief hands over to the shift
 await page.waitForSelector('[data-shift-card=job]', { timeout: 20000 });
 const wage = (await page.locator('[data-wage]').innerText()).replace(/[⁦-⁩]/g, '');
-assert.equal(wage, CITY.wage, 'the wage, in euro');
+assert.equal(wage, CITY.wage, 'the wage, in the city’s money');
 await t.shot('job');
 step(`the boss's offer (「${accepted}」), then the job card (${wage})`);
 
@@ -383,11 +441,13 @@ const ways = ['digits', 'words', 'sentence', 'tiles', 'digits'];
 const first = await playShift((i, s) => (s === 'total' ? ways[i] : 'type'), { shots: true });
 await t.shot('result');
 await check('after the first shift');
-step(`the first shift: ${first.kinds.join(', ')}; paid ${first.pay} cents`);
+step(`the first shift: ${first.kinds.join(', ')}; paid ${first.pay} ${MINOR}`);
 
 // every customer line and staff sentence the shift played is recorded
 const missed = await page.evaluate((n) => (window.__lwVoice?.missed ?? []).slice(n), missedBefore);
-const shiftMissed = missed.filter((m) => /^customer/.test(m) || /Das macht|Sie bekommen|Dat is dan|U krijgt|Hallo|Son |Le devuelvo|¡Hola/.test(m));
+// (in Moscow the women among the guests and Dasha speak with the device's voice: their lines are never recorded)
+const deviceVoice = (m) => RU && /^(customer|dasha)\|/.test(m);
+const shiftMissed = missed.filter((m) => !deviceVoice(m) && (/^customer/.test(m) || /Das macht|Sie bekommen|Dat is dan|U krijgt|Hallo|Son |Le devuelvo|¡Hola|С вас|Ваша сдача|Здравствуйте/.test(m)));
 assert.deepEqual(shiftMissed, [], 'the shift’s lines are recorded');
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -401,7 +461,7 @@ for (let round = 0; round < 5 && !CITY.kinds.every((k) => seen.has(k)); round++)
   const r = await playShift((i, s) => (s === 'thanks' && i % 2 ? 'pick' : 'type'), { shots: true });
   for (const k of r.kinds) seen.add(k);
   await check(`after shift ${round + 2}`);
-  step(`a shift at rank 4: ${r.kinds.join(', ')}; paid ${r.pay} cents`);
+  step(`a shift at rank 4: ${r.kinds.join(', ')}; paid ${r.pay} ${MINOR}`);
 }
 for (const k of CITY.kinds) assert.ok(seen.has(k), `a ${k} customer was served`);
 

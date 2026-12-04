@@ -83,7 +83,7 @@ const SHOPS = ['mos_kofeinya', 'mos_bulochnaya', 'mos_stolovaya', 'mos_metro', '
 const MEETS = ['mos_anya', 'mos_misha', 'mos_leila'];
 
 describe('the Moscow street: every chip is understood', () => {
-  it('has the five shops and the three friends (their chats, the gift, the hang-outs and the places of Chapters 4-6 after), and Japanese stays the default language', () => {
+  it('has the five shops and the three friends (their chats, the gift, the hang-outs, the places of Chapters 4-6 and Dasha’s job offer after), and Japanese stays the default language', () => {
     expect(MOSCOW_SCENARIOS.map((s) => s.id)).toEqual([
       ...SHOPS,
       ...MEETS,
@@ -98,6 +98,8 @@ describe('the Moscow street: every chip is understood', () => {
       'mos_apteka',
       'mos_kafebar',
       'mos_mfc',
+      // Russian step 5 (moscow-places.test.ts): Dasha's job offer
+      'jobintro_mos_kofeinya',
     ]);
     expect(targetLanguage().id).toBe('ja');
   });
