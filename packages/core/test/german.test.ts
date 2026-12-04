@@ -71,11 +71,14 @@ describe('a name, a country', () => {
     expect(captureGermanName('Maria.')).toBe('Maria');
     expect(captureGermanName('Ich bin müde.')).toBeNull();
     expect(captureGermanName('Ich bin hier.')).toBeNull();
+    // a word in lower case after the name is the sentence going on
+    expect(captureGermanName('Ich heiße Sam und komme aus Kairo.')).toBe('Sam');
   });
 
   it('takes a country after aus', () => {
     expect(captureGermanCountry('Ich komme aus Ägypten.')).toBe('Ägypten');
     expect(captureGermanCountry('ich bin aus der Schweiz')).toBe('Schweiz');
     expect(captureGermanCountry('Ich möchte eine Brezel.')).toBeNull();
+    expect(captureGermanCountry('Ich komme aus Ägypten und wohne hier.')).toBe('Ägypten');
   });
 });

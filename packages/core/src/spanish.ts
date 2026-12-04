@@ -2,6 +2,7 @@
 // given in a sentence. Pure functions; the dictionary lives in @lw/content (madrid/), the engine's `ES` target language puts them together.
 // Spanish numbers are phrases, not one word as in German or Dutch (「treinta y cinco」, 「dos mil quinientos」), and a price is said several
 // ways (「tres euros con cincuenta」, 「tres euros cincuenta」, 「tres con cincuenta」, 「tres cincuenta」): all of them are one number here.
+import { properNoun } from './names';
 
 /** sounds a learner says while thinking; never part of a request */
 const FILLERS = new Set(['eh', 'ehm', 'em', 'emm', 'mm', 'mmm', 'hm', 'hmm']);
@@ -245,7 +246,7 @@ export function captureSpanishName(text: string): string | null {
     .replace(/^(?:hola|buenas|buenos días|buenos dias|buenas tardes|buenas noches|sí|si|pues|bueno|vale)[,!.\s]+/i, '');
   const m = /(?:me llamo|mi nombre es|soy|llámame|llamame)\s+([\p{L}'-]+(?:\s+[\p{Lu}][\p{L}'-]*)?)/iu.exec(t) ?? /^([\p{Lu}][\p{L}'-]*)[.!]?$/u.exec(t);
   if (!m) return null;
-  const name = m[1]!.trim();
+  const name = properNoun(m[1]!);
   // the first word decides: 「soy de Egipto」 is a country, 「soy estudiante」 a job
   if (!name || name.length > 24 || NOT_A_NAME.has(fold(name.split(/\s+/)[0]!))) return null;
   return name.charAt(0).toUpperCase() + name.slice(1);
@@ -255,7 +256,7 @@ export function captureSpanishName(text: string): string | null {
 export function captureSpanishCountry(text: string): string | null {
   const m = /\b(?:soy|vengo|vivo|estoy)\s+(?:de|en)\s+(?:los\s+|las\s+|el\s+|la\s+)?([\p{L}-]+(?:\s+[\p{Lu}][\p{L}-]*)?)/iu.exec(text.normalize('NFKC'));
   if (!m) return null;
-  const v = m[1]!;
+  const v = properNoun(m[1]!);
   if (/^(?:aqui|aquí|madrid|casa)$/i.test(v)) return null;
   return v.charAt(0).toUpperCase() + v.slice(1);
 }

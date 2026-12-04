@@ -1,5 +1,6 @@
 // German text: the forms the engine matches on, numbers said and written, prices in euro, a name or a country given in a sentence.
 // Pure functions; the dictionary lives in @lw/content (berlin/), the engine's `DE` target language puts them together.
+import { properNoun } from './names';
 
 /** Umlauts and ß as typed without a German keyboard: ä → a (loose), ae → a (folded, both ways) */
 const UMLAUT: Record<string, string> = { ä: 'a', ö: 'o', ü: 'u', ß: 'ss' };
@@ -168,7 +169,7 @@ export function captureGermanName(text: string): string | null {
     /(?:ich hei(?:ß|ss)e|mein name ist|ich bin(?: (?:die|der))?|ich nenne mich|man nennt mich)\s+([\p{L}'-]+(?:\s+[\p{Lu}][\p{L}'-]*)?)/iu.exec(t) ??
     /^([\p{Lu}][\p{L}'-]*)[.!]?$/u.exec(t);
   if (!m) return null;
-  const name = m[1]!.trim();
+  const name = properNoun(m[1]!);
   if (!name || name.length > 24 || NOT_A_NAME.has(name.toLowerCase())) return null;
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
@@ -177,7 +178,7 @@ export function captureGermanName(text: string): string | null {
 export function captureGermanCountry(text: string): string | null {
   const m = /\b(?:komme|bin|stamme)\s+aus\s+(?:der\s+|dem\s+|den\s+)?([\p{L}-]+(?:\s+[\p{Lu}][\p{L}-]*)?)/iu.exec(text.normalize('NFKC'));
   if (!m) return null;
-  const v = m[1]!;
+  const v = properNoun(m[1]!);
   return v.charAt(0).toUpperCase() + v.slice(1);
 }
 

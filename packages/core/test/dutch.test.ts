@@ -66,11 +66,14 @@ describe('a name, a country', () => {
     expect(captureDutchName('Sam.')).toBe('Sam');
     expect(captureDutchName('Ik ben moe.')).toBeNull();
     expect(captureDutchName('Ik ben nieuw.')).toBeNull();
+    // a word in lower case after the name is the sentence going on
+    expect(captureDutchName('Ik heet Sam en ik woon hier.')).toBe('Sam');
   });
 
   it('takes a country after uit', () => {
     expect(captureDutchCountry('Ik kom uit Marokko.')).toBe('Marokko');
     expect(captureDutchCountry('ik kom uit het Verenigd Koninkrijk')).toBe('Verenigd Koninkrijk');
     expect(captureDutchCountry('Ik wil een koffie.')).toBeNull();
+    expect(captureDutchCountry('Ik kom uit Egypte en woon hier.')).toBe('Egypte');
   });
 });

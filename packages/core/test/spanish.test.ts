@@ -92,6 +92,8 @@ describe('a name, a country', () => {
     expect(captureSpanishName('Soy estudiante.')).toBeNull();
     expect(captureSpanishName('Soy de Egipto.')).toBeNull();
     expect(captureSpanishName('soy egipcio')).toBeNull();
+    // a word in lower case after the name is the sentence going on
+    expect(captureSpanishName('Me llamo Sam y vivo aquí.')).toBe('Sam');
   });
 
   it('takes a country after de', () => {
@@ -99,6 +101,7 @@ describe('a name, a country', () => {
     expect(captureSpanishCountry('Vengo de los Estados Unidos')).toBe('Estados Unidos');
     expect(captureSpanishCountry('soy de egipto')).toBe('Egipto');
     expect(captureSpanishCountry('Vivo en Madrid.')).toBeNull();
+    expect(captureSpanishCountry('Soy de Egipto y vivo aquí.')).toBe('Egipto');
     expect(captureSpanishCountry('Quiero un café.')).toBeNull();
   });
 });

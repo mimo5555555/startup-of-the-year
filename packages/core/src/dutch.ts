@@ -1,5 +1,6 @@
 // Dutch text: the forms the engine matches on, numbers said and written, prices in euro, a name or a country given in a sentence.
 // Pure functions; the dictionary lives in @lw/content (amsterdam/), the engine's `NL` target language puts them together.
+import { properNoun } from './names';
 
 /** sounds a learner says while thinking; never part of a request */
 const FILLERS = new Set(['eh', 'ehm', 'uh', 'uhm', 'hm', 'hmm', 'ehh']);
@@ -174,7 +175,7 @@ export function captureDutchName(text: string): string | null {
   const m =
     /(?:ik heet|mijn naam is|ik ben|ze noemen me|noem me)\s+([\p{L}'-]+(?:\s+[\p{Lu}][\p{L}'-]*)?)/iu.exec(t) ?? /^([\p{Lu}][\p{L}'-]*)[.!]?$/u.exec(t);
   if (!m) return null;
-  const name = m[1]!.trim();
+  const name = properNoun(m[1]!);
   if (!name || name.length > 24 || NOT_A_NAME.has(name.toLowerCase())) return null;
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
@@ -183,6 +184,6 @@ export function captureDutchName(text: string): string | null {
 export function captureDutchCountry(text: string): string | null {
   const m = /\b(?:kom|ben)\s+uit\s+(?:het\s+|de\s+)?([\p{L}-]+(?:\s+[\p{Lu}][\p{L}-]*)?)/iu.exec(text.normalize('NFKC'));
   if (!m) return null;
-  const v = m[1]!;
+  const v = properNoun(m[1]!);
   return v.charAt(0).toUpperCase() + v.slice(1);
 }

@@ -151,5 +151,6 @@ describe('a name, a country', () => {
     expect(captureRussianCountry('Я приехал из Марокко.')).toBe('Марокко');
     expect(captureRussianCountry('ya iz Egipta')).toBe('Egipta');
     expect(captureRussianCountry('Я из Москвы.')).toBeNull();
+    expect(captureRussianCountry('Я из Египта и живу здесь.')).toBe('Египта');
   });
 });

@@ -5,6 +5,7 @@
 // reads Latin as Cyrillic; letters a learner confuses or leaves out (й/ы/и, ь and ъ, ё/е, э/е, щ/ш) are folded; the stress, written
 // only in learners' books (молоко́), is kept for the reading aid and ignored when matching; and numbers change with what they count (один
 // рубль, два рубля, пять рублей; одна тысяча, две тысячи).
+import { properNoun } from './names';
 
 /** sounds a learner says while thinking; never part of a request */
 const FILLERS = new Set(['э', 'эм', 'ээ', 'эээ', 'мм', 'ммм', 'хм', 'em', 'mm', 'hm']);
@@ -327,7 +328,7 @@ export function captureRussianName(text: string): string | null {
 export function captureRussianCountry(text: string): string | null {
   const m = /(?:^|[\s,])(?:из|iz)\s+([\p{L}-]+(?:\s+[\p{Lu}][\p{L}-]*)?)/iu.exec(text.normalize('NFKC'));
   if (!m) return null;
-  const v = m[1]!;
+  const v = properNoun(m[1]!);
   if (/^(?:дома|москвы|moskvy|doma)$/iu.test(v)) return null;
   return v.charAt(0).toUpperCase() + v.slice(1);
 }
