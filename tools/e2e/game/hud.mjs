@@ -43,7 +43,7 @@ const closePanel = async () => {
 t.step('fresh profile: onboarding -> world');
 await onboard(page, { arabic: t.arabic });
 await t.sleep(2500);
-await page.locator('.tip .btn').click().catch(() => {});
+await page.locator('.guide-tour .guide-skip').click({ timeout: 2000 }).catch(() => {});
 await t.sleep(300);
 if (t.arabic) assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl', 'dir=rtl in Arabic');
 // the opening beat of Chapter 2F's StoryBeat may be waiting; the HUD under it is what this script looks at
@@ -188,7 +188,7 @@ t.step('menu: the game group above the three original entries');
 await page.locator('.icon-btn.glass').first().click();
 await t.sleep(300);
 const menuIds = await page.locator('.hud-menu-wrap [data-menu]').evaluateAll((els) => els.map((e) => e.getAttribute('data-menu')));
-assert.deepEqual(menuIds, ['quests', 'wallet', 'lessons', 'vocab', 'theatre', 'stats', 'settings'], 'menu entries of a fresh profile (no Friends before Chapter 3, no Phone before it is owned)');
+assert.deepEqual(menuIds, ['quests', 'calls', 'wallet', 'lessons', 'vocab', 'theatre', 'stats', 'settings'], 'menu entries of a fresh profile (Video calls from the start; no Friends before Chapter 3, no Phone before it is owned)');
 assert.equal(await page.locator('.menu button').count(), 4, 'the study group: the three original entries and the Mini-theatre');
 await t.shot('05-menu');
 await assertInside('menu');

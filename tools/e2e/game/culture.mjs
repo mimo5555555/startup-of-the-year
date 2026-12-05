@@ -16,7 +16,7 @@ process.on('uncaughtException', async (e) => {
 
 await onboard(page, { arabic });
 await skipBeats(page).catch(() => {});
-await page.locator('.tip .btn.primary').click().catch(() => {});
+await page.locator('.guide-tour .guide-skip').click({ timeout: 2000 }).catch(() => {});
 
 // 1. a card unlocked in the world pops up over it
 t.step('pop-up over the world');

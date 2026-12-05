@@ -25,7 +25,7 @@ await next();
 for (const i of [0, 2, 18]) await page.locator('.chips.wrap .chip').nth(i).click();
 await next();
 await afterOnboarding(page);
-await page.locator('.tip .btn').click();
+await page.locator('.guide-tour .guide-skip').click();
 
 const info = await page.evaluate(() => {
   const r = window.__world.renderer.info.render;

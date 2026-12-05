@@ -14,6 +14,7 @@ import { dispatch } from '../game/bridge';
 import { PACK } from '../game/pack';
 import { useT } from '../hooks';
 import { useStore } from '../store';
+import { GuideNote } from '../guide/GuideNote';
 
 
 export function Shrine() {
@@ -36,6 +37,7 @@ export function Shrine() {
         <span />
       </header>
       <div className="panel-body gn-body">
+        <GuideNote screen="shrine" />
         <div className="gn-shrine-top">
           <GoenPill />
           <p className="muted small" dir="auto">

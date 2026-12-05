@@ -58,6 +58,10 @@ import {
   type PickRoute,
 } from '../game/worldSync';
 import { SCENARIOS, CHARACTERS, SIGNS, TARGET } from '../target';
+import { GuideTour } from '../guide/GuideTour';
+import { GuideButton } from '../guide/GuideButton';
+import { GuideSheet } from '../guide/GuideSheet';
+import { useGuide } from '../guide/guideStore';
 
 /** What the player is looking at over the world: the NPC's options, a shop front, or Hanako's lesson list. */
 type Sheet = { kind: 'npc'; id: string; lessonsOnly?: boolean } | { kind: 'shop'; id: string };
@@ -94,7 +98,6 @@ export function WorldScreen() {
   const go = useStore((s) => s.go);
   const discover = useStore((s) => s.discover);
   const say = useStore((s) => s.say);
-  const updateSettings = useStore((s) => s.updateSettings);
   const openWord = useUi((s) => s.openWord);
   const inConvo = useUi((s) => !!s.convo);
 
@@ -222,7 +225,10 @@ export function WorldScreen() {
       } else if (e.type === 'spot') {
         // `stats.spots` keeps the id without the world's prefix (objective `visit spot:pond`)
         dispatch({ t: 'spot', id: e.id.replace(/^spot:/, '') });
-      } else if (e.type === 'quality' && e.quality === 'low') say(t('w.lowFps'));
+      } else if (e.type === 'quality' && e.quality === 'low') {
+        // (not over Koko's tour on a first visit: the switch is made either way, and Settings shows it)
+        if (useStore.getState().settings.seenTutorial) say(t('w.lowFps'));
+      }
     });
     // routePicked reads everything through refs and stable store actions
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -289,11 +295,18 @@ export function WorldScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [world, pendingTalk]);
 
-  const busy = inConvo || !!sheet || !!goods || !!panel || !!visit || !!own || !!ritual || kyoto;
-  // E or Enter talks to whoever is closest
+  const tourOn = !settings.seenTutorial;
+  const guideOpen = useGuide((s) => s.sheet);
+  const busy = inConvo || !!sheet || !!goods || !!panel || !!visit || !!own || !!ritual || kyoto || tourOn || guideOpen;
+  // E or Enter talks to whoever is closest: not with the menu or a sheet open, not while typing, and not over a focused button or link
+  // (Enter is that control's own there)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.key.toLowerCase() === 'e' || e.key === 'Enter') && nearby && !busy && screen === 'world' && (e.target as HTMLElement)?.tagName !== 'INPUT') talk(nearby);
+      const el = e.target as HTMLElement | null;
+      const tag = el?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return;
+      if (e.key === 'Enter' && (tag === 'BUTTON' || tag === 'A')) return;
+      if ((e.key.toLowerCase() === 'e' || e.key === 'Enter') && nearby && !busy && !menu && screen === 'world') talk(nearby);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -308,6 +321,13 @@ export function WorldScreen() {
     const p = approachPoint(id);
     if (p && world) world.walkTo(p.x, p.z);
   };
+  const goalText = goal ? goal.text[lang] : null;
+  // what Koko's tour points at: the stick on a touch screen (the keys on a computer), the signs' counter, the level chips, the goal card
+  const touch = useMemo(() => typeof window !== 'undefined' && !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches, []);
+  const hasSigns = elements.includes('found') && TOTAL_SIGNS > 0;
+  const hasLevel = elements.includes('level');
+  const hasGoal = !!goal;
+  const tourEnv = useMemo(() => ({ touch, signs: hasSigns, level: hasLevel, goal: hasGoal }), [touch, hasSigns, hasLevel, hasGoal]);
   const goToGoal = () => {
     const target = goalTarget(goal);
     blip('tap', settings.autoSpeak);
@@ -357,7 +377,7 @@ export function WorldScreen() {
             <div className="hud-top">
               <div className="hud-left">
                 <div className="hud-row">
-                  <button className="icon-btn glass" aria-label={t('w.menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}>
+                  <button className="icon-btn glass" data-guide="menu" aria-label={t('w.menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}>
                     <Icon name={menu ? 'x' : 'menu'} size={22} />
                     {due > 0 && !menu && <span className="dot-badge">{due}</span>}
                   </button>
@@ -429,22 +449,12 @@ export function WorldScreen() {
               )}
             </div>
 
-            {!settings.seenTutorial && (
-              <div className="tip glass-card" role="dialog">
-                <h3>{t('w.tip.title')}</h3>
-                <ul>
-                  <li>{t('w.tip.walk')}</li>
-                  <li>{t('w.tip.look')}</li>
-                  <li>{t('w.tip.tap')}</li>
-                  <li>{t('w.tip.talk')}</li>
-                </ul>
-                <button className="btn primary" onClick={() => updateSettings({ seenTutorial: true })}>
-                  {t('w.tip.go')}
-                </button>
-              </div>
-            )}
+            {/* Koko, the guide: its button (and the nudge bubble) on the HUD, and its tour of the HUD until it is seen or skipped */}
+            <GuideButton goal={goalText} busy={busy || menu} />
+            {tourOn && <GuideTour env={tourEnv} goal={goalText} />}
           </div>
         )}
+        {world && !inConvo && screen === 'world' && !visit && !own && !ritual && !kyoto && <GuideSheet goal={goalText} onGo={goToGoal} />}
 
         <HomeStage world={world} />
         <HomeOwn world={world} />

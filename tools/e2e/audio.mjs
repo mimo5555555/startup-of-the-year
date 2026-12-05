@@ -47,7 +47,7 @@ await page.locator('.chips.wrap .chip').nth(4).click();
 await page.locator('.chips.wrap .chip').nth(5).click();
 await next();
 await afterOnboarding(page, { settleMs: 1500 });
-await page.locator('.tip .btn').click().catch(() => {});
+await page.locator('.guide-tour .guide-skip').click().catch(() => {});
 
 step('open settings');
 await page.locator('.icon-btn.glass').first().click();

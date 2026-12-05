@@ -4,7 +4,7 @@
 //   GET  /api/call            -> { enabled }                      (the app shows the calls as "not set up" when off)
 //   POST /api/call  {request} -> { reply } | { error }            (400 a bad request, 429 too many, 503 off, 502 the model failed)
 //
-// Env: ANTHROPIC_API_KEY (the calls are off without it). AI_CALL_MODEL overrides the model (default claude-opus-5-5).
+// Env: ANTHROPIC_API_KEY (the calls are off without it). AI_CALL_MODEL overrides the model (DEFAULT_MODEL below).
 // AI_CALL_HOURLY overrides how many turns one address may ask for in an hour (default 120).
 import Anthropic from '@anthropic-ai/sdk';
 import type { IncomingMessage, ServerResponse } from 'node:http';

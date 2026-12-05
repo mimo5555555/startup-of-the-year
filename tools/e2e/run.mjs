@@ -51,7 +51,7 @@ step('world');
 await afterOnboarding(page, { settleMs: 3000 });
 await shot('06-world-start');
 assert.equal(await page.locator('.hud').count(), 1, 'HUD is shown');
-await page.locator('.tip .btn').click();
+await page.locator('.guide-tour .guide-skip').click();
 await sleep(300);
 
 step('tap a sign');

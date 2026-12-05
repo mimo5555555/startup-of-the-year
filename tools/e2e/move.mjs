@@ -25,7 +25,7 @@ await next();
 for (const i of [0, 1, 2]) await page.locator('.chips.wrap .chip').nth(i).click();
 await next();
 await afterOnboarding(page, { settleMs: 2000 });
-await page.locator('.tip .btn').click();
+await page.locator('.guide-tour .guide-skip').click();
 
 const a = await snap();
 await page.keyboard.down('d');

@@ -138,7 +138,7 @@ step('fresh profile, Chapter 1: Fuku-Fuku and Aiko are shuttered');
 await onboard(page, { arabic: AR });
 await page.evaluate(() => window.__lw.dispatch({ t: 'profile_set', dev: true }));
 await settle();
-if (await page.locator('.tip .btn').count()) await page.locator('.tip .btn').first().click();
+if (await page.locator('.guide-tour .guide-skip').count()) await page.locator('.guide-tour .guide-skip').first().click();
 await t.sleep(300);
 const base = await spec();
 assert.equal((await liveGame(page)).chapter.n, 1);

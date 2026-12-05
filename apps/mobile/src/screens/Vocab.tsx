@@ -12,6 +12,7 @@ import { dispatch } from '../game/bridge';
 import { recallMark, recallScore } from '../game/prepareLogic';
 import { applyRespace, enforceGoalCaps, isParked, planReview, reviewEvent } from '../game/srsHooks';
 import { LEXICON, segmentFree } from '../target';
+import { GuideNote } from '../guide/GuideNote';
 
 /** The label of where a card came from: the four sources the game adds have their own keys (the v1 table has the other five). */
 const SOURCE_KEYS: Record<VocabItem['source'], StringKey> = {
@@ -77,6 +78,7 @@ export function Vocab() {
           {t('v.words')}
         </button>
       </div>
+      <GuideNote screen="vocab" />
       {tab === 'words' ? <WordList /> : <Review />}
     </div>
   );

@@ -182,7 +182,7 @@ t.step('fresh profile, Chapter 2 open, ¥3,000 in the wallet');
 await onboard(page, { arabic: AR, name: 'Sam' });
 await t.sleep(1500);
 await skipBeats(page).catch(() => {});
-await page.locator('.tip .btn').click({ timeout: 4000 }).catch(() => {});
+await page.locator('.guide-tour .guide-skip').click({ timeout: 4000 }).catch(() => {});
 await setGame((g) => ({ chapter: { ...g.chapter, n: 2, completed: [1] } }));
 assert.equal((await liveGame(page)).chapter.n, 2);
 

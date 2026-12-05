@@ -8,6 +8,7 @@ import { useDerivedFlags, useGameState, useWallet } from '../game/hooks';
 import { useT } from '../hooks';
 import { useStore } from '../store';
 import { PACK } from '../game/pack';
+import { GuideNote } from '../guide/GuideNote';
 
 type Tab = 'things' | 'receipts';
 const TABS: Tab[] = ['things', 'receipts'];
@@ -33,6 +34,7 @@ export function Wallet() {
         <span />
       </header>
       <div className="panel-body wlt-body">
+        <GuideNote screen="wallet" />
         <section className="wlt-money card" data-wallet aria-label={t('wallet.money')}>
           <div className="wlt-pocket" data-pocket="cash">
             <Icon name="coin" size={22} />

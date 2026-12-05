@@ -1,0 +1,383 @@
+/* Koko, the guide (src/guide/): the pigeon itself, the tour of the HUD (a spotlight and a card), the button and bubble on the HUD, the
+   sheet a tap opens, and the first-visit note at the top of a screen. Koko sits on the right in both directions (the stick is on the
+   left in both). */
+
+/* ---------- Koko ---------- */
+.koko {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.koko .koko-head {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: koko-bob 2.6s ease-in-out infinite;
+}
+.koko.talking .koko-head {
+  animation-duration: 0.55s;
+}
+.koko .koko-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: koko-blink 4.6s infinite;
+}
+.koko .koko-led {
+  animation: koko-led 1.4s steps(1) infinite;
+}
+@keyframes koko-bob {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(1.6px, -0.8px);
+  }
+  60% {
+    transform: translate(-0.8px, 0.4px);
+  }
+}
+@keyframes koko-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes koko-led {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.25;
+  }
+}
+@keyframes koko-fly {
+  from {
+    transform: translate(140px, -220px) rotate(-18deg) scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(-6px, 4px) rotate(4deg);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes guide-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* ---------- the tour ---------- */
+.guide-tour {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: auto;
+}
+.guide-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 12, 32, 0.6);
+  animation: fade 0.2s;
+}
+.guide-spot {
+  position: absolute;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 9999px rgba(15, 12, 32, 0.6),
+    0 0 0 3px #fff,
+    0 0 22px 6px rgba(255, 255, 255, 0.5);
+  transition:
+    left 0.28s ease,
+    top 0.28s ease,
+    width 0.28s ease,
+    height 0.28s ease;
+  pointer-events: none;
+}
+.guide-card {
+  position: absolute;
+  inset-inline: 14px;
+  margin-inline: auto;
+  max-width: 420px;
+  max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 24px);
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--fg);
+  border-radius: 22px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 16px 40px rgba(10, 8, 30, 0.35);
+  animation: guide-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.guide-card.guide-center {
+  top: 0;
+  bottom: 0;
+  margin-block: auto;
+  height: fit-content;
+}
+.guide-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide-tour[data-step='hello'] .guide-card-head .koko {
+  animation: koko-fly 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.guide-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.guide-who strong {
+  font-family: var(--font-display);
+  font-size: 19px;
+}
+.guide-who small {
+  color: var(--fg-2);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.guide-say {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.guide-ctl {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-grow {
+  flex: 1;
+}
+.guide-ctl .btn {
+  min-height: 44px;
+  padding: 0 16px;
+}
+.guide-skip {
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- the button and its bubble on the HUD ---------- */
+.hud > .guide-dock {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--safe-bottom) + 92px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  /* (over the HUD's own rule for its children: only the button and the bubble take a tap) */
+  pointer-events: none;
+}
+.guide-dock > * {
+  pointer-events: auto;
+}
+.guide-btn {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.guide-btn .koko {
+  margin-top: -8px;
+}
+.guide-btn:active {
+  transform: scale(0.94);
+}
+.guide-bubble {
+  max-width: min(250px, calc(100vw - 96px));
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: start;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  animation: guide-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* ---------- the sheet ---------- */
+.guide-scrim {
+  z-index: 45;
+}
+.guide-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline-end: 40px;
+}
+.guide-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 38dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.guide-log .guide-say {
+  padding: 10px 14px;
+  max-width: 92%;
+}
+.guide-say.koko {
+  align-self: flex-start;
+  background: var(--sky-soft);
+  border-radius: 18px 18px 18px 6px;
+}
+html[dir='rtl'] .guide-say.koko {
+  border-radius: 18px 18px 6px 18px;
+}
+.guide-say.me {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  background: var(--accent-soft);
+  border-radius: 18px 18px 6px 18px;
+}
+html[dir='rtl'] .guide-say.me {
+  border-radius: 18px 18px 18px 6px;
+}
+.guide-say.me small {
+  color: var(--accent-text);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.guide-say.thinking {
+  opacity: 0.75;
+  font-style: italic;
+}
+.guide-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.guide-actions .btn {
+  width: 100%;
+}
+.guide-askbox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.guide-ask-title {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 15px;
+}
+.guide-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-chip {
+  min-height: 44px;
+  text-align: start;
+}
+.guide-chip:disabled {
+  opacity: 0.55;
+}
+.guide-form {
+  display: flex;
+  gap: 8px;
+}
+.guide-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+}
+.guide-send {
+  padding: 0 16px;
+}
+
+/* ---------- a screen's first-visit note (in a screen's body, whose gap spaces it; Words has it over its tabs' body) ---------- */
+.guide-note {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--sky-soft);
+  color: var(--fg);
+  animation: guide-pop 0.3s ease-out;
+}
+.panel > .guide-note {
+  width: calc(100% - 32px);
+  max-width: 608px;
+  margin: 12px auto 0;
+}
+.guide-note p {
+  flex: 1;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.guide-note-ok {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .koko *,
+  .koko,
+  .guide-card,
+  .guide-bubble,
+  .guide-note,
+  .guide-spot {
+    animation: none !important;
+    transition: none !important;
+  }
+}

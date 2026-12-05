@@ -11,6 +11,7 @@ import { PACK, beatById } from '../game/pack';
 import { useT } from '../hooks';
 import { useStore } from '../store';
 import { useUi } from '../ui';
+import { GuideNote } from '../guide/GuideNote';
 
 /** The conversation that hands a present over (content/scenarios-social.ts). */
 const GIVE_GIFT = 'give_gift';
@@ -68,6 +69,7 @@ export function Friends() {
         <span />
       </header>
       <div className="panel-body frd-body-wrap">
+        <GuideNote screen="friends" />
         {rows.length === 0 ? (
           <p className="muted center" data-friends-none>
             {t('social.none')}

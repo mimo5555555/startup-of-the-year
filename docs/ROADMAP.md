@@ -537,7 +537,7 @@ game, a bigger city with better conversations, and the same game for German, Dut
     romaji or the Russian Latin letters, the microphone or typing, the transcript, hanging up. Not offered to kids; a teen's character is
     told to keep it suitable. Off (and saying so) without the server's key, offline, or when the line is busy, with a retry.
   * The server (`api/call.ts`, `api/_lib/callcore.ts`): checks every field of a request, builds the system prompt (the character, the
-    learner, the level, the subject, the memory, the rules of a safe, honest conversation partner), asks Claude (claude-opus-5-5, low
+    learner, the level, the subject, the memory, the rules of a safe, honest conversation partner), asks Claude (the default model in `api/call.ts`, low
     effort, structured JSON output, the call cached from turn to turn, the server-side fallback on a refusal), cleans the answer, keeps
     nothing; a rough limit per address. `ANTHROPIC_API_KEY` turns it on; `AI_CALL_MODEL` and `AI_CALL_HOURLY` adjust it.
   * Tests: the server against a fake model (requests refused, prompt and messages, the parameters, the clean-up, refusals and errors, the
@@ -615,19 +615,53 @@ game, a bigger city with better conversations, and the same game for German, Dut
     shift answered in digits, words, a sentence and tiles, shifts at rank 4 until split bills and notes came up, the refusal of a third
     shift; EN and AR).
 
+- **Koko, the guide** (done): a city pigeon with a translator chip in its ear shows a new player the game, in English and Arabic.
+  * The tour (it replaces the old tip card): on the first visit to the street, one card per part of the HUD that is on screen, the rest
+    dimmed around a spotlight on it: the stick (the keys on a computer), looking around, the goal card, Talk, the signs, the wallet, the
+    level and the streak, the menu, the map, and Koko's own button. Back, Next, Skip (or Escape); the last card names the first goal.
+    A save from before Koko gets the tour once.
+  * Koko's button on the HUD (bottom right, above Talk) opens a sheet with three choices:
+    - the next goal in Koko's words, with "Take me there" (the goal card's own walk);
+    - a question: seven chips answered at once from what Koko knows by heart. A typed question goes to Claude when the server has
+      `ANTHROPIC_API_KEY`; otherwise it is matched to those answers (English or Arabic, some Egyptian words too);
+    - the tour again.
+  * When the player seems stuck (45 seconds without a touch, a key or a step), a bubble names the next goal: three at most in a sitting,
+    three minutes apart; a tap opens the sheet.
+  * A word about each menu screen on its first visit (Quests, Video calls, Wallet, Words, Progress, Settings, the Mini-theatre, the
+    shrine, the phone, Friends), in the screen's flow so it never covers a button. Settings: Koko's tips on or off, and the tour again.
+  * Koko's Arabic never guesses the player's gender: no imperative or second-person verb aimed at the player. A test checks the strings,
+    and the AI is told the same.
+  * The server (`api/guide.ts`, `api/_lib/guidecore.ts`):
+    - checks every field;
+    - its system prompt names only what the game has, so Koko never sends a player to a button that does not exist, plus the city, the
+      app's language and the goal;
+    - low effort, the persona cached, the server-side fallback on a refusal;
+    - a short, plain, cleaned answer; nothing stored; a rough limit per address. `AI_GUIDE_MODEL` and `AI_GUIDE_HOURLY` adjust it.
+  * Also: a toast on the street shows under the HUD instead of over the wallet, and the "lighter graphics" toast is not shown over the
+    tour.
+  * Tests:
+    - unit: the tour's cards, the questions by heart (EN and AR), the nudge rule, the notes, the strings, the client, the saved settings,
+      the server against a fake model, the pieces rendered;
+    - e2e in the real UI (`tools/e2e/game/guide.mjs`, EN and AR): the tour and its spotlights, the button, the sheet, Take me there, the
+      chips and typed questions, the nudge, the notes, the tips off, the tour replayed.
+
 ## Next
 
-1. **Turn the AI calls on**: add `ANTHROPIC_API_KEY` to the Vercel project's environment variables (Production), then redeploy. Try a
-   call in each language, and check the cost per call on the Anthropic console; `AI_CALL_MODEL` can name a faster or cheaper model if a
-   turn feels slow.
+1. **Turn the AI on** (the video calls and Koko's typed answers): add `ANTHROPIC_API_KEY` to the Vercel project's environment variables
+   (Production), then redeploy. Try a call in each language and a few questions to Koko, and check the cost on the Anthropic console;
+   `AI_CALL_MODEL` and `AI_GUIDE_MODEL` can name a faster or cheaper model if an answer feels slow. Without the key, Koko answers from
+   what it knows by heart.
 2. **Listen to the voices** and adjust a character's pitch or pace in `voices-de.ts` / `voices-nl.ts` / `voices-es.ts` / `voices-ru.ts`
    where needed (re-run `PIPER_PYTHON=… PIPER_MODELS=… node tools/voice/generate-piper.mjs <de|nl|es|ru>`). Nathalie was trained on
    Flemish speech: if her accent jars in Amsterdam, a Netherlands-Dutch woman's voice from Piper's MLS model (CC BY 4.0, needs a credit)
    can replace it. Moscow's women use the device's voice until a free Russian woman's voice exists for Piper.
-3. **A sixth language** (which one is a choice to make): Berlin, Amsterdam, Madrid and Moscow now have the same features (a street of
-   shops with regulars and small talk, three friends, Chapters 1–6, a job, the AI calls). Each new language goes the same way: its text
-   layer (matching, numbers, money), the engine's target, the city in that language, the city in the app, its voices, Chapters 4–6,
-   then a job.
+3. **Goen packs in Egyptian pounds** (next): payments through Paymob (cards and mobile wallets) on the web, the packs priced in EGP,
+   checked by the server (the payment's signed callback) before any Goen are given. It needs a Paymob merchant account; its keys go in
+   the Vercel project's environment variables, never in the code. A Google Play build has to sell the same packs through Google Play
+   Billing instead.
+4. **French in Paris** (the sixth language; paused while the game's first steps and the payments come first): its text layer is done
+   (`packages/core/src/french.ts`). Next the engine's target, then Paris, the same way as the other cities: the city in French, the
+   city in the app, its voices, Chapters 4–6, then a job.
 
 ## Other languages (German in Berlin first)
 

@@ -102,7 +102,12 @@ export interface Settings {
   /** hide the characters' lines until tapped: hear first, read after */
   listenFirst: boolean;
   graphics: 'auto' | 'high' | 'low';
+  /** Koko's tour of the HUD has been seen (or skipped); false shows it again ("Replay the tour") */
   seenTutorial: boolean;
+  /** Koko's nudge when the player seems stuck, and its first-visit note on each screen */
+  guideTips: boolean;
+  /** the screens whose first-visit note Koko has already shown */
+  guideSeen: string[];
 }
 
 export interface ReportData {
@@ -175,6 +180,8 @@ const DEFAULT_SETTINGS: Settings = {
   listenFirst: false,
   graphics: 'auto',
   seenTutorial: false,
+  guideTips: true,
+  guideSeen: [],
 };
 
 // each language being learned has its own profile, notebook and settings (Japanese keeps the prefix it always had)
@@ -286,6 +293,19 @@ function repairVocab(v: unknown): VocabItem[] {
   return out;
 }
 
+/**
+ * Saved settings over the defaults; a field of the wrong type (an old or hand-edited save) keeps its default. A save from before Koko
+ * (no `guideTips` yet) saw the old tip card, not Koko's tour: the tour runs once for it too.
+ */
+export function repairSettings(saved: unknown): Settings {
+  const out = { ...DEFAULT_SETTINGS, ...(isObj(saved) ? saved : {}) } as Settings;
+  if (isObj(saved) && !('guideTips' in saved)) out.seenTutorial = false;
+  if (typeof out.seenTutorial !== 'boolean') out.seenTutorial = DEFAULT_SETTINGS.seenTutorial;
+  if (typeof out.guideTips !== 'boolean') out.guideTips = DEFAULT_SETTINGS.guideTips;
+  out.guideSeen = strList(out.guideSeen);
+  return out;
+}
+
 /** The saved value as a `Persisted`, with every field the right shape (what cannot be read falls back to a fresh value). */
 export function repairPersisted(saved: unknown, base: Persisted): Persisted {
   const src = isObj(saved) ? saved : {};
@@ -303,7 +323,7 @@ export function repairPersisted(saved: unknown, base: Persisted): Persisted {
     lessonsDone: strList(src.lessonsDone),
     discovered: strList(src.discovered),
     errors: objMap<number>(src.errors, (x) => typeof x === 'number' && Number.isFinite(x)),
-    settings: { ...DEFAULT_SETTINGS, ...(isObj(src.settings) ? src.settings : {}) } as Settings,
+    settings: repairSettings(src.settings),
     uiLang: src.uiLang === 'ar' || src.uiLang === 'en' ? src.uiLang : base.uiLang,
   };
 }

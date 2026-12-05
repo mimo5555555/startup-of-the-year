@@ -33,6 +33,7 @@ import { autoWearOutfit } from './avatarFx';
 import { gameView } from './selectors';
 import { KYOTO, RIDE_PAINT, goenReason, goenToastVars, ridePaintColours } from './goenLogic';
 import { useShrine } from './goenStore';
+import { useGuide } from '../guide/guideStore';
 import { LEXICON, scenarioById } from '../target';
 
 /** The beat Hanako plays when the player comes back after BALANCE.nextGoal.awayDays or more (§11.7; no streak scolding). */
@@ -310,7 +311,7 @@ export function init(): Promise<void> {
       unwatch();
     };
     // a handle for the e2e scripts and for QA in the console, as `window.__world` is for the 3D world
-    if (typeof window !== 'undefined') Object.assign(window, { __lw: { dispatch, getGame, useGame, useStore, useUi } });
+    if (typeof window !== 'undefined') Object.assign(window, { __lw: { dispatch, getGame, useGame, useStore, useUi, useGuide } });
     observeDay();
   })();
   return booting;

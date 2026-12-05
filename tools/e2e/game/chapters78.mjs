@@ -188,8 +188,8 @@ async function settle(opts) {
     } else if (await page.locator('.hud-sheet').count()) {
       await page.keyboard.press('Escape');
       await t.sleep(300);
-    } else if ((await screen()) === 'world' && (await page.locator('.tip .btn').count())) {
-      await page.locator('.tip .btn').first().click().catch(() => {});
+    } else if ((await screen()) === 'world' && (await page.locator('.guide-tour .guide-skip').count())) {
+      await page.locator('.guide-tour .guide-skip').first().click().catch(() => {});
       await t.sleep(200);
     } else return played;
   }

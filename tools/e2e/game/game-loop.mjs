@@ -115,7 +115,7 @@ await page.locator('[data-step=nameKana] [data-save]').click();
 await t.sleep(700);
 assert.equal((await liveGame(page)).me.nameKana, kana, 'me.nameKana is stored');
 assert.equal(await screen(), 'world');
-await page.locator('.tip .btn').click({ timeout: 4000 }).catch(() => {});
+await page.locator('.guide-tour .guide-skip').click({ timeout: 4000 }).catch(() => {});
 await t.sleep(300);
 
 t.step('HUD: wallet pill ¥3,000 and the tracker on the Greetings lesson');

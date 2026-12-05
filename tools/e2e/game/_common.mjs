@@ -73,7 +73,7 @@ export async function assertNoHScroll(page, where) {
 }
 
 /** Clears storage and walks the real onboarding to the world (as tools/e2e/run.mjs does). */
-export async function onboard(page, { arabic = false, name = 'Sam' } = {}) {
+export async function onboard(page, { arabic = false, name = 'Sam', tour = false } = {}) {
   await page.goto(BASE, { waitUntil: 'load' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'load' });
@@ -90,6 +90,17 @@ export async function onboard(page, { arabic = false, name = 'Sam' } = {}) {
   await page.locator('.chips.wrap .chip').nth(5).click();
   await next();
   await page.waitForFunction(() => !!window.__world && !!window.__lw, null, { timeout: 60000 });
+  // Koko's tour of the HUD runs on the first visit to the street; a script about something else starts with it seen (guide.mjs keeps it)
+  if (!tour) await page.evaluate(() => window.__lw.useStore.getState().updateSettings({ seenTutorial: true }));
+}
+
+/** Koko's tour, skipped the way a player does it (its Skip link) when it is on screen; seen in the settings either way. */
+export async function skipTour(page, { timeout = 4000 } = {}) {
+  await page
+    .locator('.guide-tour .guide-skip')
+    .click({ timeout })
+    .catch(() => {});
+  await page.evaluate(() => window.__lw?.useStore.getState().updateSettings({ seenTutorial: true }));
 }
 
 /** Makes the app write both saves now (what pagehide does), then reads the game save as the app wrote it. */

@@ -86,7 +86,7 @@ assert.equal(await page.evaluate(() => window.__lw.useStore.getState().settings.
 await go('world');
 await t.sleep(300);
 await skipBeats(page);
-if (await page.locator('.tip .btn').count()) await page.locator('.tip .btn').first().click();
+if (await page.locator('.guide-tour .guide-skip').count()) await page.locator('.guide-tour .guide-skip').first().click();
 await page.evaluate(() => window.__world.teleportNear('hanako'));
 await t.sleep(500);
 await page.evaluate(() => window.__world.teleportNear('yuki'));

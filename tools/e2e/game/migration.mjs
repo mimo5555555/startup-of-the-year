@@ -2,7 +2,7 @@
 // its `completed` map: no retroactive yen, wallet at the pack's start cash, `seeded = true`; a reload keeps it and does not seed again.
 // Usage: node tools/e2e/game/migration.mjs [--ar]   (BASE overrides the URL)
 import assert from 'node:assert/strict';
-import { BASE, GAME_KEY, LEGACY_KEY, assertNoConsoleErrors, assertNoHScroll, gameState, liveGame, openBlank, skipBeats, start } from './_common.mjs';
+import { BASE, GAME_KEY, LEGACY_KEY, assertNoConsoleErrors, assertNoHScroll, gameState, liveGame, openBlank, skipBeats, start, skipTour } from './_common.mjs';
 
 const t = await start('migration');
 const { page } = t;
@@ -42,6 +42,11 @@ await skipBeats(page).catch(() => {});
 await t.sleep(600);
 await t.shot('01-seeded-world');
 
+t.step("a save from before Koko gets Koko's tour, once");
+await page.waitForSelector('.guide-tour', { timeout: 10000 });
+await skipTour(page);
+assert.equal(await page.locator('.guide-tour').count(), 0, 'the tour is gone once skipped');
+
 t.step('the game store seeded once from the legacy progress');
 const g1 = await gameState(page);
 assert.ok(g1, 'a game save was written');
@@ -74,6 +79,7 @@ await skipBeats(page).catch(() => {});
 await t.sleep(600);
 const g2 = await liveGame(page);
 assert.equal(g2.seeded, true);
+assert.equal(await page.locator('.guide-tour').count(), 0, 'the tour does not come back after a reload');
 assert.equal(g2.runs.ramen, undefined, 'ramen was not seeded the second time');
 assert.equal(g2._extra?.fields?.legacyCompleted?.ramen, undefined, 'nor parked');
 assert.equal(g2.wallet.cash, 3000);

@@ -16,6 +16,7 @@ import { useT } from '../hooks';
 import { blip, tts } from '../services';
 import { useStore } from '../store';
 import { useUi } from '../ui';
+import { GuideNote } from '../guide/GuideNote';
 
 type View = { t: 'list' } | { t: 'episode'; ep: Episode } | { t: 'song'; song: Song };
 
@@ -40,6 +41,7 @@ export function Theatre() {
         <span />
       </header>
       <div className="panel-body th-body">
+        <GuideNote screen="theatre" />
         {view.t === 'list' && (
           <>
             <p className="muted small" dir="auto">

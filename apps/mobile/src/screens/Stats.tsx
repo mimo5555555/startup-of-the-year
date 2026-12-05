@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import { useT } from '../hooks';
 import { entryForSign, tokenOf } from '../content';
 import { SIGNS } from '../target';
+import { GuideNote } from '../guide/GuideNote';
 
 function lastDays(n: number) {
   const out: string[] = [];
@@ -54,6 +55,7 @@ export function Stats() {
         <span />
       </header>
       <div className="panel-body">
+        <GuideNote screen="stats" />
         <section className="card level-card">
           <div className="level-n">{lp.level}</div>
           <div className="grow">

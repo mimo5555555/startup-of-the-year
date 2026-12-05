@@ -14,6 +14,7 @@ import { ES_VOICE_CREDITS } from '../voice/voices-es';
 import { RU_VOICE_CREDITS } from '../voice/voices-ru';
 import { tts } from '../services';
 import { GoenPurchases } from '../components/game/GoenPurchases';
+import { GuideNote } from '../guide/GuideNote';
 import { TARGET, TARGETS, TARGET_NAMES, chooseTarget, IS_JAPANESE, IS_RUSSIAN } from '../target';
 
 /** Taps on the version line that switch the QA tools on or off (docs/GAME_DESIGN.md §15.1 rule 8). */
@@ -90,6 +91,7 @@ export function Settings() {
         <span />
       </header>
       <div className="panel-body">
+        <GuideNote screen="settings" />
         <section className="group">
           <h2 className="h2">{t('st.language')}</h2>
           <div className="seg-row">
@@ -151,6 +153,21 @@ export function Settings() {
               </button>
             ))}
           </div>
+        </section>
+
+        {/* Koko, the guide: the nudges and the first-visit notes, and the tour again (it runs on the street) */}
+        <section className="group" data-guide-settings>
+          <h2 className="h2">{t('guide.set.title')}</h2>
+          <Switch on={settings.guideTips} onChange={(v) => update({ guideTips: v })} label={t('guide.set.tips')} sub={t('guide.set.tipsSub')} />
+          <button
+            className="btn soft wide guide-replay-tour"
+            onClick={() => {
+              update({ seenTutorial: false });
+              go('world');
+            }}
+          >
+            <Icon name="replay" size={18} /> {t('guide.set.replay')}
+          </button>
         </section>
 
         <GoenPurchases />

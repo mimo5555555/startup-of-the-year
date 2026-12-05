@@ -15,6 +15,7 @@ import { approachPoint, goalTarget } from '../game/worldSync';
 import { useT } from '../hooks';
 import { useStore } from '../store';
 import { useUi } from '../ui';
+import { GuideNote } from '../guide/GuideNote';
 
 /**
  * The phone (§8.7, D17): Messages (a row per friend with the threads waiting, then the friend's thread, whose Reply opens the text
@@ -91,6 +92,7 @@ export function Phone() {
       onTab={setTab}
       unread={unread}
     >
+      <GuideNote screen="phone" />
       {tab === 'map' ? (
         <MapList pins={mapPins(PACK, game)} goal={goalPin} onWalk={walk} />
       ) : (

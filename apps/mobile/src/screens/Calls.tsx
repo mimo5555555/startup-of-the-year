@@ -22,6 +22,7 @@ import { callStatus, callTurn, type CallError, type CallStatus } from '../calls/
 import { CALL_LEVEL_IDS, callTokens, callWords, callXp, callsAllowed, topicsFor, turnRequest } from '../calls/callLogic';
 import { callPartners, HOST_ID, type PartnerView } from '../calls/partners';
 import { useCalls } from '../calls/callStore';
+import { GuideNote } from '../guide/GuideNote';
 
 interface CallPlan {
   partner: PartnerView;
@@ -122,6 +123,7 @@ function CallSetup({ onStart, initial }: { onStart(p: CallPlan): void; initial: 
         <span />
       </header>
       <div className="panel-body">
+        <GuideNote screen="calls" />
         <p className="muted" dir="auto">
           {t('call.intro')}
         </p>

@@ -90,7 +90,7 @@ let g = await liveGame(page);
 assert.equal(g.me.nameKana, 'ミオ', 'me.nameKana is stored');
 assert.ok(g.beats.includes('b_ch1_open'), 'the beat is filed');
 assert.equal(await screen(), 'world', 'back in the world');
-await page.locator('.tip .btn').click({ timeout: 4000 }).catch(() => {});
+await page.locator('.guide-tour .guide-skip').click({ timeout: 4000 }).catch(() => {});
 await t.sleep(300);
 
 t.step('wallet ¥3,000 and the tracker shows objective 1 (the Greetings lesson) with a pin');

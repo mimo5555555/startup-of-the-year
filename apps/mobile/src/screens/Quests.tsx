@@ -17,6 +17,7 @@ import { heartsOf } from '../game/selectors';
 import { useT } from '../hooks';
 import { useStore } from '../store';
 import { useUi, type ScreenArgs } from '../ui';
+import { GuideNote } from '../guide/GuideNote';
 
 type Tab = NonNullable<ScreenArgs['quests']['tab']>;
 
@@ -86,6 +87,7 @@ export function Quests() {
         ))}
       </nav>
       <div className="panel-body qst-body">
+        <GuideNote screen="quests" />
         {here === 'story' && <StoryTab />}
         {here === 'today' && <DailyList state={game} streakDays={view.streakDays} onSwap={(goalId) => dispatch({ t: 'daily_swap', goalId })} />}
         {/* 耳トレ is open from the start: on the Story tab until the Today tab (the daily goals) is unlocked */}
