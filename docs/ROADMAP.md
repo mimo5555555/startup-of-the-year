@@ -645,6 +645,16 @@ game, a bigger city with better conversations, and the same game for German, Dut
     - e2e in the real UI (`tools/e2e/game/guide.mjs`, EN and AR): the tour and its spotlights, the button, the sheet, Take me there, the
       chips and typed questions, the nudge, the notes, the tips off, the tour replayed.
 
+- **Goen packs in Egyptian pounds with Paymob** (built; it opens once the Paymob account is set up, docs/GOEN.md "Stage 2 with Paymob"):
+  * Bank cards and mobile wallets on Paymob's own page: 120 Goen EGP 29, 650 Goen EGP 145 (+50), 1,400 Goen EGP 290 (+200).
+  * Goen are given only once Paymob's signed callback says the pack was paid at its price; a refund or a void takes them back.
+  * A small Redis (Upstash) keeps the paid packs per account. There is no sign-in and nothing about the player: the recovery code
+    restores the purchases on a new device, as with Stripe.
+  * The app: the purchase kept until it is claimed (back from Paymob, or at the next sync if the page was closed), "did not go through"
+    at once, the support address for refunds in Settings, the Arabic gender-neutral.
+  * Stripe stays as it was when no `PAYMOB_*` variable is set.
+  * Tests: the server against a fake Paymob and a fake Upstash, the app's side, and an e2e in the real UI (EN and AR).
+
 ## Next
 
 1. **Turn the AI on** (the video calls and Koko's typed answers): add `ANTHROPIC_API_KEY` to the Vercel project's environment variables
@@ -655,10 +665,10 @@ game, a bigger city with better conversations, and the same game for German, Dut
    where needed (re-run `PIPER_PYTHON=… PIPER_MODELS=… node tools/voice/generate-piper.mjs <de|nl|es|ru>`). Nathalie was trained on
    Flemish speech: if her accent jars in Amsterdam, a Netherlands-Dutch woman's voice from Piper's MLS model (CC BY 4.0, needs a credit)
    can replace it. Moscow's women use the device's voice until a free Russian woman's voice exists for Piper.
-3. **Goen packs in Egyptian pounds** (next): payments through Paymob (cards and mobile wallets) on the web, the packs priced in EGP,
-   checked by the server (the payment's signed callback) before any Goen are given. It needs a Paymob merchant account; its keys go in
-   the Vercel project's environment variables, never in the code. A Google Play build has to sell the same packs through Google Play
-   Billing instead.
+3. **Open the Goen packs in Egyptian pounds**: the code is done (above). It needs a Paymob merchant account (test mode first), Upstash
+   for Redis added to the Vercel project, and the keys in the project's environment variables, never in the code: the steps are in
+   docs/GOEN.md "Stage 2 with Paymob". Paymob's activation also asks for a website with contact details, a refund policy, terms and a
+   privacy policy. A Google Play build has to sell the same packs through Google Play Billing instead.
 4. **French in Paris** (the sixth language; paused while the game's first steps and the payments come first): its text layer is done
    (`packages/core/src/french.ts`). Next the engine's target, then Paris, the same way as the other cities: the city in French, the
    city in the app, its voices, Chapters 4–6, then a job.

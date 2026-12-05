@@ -1,27 +1,25 @@
-// Goen stage 2 (docs/GOEN.md "Stage 2"): the one server function. It sells Goen packs with Stripe Checkout and keeps no database: Stripe is
-// the record. A player's account is a Stripe Customer (made by Checkout at the first payment, so nobody who never pays creates anything);
-// the recovery code is that customer's id with an HMAC, so it proves the account without a lookup. Paid credits = the customer's paid
-// checkouts (minus refunds and disputes); the bought Goen spent and the once-items to give back live in the customer's metadata.
+// Goen stage 2 (docs/GOEN.md "Stage 2"): the one server function. It sells Goen packs with Stripe Checkout (dollars) or, once Paymob is set
+// up, with Paymob (Egyptian pounds: api/_lib/paymob.ts). With Stripe it keeps no database: Stripe is the record. A player's account is a
+// Stripe Customer (made by Checkout at the first payment, so nobody who never pays creates anything); the recovery code is that customer's id
+// with an HMAC, so it proves the account without a lookup. Paid credits = the customer's paid checkouts (minus refunds and disputes); the
+// bought Goen spent and the once-items to give back live in the customer's metadata.
 //
-//   GET  /api/goen                         -> { enabled, test, packs }            (the shop shows packs only when enabled)
+//   GET  /api/goen                         -> { enabled, test, packs, provider? }  (the shop shows packs only when enabled)
 //   POST /api/goen { a:'checkout', pack, code? } -> { url }                      (Stripe's payment page)
 //   POST /api/goen { a:'claim', session }  -> { code, wallet }                     (back from a paid checkout)
 //   POST /api/goen { a:'wallet', code }    -> { wallet }                           (sync, restore)
 //   POST /api/goen { a:'spend', code, items } -> { wallet, accepted, rejected }    (bought Goen spent, once-items)
 //
 // Env: STRIPE_SECRET_KEY (sk_test_... first, then sk_live_...). GOEN_SECRET is optional (otherwise derived from the Stripe key, so a test-mode
-// code never opens a live-mode account). Prices are set here, never by the client.
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+// code never opens a live-mode account). Prices are set here, never by the client. Any PAYMOB_* setting hands the shop to Paymob.
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { b32, cleanCode, envValue, obj, unb32, walletOf, applySpends, type Credit, type Fetch, type Meta, type Obj, type Pack, type Reply, type Wallet } from './_lib/goenwallet';
+import { handlePaymob, paymobWanted } from './_lib/paymob';
+import type { GoenStore } from './_lib/goenstore';
 
-export interface Pack {
-  id: string;
-  goen: number;
-  /** of `goen`, the extra over the 120-per-0.99 rate */
-  bonus: number;
-  cents: number;
-  currency: 'usd';
-}
+export { applySpends, b32, unb32, walletOf };
+export type { Credit, Fetch, Meta, Pack, Reply, Wallet };
 
 export const PACKS: readonly Pack[] = [
   { id: 'p120', goen: 120, bonus: 0, cents: 99, currency: 'usd' },
@@ -32,44 +30,6 @@ export const PACKS: readonly Pack[] = [
 // ---------------------------------------------------------------------------------------------------------------
 // The recovery code: Crockford base32 of the customer id (without "cus_") + 40 bits of HMAC, in groups of four
 // ---------------------------------------------------------------------------------------------------------------
-
-const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-
-export function b32(bytes: Uint8Array): string {
-  let out = '';
-  let bits = 0;
-  let acc = 0;
-  for (const b of bytes) {
-    acc = (acc << 8) | b;
-    bits += 8;
-    while (bits >= 5) {
-      out += B32[(acc >>> (bits - 5)) & 31];
-      bits -= 5;
-    }
-    acc &= (1 << bits) - 1;
-  }
-  if (bits > 0) out += B32[(acc << (5 - bits)) & 31];
-  return out;
-}
-
-export function unb32(s: string): Uint8Array | null {
-  const out: number[] = [];
-  let bits = 0;
-  let acc = 0;
-  for (const ch of s) {
-    const v = B32.indexOf(ch);
-    if (v < 0) return null;
-    acc = (acc << 5) | v;
-    bits += 5;
-    if (bits >= 8) {
-      out.push((acc >>> (bits - 8)) & 255);
-      bits -= 8;
-    }
-    acc &= (1 << bits) - 1;
-  }
-  if (acc !== 0) return null; // the padding bits of a real code are zero
-  return Uint8Array.from(out);
-}
 
 const mac = (secret: string, customer: string): string => b32(createHmac('sha256', secret).update(`goen-code|${customer}`).digest().subarray(0, 5));
 
@@ -82,7 +42,7 @@ export function codeFor(customer: string, secret: string): string {
 /** The customer id of a recovery code typed by a person (any case, spaces or dashes, O for 0, I/L for 1), or null. */
 export function customerOf(code: unknown, secret: string): string | null {
   if (typeof code !== 'string' || code.length > 120) return null;
-  const clean = code.toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  const clean = cleanCode(code);
   if (clean.length < 12) return null;
   const bytes = unb32(clean.slice(0, -8));
   if (!bytes) return null;
@@ -95,11 +55,7 @@ export function customerOf(code: unknown, secret: string): string | null {
 
 /** The Stripe key as pasted, cleaned of what a copy often adds: spaces, a line break, quotes, a `STRIPE_SECRET_KEY=` in front. */
 export function stripeKeyOf(env: Record<string, string | undefined>): string {
-  let k = (env.STRIPE_SECRET_KEY ?? '').trim();
-  k = k.replace(/^STRIPE_SECRET_KEY\s*=\s*/, '').trim();
-  const q = k.match(/^(['"`])(.*)\1$/s);
-  if (q) k = q[2]!.trim();
-  return k;
+  return envValue(env, 'STRIPE_SECRET_KEY');
 }
 
 /** Why the shop is off, without anything of the key itself: the owner's hint when it does not switch on. */
@@ -120,19 +76,6 @@ export function secretOf(env: Record<string, string | undefined>): string | null
 // ---------------------------------------------------------------------------------------------------------------
 // The wallet (pure over Stripe objects, so it is tested without Stripe)
 // ---------------------------------------------------------------------------------------------------------------
-
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === 'object' ? (v as Obj) : {});
-
-export interface Credit {
-  id: string;
-  goen: number;
-  pack: string;
-  at: number;
-  cents: number;
-  currency: string;
-  refunded: boolean;
-}
 
 /** Paid Goen checkouts of the customer (list of Checkout Sessions, `payment_intent.latest_charge` expanded). */
 export function creditsOf(sessions: unknown[]): Credit[] {
@@ -157,15 +100,6 @@ export function creditsOf(sessions: unknown[]): Credit[] {
   return out.sort((a, b) => a.at - b.at);
 }
 
-export interface Meta {
-  /** bought Goen spent (all devices) */
-  spent: number;
-  /** once-items to give back on a restore */
-  own: string[];
-  /** short hashes of the spend reports already counted (idempotency) */
-  seen: string[];
-}
-
 export function metaOf(customer: unknown): Meta {
   const md = obj(obj(customer).metadata);
   const list = (v: unknown, re: RegExp) => (typeof v === 'string' && v ? v.split(',').filter((x) => re.test(x)) : []);
@@ -183,60 +117,6 @@ export const metaParams = (m: Meta): Record<string, string> => ({
   'metadata[goen_seen]': m.seen.slice(-50).join(','),
 });
 
-export interface Wallet {
-  credits: { id: string; goen: number; pack: string; at: number; cents: number; currency: string }[];
-  refunded: string[];
-  spent: number;
-  own: string[];
-  /** bought Goen not spent yet */
-  left: number;
-}
-
-export function walletOf(credits: Credit[], meta: Meta): Wallet {
-  const live = credits.filter((c) => !c.refunded).reduce((n, c) => n + c.goen, 0);
-  return {
-    credits: credits.map(({ refunded: _r, ...c }) => c),
-    refunded: credits.filter((c) => c.refunded).map((c) => c.id),
-    spent: meta.spent,
-    own: meta.own,
-    left: Math.max(0, live - meta.spent),
-  };
-}
-
-export interface SpendItem {
-  id: string;
-  itemId: string;
-  paid: number;
-  keep: boolean;
-}
-
-/** Applies spend reports once each: bought Goen beyond what is left is refused (that report is dropped, the item is not kept). */
-export function applySpends(meta: Meta, credits: Credit[], items: unknown[]): { meta: Meta; accepted: string[]; rejected: string[] } {
-  let m: Meta = { spent: meta.spent, own: [...meta.own], seen: [...meta.seen] };
-  const accepted: string[] = [];
-  const rejected: string[] = [];
-  const live = credits.filter((c) => !c.refunded).reduce((n, c) => n + c.goen, 0);
-  for (const raw of items.slice(0, 50)) {
-    const r = obj(raw);
-    const id = typeof r.id === 'string' && r.id.length <= 100 ? r.id : null;
-    const itemId = typeof r.itemId === 'string' && /^[a-z0-9_]{1,40}$/.test(r.itemId) ? r.itemId : null;
-    const paid = Math.trunc(Number(r.paid));
-    if (!id || !itemId || !(paid >= 0)) continue;
-    const h = createHash('sha256').update(id).digest('hex').slice(0, 8);
-    if (m.seen.includes(h)) {
-      accepted.push(id);
-      continue;
-    }
-    if (m.spent + paid > live) {
-      rejected.push(id);
-      continue;
-    }
-    m = { spent: m.spent + paid, own: r.keep === true && !m.own.includes(itemId) ? [...m.own, itemId] : m.own, seen: [...m.seen, h].slice(-50) };
-    accepted.push(id);
-  }
-  return { meta: m, accepted, rejected };
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // Stripe (REST, form-encoded; no SDK)
 // ---------------------------------------------------------------------------------------------------------------
@@ -248,8 +128,6 @@ export class StripeError extends Error {
     this.status = status;
   }
 }
-
-export type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
 export function stripeClient(key: string, fetchFn: Fetch) {
   return async (method: 'GET' | 'POST', path: string, params: Record<string, string> = {}): Promise<Obj> => {
@@ -291,13 +169,29 @@ async function walletFor(stripe: Stripe, customer: string): Promise<{ wallet: Wa
 // The handler
 // ---------------------------------------------------------------------------------------------------------------
 
-export interface Reply {
-  status: number;
-  body: unknown;
+export interface HandleOptions {
+  /** the request's query (Paymob's callback comes as `?paymob=hook&hmac=…`) */
+  query?: URLSearchParams;
+  /** Paymob's store; made from the env's Redis when not given */
+  store?: GoenStore | null;
+  now?: number;
+  rand?: (n: number) => Uint8Array;
+  log?: (msg: string) => void;
 }
 
-/** Everything but the HTTP plumbing (tested with a fake fetch). `origin` is where Checkout sends the player back. */
-export async function handle(method: string, body: unknown, env: Record<string, string | undefined>, origin: string, fetchFn: Fetch): Promise<Reply> {
+/** Everything but the HTTP plumbing (tested with a fake fetch). `origin` is where the payment page sends the player back. */
+export async function handle(method: string, body: unknown, env: Record<string, string | undefined>, origin: string, fetchFn: Fetch, opts: HandleOptions = {}): Promise<Reply> {
+  if (paymobWanted(env)) {
+    return handlePaymob(method, body, env, {
+      origin,
+      fetchFn,
+      store: opts.store,
+      query: opts.query ?? new URLSearchParams(),
+      now: opts.now ?? Date.now(),
+      rand: opts.rand ?? ((n) => randomBytes(n)),
+      log: opts.log ?? (() => {}),
+    });
+  }
   // a key pasted with spaces, a line break or quotes around it still works
   const key = stripeKeyOf(env);
   const secret = secretOf(env);
@@ -376,7 +270,7 @@ function readBody(req: IncomingMessage & { body?: unknown }): Promise<unknown> {
     let raw = '';
     req.on('data', (c: Buffer) => {
       raw += c.toString('utf8');
-      if (raw.length > 20_000) req.destroy();
+      if (raw.length > 200_000) req.destroy();
     });
     req.on('end', () => resolve(safeJson(raw)));
     req.on('error', () => resolve({}));
@@ -396,7 +290,11 @@ export default async function handler(req: IncomingMessage & { body?: unknown },
   const origin = /^[a-z0-9.-]+(:\d+)?$/i.test(host) ? `${host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https'}://${host}` : '';
   let reply: Reply;
   try {
-    reply = await handle(req.method ?? 'GET', req.method === 'POST' ? await readBody(req) : null, process.env, origin, fetch as unknown as Fetch);
+    const query = new URL(req.url ?? '/', 'http://localhost').searchParams;
+    reply = await handle(req.method ?? 'GET', req.method === 'POST' ? await readBody(req) : null, process.env, origin, fetch as unknown as Fetch, {
+      query,
+      log: (msg) => console.error(msg),
+    });
   } catch {
     reply = { status: 500, body: { error: 'server' } };
   }

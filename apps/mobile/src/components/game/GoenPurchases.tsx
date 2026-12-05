@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { goenCode, paidLeft } from '@lw/game';
 import { useT } from '../../hooks';
 import { useGameState } from '../../game/hooks';
-import { priceText, restore, syncWallet, usePay } from '../../game/goenPay';
+import { loadShop, priceText, restore, syncWallet, usePay } from '../../game/goenPay';
 import { useStore } from '../../store';
 import { Ltr } from './WalletPill';
 
@@ -13,10 +13,12 @@ export function GoenPurchases() {
   const state = useGameState();
   const code = goenCode(state);
   const wallet = usePay((s) => s.wallet);
+  const support = usePay((s) => (s.provider === 'paymob' ? s.support : null));
   const say = useStore((s) => s.say);
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<'bad' | 'offline' | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => void loadShop(), []);
   useEffect(() => {
     if (code) void syncWallet();
   }, [code]);
@@ -94,9 +96,25 @@ export function GoenPurchases() {
           </p>
         )}
       </details>
-      <p className="small muted" dir="auto">
-        {t('gp.refund')}
+      <p className="small muted" dir="auto" data-goen-refund>
+        {support ? <SupportLine text={t('gp.refund.mail', { email: MARK })} email={support} /> : t('gp.refund')}
       </p>
     </section>
+  );
+}
+
+const MARK = '\u0000';
+
+/** The refunds line with the support address kept left-to-right in Arabic. */
+function SupportLine({ text, email }: { text: string; email: string }) {
+  const [before, after = ''] = text.split(MARK);
+  return (
+    <>
+      {before}
+      <bdi dir="ltr" data-goen-support>
+        {email}
+      </bdi>
+      {after}
+    </>
   );
 }

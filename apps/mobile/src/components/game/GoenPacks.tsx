@@ -1,6 +1,7 @@
-// Goen stage 2 at the shrine (docs/GOEN.md "Stage 2"): the three Goen packs with their real price (set by the server), the test-mode card
-// line, and Stripe's secure page. Players under 18 (the age profile) first pass a grown-up check. Without the server the section says "coming
-// soon": no dead buy button. Purchases (the recovery code, restore) are in Settings: GoenPurchases.
+// Goen stage 2 at the shrine (docs/GOEN.md "Stage 2"): the three Goen packs with their real price (set by the server: dollars with Stripe,
+// Egyptian pounds with Paymob), the test-mode line, and the provider's secure page. Players under 18 (the age profile) first pass a grown-up
+// check. Without the server the section says "coming soon": no dead buy button. Purchases (the recovery code, restore) are in Settings:
+// GoenPurchases.
 import { useEffect, useState } from 'react';
 import { useT } from '../../hooks';
 import { useGameView } from '../../game/hooks';
@@ -11,7 +12,8 @@ import { Ltr } from './WalletPill';
 
 export function GoenPacks() {
   const { t, dir, lang } = useT();
-  const { status, packs, test, busy } = usePay();
+  const { status, packs, test, busy, provider } = usePay();
+  const paymob = provider === 'paymob';
   const view = useGameView();
   const minor = (PACK.ageProfiles[view.profile.age]?.ageFloor ?? 18) < 18;
   const [gate, setGate] = useState<{ pack: string; a: number; b: number; answer: number } | null>(null);
@@ -68,11 +70,11 @@ export function GoenPacks() {
             ))}
           </ul>
           <p className="muted small" dir="auto">
-            {t('gp.secure')}
+            {t(paymob ? 'gp.secure.paymob' : 'gp.secure')}
           </p>
           {test && (
             <p className="gp-test small" data-goen-test dir="auto">
-              {t('gp.test')}
+              {t(paymob ? 'gp.test.paymob' : 'gp.test')}
             </p>
           )}
         </>

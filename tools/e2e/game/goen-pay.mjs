@@ -8,7 +8,10 @@
 // Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/goen-pay.mjs [--ar]
 import assert from 'node:assert/strict';
 import { assertNoConsoleErrors, assertNoHScroll, liveGame, onboard, openBlank, openSettings, start, BASE } from './_common.mjs';
-import { handle } from '../../../api/goen.ts';
+import { register } from 'node:module';
+
+register('./_tsresolve.mjs', import.meta.url);
+const { handle } = await import('../../../api/goen.ts');
 
 const t = await start('goen-pay', { weekday: true });
 const { page } = t;

@@ -1,4 +1,4 @@
-# ご縁 Goen — the premium currency (stage 1: earned free; stage 2: Goen packs with Stripe)
+# ご縁 Goen — the premium currency (stage 1: earned free; stage 2: Goen packs with Stripe or Paymob)
 
 In Japan people toss a 5-yen coin (五円, *go-en*) into the shrine box because *go-en* also means ご縁, "a connection".
 The game's second currency is **Goen**: you buy **connections** (new places, seasons, looks, charms), never fluency.
@@ -126,3 +126,75 @@ Goen back.
 
 **Not in this stage**: app-store payments (iOS/Android apps must use in-app purchase for digital goods), subscriptions, revoking a code,
 email receipts beyond Stripe's own.
+
+## Stage 2 with Paymob (Egypt: bank cards and mobile wallets, in pounds)
+
+As soon as any `PAYMOB_*` variable is set, `/api/goen` sells through Paymob instead of Stripe (`api/_lib/paymob.ts`). The game side is the
+same as above: one balance, the recovery code, the outbox of spends, restore on a new device, the grown-up check.
+
+**Packs** (`PAYMOB_PACKS`; the client never sends a price): 120 Goen EGP 29 · 650 Goen EGP 145 (+50 bonus) · 1,400 Goen EGP 290 (+200
+bonus). Shown without zero piasters and with Latin digits: "EGP 145", «145 ج.م.».
+
+**Server** (`api/goen.ts` routes to `api/_lib/paymob.ts`):
+
+* `GET /api/goen` → `{ enabled, test, provider: 'paymob', packs, support }`, or `problem` naming the first missing setting.
+* `checkout` → a Paymob **intention** (`POST /v1/intention/` with the secret key), then the player goes to Paymob's **Unified Checkout**
+  page (`/unifiedcheckout/?publicKey=…&clientSecret=…`). The intention carries:
+  - the amount in piasters, from the server's own pack, and `payment_methods` = the integration ids;
+  - our reference `lw-<account>-<pack>-<nonce>` as `special_reference` (it comes back as the order's `merchant_order_id`);
+  - no player details: Paymob requires billing data, so its fields say `NA` and the e-mail is the support address;
+  - the callback (`/api/goen?paymob=hook`) and the way back (`/?goen_back=1`).
+  A first purchase makes a new random account; later ones send the recovery code, so every pack lands on the same account.
+* **Callback** (`POST /api/goen?paymob=hook&hmac=…`, Paymob's "transaction processed callback"):
+  - refused (401) unless its HMAC-SHA512 matches: the 20 fields in Paymob's order, signed with the HMAC secret;
+  - a paid pack is credited once (keyed by Paymob's transaction id): successful, not pending, not an authorisation, not voided or
+    refunded, our reference, exactly the pack's price, in EGP;
+  - a refund or a void (the transaction refunded, or a refund transaction naming its parent) marks that pack refunded; the next sync
+    takes its Goen back (never below 0).
+* `claim` (back from Paymob, or at any later sync) → for a reference that was paid: the recovery code and the wallet; `409 unpaid` until
+  the callback has come. With `PAYMOB_API_KEY` set, a claim whose callback is late or lost asks Paymob itself (transaction inquiry by
+  our reference).
+* `wallet` and `spend` as with Stripe.
+
+**Store** (`api/_lib/goenstore.ts`): Paymob keeps no customer to write on, so a small Redis (Upstash, through its REST API) keeps, per
+account, the paid packs (one per transaction, refunds marked), the bought Goen spent and the once-items. Nothing about the player: the
+account is a random id and the recovery code is its proof. Test and live keys use separate namespaces (`lw:goen:test`, `lw:goen:live`).
+A spend is applied under a short lock, so two devices reporting at once both count.
+
+**In the game** (`apps/mobile/src/game/goenPay.ts`):
+
+* The purchase this device started is kept (a week at most) until it is claimed.
+* Back from Paymob, the game claims it: a few tries over about 15 seconds, then "being confirmed". Every later sync (opening the game,
+  Settings) tries again, so a page closed before coming back still credits the pack, and so does a kiosk payment made later.
+* "The payment did not go through. Nothing was charged." is said at once when Paymob reports a failure (a pending payment is waited for
+  instead).
+* Settings names the support address for refunds and questions.
+
+**Setup**:
+
+1. A Paymob merchant account. Activation asks for the business documents and a website with contact details, a refund policy, terms and
+   a privacy policy. Start in test mode.
+2. From the Paymob dashboard: the **secret key**, the **public key** and the **HMAC secret** (and, optionally, the **API key**), plus the
+   **integration ids** of the card integration and the mobile-wallet integration.
+3. In each integration, set the **transaction processed callback** to `https://<your domain>/api/goen?paymob=hook` and the **transaction
+   response callback** to `https://<your domain>/?goen_back=1`. Each intention names both as well; the integration's own settings are
+   what bring refunds and voids made in the dashboard to the game.
+4. Vercel → the project → Storage → **Upstash for Redis** (from the Marketplace; the free plan is plenty), connected to the project. It
+   adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`).
+5. Vercel → Settings → Environment Variables (Production), then redeploy:
+   - `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`;
+   - `PAYMOB_INTEGRATION_IDS`: the integration ids, separated by commas;
+   - `GOEN_SUPPORT_EMAIL`: the address players write to about refunds (it is shown in Settings);
+   - optional `PAYMOB_API_KEY` (for the inquiry) and `GOEN_SECRET` (16+ random characters). Without `GOEN_SECRET` the recovery codes
+     are derived from the secret key, so a new key would change them: set it before the first real sale.
+6. Check `GET /api/goen`: `{"enabled":true,"test":true,"provider":"paymob",…}`. Otherwise `problem` is one of `secret_key`,
+   `public_key`, `key_mode` (one test key and one live key), `hmac_secret`, `integration_ids`, `support_email` or `store`.
+7. Test card 5123 4567 8901 2346 (or 4111 1111 1111 1111), expiry 01/39, CVV 123; test wallet 01010101010, PIN and OTP 123456.
+8. Going live = the live keys and the live integration ids once Paymob has activated the account. Test-mode codes do not open live
+   accounts. Refunds are made in the Paymob dashboard; the next sync takes the Goen back.
+
+**Tests**: `apps/mobile/test/goen-paymob.test.ts` (the server against a fake Paymob and a fake Upstash), `goen-pay-client.test.ts` (the
+app's side), and `tools/e2e/game/goen-paymob.mjs` (EN and AR: the real UI and the real server code with Paymob's callback signed, a paid
+pack, a spend, Settings, a restore, a failure, a late callback, a closed page, a refund, the grown-up check).
+
+**Not in this stage**: Google Play. An Android app on Play has to sell the same packs through Google Play Billing.
