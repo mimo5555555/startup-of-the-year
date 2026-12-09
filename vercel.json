@@ -4,6 +4,16 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "apps/mobile/dist",
+  "rewrites": [
+    {
+      "source": "/:page(contact|refunds|terms|privacy)",
+      "destination": "/legal/:page.html"
+    },
+    {
+      "source": "/ar/:page(contact|refunds|terms|privacy)",
+      "destination": "/legal/ar/:page.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

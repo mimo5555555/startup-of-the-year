@@ -16,6 +16,7 @@ import { tts } from '../services';
 import { GoenPurchases } from '../components/game/GoenPurchases';
 import { GuideNote } from '../guide/GuideNote';
 import { TARGET, TARGETS, TARGET_NAMES, chooseTarget, IS_JAPANESE, IS_RUSSIAN } from '../target';
+import { LegalLinks } from '../components/LegalLinks';
 
 /** Taps on the version line that switch the QA tools on or off (docs/GAME_DESIGN.md §15.1 rule 8). */
 const DEV_TAPS = 7;
@@ -177,6 +178,7 @@ export function Settings() {
           <p dir="auto">{t('st.about1')}</p>
           <p dir="auto">{t('st.about2')}</p>
           <p dir="auto">{t('st.about3')}</p>
+          <LegalLinks />
           {/* the recorded voices' credits: VOICEVOX's for Japanese; Piper's open voices for German, Dutch, Spanish and Russian, once their lines are recorded */}
           {(IS_JAPANESE || recorded) && (
             <p dir="auto" data-voice-credits>

@@ -173,7 +173,9 @@ A spend is applied under a short lock, so two devices reporting at once both cou
 **Setup**:
 
 1. A Paymob merchant account. Activation asks for the business documents and a website with contact details, a refund policy, terms and
-   a privacy policy. Start in test mode.
+   a privacy policy. The site has them (docs/LEGAL.md): `/contact`, `/refunds`, `/terms`, `/privacy` and the same under `/ar/`. Set
+   `BUSINESS_NAME`, `BUSINESS_ADDRESS` and `BUSINESS_PHONE` (with `GOEN_SUPPORT_EMAIL`, step 5) so the contact page lists them, and
+   give Paymob those addresses. Start in test mode.
 2. From the Paymob dashboard: the **secret key**, the **public key** and the **HMAC secret** (and, optionally, the **API key**), plus the
    **integration ids** of the card integration and the mobile-wallet integration.
 3. In each integration, set the **transaction processed callback** to `https://<your domain>/api/goen?paymob=hook` and the **transaction

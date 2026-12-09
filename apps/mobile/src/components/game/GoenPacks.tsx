@@ -9,6 +9,7 @@ import { PACK } from '../../game/pack';
 import { buyPack, gateQuestion, loadShop, priceText, usePay } from '../../game/goenPay';
 import { Icon } from '../Icon';
 import { Ltr } from './WalletPill';
+import { LegalLinks } from '../LegalLinks';
 
 export function GoenPacks() {
   const { t, dir, lang } = useT();
@@ -77,6 +78,7 @@ export function GoenPacks() {
               {t(paymob ? 'gp.test.paymob' : 'gp.test')}
             </p>
           )}
+          <LegalLinks pages={['refunds', 'terms']} className="gp-legal" />
         </>
       )}
       {gate && (

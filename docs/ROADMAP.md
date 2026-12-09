@@ -655,6 +655,15 @@ game, a bigger city with better conversations, and the same game for German, Dut
   * Stripe stays as it was when no `PAYMOB_*` variable is set.
   * Tests: the server against a fake Paymob and a fake Upstash, the app's side, and an e2e in the real UI (EN and AR).
 
+- **The website's policy pages** (done, docs/LEGAL.md): contact, refunds and cancellations, terms of use and privacy.
+  * In English and Arabic, at `/contact`, `/refunds`, `/terms`, `/privacy` and under `/ar/`.
+  * Plain pages built with the site, so they open without the game. The business's details come from the environment.
+  * Linked from the first screen, Settings and the shop.
+  * Settings' "About" text no longer says nothing leaves the device: it says what stays and points to the privacy policy.
+  * The privacy policy lists everything that leaves the device (speech recognition, the AI, Paymob, the purchase records, the hosting,
+    the fonts).
+  * Tests: the pages' content and safety, and an e2e of the pages and the links (EN and AR).
+
 ## Next
 
 1. **Turn the AI on** (the video calls and Koko's typed answers): add `ANTHROPIC_API_KEY` to the Vercel project's environment variables
@@ -667,8 +676,9 @@ game, a bigger city with better conversations, and the same game for German, Dut
    can replace it. Moscow's women use the device's voice until a free Russian woman's voice exists for Piper.
 3. **Open the Goen packs in Egyptian pounds**: the code is done (above). It needs a Paymob merchant account (test mode first), Upstash
    for Redis added to the Vercel project, and the keys in the project's environment variables, never in the code: the steps are in
-   docs/GOEN.md "Stage 2 with Paymob". Paymob's activation also asks for a website with contact details, a refund policy, terms and a
-   privacy policy. A Google Play build has to sell the same packs through Google Play Billing instead.
+   docs/GOEN.md "Stage 2 with Paymob". The policy pages Paymob asks for are ready (docs/LEGAL.md): set `BUSINESS_NAME`,
+   `BUSINESS_ADDRESS` and `BUSINESS_PHONE`, and have the pages reviewed. A Google Play build has to sell the same packs through Google
+   Play Billing instead.
 4. **French in Paris** (the sixth language; paused while the game's first steps and the payments come first): its text layer is done
    (`packages/core/src/french.ts`). Next the engine's target, then Paris, the same way as the other cities: the city in French, the
    city in the app, its voices, Chapters 4–6, then a job.

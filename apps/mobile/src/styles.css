@@ -3020,3 +3020,28 @@ html[lang='ar'] .option {
 .call-fixes {
   padding-inline-start: 18px;
 }
+
+/* Links to the website's policy pages (components/LegalLinks.tsx, docs/LEGAL.md): quiet, but big enough to tap */
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--fg-2);
+  margin: 12px 0 4px;
+}
+.legal-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 2px;
+  color: var(--fg-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-sep {
+  margin-inline: 6px;
+}
+.onb-legal {
+  justify-content: center;
+  margin-top: 20px;
+}

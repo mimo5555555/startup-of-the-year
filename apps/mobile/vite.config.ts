@@ -2,12 +2,14 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { fileURLToPath } from 'node:url';
+import { legalSite } from './src/legal/site';
 
 const p = (rel: string) => fileURLToPath(new URL(rel, import.meta.url));
 
-// `--mode artifact` inlines everything into one HTML file (for the shareable sample).
+// `--mode artifact` inlines everything into one HTML file (for the shareable sample). Otherwise the website's policy pages are served and
+// built too (src/legal/site.ts), with the business's details from the environment (docs/LEGAL.md).
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), ...(mode === 'artifact' ? [viteSingleFile()] : [])],
+  plugins: [react(), ...(mode === 'artifact' ? [viteSingleFile()] : [legalSite(process.env)])],
   resolve: {
     alias: {
       '@lw/core': p('../../packages/core/src/index.ts'),

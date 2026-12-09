@@ -9,6 +9,7 @@ import type { UiLang } from '../i18n';
 import { HAIRS, JACKETS, SKINS } from '../content';
 import { blip } from '../services';
 import { CHARACTERS, TARGET, TARGETS, TARGET_NAMES, chooseTarget, type Target } from '../target';
+import { LegalLinks } from '../components/LegalLinks';
 
 const STEPS = 5;
 
@@ -99,6 +100,7 @@ export function Onboarding() {
             </div>
             <p className="muted small">{t('ob.learn.note')}</p>
             <p className="muted small">{t('ob.lang.soon')}</p>
+            <LegalLinks className="onb-legal" />
           </>
         )}
 
