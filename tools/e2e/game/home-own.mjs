@@ -323,7 +323,7 @@ step("the Wallet's room card says when the futon arrives; the receipt is the quo
 await go('wallet');
 await page.waitForSelector('[data-room-card]', { timeout: 10000 });
 assert.equal(await page.locator('[data-delivery=futon_set]').count(), 1, 'the futon is listed as on its way');
-assert.ok(/arrives|تصل/.test(await text('[data-delivery=futon_set]')), `the note: ${await text('[data-delivery=futon_set]')}`);
+assert.ok(/arrives|الوصول/.test(await text('[data-delivery=futon_set]')), `the note: ${await text('[data-delivery=futon_set]')}`);
 await assertNoHScroll(page, 'wallet room card');
 await t.shot('7-wallet-on-its-way');
 await page.locator('[data-tab="receipts"]').click();
@@ -338,7 +338,7 @@ await enter('door:dorm');
 await openFurnish();
 assert.equal(await page.locator('[data-piece=plant_pothos][data-state=ready]').count(), 1, 'the plant is ready');
 assert.equal(await page.locator('[data-piece=futon_set][data-state=transit]').count(), 1, 'the futon is on its way');
-assert.ok(/arrives|تصل/.test(await text('[data-piece=futon_set]')), 'the futon says when it arrives');
+assert.ok(/arrives|الوصول/.test(await text('[data-piece=futon_set]')), 'the futon says when it arrives');
 await t.shot('8-furnish-pieces');
 await assertNoHScroll(page, 'furnish with pieces');
 await page.locator('[data-piece=plant_pothos]').click();

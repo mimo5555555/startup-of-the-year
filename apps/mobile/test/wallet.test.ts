@@ -256,7 +256,7 @@ describe('receipts', () => {
     expect(en).toContain('-¥24,800');
     setLang('ar');
     const ar = html(createElement(Receipts, { now: NOW }));
-    expect(ar).toContain('أظهر الإيصالات الأقدم');
+    expect(ar).toContain('إظهار الإيصالات الأقدم');
     expect(ar).toMatch(/<b class="wlt-amount down" dir="ltr">-¥24,800<\/b>/);
   });
 

@@ -655,6 +655,14 @@ game, a bigger city with better conversations, and the same game for German, Dut
   * Stripe stays as it was when no `PAYMOB_*` variable is set.
   * Tests: the server against a fake Paymob and a fake Upstash, the app's side, and an e2e in the real UI (EN and AR).
 
+- **The app's Arabic never guesses the player's gender** (GAME_DESIGN §8.5): 469 of the 1,422 `ar` strings in
+  `apps/mobile/src/strings/` rewritten the way `goen-pay.ts` already was: a verbal noun instead of an imperative («بدء الوردية»,
+  «إظهار النص»), the passive, «يمكن» / «يُرجى» + verbal noun, impersonal phrasing. Level and rank names are neutral too («تمهيدي»,
+  «تحت التدريب»). Meaning, length and `{placeholders}` kept; English untouched; NPC lines are a separate matter.
+  * Test: `apps/mobile/test/arabic-gender.test.ts` reads every `ar` string file and the Arabic in `src/i18n*`. It fails on a list of
+    masculine and feminine imperatives and second-person verbs (with و/ف, a future س or «لـ» in front), and on a vowelled «أنتَ / أنتِ» or
+    «ـكَ / ـكِ». It replaces the shop-only check in `goen-pay-client.test.ts`.
+
 ## Next
 
 1. **Turn the AI on** (the video calls and Koko's typed answers): add `ANTHROPIC_API_KEY` to the Vercel project's environment variables

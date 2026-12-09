@@ -99,7 +99,7 @@ describe('Thread', () => {
     setLang('ar');
     const ar = html(createElement(Thread, { who: who('tanaka'), row: rowOf(s, 'tanaka'), flags: chatFlags(JP_PACK, s, 'tanaka'), onReply: () => {} }));
     expect(ar).toContain('اشتريت هاتفًا');
-    expect(ar).toContain('ردّ');
+    expect(ar).toContain('الرد');
   });
 
   it('says there is nothing new (no dead button) and, below 2 hearts, which heart starts the messages', () => {

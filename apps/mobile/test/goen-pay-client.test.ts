@@ -162,23 +162,3 @@ describe('back from Paymob', () => {
     expect(getGame().goen.paid?.code).toBe(CODE);
   });
 });
-
-describe("the shop's Arabic", () => {
-  it('never guesses the player’s gender: no imperative or second-person verb aimed at the player (GAME_DESIGN §8.5)', async () => {
-    const { ar } = await import('../src/strings/goen-pay');
-    // the masculine and feminine forms both: either one picks a gender
-    const GENDERED = new Set([
-      'احصل', 'احصلي', 'استخدم', 'استخدمي', 'حاول', 'حاولي', 'واصل', 'واصلي', 'اطلب', 'اطلبي', 'أدخل', 'أدخلي', 'ادخل', 'احفظ', 'احفظي',
-      'انسخ', 'انسخي', 'تحقق', 'تحققي', 'راسل', 'راسلي', 'اشتر', 'اشتري', 'اسأل', 'اسألي', 'اضغط', 'اضغطي', 'اختر', 'اختاري', 'اكتب', 'اكتبي',
-      'تدفع', 'تدفعين', 'تعود', 'تعودين', 'تكسب', 'تكسبها', 'تكسبين', 'تريد', 'تريدين', 'تستطيع', 'تستطيعين', 'تحتاج', 'تحتاجين', 'أنتَ', 'أنتِ',
-    ]);
-    const bad: string[] = [];
-    for (const [k, v] of Object.entries(ar)) {
-      for (const w of v.replace(/[ً-ْ]/g, '').split(/[^\p{L}]+/u).filter(Boolean)) {
-        const bare = w.length > 3 && /^[وف]/.test(w) && GENDERED.has(w.slice(1)) ? w.slice(1) : w;
-        if (GENDERED.has(bare)) bad.push(`${k}: ${w}`);
-      }
-    }
-    expect(bad).toEqual([]);
-  });
-});

@@ -18,17 +18,17 @@ export const en = {
 } as const;
 
 export const ar: Record<keyof typeof en, string> = {
-  'home.shoesOff': 'اخلع الحذاء',
-  'home.slippers': 'البس الخف',
+  'home.shoesOff': 'خلع الحذاء',
+  'home.slippers': 'ارتداء الخف',
   'home.step': 'الخطوة {n}',
   'home.done': 'تم',
-  'home.cooldown1': 'قضيتما وقتًا معًا مؤخرًا. عُد غدًا.',
-  'home.cooldown2': 'قضيتما وقتًا معًا مؤخرًا. عُد بعد يومين.',
+  'home.cooldown1': 'قضيتما وقتًا معًا مؤخرًا. يمكن العودة غدًا.',
+  'home.cooldown2': 'قضيتما وقتًا معًا مؤخرًا. يمكن العودة بعد يومين.',
   'home.door.invite': 'يدعوك الأصدقاء إلى بيوتهم عند {need} قلوب. لديك {have} مع {name}.',
   'home.host.says': 'يقول {name}',
   'home.room': 'داخل {room}',
   'home.reward.title': 'تذكارات',
-  'home.talk': 'تحدّث مع {name}',
-  'home.leave.ask': 'الزيارة لم تنتهِ بعد. هل تغادر؟',
-  'home.stay': 'ابقَ',
+  'home.talk': 'حديث مع {name}',
+  'home.leave.ask': 'الزيارة لم تنتهِ بعد. المغادرة رغم ذلك؟',
+  'home.stay': 'البقاء',
 };

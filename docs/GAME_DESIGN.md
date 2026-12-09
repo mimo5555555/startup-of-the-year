@@ -900,10 +900,10 @@ Counters are kept per day for the last two days. A goal stays open for **two day
 | `shop.closed` | Not open yet | لم يُفتح بعد |
 | `shop.opensIn` | Opens in Chapter {n} | يُفتح في الفصل {n} |
 | `shop.someday` | Someday (18+) | يومًا ما (18+) |
-| `shop.goods` | Look at the goods | تفقّد البضائع |
+| `shop.goods` | Look at the goods | نظرة على البضائع |
 | `shop.delivery` | Delivery ¥{n} | التوصيل ¥{n} |
 | `shop.owned` | You have this | لديك هذا |
-| `shop.window` | Look through the window | انظر عبر النافذة |
+| `shop.window` | Look through the window | نظرة عبر النافذة |
 | `receipt.subtotal` | 小計 · Subtotal | 小計 · المجموع الفرعي |
 | `receipt.tax` | 消費税 · Tax | 消費税 · الضريبة |
 | `receipt.total` | 合計 · Total | 合計 · الإجمالي |
@@ -911,22 +911,22 @@ Counters are kept per day for the last two days. A goal stays open for **two day
 | `receipt.change` | お釣り · Change | お釣り · الباقي |
 | `debrief.stars` | Stars | النجوم |
 | `debrief.yenTitle` | Your pay | أجرك |
-| `debrief.nudge` | Try the next one without a chip: about +¥{n} | جرّب التالي بلا اقتراحات: نحو +¥{n} |
-| `debrief.keep` | Keep these | احتفظ بهذه |
-| `debrief.sayIt` | Say it | قلها |
+| `debrief.nudge` | Try the next one without a chip: about +¥{n} | تجربة التالي بلا اقتراحات: نحو +¥{n} |
+| `debrief.keep` | Keep these | الاحتفاظ بهذه |
+| `debrief.sayIt` | Say it | النطق بها |
 | `debrief.echoPaid` | Said it yourself: +¥{n} | قلتها بنفسك: +¥{n} |
-| `prep.title` | Get ready | استعدّ |
-| `prep.skip` | Skip (no +10% prepared bonus) | تخطَّ (بلا مكافأة الاستعداد 10%) |
+| `prep.title` | Get ready | الاستعداد |
+| `prep.skip` | Skip (no +10% prepared bonus) | التخطي (بلا مكافأة الاستعداد 10%) |
 | `prep.ready` | You're ready | كل شيء جاهز |
 | `prep.mode.guided` | Guided | موجَّه |
 | `prep.mode.real` | Real (no chips, +25%) | حقيقي (بلا اقتراحات، +25%) |
-| `prep.recall` | Say it from memory | قلها من الذاكرة |
-| `prep.peek` | Peek (no bonus for this line) | ألقِ نظرة (بلا مكافأة لهذه الجملة) |
-| `prep.build` | Build it from the pieces | ابنِها من القطع |
+| `prep.recall` | Say it from memory | النطق بها من الذاكرة |
+| `prep.peek` | Peek (no bonus for this line) | نظرة سريعة (بلا مكافأة لهذه الجملة) |
+| `prep.build` | Build it from the pieces | تركيبها من القطع |
 | `dream.title` | Your dream | حلمك |
-| `dream.pick` | What do you want to achieve here? | ماذا تريد أن تحقق هنا؟ |
-| `dream.later` | Decide later | قرّر لاحقًا |
-| `dream.change` | Change dream | غيّر الحلم |
+| `dream.pick` | What do you want to achieve here? | ما الحلم المنشود هنا؟ |
+| `dream.later` | Decide later | القرار لاحقًا |
+| `dream.change` | Change dream | تغيير الحلم |
 | `dream.step` | Next step | الخطوة التالية |
 | `dream.locked` | Opens in Chapter {n} | يُفتح في الفصل {n} |
 | `dream.done` | Dream complete! | اكتمل الحلم! |
@@ -934,37 +934,37 @@ Counters are kept per day for the last two days. A goal stays open for **two day
 | `quests.chapter` | Chapter {n} | الفصل {n} |
 | `quests.chapterDone` | Chapter complete | اكتمل الفصل |
 | `quests.trio` | All three done: +¥{n} | أنجزت الثلاثة: +¥{n} |
-| `quests.swap` | Swap one goal | بدّل أحد الأهداف |
+| `quests.swap` | Swap one goal | تبديل أحد الأهداف |
 | `quests.locked` | Opens in Chapter {n} | يُفتح في الفصل {n} |
 | `quests.waitDays` | Done! The next chapter opens after {n} more days of practice | أنجزت! يُفتح الفصل التالي بعد {n} أيام أخرى من التدريب |
-| `quests.easier` | Make it easier | اجعلها أسهل |
+| `quests.easier` | Make it easier | تسهيلها |
 | `quests.fromYesterday` | From yesterday | من الأمس |
-| `quests.hintFriends` | Make sure two friends are at 2 hearts | تأكد أن صديقين وصلا إلى قلبين |
+| `quests.hintFriends` | Make sure two friends are at 2 hearts | المطلوب صديقان وصلا إلى قلبين |
 | `social.hearts` | Hearts | القلوب |
 | `social.next` | Next at {n} hearts: {what} | عند {n} قلوب: {what} |
-| `social.gift` | Give a gift | قدّم هدية |
+| `social.gift` | Give a gift | تقديم هدية |
 | `social.card` | Friend card | بطاقة الصديق |
 | `social.heartUp` | {name} likes you more now! | {name} يحبك أكثر الآن! |
 | `social.notYet` | Not yet | ليس بعد |
 | `phone.title` | Messages | الرسائل |
-| `phone.voice` | Voice message (tap to listen) | رسالة صوتية (اضغط للاستماع) |
-| `phone.reveal` | Show text | أظهر النص |
+| `phone.voice` | Voice message (tap to listen) | رسالة صوتية (لمسة للاستماع) |
+| `phone.reveal` | Show text | إظهار النص |
 | `phone.unread` | {n} new | {n} جديدة |
-| `jobs.start` | Start shift | ابدأ الوردية |
+| `jobs.start` | Start shift | بدء الوردية |
 | `jobs.helping` | Helping out | مساعدة |
-| `jobs.showText` | Show Japanese text (×0.7) | أظهر النص الياباني (×0.7) |
-| `jobs.showTrans` | Show translation (×0.5) | أظهر الترجمة (×0.5) |
+| `jobs.showText` | Show Japanese text (×0.7) | إظهار النص الياباني (×0.7) |
+| `jobs.showTrans` | Show translation (×0.5) | إظهار الترجمة (×0.5) |
 | `jobs.pay` | You earned ¥{n} | ربحت ¥{n} |
-| `jobs.rest` | Enough for today. Come back tomorrow! | يكفي لهذا اليوم. عُد غدًا! |
-| `home.shoesOff` | Take shoes off | اخلع الحذاء |
-| `home.slippers` | Put on slippers | البس الخف |
+| `jobs.rest` | Enough for today. Come back tomorrow! | يكفي لهذا اليوم. إلى الغد! |
+| `home.shoesOff` | Take shoes off | خلع الحذاء |
+| `home.slippers` | Put on slippers | ارتداء الخف |
 | `culture.new` | New culture card | بطاقة ثقافية جديدة |
 | `letter.title` | Letter Home | رسالة إلى الأهل |
 | `story.nameKana` | Your name in katakana | اسمك بالكاتاكانا |
-| `audio.consent` | On Chrome, voice recognition sends your audio to Google. Typing never leaves your device. Allow voice input? | في Chrome يرسل التعرّف على الصوت تسجيلك إلى Google. الكتابة لا تغادر جهازك أبدًا. هل تسمح بالإدخال الصوتي؟ |
+| `audio.consent` | On Chrome, voice recognition sends your audio to Google. Typing never leaves your device. Allow voice input? | في Chrome يرسل التعرّف على الصوت تسجيلك إلى Google. ما يُكتب لا يغادر جهازك أبدًا. السماح بالإدخال الصوتي؟ |
 | `audio.consentKids` | Voice input is off. A grown-up can turn it on in Settings. | الإدخال الصوتي متوقف. يمكن لشخص بالغ تفعيله من الإعدادات. |
 | `audio.parentGate` | Grown-ups only: what is {a} + {b}? | للبالغين فقط: كم يساوي {a} + {b}؟ |
-| `audio.listenOff` | I can't listen: show text, no penalty | لا أستطيع الاستماع: أظهر النص دون خصم |
+| `audio.listenOff` | I can't listen: show text, no penalty | لا أستطيع الاستماع: إظهار النص دون خصم |
 
 Every key is added to both `en` and `ar` of its module (the existing `Record<keyof typeof en, string>` typing enforces parity); numerals stay Latin digits.
 
@@ -1273,7 +1273,7 @@ trial wage: ticks < 0.6 and ≥ 2 customers served → ¥100 (never counts)
 | `job_station` | station (guide desk) | 1,400 | 0.75 | ¥1,050 | ¥1,390 | ¥360 |
 
 Second shift the same day: konbini ¥520 (different job) or ¥430 (same job). Example: ticks 0.8, r 0.7 → perf 0.49 → ¥430. **Parity (D41):** a full-skill A1 conversation pays ¥1,680 in about 6 minutes (¥280/min) and a full-skill rank-0 konbini shift ¥860 in 4 minutes (¥215/min); at rank 4 the station shift pays ¥1,390 in 4 minutes (¥350/min) against ¥2,440 in 8 minutes (¥305/min) for a full-skill A2 conversation. Shifts are 6-11% of income, at most 15% (CI, §4.6). The "paid hours" are a short *お手伝い* shift, not a real hour: the first design paid 2-2.5 h, three times a conversation per minute.
-**Ranks** (per job, promotion after "good" shifts, i.e. accuracy ≥ 0.6): rank 0 見習(みなら)い trainee / متدرّب → 1 一人前(いちにんまえ) full-fledged / متمكّن (3 good shifts) → 2 ベテラン veteran / محترف (6) → 3 エース ace / نجم (10) → 4 店長代理(てんちょうだいり) acting manager / نائب المدير (15); `rankMult = [1.00, 1.08, 1.16, 1.24, 1.32]`. Rank-up beat: 「一人前(いちにんまえ)になりました！時給(じきゅう)が上(あ)がります。」*You're a full-fledged worker now! Your wage goes up.* «أصبحت عاملًا متمكّنًا! سيرتفع أجرك.» A shift with accuracy < 0.6 never loses rank or money; the supervisor says 「だいじょうぶ。もう一度(いちど)やりましょう。」*It's okay. Let's try again.* «لا بأس. لنحاول مرة أخرى.» Bands (on accuracy): ≥ 0.9「完璧(かんぺき)です！」*Perfect!* «ممتاز!» · 0.7-0.89「いいですね！」*Nice!* «جميل!» · 0.6-0.69「もう少(すこ)し！」*A little more!* «قليلًا بعد!».
+**Ranks** (per job, promotion after "good" shifts, i.e. accuracy ≥ 0.6): rank 0 見習(みなら)い trainee / تحت التدريب → 1 一人前(いちにんまえ) full-fledged / كفاءة كاملة (3 good shifts) → 2 ベテラン veteran / خبرة عريقة (6) → 3 エース ace / النجومية (10) → 4 店長代理(てんちょうだいり) acting manager / إدارة بالنيابة (15); `rankMult = [1.00, 1.08, 1.16, 1.24, 1.32]`. Rank-up beat: 「一人前(いちにんまえ)になりました！時給(じきゅう)が上(あ)がります。」*You're a full-fledged worker now! Your wage goes up.* «أصبحت عاملًا متمكّنًا! سيرتفع أجرك.» A shift with accuracy < 0.6 never loses rank or money; the supervisor says 「だいじょうぶ。もう一度(いちど)やりましょう。」*It's okay. Let's try again.* «لا بأس. لنحاول مرة أخرى.» Bands (on accuracy): ≥ 0.9「完璧(かんぺき)です！」*Perfect!* «ممتاز!» · 0.7-0.89「いいですね！」*Nice!* «جميل!» · 0.6-0.69「もう少(すこ)し！」*A little more!* «قليلًا بعد!».
 
 ### 9.3 Customer data (`tokyo/game/jobs.ts`; every line is a `Line` that passes the lexicon test and has EN + AR)
 

@@ -173,8 +173,8 @@ describe('dream picker', () => {
   it('renders in Arabic', () => {
     setLang('ar');
     const out = html(createElement(DreamPicker, { onChoose: () => {}, onLater: () => {} }));
-    expect(out).toContain('ماذا تريد أن تحقق هنا؟');
-    expect(out).toContain('قرّر لاحقًا');
+    expect(out).toContain('ما الحلم المنشود هنا؟');
+    expect(out).toContain('القرار لاحقًا');
     expect(out).toContain('自転車でたんけん');
   });
 
