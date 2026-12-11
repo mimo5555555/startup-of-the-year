@@ -49,13 +49,13 @@ export const MOS_APTEKA: Scenario = {
   title: { en: 'Something for a cold', ar: 'شيء لنزلة البرد' },
   setup: {
     en: 'You are not feeling well. At the apteka, say what is wrong (У меня болит…), take what Boris Arkadyevich recommends, and pay.',
-    ar: 'لست على ما يرام. في الصيدلية قل ما بك (У меня болит…)، وخذ ما ينصحك به بوريس أركاديفيتش، ثم ادفع.',
+    ar: 'لست على ما يرام. في الصيدلية: ما بك (У меня болит…)، ثم ما ينصح به بوريس أركاديفيتش، ثم الدفع.',
   },
   minutes: 3,
   steps: [
-    { id: 'symptom', text: { en: 'Say what is wrong', ar: 'قل ما بك' } },
-    { id: 'remedy', text: { en: 'Take the remedy', ar: 'خذ الدواء' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'symptom', text: { en: 'Say what is wrong', ar: 'ما بك' } },
+    { id: 'remedy', text: { en: 'Take the remedy', ar: 'أخذ الدواء' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -124,14 +124,14 @@ export const MOS_KAFEBAR: Scenario = {
   title: { en: 'An evening at «Ogonyok»', ar: 'أمسية في «أوغونيوك»' },
   setup: {
     en: 'The café-bar «Ogonyok», in the evening. Order a drink (beer is for adults only; mors and tarkhun are for everyone), something to go with it, raise a toast, ask for the bill and pay.',
-    ar: 'المقهى «أوغونيوك» في المساء. اطلب مشروبًا (البيرة للبالغين فقط؛ «المورس» و«الترخون» للجميع)، وشيئًا يرافقه، وارفع نخبًا، واطلب الحساب وادفع.',
+    ar: 'المقهى «أوغونيوك» في المساء: طلب مشروب (البيرة للبالغين فقط؛ «المورس» و«الترخون» للجميع) وشيء يرافقه، ثم نخب، ثم طلب الحساب والدفع.',
   },
   minutes: 4,
   steps: [
-    { id: 'order', text: { en: 'Order a drink', ar: 'اطلب مشروبًا' } },
-    { id: 'toast', text: { en: 'Raise a toast', ar: 'ارفع نخبًا' } },
-    { id: 'bill', text: { en: 'Ask for the bill', ar: 'اطلب الحساب' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'order', text: { en: 'Order a drink', ar: 'طلب مشروب' } },
+    { id: 'toast', text: { en: 'Raise a toast', ar: 'رفع نخب' } },
+    { id: 'bill', text: { en: 'Ask for the bill', ar: 'طلب الحساب' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -229,14 +229,14 @@ export const MOS_MFC: Scenario = {
   title: { en: 'The registration at the MFC', ar: 'التسجيل في مركز الخدمات' },
   setup: {
     en: 'A foreigner who lives in Russia is registered at their address; you need it for the clinic, the bank and many forms. Your landlady has signed her part. Take a queue ticket at the MFC «My Documents», bring your passport and migration card, and say your address.',
-    ar: 'الأجنبي الذي يسكن في روسيا يُسجَّل على عنوانه؛ تحتاج ذلك للعيادة والبنك وكثير من المعاملات. وقّعت صاحبة الشقة الجزء الخاص بها. خذ رقمًا من الآلة في مركز «وثائقي»، وأحضر جواز سفرك وبطاقة الهجرة، وقل عنوانك.',
+    ar: 'الأجنبي الذي يسكن في روسيا يُسجَّل على عنوانه، وهذا لازم للعيادة والبنك وكثير من المعاملات. وقّعت صاحبة الشقة الجزء الخاص بها. في مركز «وثائقي»: رقم من الآلة، ثم جواز السفر وبطاقة الهجرة، ثم ذكر عنوانك.',
   },
   minutes: 4,
   steps: [
-    { id: 'talon', text: { en: 'Show your queue ticket', ar: 'أظهر رقم الدور' } },
-    { id: 'purpose', text: { en: 'Say why you are here', ar: 'قل لماذا أتيت' } },
-    { id: 'papers', text: { en: 'Hand over your papers', ar: 'قدّم أوراقك' } },
-    { id: 'address', text: { en: 'Say your address', ar: 'قل عنوانك' } },
+    { id: 'talon', text: { en: 'Show your queue ticket', ar: 'إظهار رقم الدور' } },
+    { id: 'purpose', text: { en: 'Say why you are here', ar: 'سبب الزيارة' } },
+    { id: 'papers', text: { en: 'Hand over your papers', ar: 'تقديم أوراقك' } },
+    { id: 'address', text: { en: 'Say your address', ar: 'ذكر عنوانك' } },
   ],
   start: 'start',
   nodes: asRecord([

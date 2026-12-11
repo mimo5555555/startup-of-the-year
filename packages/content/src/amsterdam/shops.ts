@@ -66,8 +66,8 @@ const shop = (id: string, characterId: string, level: 'A1' | 'A2', title: [strin
 // ---------- Café De Gracht ----------
 const orderCafe: IntentDef = { id: 'order', slot: 'cafe', slotRequired: true, alsoSlots: ['qty'], next: 'extra', step: 'order', request: true, ideal: L('Een koffie verkeerd, graag.', 'A milky coffee, please.', 'قهوة بالحليب من فضلك.') };
 export const AMS_CAFE = shop('ams_cafe', 'femke', 'A1', ['Coffee and apple pie by the canal', 'قهوة وفطيرة تفاح عند القناة'],
-  ['Café De Gracht, on the canal. Order a coffee, maybe a slice of the famous apple pie, and pay.', 'مقهى «دي خراخت» على القناة. اطلب قهوة، وربما قطعة من فطيرة التفاح الشهيرة، ثم ادفع.'],
-  [['order', 'Order a drink', 'اطلب مشروبًا'], ['extra', 'Something with it?', 'شيء معه؟'], ['pay', 'Pay', 'ادفع']],
+  ['Café De Gracht, on the canal. Order a coffee, maybe a slice of the famous apple pie, and pay.', 'مقهى «دي خراخت» على القناة: طلب قهوة، وربما قطعة من فطيرة التفاح الشهيرة، ثم الدفع.'],
+  [['order', 'Order a drink', 'طلب مشروب'], ['extra', 'Something with it?', 'شيء معه؟'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -110,9 +110,9 @@ export const AMS_CAFE = shop('ams_cafe', 'femke', 'A1', ['Coffee and apple pie b
 
 // ---------- Kaashandel Bakker ----------
 const pickCheese: IntentDef = { id: 'pick', slot: 'kaas', slotRequired: true, next: 'weight', step: 'cheese', request: true, ideal: L('Een stuk oude kaas, graag.', 'A piece of old cheese, please.', 'قطعة من الجبن المعتّق من فضلك.') };
-export const AMS_KAAS = shop('ams_kaas', 'kees', 'A1', ['Tasting at the cheese shop', 'تذوّق في متجر الأجبان'],
-  ['Kaashandel Bakker. Ask to taste, choose a Gouda (young, mature or old) and how much, then pay.', 'متجر باكر للأجبان. اطلب التذوّق، واختر جبنة غاودا (طرية أو متوسطة أو معتّقة) والكمية، ثم ادفع.'],
-  [['taste', 'Ask to taste', 'اطلب التذوّق'], ['cheese', 'Choose a cheese', 'اختر جبنة'], ['weight', 'Say how much', 'قل الكمية'], ['pay', 'Pay', 'ادفع']],
+export const AMS_KAAS = shop('ams_kaas', 'kees', 'A1', ['Tasting at the cheese shop', 'التذوّق في متجر الأجبان'],
+  ['Kaashandel Bakker. Ask to taste, choose a Gouda (young, mature or old) and how much, then pay.', 'متجر باكر للأجبان: طلب التذوّق، ثم اختيار جبنة غاودا (طرية أو متوسطة أو معتّقة) والكمية، ثم الدفع.'],
+  [['taste', 'Ask to taste', 'طلب التذوّق'], ['cheese', 'Choose a cheese', 'اختيار جبنة'], ['weight', 'Say how much', 'ذكر الكمية'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -142,8 +142,8 @@ export const AMS_KAAS = shop('ams_kaas', 'kees', 'A1', ['Tasting at the cheese s
 
 // ---------- the stroopwafel stall ----------
 export const AMS_MARKT = shop('ams_markt', 'jesse', 'A1', ['Stroopwafels at the market', '«ستروبفافل» في السوق'],
-  ['The Albert Cuyp market. Buy a fresh stroopwafel (or two), maybe with chocolate, and pay.', 'سوق ألبرت كاوب. اشترِ «ستروبفافل» طازجة (أو اثنتين)، وربما بالشوكولاتة، ثم ادفع.'],
-  [['order', 'Order', 'اطلب'], ['pay', 'Pay', 'ادفع']],
+  ['The Albert Cuyp market. Buy a fresh stroopwafel (or two), maybe with chocolate, and pay.', 'سوق ألبرت كاوب: «ستروبفافل» طازجة (أو اثنتان)، وربما بالشوكولاتة، ثم الدفع.'],
+  [['order', 'Order', 'الطلب'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -177,8 +177,8 @@ export const AMS_MARKT = shop('ams_markt', 'jesse', 'A1', ['Stroopwafels at the 
 
 // ---------- the snack bar ----------
 export const AMS_SNACKBAR = shop('ams_snackbar', 'mo', 'A1', ['A snack at the snack bar', 'وجبة خفيفة في محل الوجبات السريعة'],
-  ['The snack bar on the corner. Order fries with mayonnaise (a patatje met), a kroket or a frikandel, and pay.', 'محل الوجبات السريعة على الناصية. اطلب بطاطا مقلية بالمايونيز («باتاتيه مت»)، أو «كروكيت»، أو «فريكاندل»، ثم ادفع.'],
-  [['order', 'Order', 'اطلب'], ['pay', 'Pay', 'ادفع']],
+  ['The snack bar on the corner. Order fries with mayonnaise (a patatje met), a kroket or a frikandel, and pay.', 'محل الوجبات السريعة على الناصية: طلب بطاطا مقلية بالمايونيز («باتاتيه مت»)، أو «كروكيت»، أو «فريكاندل»، ثم الدفع.'],
+  [['order', 'Order', 'الطلب'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -213,8 +213,8 @@ export const AMS_SNACKBAR = shop('ams_snackbar', 'mo', 'A1', ['A snack at the sn
 
 // ---------- the GVB service desk ----------
 export const AMS_GVB = shop('ams_gvb', 'ingrid', 'A1', ['A ticket for the tram', 'تذكرة للترام'],
-  ['The GVB service desk at the tram stop. Buy a ticket for an hour or a day; here, as on the tram, you can only pay by card.', 'مكتب خدمة «خي في بي» عند محطة الترام. اشترِ تذكرة لساعة أو ليوم؛ هنا، كما في الترام، الدفع بالبطاقة فقط.'],
-  [['ticket', 'Buy a ticket', 'اشترِ تذكرة'], ['pay', 'Pay by card', 'ادفع بالبطاقة']],
+  ['The GVB service desk at the tram stop. Buy a ticket for an hour or a day; here, as on the tram, you can only pay by card.', 'مكتب خدمة «خي في بي» عند محطة الترام: تذكرة لساعة أو ليوم؛ هنا، كما في الترام، الدفع بالبطاقة فقط.'],
+  [['ticket', 'Buy a ticket', 'شراء تذكرة'], ['pay', 'Pay by card', 'الدفع بالبطاقة']],
   asRecord([
     node({
       id: 'start',

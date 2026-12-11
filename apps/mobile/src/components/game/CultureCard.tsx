@@ -47,7 +47,7 @@ export function CultureFace({ card, size = 'lg' }: { card: Card; size?: 'lg' | '
         <button
           type="button"
           className="cul-speak"
-          aria-label={lang === 'ar' ? 'استمع' : 'Listen'}
+          aria-label={lang === 'ar' ? 'استماع' : 'Listen'}
           onClick={() => speakJa(phraseParts(card.phrase.ja).map((p) => plainOf(p.replace(/\{name\}/g, kana))).join('。'), { rate: 0.9 })}
         >
           <Icon name="volume" size={20} />

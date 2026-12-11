@@ -82,14 +82,14 @@ export const TRIP_HIKARIGAOKA: Scenario = {
   title: { en: 'A day in Hikarigaoka', ar: 'يوم في هيكاريغاؤكا' },
   setup: {
     en: 'You came by train to Hikarigaoka. Greet Kato-san at the souvenir shop, ask him for something (what he recommends, or where the park is), and buy an omiyage if you like. The ride back is already paid.',
-    ar: 'وصلت بالقطار إلى هيكاريغاؤكا. حيِّ السيد كاتو في متجر الهدايا التذكارية، واسأله عن شيء (بماذا ينصح أو أين الحديقة)، واشترِ أوميياغي إن أحببت. أجرة العودة مدفوعة مسبقًا.',
+    ar: 'وصلت بالقطار إلى هيكاريغاؤكا. في متجر الهدايا التذكارية: تحية للسيد كاتو، وسؤال عن شيء (بماذا ينصح أو أين الحديقة)، وأوميياغي إن أعجبك شيء. أجرة العودة مدفوعة مسبقًا.',
   },
   minutes: 4,
   steps: [
-    { id: 'greet', text: { en: 'Greet Kato and say you came by train', ar: 'حيِّ كاتو وقل إنك جئت بالقطار' } },
-    { id: 'ask', text: { en: 'Ask for something (a recommendation, or where a place is)', ar: 'اسأل عن شيء (توصية أو مكان)' } },
-    { id: 'souvenir', text: { en: 'Choose an omiyage', ar: 'اختر أوميياغي' } },
-    { id: 'pay', text: { en: 'Pay and say thanks', ar: 'ادفع واشكر' } },
+    { id: 'greet', text: { en: 'Greet Kato and say you came by train', ar: 'تحية كاتو، وذكر المجيء بالقطار' } },
+    { id: 'ask', text: { en: 'Ask for something (a recommendation, or where a place is)', ar: 'السؤال عن شيء (توصية أو مكان)' } },
+    { id: 'souvenir', text: { en: 'Choose an omiyage', ar: 'اختيار أوميياغي' } },
+    { id: 'pay', text: { en: 'Pay and say thanks', ar: 'الدفع والشكر' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -232,14 +232,14 @@ export const MATSURI_STALLS: Scenario = {
   title: { en: 'Festival stalls', ar: 'بسطات المهرجان' },
   setup: {
     en: 'The park is a festival tonight. Kenji has put up his ramen stall and sells the festival food of the row. Tell him how you like the festival, order something and pay. The stalls take cash only.',
-    ar: 'الحديقة مهرجان الليلة. نصب كينجي بسطة الرامن ويبيع طعام المهرجان في الصف. أخبره برأيك في المهرجان واطلب شيئًا وادفع. البسطات تقبل النقد فقط.',
+    ar: 'الحديقة مهرجان الليلة. نصب كينجي بسطة الرامن ويبيع طعام المهرجان في الصف: رأيك في المهرجان له، ثم طلب شيء، ثم الدفع. البسطات تقبل النقد فقط.',
   },
   minutes: 3,
   steps: [
-    { id: 'greet', text: { en: 'Say how you like the festival', ar: 'قل رأيك في المهرجان' } },
-    { id: 'order', text: { en: 'Order festival food', ar: 'اطلب طعام المهرجان' } },
-    { id: 'pay', text: { en: 'Pay in cash', ar: 'ادفع نقدًا' } },
-    { id: 'thanks', text: { en: 'Say thanks', ar: 'اشكره' } },
+    { id: 'greet', text: { en: 'Say how you like the festival', ar: 'رأيك في المهرجان' } },
+    { id: 'order', text: { en: 'Order festival food', ar: 'طلب طعام المهرجان' } },
+    { id: 'pay', text: { en: 'Pay in cash', ar: 'الدفع نقدًا' } },
+    { id: 'thanks', text: { en: 'Say thanks', ar: 'شكره' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -344,15 +344,15 @@ export const MATSURI_SPEECH: Scenario = {
   title: { en: 'Your speech at the festival', ar: 'كلمتك في المهرجان' },
   setup: {
     en: 'Everyone has come to the festival stage. Introduce yourself in five lines: your name, your country, your hobby, what you like about Sakura-chō, and thanks. Hanako gives a short cue before each line.',
-    ar: 'جاء الجميع إلى منصة المهرجان. عرّف بنفسك في خمس جمل: اسمك وبلدك وهوايتك وما تحبه في ساكورا-تشو والشكر. تعطيك هاناكو تلميحًا قصيرًا قبل كل جملة.',
+    ar: 'جاء الجميع إلى منصة المهرجان: تعريف بنفسك في خمس جمل: اسمك، وبلدك، وهوايتك، وأحب ما في ساكورا-تشو إليك، ثم الشكر. تعطيك هاناكو تلميحًا قصيرًا قبل كل جملة.',
   },
   minutes: 3,
   steps: [
-    { id: 'name', text: { en: 'Say your name', ar: 'قل اسمك' } },
-    { id: 'country', text: { en: 'Say where you are from', ar: 'قل من أين أنت' } },
-    { id: 'hobby', text: { en: 'Say your hobby', ar: 'قل هوايتك' } },
-    { id: 'town', text: { en: 'Say what you like about Sakura-chō', ar: 'قل ما تحبه في ساكورا-تشو' } },
-    { id: 'thanks', text: { en: 'Thank everyone', ar: 'اشكر الجميع' } },
+    { id: 'name', text: { en: 'Say your name', ar: 'ذكر اسمك' } },
+    { id: 'country', text: { en: 'Say where you are from', ar: 'ذكر بلدك' } },
+    { id: 'hobby', text: { en: 'Say your hobby', ar: 'ذكر هوايتك' } },
+    { id: 'town', text: { en: 'Say what you like about Sakura-chō', ar: 'أحب ما في ساكورا-تشو إليك' } },
+    { id: 'thanks', text: { en: 'Thank everyone', ar: 'شكر الجميع' } },
   ],
   start: 'start',
   nodes: asRecord([

@@ -14,13 +14,13 @@ export const HANG_LENA: Scenario = {
   title: { en: 'Sunday cake with Lena', ar: 'كعكة الأحد مع لينا' },
   setup: {
     en: 'Sunday in the WG kitchen: Lena is baking an apple cake. Help her, hand her what she asks for, and say how it tastes.',
-    ar: 'الأحد في مطبخ السكن: لينا تخبز كعكة تفاح. ساعدها وناولها ما تطلبه وقل كيف طعمها.',
+    ar: 'الأحد في مطبخ السكن: لينا تخبز كعكة تفاح. مساعدتها، ومناولتها ما تطلبه، ثم رأيك في الطعم.',
   },
   minutes: 4,
   steps: [
-    { id: 'help', text: { en: 'Offer to help', ar: 'اعرض المساعدة' } },
-    { id: 'kitchen', text: { en: 'Hand her the eggs and stir', ar: 'ناولها البيض وحرّك' } },
-    { id: 'praise', text: { en: 'Say how the cake tastes', ar: 'قل كيف طعم الكعكة' } },
+    { id: 'help', text: { en: 'Offer to help', ar: 'عرض المساعدة' } },
+    { id: 'kitchen', text: { en: 'Hand her the eggs and stir', ar: 'مناولتها البيض، ثم التحريك' } },
+    { id: 'praise', text: { en: 'Say how the cake tastes', ar: 'رأيك في طعم الكعكة' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -77,13 +77,13 @@ export const HANG_KOFI: Scenario = {
   title: { en: 'A flat tyre with Kofi', ar: 'إطار مثقوب مع كوفي' },
   setup: {
     en: 'Saturday in the courtyard: Kofi’s bike has a flat tyre. Help him, pass him the pump, hold the bike, maybe take it for a ride.',
-    ar: 'السبت في الفناء: إطار درّاجة كوفي مثقوب. ساعده وناوله المنفاخ وأمسك الدرّاجة، وربما تجرّبها.',
+    ar: 'السبت في الفناء: إطار درّاجة كوفي مثقوب. مساعدته، ومناولته المنفاخ، وإمساك الدرّاجة، وربما تجربتها.',
   },
   minutes: 4,
   steps: [
-    { id: 'help', text: { en: 'Offer to help', ar: 'اعرض المساعدة' } },
-    { id: 'tool', text: { en: 'Pass the pump and hold the bike', ar: 'ناوله المنفاخ وأمسك الدرّاجة' } },
-    { id: 'chat', text: { en: 'Answer his thanks', ar: 'أجب على شكره' } },
+    { id: 'help', text: { en: 'Offer to help', ar: 'عرض المساعدة' } },
+    { id: 'tool', text: { en: 'Pass the pump and hold the bike', ar: 'مناولته المنفاخ، وإمساك الدرّاجة' } },
+    { id: 'chat', text: { en: 'Answer his thanks', ar: 'الرد على شكره' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -141,13 +141,13 @@ export const HANG_JONAS: Scenario = {
   title: { en: 'Game night with Jonas', ar: 'سهرة ألعاب مع يوناس' },
   setup: {
     en: 'Game night at the café: Jonas teaches you Mensch ärgere dich nicht. Pick a colour, roll the dice, cheer.',
-    ar: 'سهرة ألعاب في المقهى: يوناس يعلّمك لعبة «Mensch ärgere dich nicht». اختر لونًا وارمِ النرد وشجّع.',
+    ar: 'سهرة ألعاب في المقهى: يوناس يعلّمك لعبة «Mensch ärgere dich nicht». اختيار لون، ثم رمي النرد، ثم التشجيع.',
   },
   minutes: 4,
   steps: [
-    { id: 'colour', text: { en: 'Pick a colour', ar: 'اختر لونًا' } },
-    { id: 'play', text: { en: 'Roll the dice and say what you got', ar: 'ارمِ النرد وقل ماذا حصلت' } },
-    { id: 'cheer', text: { en: 'Answer at the end of the game', ar: 'أجب في نهاية اللعبة' } },
+    { id: 'colour', text: { en: 'Pick a colour', ar: 'اختيار لون' } },
+    { id: 'play', text: { en: 'Roll the dice and say what you got', ar: 'رمي النرد، ثم الرقم الذي ظهر' } },
+    { id: 'cheer', text: { en: 'Answer at the end of the game', ar: 'الرد في نهاية اللعبة' } },
   ],
   start: 'start',
   nodes: asRecord([

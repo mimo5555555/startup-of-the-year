@@ -187,11 +187,11 @@ export const isKyotoRow = (it: Interaction): boolean =>
 
 /** Hanako opens the Letter Home (c8_1, `screen:'letter'`) from Chapter 8 on; at Free Walk the row reopens the written Letter. */
 export const LETTER_ROW_ID = 'hanako_letter';
-const LETTER_ROW: Interaction = { id: LETTER_ROW_ID, kind: 'scenario', label: { en: 'Write your Letter Home', ar: 'اكتب رسالتك إلى الأهل' } };
+const LETTER_ROW: Interaction = { id: LETTER_ROW_ID, kind: 'scenario', label: { en: 'Write your Letter Home', ar: 'كتابة رسالتك إلى الأهل' } };
 export const letterOpen = (state: GameState): boolean => state.chapter.n >= 8;
 
 /** D28: under 18 the viewing plays as a visit to Aiko's tea room next door, and the row says so (nothing about rent). */
-const TEA_ROOM_LABEL = { en: "Visit Aiko's tea room", ar: 'زُر بيت شاي أيكو' } as const;
+const TEA_ROOM_LABEL = { en: "Visit Aiko's tea room", ar: 'زيارة بيت شاي أيكو' } as const;
 const isMinorProfile = (env: InteractionEnv): boolean => (env.pack.ageProfiles[env.view.profile.age]?.ageFloor ?? 0) < 18;
 
 /**

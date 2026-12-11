@@ -32,10 +32,10 @@ export const SHRINE_WISH: Scenario = {
   title: { en: 'A wish at the shrine', ar: 'أمنية في المعبد' },
   setup: {
     en: 'You tossed the coin, bowed twice, clapped twice and bowed again. Now make your wish in Japanese: it ends with 〜ますように ("I hope…").',
-    ar: 'رميت القطعة النقدية وانحنيت مرتين وصفّقت مرتين ثم انحنيت. والآن تمنَّ باليابانية: تنتهي الأمنية بـ〜ますように («أتمنى…»).',
+    ar: 'رميت القطعة النقدية وانحنيت مرتين وصفّقت مرتين ثم انحنيت. والآن الأمنية باليابانية: تنتهي بـ〜ますように («أتمنى…»).',
   },
   minutes: 1,
-  steps: [{ id: 'wish', text: { en: 'Make your wish in Japanese (〜ますように)', ar: 'تمنَّ باليابانية (〜ますように)' } }],
+  steps: [{ id: 'wish', text: { en: 'Make your wish in Japanese (〜ますように)', ar: 'أمنية باليابانية (〜ますように)' } }],
   start: 'start',
   nodes: asRecord([
     // a free wish (no item): two autumn wishes as models

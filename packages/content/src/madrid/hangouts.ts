@@ -25,13 +25,13 @@ export const HANG_LUCIA: Scenario = {
   title: { en: 'Sunday tortilla with Lucía', ar: '«تورتيا» الأحد مع لوسيا' },
   setup: {
     en: 'On Sundays Lucía cooks for the whole flat. Help her make a tortilla de patatas: peel, choose (with onion or without?), flip it, taste it.',
-    ar: 'أيام الأحد تطبخ لوسيا لكل سكان الشقة. ساعدها في تحضير «تورتيا» البطاطا: قشّر، واختر (بالبصل أم بدونه؟)، واقلبها، وتذوّقها.',
+    ar: 'أيام الأحد تطبخ لوسيا لكل سكان الشقة، والمهمة مساعدتها في «تورتيا» البطاطا: التقشير، ثم الاختيار (بالبصل أم بدونه؟)، ثم القلب، ثم التذوّق.',
   },
   minutes: 4,
   steps: [
-    { id: 'help', text: { en: 'Offer to help', ar: 'اعرض المساعدة' } },
-    { id: 'kitchen', text: { en: 'Peel, choose the onion question, flip the tortilla', ar: 'قشّر، واحسم مسألة البصل، واقلب «التورتيا»' } },
-    { id: 'praise', text: { en: 'Say how it tastes', ar: 'قل كيف طعمها' } },
+    { id: 'help', text: { en: 'Offer to help', ar: 'عرض المساعدة' } },
+    { id: 'kitchen', text: { en: 'Peel, choose the onion question, flip the tortilla', ar: 'التقشير، وحسم مسألة البصل، وقلب «التورتيا»' } },
+    { id: 'praise', text: { en: 'Say how it tastes', ar: 'رأيك في الطعم' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -87,13 +87,13 @@ export const HANG_JAVI: Scenario = {
   title: { en: 'The match with Javi', ar: 'المباراة مع خافي' },
   setup: {
     en: 'Atleti are playing tonight and Javi watches every match at Lola’s bar. Say yes, order something to drink, cheer the goal, groan at the referee.',
-    ar: 'أتلتيكو يلعب الليلة وخافي يشاهد كل مباراة في بار لولا. وافق، واطلب مشروبًا، وشجّع عند الهدف، واعترض على الحكم.',
+    ar: 'أتلتيكو يلعب الليلة وخافي يشاهد كل مباراة في بار لولا: الموافقة، ثم طلب مشروب، ثم التشجيع عند الهدف، والاعتراض على الحكم.',
   },
   minutes: 4,
   steps: [
-    { id: 'join', text: { en: 'Say yes to the match', ar: 'وافق على المباراة' } },
-    { id: 'cheer', text: { en: 'Cheer the goal', ar: 'شجّع عند الهدف' } },
-    { id: 'chat', text: { en: 'Say what you thought of the match', ar: 'قل رأيك في المباراة' } },
+    { id: 'join', text: { en: 'Say yes to the match', ar: 'الموافقة على المباراة' } },
+    { id: 'cheer', text: { en: 'Cheer the goal', ar: 'التشجيع عند الهدف' } },
+    { id: 'chat', text: { en: 'Say what you thought of the match', ar: 'رأيك في المباراة' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -150,13 +150,13 @@ export const HANG_NADIA: Scenario = {
   title: { en: 'A walk in the Retiro with Nadia', ar: 'نزهة في «الريتيرو» مع نادية' },
   setup: {
     en: 'A sunny Saturday: Nadia takes you to the Retiro. Admire the lake, ask a stranger to take your photo (with usted: you do not know him), choose an ice cream.',
-    ar: 'سبت مشمس: نادية تأخذك إلى حديقة «الريتيرو». استمتع بالبحيرة، واطلب من شخص غريب أن يلتقط لكما صورة (بصيغة الاحترام: أنت لا تعرفه)، واختر المثلجات.',
+    ar: 'سبت مشمس، ونادية تأخذك إلى حديقة «الريتيرو»: البحيرة، ثم طلب صورة لكما من شخص غريب (بصيغة الاحترام، فهو غريب عنكما)، ثم اختيار المثلجات.',
   },
   minutes: 4,
   steps: [
-    { id: 'join', text: { en: 'Say yes to the walk', ar: 'وافق على النزهة' } },
-    { id: 'ask', text: { en: 'Ask a stranger for a photo, with usted', ar: 'اطلب من غريب صورة، بصيغة الاحترام' } },
-    { id: 'chat', text: { en: 'Say what you like about Madrid', ar: 'قل ما يعجبك في مدريد' } },
+    { id: 'join', text: { en: 'Say yes to the walk', ar: 'الموافقة على النزهة' } },
+    { id: 'ask', text: { en: 'Ask a stranger for a photo, with usted', ar: 'طلب صورة من غريب، بصيغة الاحترام' } },
+    { id: 'chat', text: { en: 'Say what you like about Madrid', ar: 'ما يعجبك في مدريد' } },
   ],
   start: 'start',
   nodes: asRecord([

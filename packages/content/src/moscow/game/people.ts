@@ -60,8 +60,8 @@ export const RU_FRIENDS: FriendDef[] = [
 
 const scenario = (id: string, scenarioId: string, en: string, ar: string, ch = 1): Interaction => ({ id, kind: 'scenario', scenarioId, label: { en, ar }, ch });
 /** a shift behind the counter (game/jobs.ts), from the chapter that opens the job */
-const shift = (who: string, jobId: string, ch: number): Interaction => ({ id: `${who}_shift`, kind: 'shift', jobId, label: { en: 'Work a shift', ar: 'اعمل وردية' }, ch });
-const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'قدّم هدية' }, ch: 3 });
+const shift = (who: string, jobId: string, ch: number): Interaction => ({ id: `${who}_shift`, kind: 'shift', jobId, label: { en: 'Work a shift', ar: 'العمل في وردية' }, ch });
+const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'تقديم هدية' }, ch: 3 });
 /** a chat on any day (`smalltalk_<who>`, social.ts), once the first meeting is done; listed first, so it is what Talk does from then on */
 const talk = (who: string, met: string, ch = 1): Interaction => ({
   id: `${who}_talk`,
@@ -84,18 +84,18 @@ const hang = (who: string, scenarioId: string): Interaction => ({
 
 /** characterId -> what you can do with them (the first open one is what Talk does) */
 export const RU_INTERACTIONS: Record<string, Interaction[]> = {
-  dasha: [scenario('dasha_shop', 'mos_kofeinya', 'Order a coffee', 'اطلب قهوة'), shift('dasha', 'job_mos_kofeinya', 2)],
-  galina: [scenario('galina_shop', 'mos_bulochnaya', 'Buy bread', 'اشترِ خبزًا')],
-  nina: [scenario('nina_shop', 'mos_stolovaya', 'Have lunch', 'تناول الغداء', 2)],
-  olga: [scenario('olga_shop', 'mos_metro', 'Buy a ticket', 'اشترِ تذكرة', 2)],
-  rustam: [scenario('rustam_shop', 'mos_tsvety', 'Buy flowers', 'اشترِ زهورًا', 3)],
+  dasha: [scenario('dasha_shop', 'mos_kofeinya', 'Order a coffee', 'طلب قهوة'), shift('dasha', 'job_mos_kofeinya', 2)],
+  galina: [scenario('galina_shop', 'mos_bulochnaya', 'Buy bread', 'شراء خبز')],
+  nina: [scenario('nina_shop', 'mos_stolovaya', 'Have lunch', 'الغداء', 2)],
+  olga: [scenario('olga_shop', 'mos_metro', 'Buy a ticket', 'شراء تذكرة', 2)],
+  rustam: [scenario('rustam_shop', 'mos_tsvety', 'Buy flowers', 'شراء زهور', 3)],
   anya: [talk('anya', 'mos_anya'), scenario('anya_meet', 'mos_anya', 'Our first chat', 'حديثنا الأول'), gift('anya'), hang('anya', 'hang_anya_dvory')],
   misha: [talk('misha', 'mos_misha', 2), scenario('misha_meet', 'mos_misha', 'Our first chat', 'حديثنا الأول', 2), gift('misha'), hang('misha', 'hang_misha_khokkey')],
   leila: [talk('leila', 'mos_leila', 3), scenario('leila_meet', 'mos_leila', 'Our first chat', 'حديثنا الأول', 3), gift('leila'), hang('leila', 'hang_leila_chakchak')],
   // Chapters 4-6 (places.ts)
-  boris: [scenario('boris_shop', 'mos_apteka', 'Get something for a cold', 'اشترِ شيئًا لنزلة البرد', 4)],
+  boris: [scenario('boris_shop', 'mos_apteka', 'Get something for a cold', 'شيء لنزلة البرد', 4)],
   kostya: [scenario('kostya_bar', 'mos_kafebar', 'An evening at «Ogonyok»', 'أمسية في «أوغونيوك»', 5)],
-  svetlana: [scenario('svetlana_desk', 'mos_mfc', 'Get your registration', 'احصل على تسجيلك', 6)],
+  svetlana: [scenario('svetlana_desk', 'mos_mfc', 'Get your registration', 'الحصول على تسجيلك', 6)],
 };
 
 const map = (shop: string, options: string[]): Record<string, string> => Object.fromEntries(options.map((o) => [o, `${shop}:${o}`]));

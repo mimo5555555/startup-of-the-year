@@ -78,8 +78,8 @@ const orderCoffee: IntentDef = {
   ideal: L('Капучино, пожалуйста.', 'A cappuccino, please.', 'كابتشينو من فضلك.'),
 };
 export const MOS_KOFEINYA = shop('mos_kofeinya', 'dasha', 'A1', ['A coffee at «Zerno»', 'قهوة في مقهى «زيرنو»'],
-  ['The coffee shop 「Зерно」 (“coffee bean”) on the corner. Order a drink, maybe something to eat, and pay.', 'مقهى «زيرنو» («حبة البن») على الناصية. اطلب مشروبًا، وربما شيئًا تأكله، ثم ادفع.'],
-  [['order', 'Order a drink', 'اطلب مشروبًا'], ['food', 'Something to eat?', 'شيء تأكله؟'], ['pay', 'Pay', 'ادفع']],
+  ['The coffee shop 「Зерно」 (“coffee bean”) on the corner. Order a drink, maybe something to eat, and pay.', 'مقهى «زيرنو» («حبة البن») على الناصية: طلب مشروب، وربما شيء للأكل، ثم الدفع.'],
+  [['order', 'Order a drink', 'طلب مشروب'], ['food', 'Something to eat?', 'شيء للأكل؟'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -126,8 +126,8 @@ const buyBread: IntentDef = {
   ideal: L('Батон, пожалуйста.', 'A white loaf, please.', 'رغيفًا أبيض من فضلك.'),
 };
 export const MOS_BULOCHNAYA = shop('mos_bulochnaya', 'galina', 'A1', ['Bread at the bulochnaya', 'خبز من المخبز'],
-  ['The bulochnaya (bakery) next door. Buy a loaf, maybe a pirozhok, and pay.', 'المخبز المجاور. اشترِ رغيفًا، وربما فطيرة، ثم ادفع.'],
-  [['bread', 'Buy bread', 'اشترِ خبزًا'], ['more', 'Anything else?', 'شيء آخر؟'], ['pay', 'Pay', 'ادفع']],
+  ['The bulochnaya (bakery) next door. Buy a loaf, maybe a pirozhok, and pay.', 'المخبز المجاور: رغيف، وربما فطيرة، ثم الدفع.'],
+  [['bread', 'Buy bread', 'شراء خبز'], ['more', 'Anything else?', 'شيء آخر؟'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -176,8 +176,8 @@ export const MOS_BULOCHNAYA = shop('mos_bulochnaya', 'galina', 'A1', ['Bread at 
 
 // ---------- the stolovaya: первое, второе и компот ----------
 export const MOS_STOLOVAYA = shop('mos_stolovaya', 'nina', 'A1', ['Lunch at the stolovaya', 'غداء في «الستولوفايا»'],
-  ['A stolovaya, a canteen with home cooking. Choose the first course (a soup), the second, a drink, and pay at the till.', 'مطعم شعبي بطبخ منزلي. اختر الطبق الأول (حساء)، ثم الثاني، ومشروبًا، وادفع عند الصندوق.'],
-  [['first', 'Choose the first course', 'اختر الطبق الأول'], ['second', 'Choose the second course', 'اختر الطبق الثاني'], ['pay', 'Pay', 'ادفع']],
+  ['A stolovaya, a canteen with home cooking. Choose the first course (a soup), the second, a drink, and pay at the till.', 'مطعم شعبي بطبخ منزلي: اختيار الطبق الأول (حساء)، ثم الثاني، ومشروب، ثم الدفع عند الصندوق.'],
+  [['first', 'Choose the first course', 'اختيار الطبق الأول'], ['second', 'Choose the second course', 'اختيار الطبق الثاني'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -239,8 +239,8 @@ const buyTicket: IntentDef = {
   ideal: L('Карту «Тройка», пожалуйста.', 'A Troika card, please.', 'بطاقة «ترويكا» من فضلك.'),
 };
 export const MOS_METRO = shop('mos_metro', 'olga', 'A1', ['A ticket for the Metro', 'تذكرة للمترو'],
-  ['The ticket office of the Metro station. Ask for a Troika card (the travel card), one journey or a top-up, and pay.', 'شبّاك التذاكر في محطة المترو. اطلب بطاقة «ترويكا» (بطاقة النقل) أو رحلة واحدة أو شحنًا، ثم ادفع.'],
-  [['ticket', 'Ask for a ticket', 'اطلب تذكرة'], ['pay', 'Pay', 'ادفع']],
+  ['The ticket office of the Metro station. Ask for a Troika card (the travel card), one journey or a top-up, and pay.', 'شبّاك التذاكر في محطة المترو: طلب بطاقة «ترويكا» (بطاقة النقل) أو رحلة واحدة أو شحن، ثم الدفع.'],
+  [['ticket', 'Ask for a ticket', 'طلب تذكرة'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -289,8 +289,8 @@ const oddCount: IntentDef = { id: 'count', slot: 'qty', slotOptions: ODD, slotRe
 const evenToLesson: IntentDef = { id: 'even', slot: 'qty', slotOptions: EVEN, slotRequired: true, next: 'count_even', boost: 10 };
 const evenAgain: IntentDef = { id: 'even', slot: 'qty', slotOptions: EVEN, slotRequired: true, stay: true, boost: 10, reply: EVEN_REPLY };
 export const MOS_TSVETY = shop('mos_tsvety', 'rustam', 'A1', ['Flowers from the kiosk', 'زهور من الكشك'],
-  ['The flower kiosk, open day and night. Choose the flowers, say how many (in Russia flowers are given in odd numbers), and pay.', 'كشك الزهور، مفتوح ليلًا ونهارًا. اختر الزهور، وقل كم واحدة (في روسيا تُهدى الزهور بأعداد فردية)، ثم ادفع.'],
-  [['flowers', 'Choose the flowers', 'اختر الزهور'], ['count', 'Say how many (an odd number)', 'قل كم واحدة (عدد فردي)'], ['pay', 'Pay', 'ادفع']],
+  ['The flower kiosk, open day and night. Choose the flowers, say how many (in Russia flowers are given in odd numbers), and pay.', 'كشك الزهور، مفتوح ليلًا ونهارًا: اختيار الزهور، ثم العدد (في روسيا تُهدى الزهور بأعداد فردية)، ثم الدفع.'],
+  [['flowers', 'Choose the flowers', 'اختيار الزهور'], ['count', 'Say how many (an odd number)', 'العدد (فردي)'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',

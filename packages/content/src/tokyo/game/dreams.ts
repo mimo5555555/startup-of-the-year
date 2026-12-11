@@ -25,11 +25,11 @@ export const DREAMS: DreamDef[] = [
     keepsake: 'kp_dream_phone_pal',
     defaultFor: ['work'],
     steps: [
-      step('phone_pal_1', 2, { k: 'words_known', tag: 'numbers', n: 8 }, 'Learn 8 number words', 'تعلّم 8 كلمات أرقام'),
-      step('phone_pal_2', 3, { k: 'hearts', friend: 'tanaka', atLeast: 1 }, 'Get to know Tanaka, the phone-and-games fan', 'تعرّف على تاناكا'),
-      step('phone_pal_3', 4, { k: 'own', category: 'phone' }, 'Buy your own phone', 'اشترِ هاتفك الخاص'),
-      step('phone_pal_4', 4, { k: 'phone_chat', n: 3, friends: 2 }, 'Chat with 2 different friends', 'تحدّث مع صديقين مختلفين'),
-      step('phone_pal_5', 4, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Have three 2-heart friends', 'كوّن ثلاثة أصدقاء بقلبين'),
+      step('phone_pal_1', 2, { k: 'words_known', tag: 'numbers', n: 8 }, 'Learn 8 number words', '8 كلمات أرقام'),
+      step('phone_pal_2', 3, { k: 'hearts', friend: 'tanaka', atLeast: 1 }, 'Get to know Tanaka, the phone-and-games fan', 'التعرّف على تاناكا'),
+      step('phone_pal_3', 4, { k: 'own', category: 'phone' }, 'Buy your own phone', 'شراء هاتفك الخاص'),
+      step('phone_pal_4', 4, { k: 'phone_chat', n: 3, friends: 2 }, 'Chat with 2 different friends', 'حديث مع صديقين مختلفين'),
+      step('phone_pal_5', 4, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Have three 2-heart friends', 'ثلاثة أصدقاء بقلبين'),
     ],
   },
   {
@@ -42,11 +42,11 @@ export const DREAMS: DreamDef[] = [
     sticker: 'st_bike',
     keepsake: 'kp_dream_bike',
     steps: [
-      step('bike_1', 2, { k: 'words_known', tag: 'direction', n: 6 }, 'Learn 6 direction words', 'تعلّم 6 كلمات اتجاهات'),
-      step('bike_2', 3, { k: 'scenario', id: 'sato_directions', minIndependent: 2 }, 'Ask Sato the way, in Japanese', 'اسأل ساتو عن الطريق باليابانية'),
-      step('bike_3', 5, { k: 'own', category: 'bicycle' }, 'Buy and register your bike', 'اشترِ دراجتك وسجّلها'),
-      step('bike_4', 5, { k: 'own', item: 'bike_helmet' }, 'Get a helmet', 'احصل على خوذة'),
-      step('bike_5', 5, { k: 'all', of: [{ k: 'visit', place: 'spot:pond' }, { k: 'visit', place: 'spot:torii' }] }, 'Ride to the pond and the torii gate', 'اركب إلى البركة وبوابة توريي'),
+      step('bike_1', 2, { k: 'words_known', tag: 'direction', n: 6 }, 'Learn 6 direction words', '6 كلمات اتجاهات'),
+      step('bike_2', 3, { k: 'scenario', id: 'sato_directions', minIndependent: 2 }, 'Ask Sato the way, in Japanese', 'سؤال ساتو عن الطريق باليابانية'),
+      step('bike_3', 5, { k: 'own', category: 'bicycle' }, 'Buy and register your bike', 'شراء دراجتك وتسجيلها'),
+      step('bike_4', 5, { k: 'own', item: 'bike_helmet' }, 'Get a helmet', 'الحصول على خوذة'),
+      step('bike_5', 5, { k: 'all', of: [{ k: 'visit', place: 'spot:pond' }, { k: 'visit', place: 'spot:torii' }] }, 'Ride to the pond and the torii gate', 'جولة إلى البركة وبوابة توريي'),
     ],
   },
   {
@@ -62,11 +62,11 @@ export const DREAMS: DreamDef[] = [
     keepsake: 'kp_dream_flat',
     defaultFor: ['relocation'],
     steps: [
-      step('flat_1', 2, { k: 'words_known', tag: 'home', n: 8 }, 'Learn 8 home and room words', 'تعلّم 8 كلمات عن البيت'),
-      step('flat_2', 3, { k: 'hearts', friend: 'aiko', atLeast: 1 }, 'Get to know Aiko, the landlady', 'تعرّف على أيكو'),
-      step('flat_3', 6, { k: 'scenario', id: 'aiko_viewing', complete: true }, 'See the room, ask good questions', 'شاهد الغرفة واطرح أسئلة جيدة'),
-      step('flat_4', 6, { k: 'own', item: 'home_room_ono' }, 'Sign and pay the move-in cost', 'وقّع وادفع تكاليف الانتقال'),
-      step('flat_5', 6, { k: 'item_placed', n: 3 }, 'Furnish your room with 3 things', 'أثّث غرفتك بثلاث قطع'),
+      step('flat_1', 2, { k: 'words_known', tag: 'home', n: 8 }, 'Learn 8 home and room words', '8 كلمات عن البيت'),
+      step('flat_2', 3, { k: 'hearts', friend: 'aiko', atLeast: 1 }, 'Get to know Aiko, the landlady', 'التعرّف على أيكو'),
+      step('flat_3', 6, { k: 'scenario', id: 'aiko_viewing', complete: true }, 'See the room, ask good questions', 'معاينة الغرفة وطرح أسئلة جيدة'),
+      step('flat_4', 6, { k: 'own', item: 'home_room_ono' }, 'Sign and pay the move-in cost', 'التوقيع ودفع تكاليف الانتقال'),
+      step('flat_5', 6, { k: 'item_placed', n: 3 }, 'Furnish your room with 3 things', 'تأثيث غرفتك بثلاث قطع'),
     ],
   },
   {
@@ -80,12 +80,12 @@ export const DREAMS: DreamDef[] = [
     keepsake: 'kp_dream_festival',
     defaultFor: ['casual'],
     steps: [
-      step('festival_1', 2, { k: 'hearts', friend: 'mio', atLeast: 1 }, 'Say hello to Mio and learn her name', 'حيِّ ميو'),
-      step('festival_2', 3, { k: 'hearts', friend: 'mio', atLeast: 2 }, 'Become friends with Mio', 'كن صديقًا لميو'),
-      step('festival_3', 4, { k: 'own', item: 'yukata' }, "Buy a yukata with Rin's help", 'اشترِ يوكاتا بمساعدة رين'),
-      step('festival_4', 6, { k: 'hearts', friend: 'mio', atLeast: 4 }, 'Get to 4 hearts with Mio', 'اوصل إلى 4 قلوب مع ميو'),
+      step('festival_1', 2, { k: 'hearts', friend: 'mio', atLeast: 1 }, 'Say hello to Mio and learn her name', 'تحية ميو'),
+      step('festival_2', 3, { k: 'hearts', friend: 'mio', atLeast: 2 }, 'Become friends with Mio', 'صداقة مع ميو'),
+      step('festival_3', 4, { k: 'own', item: 'yukata' }, "Buy a yukata with Rin's help", 'شراء يوكاتا بمساعدة رين'),
+      step('festival_4', 6, { k: 'hearts', friend: 'mio', atLeast: 4 }, 'Get to 4 hearts with Mio', '4 قلوب مع ميو'),
       // after Chapter 7 the stalls are open on Saturdays only (`festivalOpen`): the step says when (review of wave C2)
-      step('festival_5', 7, { k: 'scenario', id: 'matsuri_stalls', minIndependent: 3 }, 'Go to the festival stalls (Chapter 7, then every Saturday)', 'اذهب إلى بسطات المهرجان (الفصل 7، ثم كل يوم سبت)'),
+      step('festival_5', 7, { k: 'scenario', id: 'matsuri_stalls', minIndependent: 3 }, 'Go to the festival stalls (Chapter 7, then every Saturday)', 'زيارة بسطات المهرجان (الفصل 7، ثم كل يوم سبت)'),
     ],
   },
   {
@@ -99,11 +99,11 @@ export const DREAMS: DreamDef[] = [
     keepsake: 'kp_dream_travel',
     defaultFor: ['travel'],
     steps: [
-      step('travel_1', 2, { k: 'words_known', tag: 'transport', n: 8 }, 'Learn 8 train words', 'تعلّم 8 كلمات عن القطار'),
-      step('travel_2', 3, { k: 'own', item: 'ic_card' }, 'Buy an IC card and load it', 'اشترِ بطاقة IC واشحنها'),
-      step('travel_3', 5, { k: 'visit', place: 'trip:hikarigaoka' }, 'Take your first trip', 'قم برحلتك الأولى'),
-      step('travel_4', 5, { k: 'flag', id: 'ticket_bought' }, 'Buy a paper ticket at a machine', 'اشترِ تذكرة ورقية من الآلة'),
-      step('travel_5', 5, { k: 'flag', id: 'souvenir_given' }, 'Bring back a souvenir (omiyage) for a friend', 'أحضر هدية تذكارية لصديق'),
+      step('travel_1', 2, { k: 'words_known', tag: 'transport', n: 8 }, 'Learn 8 train words', '8 كلمات عن القطار'),
+      step('travel_2', 3, { k: 'own', item: 'ic_card' }, 'Buy an IC card and load it', 'شراء بطاقة IC وشحنها'),
+      step('travel_3', 5, { k: 'visit', place: 'trip:hikarigaoka' }, 'Take your first trip', 'رحلتك الأولى'),
+      step('travel_4', 5, { k: 'flag', id: 'ticket_bought' }, 'Buy a paper ticket at a machine', 'شراء تذكرة ورقية من الآلة'),
+      step('travel_5', 5, { k: 'flag', id: 'souvenir_given' }, 'Bring back a souvenir (omiyage) for a friend', 'هدية تذكارية لصديق'),
     ],
   },
   {
@@ -118,12 +118,12 @@ export const DREAMS: DreamDef[] = [
     sticker: 'st_fresh_start',
     keepsake: 'kp_dream_fresh_start',
     steps: [
-      step('fresh_start_1', 4, { k: 'own', category: 'phone' }, 'Buy your own phone', 'اشترِ هاتفك الخاص'),
-      step('fresh_start_2', 5, { k: 'own', category: 'bicycle' }, 'Buy and register your bike', 'اشترِ دراجتك وسجّلها'),
-      step('fresh_start_3', 6, { k: 'own', item: 'home_room_ono' }, 'Sign and pay the move-in cost', 'وقّع وادفع تكاليف الانتقال'),
-      step('fresh_start_4', 6, { k: 'item_placed', n: 3 }, 'Furnish your room with 3 things', 'أثّث غرفتك بثلاث قطع'),
-      step('fresh_start_5', 6, { k: 'hearts_count', atLeast: 3, n: 3 }, 'Have three 3-heart friends', 'كوّن ثلاثة أصدقاء بثلاثة قلوب'),
-      step('fresh_start_6', 7, { k: 'flag', id: 'housewarming' }, 'Invite a friend to your flat', 'ادعُ صديقًا إلى شقتك'),
+      step('fresh_start_1', 4, { k: 'own', category: 'phone' }, 'Buy your own phone', 'شراء هاتفك الخاص'),
+      step('fresh_start_2', 5, { k: 'own', category: 'bicycle' }, 'Buy and register your bike', 'شراء دراجتك وتسجيلها'),
+      step('fresh_start_3', 6, { k: 'own', item: 'home_room_ono' }, 'Sign and pay the move-in cost', 'التوقيع ودفع تكاليف الانتقال'),
+      step('fresh_start_4', 6, { k: 'item_placed', n: 3 }, 'Furnish your room with 3 things', 'تأثيث غرفتك بثلاث قطع'),
+      step('fresh_start_5', 6, { k: 'hearts_count', atLeast: 3, n: 3 }, 'Have three 3-heart friends', 'ثلاثة أصدقاء بثلاثة قلوب'),
+      step('fresh_start_6', 7, { k: 'flag', id: 'housewarming' }, 'Invite a friend to your flat', 'دعوة صديق إلى شقتك'),
     ],
   },
   {
@@ -138,12 +138,12 @@ export const DREAMS: DreamDef[] = [
     sticker: 'st_car',
     keepsake: 'kp_dream_car',
     steps: [
-      step('car_1', FREE_WALK, { k: 'words_known', tag: 'car', n: 8 }, 'Learn 8 car words', 'تعلّم 8 كلمات عن السيارات'),
-      step('car_2', FREE_WALK, { k: 'hearts', friend: 'nakamura', atLeast: 3 }, 'Get to 3 hearts with Nakamura', 'اوصل إلى 3 قلوب مع ناكامورا'),
+      step('car_1', FREE_WALK, { k: 'words_known', tag: 'car', n: 8 }, 'Learn 8 car words', '8 كلمات عن السيارات'),
+      step('car_2', FREE_WALK, { k: 'hearts', friend: 'nakamura', atLeast: 3 }, 'Get to 3 hearts with Nakamura', '3 قلوب مع ناكامورا'),
       // cash only: the savings jar of the Dream tab (the IC card and points never count, §4.1)
-      step('car_3', FREE_WALK, { k: 'wallet', atLeast: 198000 }, 'Save ¥198,000 in cash', 'ادّخر ¥198,000 نقدًا'),
-      step('car_4', FREE_WALK, { k: 'own', category: 'car' }, 'Buy your car', 'اشترِ سيارتك'),
-      step('car_5', FREE_WALK, { k: 'flag', id: 'first_drive' }, 'Go for your first drive', 'قم بأول جولة بالسيارة'),
+      step('car_3', FREE_WALK, { k: 'wallet', atLeast: 198000 }, 'Save ¥198,000 in cash', 'ادّخار ¥198,000 نقدًا'),
+      step('car_4', FREE_WALK, { k: 'own', category: 'car' }, 'Buy your car', 'شراء سيارتك'),
+      step('car_5', FREE_WALK, { k: 'flag', id: 'first_drive' }, 'Go for your first drive', 'أول جولة بالسيارة'),
     ],
   },
 ];
@@ -159,12 +159,12 @@ export const DREAMS: DreamDef[] = [
  * (the car's ×2.5 speed is the point). Buying with a haggle costs less than the ¥198,000 jar, so the savings step is "saved it or bought it".
  */
 const RELEASED_CAR_STEPS: DreamStep[] = [
-  step('car_1', FREE_WALK, { k: 'words_known', tag: 'car', n: 8 }, 'Learn 8 car words', 'تعلّم 8 كلمات عن السيارات'),
-  step('car_2', FREE_WALK, { k: 'said', scenario: 'motors_car', intent: 'ask_total' }, 'Ask the dealer for the drive-away price (乗り出し価格)', 'اسأل التاجر عن السعر النهائي (乗り出し価格)'),
+  step('car_1', FREE_WALK, { k: 'words_known', tag: 'car', n: 8 }, 'Learn 8 car words', '8 كلمات عن السيارات'),
+  step('car_2', FREE_WALK, { k: 'said', scenario: 'motors_car', intent: 'ask_total' }, 'Ask the dealer for the drive-away price (乗り出し価格)', 'سؤال التاجر عن السعر النهائي (乗り出し価格)'),
   // cash only: the savings jar of the Dream tab (the IC card and points never count, §4.1)
-  step('car_3', FREE_WALK, { k: 'any', of: [{ k: 'wallet', atLeast: 198000 }, { k: 'own', category: 'car' }] }, 'Save ¥198,000 in cash', 'ادّخر ¥198,000 نقدًا'),
-  step('car_4', FREE_WALK, { k: 'own', category: 'car' }, 'Buy your car', 'اشترِ سيارتك'),
-  step('car_5', FREE_WALK, { k: 'visit', place: 'spot:east_end' }, 'Drive to the east end of the street', 'قُد سيارتك إلى نهاية الشارع الشرقية'),
+  step('car_3', FREE_WALK, { k: 'any', of: [{ k: 'wallet', atLeast: 198000 }, { k: 'own', category: 'car' }] }, 'Save ¥198,000 in cash', 'ادّخار ¥198,000 نقدًا'),
+  step('car_4', FREE_WALK, { k: 'own', category: 'car' }, 'Buy your car', 'شراء سيارتك'),
+  step('car_5', FREE_WALK, { k: 'visit', place: 'spot:east_end' }, 'Drive to the east end of the street', 'القيادة إلى نهاية الشارع الشرقية'),
 ];
 
 /**
@@ -175,7 +175,7 @@ const RELEASED_CAR_STEPS: DreamStep[] = [
 const RELEASED_TRAVEL_STEPS = (d: DreamDef): DreamStep[] =>
   d.steps.map((s) =>
     s.id === 'travel_5'
-      ? step('travel_5', releasedGate(s.gate), { k: 'scenario', id: 'trip_hikarigaoka', steps: ['souvenir'] }, 'Buy a souvenir (omiyage) in Hikarigaoka', 'اشترِ هدية تذكارية (أوميياغي) في هيكاريغاؤكا')
+      ? step('travel_5', releasedGate(s.gate), { k: 'scenario', id: 'trip_hikarigaoka', steps: ['souvenir'] }, 'Buy a souvenir (omiyage) in Hikarigaoka', 'شراء هدية تذكارية (أوميياغي) في هيكاريغاؤكا')
       : { ...s, gate: releasedGate(s.gate) },
   );
 

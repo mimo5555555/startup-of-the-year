@@ -16,7 +16,7 @@ const END = L('Пока, {name}!', 'Bye, {name}!', 'إلى اللقاء يا {na
 export const RU_GIVE_GIFT = buildGiveGift({
   locationId: 'mos_kvartira',
   characterId: 'anya',
-  setup: { en: 'Hand your friend a present. Say what it is: У меня для тебя …', ar: 'قدّم لصديقك هدية. قل ما هي: «У меня для тебя …».' },
+  setup: { en: 'Hand your friend a present. Say what it is: У меня для тебя …', ar: 'هدية لصديقك، ومعها اسمها: «У меня для тебя …».' },
   start: L('Привет, {name}! Как дела?', 'Hi, {name}! How are you?', 'أهلًا يا {name}! كيف حالك؟'),
   chips: [
     S('У меня для тебя {gift}!', 'I have {gift} for you!', 'لديّ {gift} لك!'),
@@ -166,7 +166,7 @@ export const RU_SMALLTALK = RU_SMALLTALK_FRIENDS.map((f) =>
       endChips: [S('Пока!', 'Bye!', 'باي!')],
       topics: RU_TOPICS,
       factLines: Object.fromEntries(RU_FRIENDS.map((x) => [x.id, x.factLines ?? {}])),
-      setup: { en: 'A chat with a friend. Say hello, answer the question of the day and react to what they say.', ar: 'دردشة مع صديق. قل مرحبًا وأجب عن سؤال اليوم وعلّق على ما يقوله.' },
+      setup: { en: 'A chat with a friend. Say hello, answer the question of the day and react to what they say.', ar: 'دردشة مع صديق: تحية، وإجابة عن سؤال اليوم، وتعليق على الرد.' },
     },
     f,
   ),

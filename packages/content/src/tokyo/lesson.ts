@@ -6,14 +6,14 @@ export const GREETINGS: Lesson = {
   title: { en: 'Greetings', ar: 'التحيات' },
   intro: {
     en: 'Seven short words you will hear in every shop in Tokyo. Listen, repeat, then try the quick quiz.',
-    ar: 'سبع كلمات قصيرة ستسمعها في كل متجر في طوكيو. استمع وكرر، ثم جرّب الاختبار السريع.',
+    ar: 'سبع كلمات قصيرة تتردّد في كل متجر في طوكيو. الاستماع والتكرار أولًا، ثم الاختبار السريع.',
   },
   sayCount: 3,
   cards: [
     { ja: 'おはようございます', en: 'Good morning', ar: 'صباح الخير', note: { en: 'Used until about 10 a.m.', ar: 'تُستخدم حتى العاشرة صباحًا تقريبًا.' } },
     { ja: 'こんにちは', en: 'Hello / Good afternoon', ar: 'مرحبًا / طاب يومك', note: { en: 'Your all-day hello. Written with は but pronounced "wa".', ar: 'تحيتك طوال اليوم. تُكتب بحرف は لكنها تُنطق «وا».' } },
     { ja: 'こんばんは', en: 'Good evening', ar: 'مساء الخير', note: { en: 'After the sun goes down.', ar: 'بعد غروب الشمس.' } },
-    { ja: 'ありがとうございます', en: 'Thank you', ar: 'شكرًا جزيلًا', note: { en: 'Drop ございます with friends: ありがとう.', ar: 'احذف ございます مع الأصدقاء: ありがとう.' } },
+    { ja: 'ありがとうございます', en: 'Thank you', ar: 'شكرًا جزيلًا', note: { en: 'Drop ございます with friends: ありがとう.', ar: 'ございます تُحذف مع الأصدقاء: ありがとう.' } },
     { ja: 'すみません', en: 'Excuse me / Sorry', ar: 'المعذرة / آسف', note: { en: 'Also the way to get a waiter’s attention.', ar: 'وهي أيضًا الطريقة لجذب انتباه النادل.' } },
     { ja: 'はい', en: 'Yes', ar: 'نعم' },
     { ja: 'いいえ', en: 'No', ar: 'لا' },

@@ -76,8 +76,8 @@ const orderBar: IntentDef = {
   ideal: L('Un café con leche, por favor.', 'A milky coffee, please.', 'قهوة بالحليب من فضلك.'),
 };
 export const MAD_BAR = shop('mad_bar', 'lola', 'A1', ['Breakfast at the bar', 'فطور في البار'],
-  ['Bar El Rincón, on the corner of the plaza. Order a coffee, something to eat with it, and pay.', '«بار إل رينكون» على ناصية الساحة. اطلب قهوة وشيئًا تأكله معها، ثم ادفع.'],
-  [['order', 'Order a drink', 'اطلب مشروبًا'], ['food', 'Something to eat?', 'شيء تأكله؟'], ['pay', 'Pay', 'ادفع']],
+  ['Bar El Rincón, on the corner of the plaza. Order a coffee, something to eat with it, and pay.', '«بار إل رينكون» على ناصية الساحة: طلب قهوة وشيء يؤكل معها، ثم الدفع.'],
+  [['order', 'Order a drink', 'طلب مشروب'], ['food', 'Something to eat?', 'شيء للأكل؟'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -124,8 +124,8 @@ const buyBread: IntentDef = {
   ideal: L('Una barra de pan, por favor.', 'A baguette, please.', 'رغيف خبز من فضلك.'),
 };
 export const MAD_PANADERIA = shop('mad_panaderia', 'carmen', 'A1', ['Bread at the panadería', 'خبز من المخبز'],
-  ['Carmen’s bakery smells of fresh bread. Buy a barra (a baguette) or something sweet, and pay.', 'مخبز كارمن تفوح منه رائحة الخبز الطازج. اشترِ «بارّا» (رغيفًا طويلًا) أو شيئًا حلوًا، ثم ادفع.'],
-  [['bread', 'Buy bread', 'اشترِ خبزًا'], ['more', 'Anything else?', 'شيء آخر؟'], ['pay', 'Pay', 'ادفع']],
+  ['Carmen’s bakery smells of fresh bread. Buy a barra (a baguette) or something sweet, and pay.', 'مخبز كارمن تفوح منه رائحة الخبز الطازج: «بارّا» (رغيف طويل) أو شيء حلو، ثم الدفع.'],
+  [['bread', 'Buy bread', 'شراء خبز'], ['more', 'Anything else?', 'شيء آخر؟'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -181,8 +181,8 @@ const pickWeighed: IntentDef = {
 };
 const pickFruit: IntentDef = { id: 'pick', slot: 'fruta', slotRequired: true, next: 'weight', step: 'fruit', request: true, ideal: L('Naranjas, por favor.', 'Oranges, please.', 'برتقال من فضلك.') };
 export const MAD_MERCADO = shop('mad_mercado', 'andres', 'A1', ['Fruit at the market', 'فاكهة من السوق'],
-  ['The fruit stall at the neighbourhood market. Choose some fruit, say how much (a kilo, half a kilo), maybe take some of Andrés’s olive oil, and pay.', 'كشك الفاكهة في سوق الحيّ. اختر فاكهة، وقل الكمية (كيلو، نصف كيلو)، وربما خذ من زيت زيتون أندريس، ثم ادفع.'],
-  [['fruit', 'Choose some fruit', 'اختر فاكهة'], ['weight', 'Say how much', 'قل الكمية'], ['pay', 'Pay', 'ادفع']],
+  ['The fruit stall at the neighbourhood market. Choose some fruit, say how much (a kilo, half a kilo), maybe take some of Andrés’s olive oil, and pay.', 'كشك الفاكهة في سوق الحيّ: اختيار فاكهة، ثم الكمية (كيلو، نصف كيلو)، وربما زيت زيتون أندريس، ثم الدفع.'],
+  [['fruit', 'Choose some fruit', 'اختيار فاكهة'], ['weight', 'Say how much', 'ذكر الكمية'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -237,8 +237,8 @@ const buyChurros: IntentDef = {
   ideal: L('Una ración de churros, por favor.', 'A portion of churros, please.', 'حصة «تشوروس» من فضلك.'),
 };
 export const MAD_CHURRERIA = shop('mad_churreria', 'rafa', 'A1', ['Chocolate and churros', 'شوكولاتة و«تشوروس»'],
-  ['The churrería on the corner, open from six in the morning. Order churros (or the thicker porras), a hot chocolate to dip them in, and pay.', 'محل «التشوروس» على الناصية، مفتوح من السادسة صباحًا. اطلب «تشوروس» (أو «البوراس» الأسمك)، وشوكولاتة ساخنة لتغمسها فيها، ثم ادفع.'],
-  [['order', 'Order churros or porras', 'اطلب «تشوروس» أو «بوراس»'], ['drink', 'Something to drink', 'شيء تشربه'], ['pay', 'Pay', 'ادفع']],
+  ['The churrería on the corner, open from six in the morning. Order churros (or the thicker porras), a hot chocolate to dip them in, and pay.', 'محل «التشوروس» على الناصية، مفتوح من السادسة صباحًا: طلب «تشوروس» (أو «البوراس» الأسمك)، وشوكولاتة ساخنة للغمس، ثم الدفع.'],
+  [['order', 'Order churros or porras', 'طلب «تشوروس» أو «بوراس»'], ['drink', 'Something to drink', 'شيء للشرب'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',
@@ -285,8 +285,8 @@ const buyTicket: IntentDef = {
   ideal: L('Un billete sencillo, por favor.', 'A single ticket, please.', 'تذكرة ذهاب من فضلك.'),
 };
 export const MAD_METRO = shop('mad_metro', 'marisa', 'A1', ['A ticket for the Metro', 'تذكرة للمترو'],
-  ['The ticket office at Lavapiés station. Ask for a single ticket or ten journeys on your Tarjeta Multi, and pay.', 'شبّاك التذاكر في محطة لابابييس. اطلب تذكرة ذهاب أو عشر رحلات على «بطاقة مولتي»، ثم ادفع.'],
-  [['ticket', 'Ask for a ticket', 'اطلب تذكرة'], ['pay', 'Pay', 'ادفع']],
+  ['The ticket office at Lavapiés station. Ask for a single ticket or ten journeys on your Tarjeta Multi, and pay.', 'شبّاك التذاكر في محطة لابابييس: طلب تذكرة ذهاب أو عشر رحلات على «بطاقة مولتي»، ثم الدفع.'],
+  [['ticket', 'Ask for a ticket', 'طلب تذكرة'], ['pay', 'Pay', 'الدفع']],
   asRecord([
     node({
       id: 'start',

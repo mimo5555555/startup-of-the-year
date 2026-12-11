@@ -18,16 +18,16 @@ export const JOBINTRO_MOS_KOFEINYA: Scenario = {
   locationId: 'mos_kofeinya',
   characterId: 'dasha',
   level: 'A1',
-  title: { en: 'Help out at the coffee shop', ar: 'ساعد في المقهى' },
+  title: { en: 'Help out at the coffee shop', ar: 'مساعدة في المقهى' },
   setup: {
     en: 'Dasha needs a hand at «Зерно». Say yes, then say the two things you say to a guest: hello, and thanks with a “come again”.',
-    ar: 'تحتاج داشا إلى مساعدة في مقهى «زيرنو». قل نعم، ثم قل عبارتين تقولهما للضيف: مرحبًا، وشكرًا مع «زورونا مرة أخرى».',
+    ar: 'داشا بحاجة إلى مساعدة في مقهى «زيرنو»: «نعم»، ثم عبارتان للضيف: مرحبًا، وشكرًا مع «زورونا مرة أخرى».',
   },
   minutes: 2,
   steps: [
-    { id: 'accept', text: { en: 'Say you will help out', ar: 'قل إنك ستساعد' } },
-    { id: 'greet', text: { en: 'Greet a guest: Здравствуйте!', ar: 'رحّب بضيف: Здравствуйте!' } },
-    { id: 'thanks', text: { en: 'Thank a guest: Спасибо! Приходите ещё!', ar: 'اشكر ضيفًا: Спасибо! Приходите ещё!' } },
+    { id: 'accept', text: { en: 'Say you will help out', ar: 'الموافقة على المساعدة' } },
+    { id: 'greet', text: { en: 'Greet a guest: Здравствуйте!', ar: 'الترحيب بضيف: Здравствуйте!' } },
+    { id: 'thanks', text: { en: 'Thank a guest: Спасибо! Приходите ещё!', ar: 'شكر ضيف: Спасибо! Приходите ещё!' } },
   ],
   start: 'start',
   nodes: asRecord([

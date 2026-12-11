@@ -14,16 +14,16 @@ export const JOBINTRO_SPAETI: Scenario = {
   locationId: 'berlin_spaeti',
   characterId: 'murat',
   level: 'A1',
-  title: { en: 'Help out at the Späti', ar: 'ساعد في «الشبيتي»' },
+  title: { en: 'Help out at the Späti', ar: 'مساعدة في «الشبيتي»' },
   setup: {
     en: 'Murat needs a hand at the till in the evenings. Say yes, then say the two things you say at the till: hello, and thanks with a nice evening.',
-    ar: 'يحتاج مراد إلى مساعدة عند الصندوق في المساء. قل نعم، ثم قل عبارتين تقولهما عند الصندوق: مرحبًا، وشكرًا مع أمنية بأمسية سعيدة.',
+    ar: 'يحتاج مراد إلى مساعدة عند الصندوق في المساء: «نعم»، ثم عبارتان تُقالان عند الصندوق: مرحبًا، وشكرًا مع أمنية بأمسية سعيدة.',
   },
   minutes: 2,
   steps: [
-    { id: 'accept', text: { en: 'Say you will help out', ar: 'قل إنك ستساعد' } },
-    { id: 'greet', text: { en: 'Greet a customer: Hallo!', ar: 'رحّب بزبون: Hallo!' } },
-    { id: 'thanks', text: { en: 'Thank a customer: Danke schön!', ar: 'اشكر زبونًا: Danke schön!' } },
+    { id: 'accept', text: { en: 'Say you will help out', ar: 'الموافقة على المساعدة' } },
+    { id: 'greet', text: { en: 'Greet a customer: Hallo!', ar: 'الترحيب بزبون: Hallo!' } },
+    { id: 'thanks', text: { en: 'Thank a customer: Danke schön!', ar: 'شكر زبون: Danke schön!' } },
   ],
   start: 'start',
   nodes: asRecord([

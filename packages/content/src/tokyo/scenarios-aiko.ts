@@ -84,15 +84,15 @@ export const AIKO_TEA: Scenario = {
   title: { en: 'Gifts at the tea house', ar: 'هدايا في بيت الشاي' },
   setup: {
     en: "You are at Aiko's tea stall. Choose a present, say who it is for, pick a ribbon colour (wrapping is free), and pay.",
-    ar: 'أنت عند كشك الشاي الخاص بأيكو. اختر هدية، وقل لمن هي، واختر لون الشريط (التغليف مجاني)، ثم ادفع.',
+    ar: 'عند كشك الشاي الخاص بأيكو: اختيار هدية، ثم لمن هي، ثم لون الشريط (التغليف مجاني)، ثم الدفع.',
   },
   minutes: 4,
   steps: [
-    { id: 'greet', text: { en: 'Greet Aiko', ar: 'حيِّ أيكو' } },
-    { id: 'pick', text: { en: 'Choose a present', ar: 'اختر هدية' } },
-    { id: 'who', text: { en: 'Say who it is for', ar: 'قل لمن هي' } },
-    { id: 'wrap', text: { en: 'Choose a ribbon colour', ar: 'اختر لون الشريط' } },
-    { id: 'pay', text: { en: 'Pay and say thanks', ar: 'ادفع واشكر' } },
+    { id: 'greet', text: { en: 'Greet Aiko', ar: 'تحية أيكو' } },
+    { id: 'pick', text: { en: 'Choose a present', ar: 'اختيار هدية' } },
+    { id: 'who', text: { en: 'Say who it is for', ar: 'لمن الهدية' } },
+    { id: 'wrap', text: { en: 'Choose a ribbon colour', ar: 'اختيار لون الشريط' } },
+    { id: 'pay', text: { en: 'Pay and say thanks', ar: 'الدفع والشكر' } },
   ],
   start: 'start',
   nodes: asRecord([

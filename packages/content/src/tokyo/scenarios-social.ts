@@ -72,15 +72,15 @@ export const GIVE_GIFT: Scenario = {
   locationId: 'park',
   characterId: 'mio',
   level: 'A1',
-  title: { en: 'Give a gift', ar: 'قدّم هدية' },
+  title: { en: 'Give a gift', ar: 'تقديم هدية' },
   setup: {
     en: 'Hand your friend a present. Say what it is: the name of the thing and どうぞ.',
-    ar: 'قدّم لصديقك هدية. قل ما هي: اسم الشيء ثم どうぞ.',
+    ar: 'هدية لصديقك، ومعها اسمها: اسم الشيء ثم どうぞ.',
   },
   minutes: 1,
   steps: [
-    { id: 'give', text: { en: 'Hand over the present and name it', ar: 'قدّم الهدية وسمِّها' } },
-    { id: 'reply', text: { en: 'Answer the reaction', ar: 'أجب على ردّ الفعل' } },
+    { id: 'give', text: { en: 'Hand over the present and name it', ar: 'تقديم الهدية وتسميتها' } },
+    { id: 'reply', text: { en: 'Answer the reaction', ar: 'الرد على ردّ الفعل' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -499,13 +499,13 @@ function smalltalk(f: FriendId): Scenario {
     title: { en: 'Small talk', ar: 'دردشة' },
     setup: {
       en: 'A friendly chat. Greet your friend, answer the question about today’s topic and react to what they say.',
-      ar: 'دردشة ودّية. حيِّ صديقك وأجب عن سؤال موضوع اليوم وعلّق على ما يقوله.',
+      ar: 'دردشة ودّية: تحية لصديقك، وإجابة عن سؤال موضوع اليوم، وتعليق على الرد.',
     },
     minutes: 3,
     steps: [
-      { id: 'greet', text: { en: 'Greet your friend', ar: 'حيِّ صديقك' } },
-      { id: 'answer', text: { en: 'Answer the question', ar: 'أجب عن السؤال' } },
-      { id: 'react', text: { en: 'React to the answer', ar: 'علّق على الرد' } },
+      { id: 'greet', text: { en: 'Greet your friend', ar: 'تحية صديقك' } },
+      { id: 'answer', text: { en: 'Answer the question', ar: 'الإجابة عن السؤال' } },
+      { id: 'react', text: { en: 'React to the answer', ar: 'التعليق على الرد' } },
     ],
     start: `g_${first}`,
     nodes: asRecord(nodes),

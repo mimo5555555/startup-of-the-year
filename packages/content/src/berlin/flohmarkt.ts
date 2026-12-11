@@ -54,13 +54,13 @@ export const FLOHMARKT: Scenario = {
   title: { en: 'Haggling at the Mauerpark flea market', ar: 'مساومة في سوق «ماورپارك»' },
   setup: {
     en: 'Sunday at the Mauerpark flea market. Find something you like at Greta’s stall, ask the price, try to get it a little cheaper and pay in cash.',
-    ar: 'الأحد في سوق «ماورپارك». اختر شيئًا يعجبك عند كشك غريتا، واسأل عن السعر، وحاول أن تحصل عليه أرخص قليلًا، وادفع نقدًا.',
+    ar: 'الأحد في سوق «ماورپارك»: شيء يعجبك عند كشك غريتا، ثم سؤال عن السعر، ثم محاولة لخفضه قليلًا، ثم الدفع نقدًا.',
   },
   minutes: 4,
   steps: [
-    { id: 'ask', text: { en: 'Ask the price', ar: 'اسأل عن السعر' } },
-    { id: 'haggle', text: { en: 'Haggle', ar: 'ساوم' } },
-    { id: 'pay', text: { en: 'Pay in cash', ar: 'ادفع نقدًا' } },
+    { id: 'ask', text: { en: 'Ask the price', ar: 'السؤال عن السعر' } },
+    { id: 'haggle', text: { en: 'Haggle', ar: 'المساومة' } },
+    { id: 'pay', text: { en: 'Pay in cash', ar: 'الدفع نقدًا' } },
   ],
   start: 'start',
   nodes: asRecord([

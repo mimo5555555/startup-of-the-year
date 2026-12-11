@@ -51,12 +51,12 @@ export const UBAHN: Scenario = {
   title: { en: 'A ticket for the U-Bahn', ar: 'تذكرة للمترو' },
   setup: {
     en: 'The BVG counter at the U-Bahn station. Buy the ticket you need, pay, and listen to what Sabine tells you before you ride.',
-    ar: 'شبّاك هيئة النقل في محطة المترو. اشترِ التذكرة التي تحتاجها، وادفع، واستمع إلى ما تقوله زابينه قبل الركوب.',
+    ar: 'شبّاك هيئة النقل في محطة المترو: شراء التذكرة المناسبة، ثم الدفع، ثم الاستماع إلى زابينه قبل الركوب.',
   },
   minutes: 3,
   steps: [
-    { id: 'ticket', text: { en: 'Buy a ticket', ar: 'اشترِ تذكرة' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'ticket', text: { en: 'Buy a ticket', ar: 'شراء تذكرة' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([

@@ -106,15 +106,15 @@ export const FUKU_HOME: Scenario = {
   title: { en: 'Second-hand furniture', ar: 'أثاث مستعمل' },
   setup: {
     en: 'Rin sells second-hand furniture at Fuku-Fuku. Choose a piece for your room, hear the price, decide how to get it home (carry it, or have it delivered for 2,200 yen), choose the day, and pay.',
-    ar: 'تبيع رين أثاثًا مستعملًا في فوكو فوكو. اختر قطعة لغرفتك، واسمع السعر، وقرر كيف تأخذها إلى البيت (تحملها، أو تطلب توصيلها مقابل 2,200 ين)، واختر اليوم، ثم ادفع.',
+    ar: 'تبيع رين أثاثًا مستعملًا في فوكو فوكو: اختيار قطعة لغرفتك، ثم سماع السعر، ثم طريقة نقلها إلى البيت (حملها، أو توصيلها مقابل 2,200 ين)، ثم اليوم، ثم الدفع.',
   },
   minutes: 5,
   steps: [
-    { id: 'choose', text: { en: 'Say which piece you want', ar: 'قل أي قطعة تريد' } },
-    { id: 'price', text: { en: 'Hear the price and decide', ar: 'اسمع السعر وقرر' } },
-    { id: 'take', text: { en: 'Carry it home or have it delivered', ar: 'احملها أو اطلب توصيلها' } },
-    { id: 'day', text: { en: 'Choose the delivery day (or carry it)', ar: 'اختر يوم التوصيل (أو احملها)' } },
-    { id: 'pay', text: { en: 'Pay and say thanks', ar: 'ادفع واشكر' } },
+    { id: 'choose', text: { en: 'Say which piece you want', ar: 'القطعة المطلوبة' } },
+    { id: 'price', text: { en: 'Hear the price and decide', ar: 'سماع السعر والقرار' } },
+    { id: 'take', text: { en: 'Carry it home or have it delivered', ar: 'حملها أو طلب توصيلها' } },
+    { id: 'day', text: { en: 'Choose the delivery day (or carry it)', ar: 'اختيار يوم التوصيل (أو حملها)' } },
+    { id: 'pay', text: { en: 'Pay and say thanks', ar: 'الدفع والشكر' } },
   ],
   start: 'start',
   nodes: asRecord([

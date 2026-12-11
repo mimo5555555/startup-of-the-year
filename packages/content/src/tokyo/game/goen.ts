@@ -38,7 +38,7 @@ export const GOEN_CATALOG: GoenItemDef[] = [
     kind: 'cosmetic',
     price: 120,
     name: { ja: '紅葉の着物', reading: 'もみじのきもの', en: 'Autumn-leaf kimono', ar: 'كيمونو أوراق الخريف' },
-    gives: { en: 'A kimono with autumn leaves to wear in the world (like the yukata)', ar: 'كيمونو بأوراق الخريف ترتديه في العالم (مثل اليوكاتا)' },
+    gives: { en: 'A kimono with autumn leaves to wear in the world (like the yukata)', ar: 'كيمونو بأوراق الخريف يُلبس في العالم (مثل اليوكاتا)' },
     wish: L('きれい|に|なれます|ように。', 'I hope I can look beautiful.', 'أتمنى أن أبدو جميلًا.'),
   },
   {
@@ -64,7 +64,7 @@ export const GOEN_CATALOG: GoenItemDef[] = [
     name: { ja: 'お守り', reading: 'おまもり', en: 'Streak omamori', ar: 'تميمة السلسلة (أوماموري)' },
     gives: {
       en: 'Keeps your speaking streak alive for one missed day (hold at most 2; used by itself)',
-      ar: 'تحفظ سلسلة تحدّثك يومًا واحدًا فاتك (تحمل اثنتين على الأكثر؛ تُستخدم تلقائيًا)',
+      ar: 'تحفظ سلسلة تحدّثك يومًا واحدًا فاتك (اثنتان معك على الأكثر؛ تُستخدم تلقائيًا)',
     },
     wish: L('毎日|話せます|ように。', 'I hope I can speak every day.', 'أتمنى أن أتحدّث كل يوم.'),
   },
@@ -77,7 +77,7 @@ export const GOEN_CATALOG: GoenItemDef[] = [
     name: { ja: 'お辞儀', reading: 'おじぎ', en: 'A deep bow', ar: 'انحناءة عميقة' },
     gives: {
       en: 'Bow deeply when you thank someone, apologise or ask a favour (ありがとうございます, すみません, よろしくお願いします)',
-      ar: 'انحنِ بعمق عندما تشكر أحدًا أو تعتذر أو تطلب معروفًا (ありがとうございます، すみません، よろしくお願いします)',
+      ar: 'انحناءة عميقة عند الشكر أو الاعتذار أو طلب معروف (ありがとうございます، すみません، よろしくお願いします)',
     },
     wish: L('上手|に|お辞儀|が|できます|ように。', 'I hope I can bow well.', 'أتمنى أن أنحني جيدًا.'),
     manner: {
@@ -93,7 +93,7 @@ export const GOEN_CATALOG: GoenItemDef[] = [
     name: { ja: '会釈', reading: 'えしゃく', en: 'A light nod-bow', ar: 'إيماءة انحناء خفيفة' },
     gives: {
       en: 'The small everyday bow for hellos with people you know (こんにちは, おはようございます, どうも)',
-      ar: 'الانحناءة اليومية الصغيرة للتحية مع من تعرفهم (こんにちは، おはようございます، どうも)',
+      ar: 'الانحناءة اليومية الصغيرة للتحية مع المعارف (こんにちは، おはようございます، どうも)',
     },
     wish: L('毎日|気持ち|よく|あいさつ|できます|ように。', 'I hope I can greet people warmly every day.', 'أتمنى أن أحيّي الناس بلطف كل يوم.'),
     manner: {
@@ -109,7 +109,7 @@ export const GOEN_CATALOG: GoenItemDef[] = [
     name: { ja: '手を振る', reading: 'てをふる', en: 'A goodbye wave', ar: 'تلويحة الوداع' },
     gives: {
       en: 'Wave goodbye to friends (またね, じゃあね, また明日); with shop staff a bow is better',
-      ar: 'لوّح مودّعًا لأصدقائك (またね، じゃあね، また明日)؛ أمّا مع موظفي المتاجر فالانحناءة أفضل',
+      ar: 'تلويحة وداع للأصدقاء (またね، じゃあね، また明日)؛ أمّا مع موظفي المتاجر فالانحناءة أفضل',
     },
     wish: L('友達|と|また|会えます|ように。', 'I hope I can see my friends again.', 'أتمنى أن أرى أصدقائي مرة أخرى.'),
     manner: {
@@ -125,7 +125,7 @@ export const GOEN_CATALOG: GoenItemDef[] = [
     name: { ja: '両手で渡す', reading: 'りょうてでわたす', en: 'Give with both hands', ar: 'الإعطاء باليدين' },
     gives: {
       en: 'Hand a present or a card over with both hands, saying どうぞ (or the modest つまらないものですが)',
-      ar: 'قدّم الهدية أو البطاقة بكلتا يديك وأنت تقول どうぞ (أو العبارة المتواضعة つまらないものですが)',
+      ar: 'تقديم الهدية أو البطاقة بكلتا اليدين مع どうぞ (أو العبارة المتواضعة つまらないものですが)',
     },
     wish: L('気持ち|が|伝わります|ように。', 'I hope my feelings come across.', 'أتمنى أن تصل مشاعري.'),
     manner: {
@@ -141,7 +141,7 @@ export const GOEN_CATALOG: GoenItemDef[] = [
     name: { ja: '合掌', reading: 'がっしょう', en: 'Hands together before eating', ar: 'ضمّ اليدين قبل الأكل' },
     gives: {
       en: 'Put your hands together for いただきます before a meal and ごちそうさまでした after it; 乾杯 raises the glass',
-      ar: 'ضمّ يديك عند قول いただきます قبل الوجبة وごちそうさまでした بعدها؛ و乾杯 لرفع الكأس',
+      ar: 'ضمّ اليدين عند いただきます قبل الوجبة وごちそうさまでした بعدها؛ و乾杯 لرفع الكأس',
     },
     wish: L('おいしい|ご飯|が|食べられます|ように。', 'I hope I can eat delicious food.', 'أتمنى أن آكل طعامًا لذيذًا.'),
     manner: {
@@ -170,14 +170,14 @@ export const SEASON_AUTUMN: SeasonDef = {
   window: { from: '10-15', to: '12-15' },
   premiumItem: 'season_autumn_premium',
   tasks: [
-    { id: 'au_stars', counter: 'conv_stars', min: 2, target: 3, sp: 2, text: { en: 'Finish 3 conversations with ★★ or more', ar: 'أنهِ 3 محادثات بنجمتين أو أكثر' } },
-    { id: 'au_words', counter: 'season_words', target: 3, sp: 2, text: { en: 'Say 3 autumn words in conversations (秋, 紅葉, 栗…)', ar: 'قل 3 كلمات خريفية في المحادثات (秋، 紅葉، 栗…)' } },
-    { id: 'au_kuri', counter: 'buy', ids: ['g_kuri_manju'], target: 1, sp: 1, text: { en: "Buy the autumn sweet (栗まんじゅう) at Aiko's", ar: 'اشترِ حلوى الخريف (栗まんじゅう) عند أيكو' } },
-    { id: 'au_omikuji', counter: 'omikuji', target: 3, sp: 1, text: { en: 'Draw an omikuji at the shrine on 3 days', ar: 'اسحب أوميكوجي في المعبد في 3 أيام' } },
-    { id: 'au_gift', counter: 'gift', target: 2, sp: 2, text: { en: 'Give 2 gifts, naming them in Japanese', ar: 'قدّم هديتين وسمِّهما باليابانية' } },
-    { id: 'au_shift', counter: 'shift', target: 2, sp: 2, text: { en: 'Work 2 good shifts', ar: 'اعمل ورديتين جيدتين' } },
-    { id: 'au_real', counter: 'real', target: 2, sp: 2, text: { en: 'Finish 2 conversations in Real mode', ar: 'أنهِ محادثتين في الوضع الحقيقي' } },
-    { id: 'au_own', counter: 'own_lines', target: 40, sp: 3, text: { en: 'Say 40 lines of your own', ar: 'قل 40 جملة من كلامك' } },
+    { id: 'au_stars', counter: 'conv_stars', min: 2, target: 3, sp: 2, text: { en: 'Finish 3 conversations with ★★ or more', ar: '3 محادثات بنجمتين أو أكثر' } },
+    { id: 'au_words', counter: 'season_words', target: 3, sp: 2, text: { en: 'Say 3 autumn words in conversations (秋, 紅葉, 栗…)', ar: '3 كلمات خريفية في المحادثات (秋، 紅葉، 栗…)' } },
+    { id: 'au_kuri', counter: 'buy', ids: ['g_kuri_manju'], target: 1, sp: 1, text: { en: "Buy the autumn sweet (栗まんじゅう) at Aiko's", ar: 'شراء حلوى الخريف (栗まんじゅう) عند أيكو' } },
+    { id: 'au_omikuji', counter: 'omikuji', target: 3, sp: 1, text: { en: 'Draw an omikuji at the shrine on 3 days', ar: 'سحب أوميكوجي في المعبد في 3 أيام' } },
+    { id: 'au_gift', counter: 'gift', target: 2, sp: 2, text: { en: 'Give 2 gifts, naming them in Japanese', ar: 'هديتان مع اسميهما باليابانية' } },
+    { id: 'au_shift', counter: 'shift', target: 2, sp: 2, text: { en: 'Work 2 good shifts', ar: 'ورديتان جيدتان' } },
+    { id: 'au_real', counter: 'real', target: 2, sp: 2, text: { en: 'Finish 2 conversations in Real mode', ar: 'محادثتان في الوضع الحقيقي' } },
+    { id: 'au_own', counter: 'own_lines', target: 40, sp: 3, text: { en: 'Say 40 lines of your own', ar: '40 جملة من كلامك' } },
   ],
   tiers: [
     { n: 1, sp: 1, free: [{ t: 'sticker', id: 'st_autumn' }], premium: [{ t: 'item', id: 'scarf_momiji' }] },

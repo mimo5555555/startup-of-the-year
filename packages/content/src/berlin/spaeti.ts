@@ -40,13 +40,13 @@ export const SPAETI: Scenario = {
   title: { en: 'A drink at the Späti', ar: 'مشروب من «الشبيتي»' },
   setup: {
     en: 'The Späti on the corner is open late. Buy something to drink, find out what Pfand is, and pay.',
-    ar: '«الشبيتي» على الناصية مفتوح حتى وقت متأخر. اشترِ شيئًا تشربه، واعرف ما هو «بفاند»، ثم ادفع.',
+    ar: '«الشبيتي» على الناصية مفتوح حتى وقت متأخر: شراء مشروب، ومعرفة معنى «بفاند»، ثم الدفع.',
   },
   minutes: 3,
   steps: [
-    { id: 'drink', text: { en: 'Buy a drink', ar: 'اشترِ مشروبًا' } },
-    { id: 'pfand', text: { en: 'Ask what Pfand is', ar: 'اسأل ما هو «بفاند»' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'drink', text: { en: 'Buy a drink', ar: 'شراء مشروب' } },
+    { id: 'pfand', text: { en: 'Ask what Pfand is', ar: 'السؤال عن «بفاند»' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([

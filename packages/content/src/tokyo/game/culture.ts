@@ -23,7 +23,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'よろしく|お願いします', en: 'Nice to meet you / please treat me well', ar: 'سُررت بلقائك / أرجو حسن التعامل' },
     text: {
       en: "A bow is a greeting, a thank-you and an apology in one. In daily life a small, quick nod is enough; deeper bows show more respect. Don't worry about the exact angle.",
-      ar: 'الانحناء تحية وشكر واعتذار في آنٍ واحد. في الحياة اليومية تكفي إيماءة صغيرة سريعة، والانحناء الأعمق يدل على احترام أكبر. لا تقلق بشأن الزاوية بالضبط.',
+      ar: 'الانحناء تحية وشكر واعتذار في آنٍ واحد. في الحياة اليومية تكفي إيماءة صغيرة سريعة، والانحناء الأعمق يدل على احترام أكبر. ولا داعي للقلق بشأن الزاوية بالضبط.',
     },
     say: true,
   }),
@@ -33,7 +33,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: '温めます|か|？', en: 'Shall I heat it?', ar: 'هل أسخّنه؟' },
     text: {
       en: 'A konbini is open 24 hours and sells far more than snacks: hot meals, ATMs, bill payment, parcels and printing. Staff often ask if you want your food heated.',
-      ar: 'الكونبيني مفتوح 24 ساعة ويبيع أكثر بكثير من الوجبات الخفيفة: وجبات ساخنة وصرّافات آلية ودفع فواتير وطرودًا وطباعة. كثيرًا ما يسألك الموظف إن كنت تريد تسخين طعامك.',
+      ar: 'الكونبيني مفتوح 24 ساعة ويبيع أكثر بكثير من الوجبات الخفيفة: وجبات ساخنة وصرّافات آلية ودفع فواتير وطرودًا وطباعة. كثيرًا ما يسألك الموظف عن تسخين الطعام.',
     },
   }),
   c({
@@ -42,7 +42,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'ありがとうございました', en: 'Thank you very much (said by staff)', ar: 'شكرًا جزيلًا (يقولها الموظف)' },
     text: {
       en: 'There is no tipping in Japan. Good service is the normal standard, not something you pay extra for, and leaving money can even confuse staff. At the register, put your money on the small tray.',
-      ar: 'لا توجد إكرامية في اليابان. الخدمة الجيدة هي المعيار المعتاد وليست شيئًا يُدفع عنه زيادة، وترك النقود قد يربك الموظفين. عند الصندوق ضع نقودك على الصينية الصغيرة.',
+      ar: 'لا توجد إكرامية في اليابان. الخدمة الجيدة هي المعيار المعتاد وليست شيئًا يُدفع عنه زيادة، وترك النقود قد يربك الموظفين. وعند الصندوق تُوضع النقود على الصينية الصغيرة.',
     },
   }),
   c({
@@ -51,7 +51,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'いただきます / ごちそうさまでした', en: 'I gratefully receive / Thank you for the meal', ar: 'أتقبّل بامتنان / شكرًا على الوجبة' },
     text: {
       en: 'Say いただきます before eating and ごちそうさまでした afterwards. Slurping noodles is normal: it cools them and shows you enjoy them.',
-      ar: 'قل いただきます قبل الأكل وごちそうさまでした بعده. شفط النودلز بصوت مسموع أمر طبيعي؛ فهو يبرّدها ويدل على استمتاعك.',
+      ar: 'いただきます قبل الأكل، وごちそうさまでした بعده. شفط النودلز بصوت مسموع أمر طبيعي؛ فهو يبرّدها ويدل على الاستمتاع.',
     },
     say: true,
   }),
@@ -70,7 +70,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: '{name}|さん', en: 'Mr/Ms {name}', ar: 'السيد/السيدة {name}' },
     text: {
       en: "Add さん after other people's names, never your own. ちゃん is affectionate (friends, children), くん is for boys and juniors, and 先生 is for teachers.",
-      ar: 'أضف さん بعد أسماء الآخرين وليس اسمك أبدًا. ちゃん للمودّة (الأصدقاء والأطفال)، وくん للأولاد والأصغر سنًا، و先生 للمعلّمين.',
+      ar: 'さん تُضاف بعد أسماء الآخرين، وليس بعد اسمك أبدًا. ちゃん للمودّة (الأصدقاء والأطفال)، وくん للأولاد والأصغر سنًا، و先生 للمعلّمين.',
     },
   }),
   c({
@@ -79,7 +79,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'これ、|どうぞ', en: 'Here, please take it', ar: 'تفضّل، هذا لك' },
     text: {
       en: 'Give and receive gifts with both hands. Small gifts are best so nobody feels they owe you. おみやげ are souvenirs you bring back from trips for friends and colleagues.',
-      ar: 'قدّم الهدايا واستلمها بكلتا اليدين. الهدايا الصغيرة أفضل كي لا يشعر أحد بأنه مدين لك. الأوميياغي هدايا تذكارية تحضرها من رحلاتك للأصدقاء وزملاء العمل.',
+      ar: 'الهدايا تُقدَّم وتُستلم بكلتا اليدين. الهدايا الصغيرة أفضل كي لا يشعر أحد بأنه مدين لك. الأوميياغي هدايا تذكارية من الرحلات للأصدقاء وزملاء العمل.',
     },
     say: true,
   }),
@@ -89,7 +89,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'カラオケ', en: 'karaoke', ar: 'كاريوكي' },
     text: {
       en: 'Karaoke was invented in Japan, and a karaoke box is a building of small private rooms: you pay at the desk first, by the hour, and sing only for your friends. Drinks are ordered from the room phone.',
-      ar: 'اختُرع الكاريوكي في اليابان، وصالة الكاريوكي مبنى من غرف خاصة صغيرة: تدفع عند المكتب أولًا بحسب الساعة، وتغنّي لأصدقائك فقط. وتُطلب المشروبات من هاتف الغرفة.',
+      ar: 'اختُرع الكاريوكي في اليابان، وصالة الكاريوكي مبنى من غرف خاصة صغيرة: الدفع عند المكتب أولًا بحسب الساعة، والغناء للأصدقاء فقط. وتُطلب المشروبات من هاتف الغرفة.',
     },
   }),
   c({
@@ -98,7 +98,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: '取りやすく|して|もらえますか', en: 'Could you make it easier to get?', ar: 'هل يمكنك جعلها أسهل في الإمساك؟' },
     text: {
       en: 'At a Japanese game centre you can ask the staff to help with the crane game: they open the machine and move the prize closer to the chute. It is normal and polite to ask, and nobody thinks it is cheating.',
-      ar: 'في صالات الألعاب اليابانية يمكنك أن تطلب من الموظفين المساعدة في لعبة الرافعة: يفتحون الآلة ويقرّبون الجائزة من فتحة الخروج. الطلب أمر عادي ومهذب، ولا أحد يعدّه غشًّا.',
+      ar: 'في صالات الألعاب اليابانية يمكن طلب مساعدة الموظفين في لعبة الرافعة: يفتحون الآلة ويقرّبون الجائزة من فتحة الخروج. الطلب أمر عادي ومهذب، ولا أحد يعدّه غشًّا.',
     },
     say: true,
   }),
@@ -117,7 +117,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'タメ口|で|いい|？', en: 'Is casual speech OK?', ar: 'هل يمكننا الكلام بصيغة عادية؟' },
     text: {
       en: 'Japanese has levels of politeness. です/ます is the safe polite style; friends use the plain form. Let a friend switch first, or ask 「タメ口でいい？」. With staff, elders and teachers, stay polite.',
-      ar: 'للغة اليابانية مستويات من التهذيب. أسلوب です/ます هو الأسلوب المهذب الآمن، والأصدقاء يستخدمون الصيغة العادية. دع صديقك يبدأ بالتحول، أو اسأل «タメ口でいい؟». ابقَ مهذبًا مع الموظفين والكبار والمعلّمين.',
+      ar: 'للغة اليابانية مستويات من التهذيب. أسلوب です/ます هو الأسلوب المهذب الآمن، والأصدقاء يستخدمون الصيغة العادية. الأفضل أن يبدأ الصديق بالتحول، أو السؤال «タメ口でいい؟». والتهذيب باقٍ مع الموظفين والكبار والمعلّمين.',
     },
     say: true,
   }),
@@ -128,7 +128,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'ポイント|カード|は|お持ち|です|か|？', en: 'Do you have a point card?', ar: 'هل لديك بطاقة نقاط؟' },
     text: {
       en: 'Shops often ask if you have a point card. Receipts are normally handed over; if you need a formal one, ask for a 領収書 (ryōshūsho) with your name on it.',
-      ar: 'تسأل المتاجر غالبًا إن كانت لديك بطاقة نقاط. يُسلَّم الإيصال عادةً؛ وإن احتجت إلى إيصال رسمي فاطلب 領収書 (ryōshūsho) باسمك.',
+      ar: 'تسأل المتاجر غالبًا إن كانت لديك بطاقة نقاط. يُسلَّم الإيصال عادةً؛ وللإيصال الرسمي: 領収書 (ryōshūsho) باسمك.',
     },
   }),
   c({
@@ -146,7 +146,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: '免税|できます|か|？', en: 'Can I buy tax-free?', ar: 'هل يمكنني الشراء معفى من الضريبة؟' },
     text: {
       en: 'Visitors can shop tax-free with their passport above a minimum spend (the scheme is changing, so check before you travel). Residents like you pay the tax, and staff will politely say you are not eligible: 「免税の対象外です」.',
-      ar: 'يمكن للزوار التسوق معفيين من الضريبة بجواز السفر فوق حدّ أدنى من الإنفاق (النظام يتغير فتحقّق قبل السفر). أما المقيمون مثلك فيدفعون الضريبة، وسيقول لك الموظف بلطف إنك غير مؤهل: «免税の対象外です».',
+      ar: 'يمكن للزوار التسوق معفيين من الضريبة بجواز السفر فوق حدّ أدنى من الإنفاق (النظام يتغير، والتحقق قبل السفر أفضل). أما المقيمون مثلك فيدفعون الضريبة، وسيقول لك الموظف بلطف إن الإعفاء لا يشملك: «免税の対象外です».',
     },
   }),
   c({
@@ -155,7 +155,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'チャージ|お願いします', en: 'Please top up my card', ar: 'اشحن البطاقة من فضلك' },
     text: {
       en: 'IC cards such as Suica and PASMO work on trains, buses, in konbini and at vending machines. Charge them with cash at a machine, then just tap. A paper ticket costs a few yen more than the IC fare.',
-      ar: 'تعمل بطاقات IC مثل Suica وPASMO في القطارات والحافلات والكونبيني وآلات البيع. اشحنها بالنقود من الآلة ثم مرّرها فقط. وتكلّف التذكرة الورقية بضعة ينات أكثر من أجرة IC.',
+      ar: 'تعمل بطاقات IC مثل Suica وPASMO في القطارات والحافلات والكونبيني وآلات البيع. تُشحن بالنقود من الآلة، ثم يكفي تمريرها. وتكلّف التذكرة الورقية بضعة ينات أكثر من أجرة IC.',
     },
     say: true,
   }),
@@ -165,7 +165,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'すみません、|降ります', en: "Excuse me, I'm getting off", ar: 'عفوًا، سأنزل' },
     text: {
       en: 'Trains are quiet. Put your phone on silent (マナーモード), avoid phone calls, take your backpack off, and keep priority seats for those who need them.',
-      ar: 'القطارات هادئة. اجعل هاتفك على الوضع الصامت (マナーモード)، وتجنّب المكالمات، وأنزل حقيبة ظهرك، واترك المقاعد المخصصة لمن يحتاجها.',
+      ar: 'القطارات هادئة: الهاتف على الوضع الصامت (マナーモード)، ولا مكالمات، وحقيبة الظهر تُنزل، والمقاعد المخصصة تُترك لمن يحتاجها.',
     },
     say: true,
   }),
@@ -175,7 +175,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: '券売機', en: 'ticket machine', ar: 'آلة التذاكر' },
     text: {
       en: 'Many ramen shops and stations use ticket machines: choose and pay first, then hand the ticket to the staff. Look for the button with a picture of the dish.',
-      ar: 'تستخدم محلات رامن كثيرة والمحطات آلات التذاكر: اختر وادفع أولًا ثم سلّم التذكرة للموظف. ابحث عن الزر الذي عليه صورة الطبق.',
+      ar: 'تستخدم محلات رامن كثيرة والمحطات آلات التذاكر: الاختيار والدفع أولًا، ثم تسليم التذكرة للموظف. والزر الصحيح عليه صورة الطبق.',
     },
   }),
   c({
@@ -194,7 +194,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: '防犯登録', en: 'bicycle registration', ar: 'تسجيل الدراجة' },
     text: {
       en: 'A bicycle is registered at the shop where you buy it. The sticker links the bike to you, so the police can return it if it is lost or stolen. Helmets are recommended for everyone.',
-      ar: 'تُسجَّل الدراجة في المتجر الذي تشتريها منه. يربط الملصق الدراجة بك فتعيدها الشرطة إن فُقدت أو سُرقت. يُوصى بالخوذة للجميع.',
+      ar: 'تُسجَّل الدراجة في متجر شرائها. يربط الملصق الدراجة بك فتعيدها الشرطة إن فُقدت أو سُرقت. يُوصى بالخوذة للجميع.',
     },
   }),
   c({
@@ -203,7 +203,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'おじゃまします', en: 'Excuse me for intruding (said as you enter)', ar: 'عن إذنك (تُقال عند الدخول)' },
     text: {
       en: 'Take your shoes off in the genkan (entrance), step up, and put on slippers. Never wear slippers on tatami, and toilets often have their own pair.',
-      ar: 'اخلع حذاءك في الجنكان (المدخل)، ثم اصعد وارتدِ الخفّ. لا ترتدِ الخفّ على حصير التاتامي أبدًا، وكثيرًا ما يكون للمرحاض خفّ خاص به.',
+      ar: 'الحذاء يُخلع في الجنكان (المدخل)، ثم الصعود ولبس الخفّ. ولا خفّ على حصير التاتامي أبدًا، وكثيرًا ما يكون للمرحاض خفّ خاص به.',
     },
     say: true,
   }),
@@ -223,7 +223,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: '乗り出し価格', en: 'drive-away price', ar: 'السعر النهائي' },
     text: {
       en: 'Cars are quoted two ways: the body price (本体価格) and the drive-away price (乗り出し価格), which adds fees and taxes. In many areas you also need a parking certificate (車庫証明), even for a kei car, and a regular inspection called shaken (車検).',
-      ar: 'تُعرض أسعار السيارات بطريقتين: سعر الهيكل (本体価格) والسعر النهائي (乗り出し価格) الذي يشمل الرسوم والضرائب. وفي مناطق كثيرة تحتاج أيضًا إلى شهادة موقف (車庫証明) حتى للسيارات الصغيرة (كي)، وإلى فحص دوري يسمى شاكن (車検).',
+      ar: 'تُعرض أسعار السيارات بطريقتين: سعر الهيكل (本体価格) والسعر النهائي (乗り出し価格) الذي يشمل الرسوم والضرائب. وفي مناطق كثيرة تلزم أيضًا شهادة موقف (車庫証明) حتى للسيارات الصغيرة (كي)، وفحص دوري يسمى شاكن (車検).',
     },
   }),
   c({
@@ -243,7 +243,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'ごみの日', en: 'rubbish day', ar: 'يوم النفايات' },
     text: {
       en: 'Rubbish is sorted (burnable, plastics, cans, bottles...) and collected on fixed days. Ask your landlord for the calendar and put it out only on the right morning.',
-      ar: 'تُفرز النفايات (قابلة للحرق، بلاستيك، علب، زجاجات...) وتُجمع في أيام محددة. اطلب التقويم من المالك وضعها في الصباح الصحيح فقط.',
+      ar: 'تُفرز النفايات (قابلة للحرق، بلاستيك، علب، زجاجات...) وتُجمع في أيام محددة. والتقويم عند المالك، والنفايات تُوضع في الصباح الصحيح فقط.',
     },
   }),
   // Goen stage 1 (docs/GOEN.md): the first visit to the shrine at the park's torii (the app files `visit shrine` when its panel opens)
@@ -265,7 +265,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: '二礼|二拍手|一礼', en: 'Two bows, two claps, one bow', ar: 'انحناءتان وتصفيقتان وانحناءة' },
     text: {
       en: 'Shrine manners: rinse your hands and mouth at the water basin (手水舎, chōzuya), toss a coin, ring the bell, then bow twice, clap twice, make your wish silently and bow once more. Nobody minds a small mistake.',
-      ar: 'آداب المعبد: اغسل يديك وفمك عند حوض الماء (手水舎، تشوزويا)، وارمِ قطعة نقدية، واقرع الجرس، ثم انحنِ مرتين وصفّق مرتين وتمنَّ بصمت وانحنِ مرة أخرى. لا أحد يمانع خطأً صغيرًا.',
+      ar: 'آداب المعبد: غسل اليدين والفم عند حوض الماء (手水舎، تشوزويا)، ثم رمي قطعة نقدية، وقرع الجرس، ثم انحناءتان وتصفيقتان وأمنية بصمت وانحناءة أخيرة. لا أحد يمانع خطأً صغيرًا.',
     },
   }),
   c({
@@ -274,7 +274,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'かけ湯', en: 'kakeyu (rinsing before the bath)', ar: 'كاكيو (الاغتسال قبل الحوض)' },
     text: {
       en: 'A sentō is a neighbourhood public bath: you pay at the bandai, leave your shoes in a locker and undress in the changing room. Pour hot water over yourself (かけ湯) and wash at the taps BEFORE you get in, keep your small towel out of the water (on your head is fine), and dry off before you go back to the changing room. Many sentō take cash only.',
-      ar: 'السنتو حمّام عام في الحي: تدفع عند مكتب الاستقبال، وتترك حذاءك في خزانة وتخلع ملابسك في غرفة التبديل. اسكب الماء الساخن على جسمك (كاكيو) واغتسل عند الصنابير قبل أن تدخل الحوض، وأبقِ منشفتك الصغيرة خارج الماء (على رأسك لا بأس)، وجفّف جسمك قبل العودة إلى غرفة التبديل. كثير من الحمّامات تقبل النقد فقط.',
+      ar: 'السنتو حمّام عام في الحي: الدفع عند مكتب الاستقبال، والحذاء في خزانة، والملابس تُخلع في غرفة التبديل. ثم سكب الماء الساخن على الجسم (كاكيو) والاغتسال عند الصنابير قبل دخول الحوض، والمنشفة الصغيرة تبقى خارج الماء (على الرأس لا بأس)، والتجفيف قبل العودة إلى غرفة التبديل. كثير من الحمّامات تقبل النقد فقط.',
     },
   }),
   c({
@@ -293,7 +293,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: 'お通し', en: 'otoshi (the starter you did not order)', ar: 'أوتوشي (المقبّلات التي لم تطلبها)' },
     text: {
       en: 'At an izakaya a small dish arrives with your first drinks before you order any food: the お通し. It is not a mistake or a gift, it is the table charge, a few hundred yen per person, and it appears on the bill. Groups often share every dish, and call the staff with a loud 「すみません！」.',
-      ar: 'في الإيزاكايا يصل طبق صغير مع مشروباتك الأولى قبل أن تطلب أي طعام: الأوتوشي. ليس خطأً ولا هدية، بل هو رسم الطاولة، بضع مئات من الين للشخص، ويظهر في الحساب. كثيرًا ما تتشارك المجموعات كل الأطباق، وتنادي الموظفين بـ 「すみません！」 بصوت عالٍ.',
+      ar: 'في الإيزاكايا يصل طبق صغير مع المشروبات الأولى قبل طلب أي طعام: الأوتوشي. ليس خطأً ولا هدية، بل هو رسم الطاولة، بضع مئات من الين للشخص، ويظهر في الحساب. كثيرًا ما تتشارك المجموعات كل الأطباق، وتنادي الموظفين بـ 「すみません！」 بصوت عالٍ.',
     },
   }),
   c({
@@ -302,7 +302,7 @@ export const CULTURE: CultureCard[] = [
     phrase: { ja: '割り勘', en: 'splitting the bill evenly', ar: 'تقسيم الحساب بالتساوي' },
     text: {
       en: 'Friends in Japan usually split the bill evenly, 割り勘, whoever ate a little more. At the till say 「割り勘でお願いします」, or 「別々にお願いします」 to pay for what each of you had. When someone senior or the one who invited says 「今日はおごるよ」, they are treating you.',
-      ar: 'يقسّم الأصدقاء في اليابان الحساب عادةً بالتساوي (واريكان)، حتى لو أكل أحدهم أكثر قليلًا. عند الصندوق قل 「割り勘でお願いします」، أو 「別々にお願いします」 ليدفع كلٌّ ما طلبه. وعندما يقول الأكبر سنًا أو صاحب الدعوة 「今日はおごるよ」 فهو يدعوك على حسابه.',
+      ar: 'يقسّم الأصدقاء في اليابان الحساب عادةً بالتساوي (واريكان)، حتى لو أكل أحدهم أكثر قليلًا. وعند الصندوق: 「割り勘でお願いします」، أو 「別々にお願いします」 ليدفع كلٌّ ما طلبه. وعندما يقول الأكبر سنًا أو صاحب الدعوة 「今日はおごるよ」 فهو يدعوك على حسابه.',
     },
     say: true,
   }),

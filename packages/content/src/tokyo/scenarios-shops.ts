@@ -51,16 +51,16 @@ export const STATION_IC: Scenario = {
   locationId: 'station',
   characterId: 'sato',
   level: 'A1',
-  title: { en: 'Buy and top up an IC card', ar: 'اشترِ بطاقة IC واشحنها' },
+  title: { en: 'Buy and top up an IC card', ar: 'شراء بطاقة IC وشحنها' },
   setup: {
     en: 'You are at the station counter. Ask Sato-san for an IC card or a top-up, say how much, and pay in cash.',
-    ar: 'أنت عند شباك المحطة. اطلب من السيد ساتو بطاقة IC أو شحنًا، وقل المبلغ، ثم ادفع نقدًا.',
+    ar: 'عند شباك المحطة: طلب بطاقة IC أو شحن من السيد ساتو، ثم المبلغ، ثم الدفع نقدًا.',
   },
   minutes: 3,
   steps: [
-    { id: 'want', text: { en: 'Ask for an IC card or a top-up', ar: 'اطلب بطاقة IC أو شحنًا' } },
-    { id: 'amount', text: { en: 'Say how much to load', ar: 'قل كم تريد أن تشحن' } },
-    { id: 'pay', text: { en: 'Pay in cash', ar: 'ادفع نقدًا' } },
+    { id: 'want', text: { en: 'Ask for an IC card or a top-up', ar: 'طلب بطاقة IC أو شحن' } },
+    { id: 'amount', text: { en: 'Say how much to load', ar: 'ذكر مبلغ الشحن' } },
+    { id: 'pay', text: { en: 'Pay in cash', ar: 'الدفع نقدًا' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -230,16 +230,16 @@ export const SATO_DIRECTIONS: Scenario = {
   locationId: 'station',
   characterId: 'sato',
   level: 'A2',
-  title: { en: 'Ask the way in the station', ar: 'اسأل عن الطريق في المحطة' },
+  title: { en: 'Ask the way in the station', ar: 'السؤال عن الطريق في المحطة' },
   setup: {
     en: 'You are lost in the station. Ask Sato-san where the exit, the toilet or the platform is, say his answer back to him, and thank him.',
-    ar: 'أنت تائه في المحطة. اسأل السيد ساتو أين المخرج أو الحمام أو الرصيف، ثم أعد عليه جوابه، واشكره.',
+    ar: 'ضياع في المحطة: سؤال السيد ساتو عن المخرج أو الحمام أو الرصيف، ثم إعادة جوابه عليه، ثم الشكر.',
   },
   minutes: 3,
   steps: [
-    { id: 'ask', text: { en: 'Ask where something is', ar: 'اسأل أين يوجد شيء' } },
-    { id: 'repeat', text: { en: 'Say the direction back (右, 左, まっすぐ)', ar: 'أعد الاتجاه (右، 左، まっすぐ)' } },
-    { id: 'thanks', text: { en: 'Say thank you', ar: 'قل شكرًا' } },
+    { id: 'ask', text: { en: 'Ask where something is', ar: 'السؤال عن مكان شيء' } },
+    { id: 'repeat', text: { en: 'Say the direction back (右, 左, まっすぐ)', ar: 'إعادة الاتجاه (右، 左، まっすぐ)' } },
+    { id: 'thanks', text: { en: 'Say thank you', ar: 'الشكر' } },
   ],
   start: 'start',
   nodes: asRecord([

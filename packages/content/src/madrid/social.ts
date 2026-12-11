@@ -15,7 +15,7 @@ const END = L('¡Chao, {name}!', 'Bye, {name}!', 'إلى اللقاء يا {name
 export const ES_GIVE_GIFT = buildGiveGift({
   locationId: 'mad_piso',
   characterId: 'lucia',
-  setup: { en: 'Hand your friend a present. Say what it is: Tengo … para ti.', ar: 'قدّم لصديقك هدية. قل ما هي: «Tengo … para ti».' },
+  setup: { en: 'Hand your friend a present. Say what it is: Tengo … para ti.', ar: 'هدية لصديقك، ومعها اسمها: «Tengo … para ti».' },
   start: L('¡Hola, {name}! ¿Qué pasa?', 'Hi, {name}! What’s up?', 'أهلًا يا {name}! ما الأخبار؟'),
   chips: [
     S('¡Tengo {gift} para ti!', 'I have {gift} for you!', 'لديّ {gift} لك!'),
@@ -165,7 +165,7 @@ export const ES_SMALLTALK = ES_SMALLTALK_FRIENDS.map((f) =>
       endChips: [S('¡Chao!', 'Bye!', 'باي!')],
       topics: ES_TOPICS,
       factLines: Object.fromEntries(ES_FRIENDS.map((x) => [x.id, x.factLines ?? {}])),
-      setup: { en: 'A chat with a friend. Say hello, answer the question of the day and react to what they say.', ar: 'دردشة مع صديق. قل مرحبًا وأجب عن سؤال اليوم وعلّق على ما يقوله.' },
+      setup: { en: 'A chat with a friend. Say hello, answer the question of the day and react to what they say.', ar: 'دردشة مع صديق: تحية، وإجابة عن سؤال اليوم، وتعليق على الرد.' },
     },
     f,
   ),

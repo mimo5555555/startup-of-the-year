@@ -14,7 +14,7 @@ const END = L('Doei, {name}!', 'Bye, {name}!', 'إلى اللقاء يا {name}!
 export const NL_GIVE_GIFT = buildGiveGift({
   locationId: 'ams_boot',
   characterId: 'sanne',
-  setup: { en: 'Hand your friend a present. Say what it is: Ik heb … voor je.', ar: 'قدّم لصديقك هدية. قل ما هي: «Ik heb … voor je».' },
+  setup: { en: 'Hand your friend a present. Say what it is: Ik heb … voor je.', ar: 'هدية لصديقك، ومعها اسمها: «Ik heb … voor je».' },
   start: L('Hé {name}! Wat is er?', 'Hey {name}! What’s up?', 'أهلًا يا {name}! ما الأخبار؟'),
   chips: [
     S('Ik heb {gift} voor je!', 'I have {gift} for you!', 'لديّ {gift} لك!'),
@@ -164,7 +164,7 @@ export const NL_SMALLTALK = NL_SMALLTALK_FRIENDS.map((f) =>
       endChips: [S('Doei!', 'Bye!', 'باي!')],
       topics: NL_TOPICS,
       factLines: Object.fromEntries(NL_FRIENDS.map((x) => [x.id, x.factLines ?? {}])),
-      setup: { en: 'A chat with a friend. Say hello, answer the question of the day and react to what they say.', ar: 'دردشة مع صديق. قل مرحبًا وأجب عن سؤال اليوم وعلّق على ما يقوله.' },
+      setup: { en: 'A chat with a friend. Say hello, answer the question of the day and react to what they say.', ar: 'دردشة مع صديق: تحية، وإجابة عن سؤال اليوم، وتعليق على الرد.' },
     },
     f,
   ),

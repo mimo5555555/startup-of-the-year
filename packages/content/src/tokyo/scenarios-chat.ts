@@ -73,12 +73,12 @@ export const CHAT_FIRST: Scenario = {
   title: { en: 'Chat: your new phone', ar: 'محادثة: هاتفك الجديد' },
   setup: {
     en: 'A friend texts you about your new phone. Say yes and tell them which colour you bought.',
-    ar: 'يراسلك صديق بخصوص هاتفك الجديد. قل نعم وأخبره بلون الهاتف الذي اشتريته.',
+    ar: 'رسالة من صديق عن هاتفك الجديد: «نعم»، ثم لون الهاتف الذي اشتريته.',
   },
   minutes: 2,
   steps: [
-    { id: 'reply', text: { en: 'Say you bought a phone', ar: 'قل إنك اشتريت هاتفًا' } },
-    { id: 'colour', text: { en: 'Say which colour', ar: 'قل أي لون' } },
+    { id: 'reply', text: { en: 'Say you bought a phone', ar: 'خبر شراء الهاتف' } },
+    { id: 'colour', text: { en: 'Say which colour', ar: 'لون الهاتف' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -137,11 +137,11 @@ export const CHAT_GREET: Scenario = {
   characterId: 'mio',
   level: 'A1',
   title: { en: 'Chat: good morning', ar: 'محادثة: صباح الخير' },
-  setup: { en: 'A friend says good morning and asks about your day. Tell them one thing you will do.', ar: 'يقول لك صديق صباح الخير ويسأل عن يومك. أخبره بشيء واحد ستفعله.' },
+  setup: { en: 'A friend says good morning and asks about your day. Tell them one thing you will do.', ar: 'صديق يقول لك صباح الخير ويسأل عن يومك: شيء واحد من خطة اليوم.' },
   minutes: 2,
   steps: [
-    { id: 'plan', text: { en: 'Say what you will do today', ar: 'قل ماذا ستفعل اليوم' } },
-    { id: 'react', text: { en: 'Answer the reply', ar: 'أجب على الرد' } },
+    { id: 'plan', text: { en: 'Say what you will do today', ar: 'خطة اليوم' } },
+    { id: 'react', text: { en: 'Answer the reply', ar: 'الإجابة عن الرد' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -199,12 +199,12 @@ export const CHAT_PLAN: Scenario = {
   title: { en: 'Chat: meet today?', ar: 'محادثة: نلتقي اليوم؟' },
   setup: {
     en: 'A friend asks whether you can meet today. Say yes and agree a time, or politely say no.',
-    ar: 'يسألك صديق إن كان بإمكانكما اللقاء اليوم. قل نعم واتفق على موعد، أو اعتذر بلطف.',
+    ar: 'يسألك صديق إن كان بإمكانكما اللقاء اليوم: «نعم» واتفاق على موعد، أو اعتذار لطيف.',
   },
   minutes: 3,
   steps: [
-    { id: 'reply', text: { en: 'Answer the invitation', ar: 'أجب على الدعوة' } },
-    { id: 'time', text: { en: 'Agree a time', ar: 'اتفق على موعد' } },
+    { id: 'reply', text: { en: 'Answer the invitation', ar: 'الرد على الدعوة' } },
+    { id: 'time', text: { en: 'Agree a time', ar: 'الاتفاق على موعد' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -268,11 +268,11 @@ export const CHAT_FOOD: Scenario = {
   characterId: 'mio',
   level: 'A1',
   title: { en: 'Chat: lunch', ar: 'محادثة: الغداء' },
-  setup: { en: 'A friend asks what you ate for lunch. Name a food; your friend will remember it.', ar: 'يسألك صديق عمّا أكلته على الغداء. اذكر طعامًا؛ وسيتذكره صديقك.' },
+  setup: { en: 'A friend asks what you ate for lunch. Name a food; your friend will remember it.', ar: 'يسألك صديق عمّا أكلته على الغداء: ذكر طعام، وسيتذكره صديقك.' },
   minutes: 2,
   steps: [
-    { id: 'food', text: { en: 'Say what you ate', ar: 'قل ماذا أكلت' } },
-    { id: 'react', text: { en: 'Answer the question about it', ar: 'أجب عن السؤال حوله' } },
+    { id: 'food', text: { en: 'Say what you ate', ar: 'ماذا أكلت' } },
+    { id: 'react', text: { en: 'Answer the question about it', ar: 'الإجابة عن السؤال حوله' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -316,7 +316,7 @@ export const CHAT_MISS: Scenario = {
   title: { en: 'Chat: how are you?', ar: 'محادثة: كيف حالك؟' },
   setup: { en: 'A friend has not heard from you for a few days and asks how you are. Any friendly reply is welcome.', ar: 'لم يسمع صديق منك منذ أيام ويسأل عن حالك. أي رد ودّي مرحّب به.' },
   minutes: 1,
-  steps: [{ id: 'reply', text: { en: 'Say how you are', ar: 'قل كيف حالك' } }],
+  steps: [{ id: 'reply', text: { en: 'Say how you are', ar: 'حالك اليوم' } }],
   start: 'start',
   nodes: asRecord([
     node({

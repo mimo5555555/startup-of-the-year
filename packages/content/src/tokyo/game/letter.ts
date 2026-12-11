@@ -57,7 +57,7 @@ export const LETTER_FRAMES: LetterFrame[] = [
   {
     id: 'lf_name',
     source: 'name',
-    prompt: { en: 'Say hello and who is writing', ar: 'سلّم وقل من يكتب' },
+    prompt: { en: 'Say hello and who is writing', ar: 'التحية، ومن يكتب' },
     starter: L('{x}|です|。', 'It is {x}.', 'أنا {x}.'),
     suggestions: [
       L('{x}|です|。|お元気|です|か|。', 'It is {x}. How are you?', 'أنا {x}. كيف حالكم؟'),
@@ -115,7 +115,7 @@ export const LETTER_FRAMES: LetterFrame[] = [
   {
     id: 'lf_place',
     source: 'place',
-    prompt: { en: 'A place you like', ar: 'مكان تحبه' },
+    prompt: { en: 'A place you like', ar: 'مكان مفضّل لديك' },
     starter: L('{x}|に|よく|行きます|。', 'I often go to {x}.', 'أذهب كثيرًا إلى {x}.'),
     suggestions: [
       L('{x}|に|よく|行きます|。', 'I often go to {x}.', 'أذهب كثيرًا إلى {x}.'),

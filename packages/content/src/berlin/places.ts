@@ -43,13 +43,13 @@ export const APOTHEKE: Scenario = {
   title: { en: 'Something for a cold', ar: 'شيء لنزلة البرد' },
   setup: {
     en: 'You have a cold. At the Apotheke, say what hurts, take what Frau Weber recommends, and pay.',
-    ar: 'أصبت بنزلة برد. في الصيدلية قل ما يؤلمك، وخذ ما تنصحك به السيدة فيبر، ثم ادفع.',
+    ar: 'أصبت بنزلة برد. في الصيدلية: ما يؤلمك، ثم ما تنصح به السيدة فيبر، ثم الدفع.',
   },
   minutes: 3,
   steps: [
-    { id: 'symptom', text: { en: 'Say what hurts', ar: 'قل ما يؤلمك' } },
-    { id: 'remedy', text: { en: 'Take the remedy', ar: 'خذ الدواء' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'symptom', text: { en: 'Say what hurts', ar: 'ما يؤلمك' } },
+    { id: 'remedy', text: { en: 'Take the remedy', ar: 'أخذ الدواء' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -139,14 +139,14 @@ export const KNEIPE: Scenario = {
   title: { en: 'An evening at the Kneipe', ar: 'أمسية في الحانة' },
   setup: {
     en: 'The corner Kneipe “Zum Eck”. Order a drink, maybe a Bulette, say Prost, ask for the bill and pay (cash only!).',
-    ar: 'حانة الناصية «تسوم إك». اطلب مشروبًا، وربما «بوليته»، وقل «Prost»، واطلب الحساب وادفع (نقدًا فقط!).',
+    ar: 'حانة الناصية «تسوم إك»: طلب مشروب، وربما «بوليته»، ثم «Prost»، ثم طلب الحساب والدفع (نقدًا فقط!).',
   },
   minutes: 4,
   steps: [
-    { id: 'order', text: { en: 'Order a drink', ar: 'اطلب مشروبًا' } },
-    { id: 'prost', text: { en: 'Say Prost', ar: 'قل «Prost»' } },
-    { id: 'bill', text: { en: 'Ask for the bill', ar: 'اطلب الحساب' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'order', text: { en: 'Order a drink', ar: 'طلب مشروب' } },
+    { id: 'prost', text: { en: 'Say Prost', ar: 'قول «Prost»' } },
+    { id: 'bill', text: { en: 'Ask for the bill', ar: 'طلب الحساب' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -243,14 +243,14 @@ export const BUERGERAMT: Scenario = {
   title: { en: 'Registering your address', ar: 'تسجيل عنوانك' },
   setup: {
     en: 'The Anmeldung: everyone who moves into a flat in Germany registers the address. You have an appointment at the Bürgeramt; bring your papers and say your address.',
-    ar: '«الأنميلدونغ»: كل من يسكن في شقة في ألمانيا يسجّل عنوانه. لديك موعد في مكتب شؤون المواطنين؛ أحضر أوراقك وقل عنوانك.',
+    ar: '«الأنميلدونغ»: كل من يسكن في شقة في ألمانيا يسجّل عنوانه. لديك موعد في مكتب شؤون المواطنين: تقديم الأوراق وذكر العنوان.',
   },
   minutes: 4,
   steps: [
-    { id: 'termin', text: { en: 'Say you have an appointment', ar: 'قل إن لديك موعدًا' } },
-    { id: 'anliegen', text: { en: 'Say why you are here', ar: 'قل لماذا أتيت' } },
-    { id: 'papiere', text: { en: 'Hand over your papers', ar: 'قدّم أوراقك' } },
-    { id: 'adresse', text: { en: 'Say your new address', ar: 'قل عنوانك الجديد' } },
+    { id: 'termin', text: { en: 'Say you have an appointment', ar: 'ذكر الموعد' } },
+    { id: 'anliegen', text: { en: 'Say why you are here', ar: 'سبب الزيارة' } },
+    { id: 'papiere', text: { en: 'Hand over your papers', ar: 'تقديم أوراقك' } },
+    { id: 'adresse', text: { en: 'Say your new address', ar: 'ذكر عنوانك الجديد' } },
   ],
   start: 'start',
   nodes: asRecord([

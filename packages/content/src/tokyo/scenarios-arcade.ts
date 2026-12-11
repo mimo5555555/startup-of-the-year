@@ -52,15 +52,15 @@ export const ARCADE_CRANE: Scenario = {
   title: { en: 'The crane game', ar: 'لعبة الرافعة' },
   setup: {
     en: 'You are at the game centre. Get change for the machines, ask how much a go is, buy some goes, and ask the staff to move the prize to an easier spot.',
-    ar: 'أنت في صالة الألعاب. اصرف نقودًا للآلات، واسأل عن سعر المحاولة، واشترِ بعض المحاولات، واطلب من الموظف تحريك الجائزة إلى مكان أسهل.',
+    ar: 'في صالة الألعاب: صرف نقود للآلات، ثم سؤال عن سعر المحاولة، ثم شراء بعض المحاولات، ثم طلب تقريب الجائزة من الموظف.',
   },
   minutes: 3,
   steps: [
-    { id: 'change', text: { en: 'Ask for change', ar: 'اطلب صرف النقود' } },
-    { id: 'ask', text: { en: 'Say you want to play', ar: 'قل إنك تريد اللعب' } },
-    { id: 'plays', text: { en: 'Say how many goes', ar: 'قل كم محاولة' } },
-    { id: 'assist', text: { en: 'Ask him to move the prize closer', ar: 'اطلب منه تقريب الجائزة' } },
-    { id: 'pay', text: { en: 'Pay in cash', ar: 'ادفع نقدًا' } },
+    { id: 'change', text: { en: 'Ask for change', ar: 'طلب صرف النقود' } },
+    { id: 'ask', text: { en: 'Say you want to play', ar: 'الرغبة في اللعب' } },
+    { id: 'plays', text: { en: 'Say how many goes', ar: 'عدد المحاولات' } },
+    { id: 'assist', text: { en: 'Ask him to move the prize closer', ar: 'طلب تقريب الجائزة' } },
+    { id: 'pay', text: { en: 'Pay in cash', ar: 'الدفع نقدًا' } },
   ],
   start: 'start',
   nodes: asRecord([

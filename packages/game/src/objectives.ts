@@ -742,12 +742,12 @@ export function evaluateAll(state: GameState, ctx: ReduceCtx, incoming: DerivedE
 // Next best goal (§11.7)
 // ---------------------------------------------------------------------------------------------------------------
 
-const PRACTISE: Gloss = { en: 'Practise again', ar: 'تدرّب مرة أخرى' };
+const PRACTISE: Gloss = { en: 'Practise again', ar: 'جولة تدريب أخرى' };
 const LESSON: Gloss = { en: "Let's do a lesson with Hanako-sensei", ar: 'لنقم بدرس مع المعلّمة هاناكو' };
-const CLOSER_FRIEND: Gloss = { en: 'Make a closer friend first', ar: 'كوّن صديقًا مقرّبًا أولًا' };
+const CLOSER_FRIEND: Gloss = { en: 'Make a closer friend first', ar: 'صديق مقرّب أولًا' };
 const NEXT_GATE: Gloss = { en: 'One thing is still missing before the next chapter', ar: 'ينقصك أمر واحد قبل الفصل التالي' };
 
-const reviewText = (n: number): Gloss => ({ en: `Review ${n} words that are due`, ar: `راجع ${n} كلمة مستحقة` });
+const reviewText = (n: number): Gloss => ({ en: `Review ${n} words that are due`, ar: `مراجعة ${n} كلمة مستحقة` });
 const waitText = (n: number, last: boolean): Gloss =>
   last
     ? // the last chapter of a capped pack is followed by the epilogue and Free Walk, not by "the next chapter"

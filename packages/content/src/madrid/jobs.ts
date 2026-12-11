@@ -15,16 +15,16 @@ export const JOBINTRO_MAD_CHURRERIA: Scenario = {
   locationId: 'mad_churreria',
   characterId: 'rafa',
   level: 'A1',
-  title: { en: 'Help out at the churrería', ar: 'ساعد في محل «التشوروس»' },
+  title: { en: 'Help out at the churrería', ar: 'مساعدة في محل «التشوروس»' },
   setup: {
     en: 'Rafa needs a hand at the churrería. Say yes, then say the two things you say to a customer: hello, and thanks with a goodbye.',
-    ar: 'يحتاج رافا إلى مساعدة في محل «التشوروس». قل نعم، ثم قل عبارتين تقولهما للزبون: مرحبًا، وشكرًا مع تحية الوداع.',
+    ar: 'يحتاج رافا إلى مساعدة في محل «التشوروس»: «نعم»، ثم عبارتان للزبون: مرحبًا، وشكرًا مع تحية الوداع.',
   },
   minutes: 2,
   steps: [
-    { id: 'accept', text: { en: 'Say you will help out', ar: 'قل إنك ستساعد' } },
-    { id: 'greet', text: { en: 'Greet a customer: ¡Hola, buenos días!', ar: 'رحّب بزبون: ¡Hola, buenos días!' } },
-    { id: 'thanks', text: { en: 'Thank a customer: ¡Muchas gracias!', ar: 'اشكر زبونًا: ¡Muchas gracias!' } },
+    { id: 'accept', text: { en: 'Say you will help out', ar: 'الموافقة على المساعدة' } },
+    { id: 'greet', text: { en: 'Greet a customer: ¡Hola, buenos días!', ar: 'الترحيب بزبون: ¡Hola, buenos días!' } },
+    { id: 'thanks', text: { en: 'Thank a customer: ¡Muchas gracias!', ar: 'شكر زبون: ¡Muchas gracias!' } },
   ],
   start: 'start',
   nodes: asRecord([

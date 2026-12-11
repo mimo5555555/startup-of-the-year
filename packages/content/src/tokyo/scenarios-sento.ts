@@ -42,17 +42,17 @@ export const SENTO_DESK: Scenario = {
   locationId: 'sento',
   characterId: 'genzo',
   level: 'A1',
-  title: { en: 'Go to the public bath', ar: 'اذهب إلى الحمّام العام' },
+  title: { en: 'Go to the public bath', ar: 'إلى الحمّام العام' },
   setup: {
     en: 'You are at the bandai of Sakura-no-yu, the neighbourhood public bath. Ask for one adult, rent a towel if you need one, listen to the bath manners and pay (cash only).',
-    ar: 'أنت عند مكتب الاستقبال في ساكورا نو يو، حمّام الحي العام. اطلب تذكرة لشخص بالغ، واستأجر منشفة إن احتجت، واستمع لآداب الحمّام وادفع (نقدًا فقط).',
+    ar: 'عند مكتب الاستقبال في ساكورا نو يو، حمّام الحي العام: طلب تذكرة لشخص بالغ، ثم منشفة بالإيجار عند الحاجة، ثم الاستماع لآداب الحمّام، ثم الدفع (نقدًا فقط).',
   },
   minutes: 3,
   steps: [
-    { id: 'ticket', text: { en: 'Ask for one adult', ar: 'اطلب تذكرة لبالغ واحد' } },
-    { id: 'towel', text: { en: 'Rent a towel or say you have one', ar: 'استأجر منشفة أو قل إن معك واحدة' } },
-    { id: 'manners', text: { en: 'Listen to the bath manners', ar: 'استمع لآداب الحمّام' } },
-    { id: 'pay', text: { en: 'Pay in cash', ar: 'ادفع نقدًا' } },
+    { id: 'ticket', text: { en: 'Ask for one adult', ar: 'طلب تذكرة لبالغ واحد' } },
+    { id: 'towel', text: { en: 'Rent a towel or say you have one', ar: 'استئجار منشفة، أو ذكر أن معك واحدة' } },
+    { id: 'manners', text: { en: 'Listen to the bath manners', ar: 'الاستماع لآداب الحمّام' } },
+    { id: 'pay', text: { en: 'Pay in cash', ar: 'الدفع نقدًا' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -158,13 +158,13 @@ export const SENTO_AFTER: Scenario = {
   title: { en: 'After the bath', ar: 'بعد الحمّام' },
   setup: {
     en: 'You have had your bath. Tell Genzō how it was (the thing to say is 「いいお湯でした」), then have the after-bath bottle of milk, as everyone does.',
-    ar: 'انتهيت من حمّامك. قل لغينزو كيف كان (العبارة المعتادة 「いいお湯でした」)، ثم اشرب زجاجة الحليب بعد الحمّام كما يفعل الجميع.',
+    ar: 'انتهيت من حمّامك: رأيك فيه لغينزو (العبارة المعتادة 「いいお湯でした」)، ثم زجاجة حليب بعد الحمّام كما يفعل الجميع.',
   },
   minutes: 2,
   steps: [
-    { id: 'bath', text: { en: 'Say how the bath was', ar: 'قل كيف كان الحمّام' } },
-    { id: 'milk', text: { en: 'Order a bottle of milk', ar: 'اطلب زجاجة حليب' } },
-    { id: 'pay', text: { en: 'Pay in cash', ar: 'ادفع نقدًا' } },
+    { id: 'bath', text: { en: 'Say how the bath was', ar: 'رأيك في الحمّام' } },
+    { id: 'milk', text: { en: 'Order a bottle of milk', ar: 'طلب زجاجة حليب' } },
+    { id: 'pay', text: { en: 'Pay in cash', ar: 'الدفع نقدًا' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -240,16 +240,16 @@ export const SENTO_STEPS: BathStep[] = [
   {
     id: 'wash',
     line: L('体|を|洗う', 'Wash your body', 'اغسل جسمك'),
-    tip: { en: 'Sit on a stool at the taps, wash with soap and rinse it all off.', ar: 'اجلس على كرسي صغير عند الصنابير، واغتسل بالصابون واشطفه كله.' },
+    tip: { en: 'Sit on a stool at the taps, wash with soap and rinse it all off.', ar: 'الجلوس على كرسي صغير عند الصنابير، ثم الاغتسال بالصابون وشطفه كله.' },
   },
   {
     id: 'soak',
     line: L('お湯|に|つかる', 'Soak in the bath', 'انقع في الحوض'),
-    tip: { en: 'Slip in slowly. The small towel stays out of the water: fold it on your head.', ar: 'ادخل ببطء. المنشفة الصغيرة تبقى خارج الماء: اطوِها على رأسك.' },
+    tip: { en: 'Slip in slowly. The small towel stays out of the water: fold it on your head.', ar: 'الدخول ببطء. المنشفة الصغيرة تبقى خارج الماء: مطويّة على الرأس.' },
   },
   {
     id: 'dry',
     line: L('体|を|ふいて|から|出る', 'Dry off, then go out', 'جفّف جسمك ثم اخرج'),
-    tip: { en: 'Wipe yourself with the small towel before you step back into the changing room.', ar: 'جفّف جسمك بالمنشفة الصغيرة قبل أن تعود إلى غرفة التبديل.' },
+    tip: { en: 'Wipe yourself with the small towel before you step back into the changing room.', ar: 'تجفيف الجسم بالمنشفة الصغيرة قبل العودة إلى غرفة التبديل.' },
   },
 ];

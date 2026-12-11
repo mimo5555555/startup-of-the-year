@@ -14,7 +14,7 @@ const END = L('Tschüss, {name}!', 'Bye, {name}!', 'إلى اللقاء يا {na
 export const DE_GIVE_GIFT = buildGiveGift({
   locationId: 'berlin_wg',
   characterId: 'lena',
-  setup: { en: 'Hand your friend a present. Say what it is: Ich habe … für dich.', ar: 'قدّم لصديقك هدية. قل ما هي: «Ich habe … für dich».' },
+  setup: { en: 'Hand your friend a present. Say what it is: Ich habe … für dich.', ar: 'هدية لصديقك، ومعها اسمها: «Ich habe … für dich».' },
   start: L('Hey {name}! Was gibt es?', 'Hey {name}! What’s up?', 'أهلًا يا {name}! ما الأخبار؟'),
   chips: [
     S('Ich habe {gift} für dich!', 'I have {gift} for you!', 'لديّ {gift} لك!'),
@@ -165,7 +165,7 @@ export const DE_SMALLTALK = DE_SMALLTALK_FRIENDS.map((f) =>
       topics: DE_TOPICS,
       // each friend's facts, as the game pack defines them (FriendDef.factLines): said after a reaction once the friend reveals them
       factLines: Object.fromEntries(DE_FRIENDS.map((x) => [x.id, x.factLines ?? {}])),
-      setup: { en: 'A chat with a friend. Say hello, answer the question of the day and react to what they say.', ar: 'دردشة مع صديق. قل مرحبًا وأجب عن سؤال اليوم وعلّق على ما يقوله.' },
+      setup: { en: 'A chat with a friend. Say hello, answer the question of the day and react to what they say.', ar: 'دردشة مع صديق: تحية، وإجابة عن سؤال اليوم، وتعليق على الرد.' },
     },
     f,
   ),

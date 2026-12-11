@@ -98,7 +98,7 @@ describe('objective rows', () => {
     const done = rows().find((r) => r.id === 'c1_1')!;
     const out = html(createElement(ObjectiveRow, { row: done }));
     expect(out).toContain('data-done="1"');
-    expect(out).toContain('أنهِ درس التحيات');
+    expect(out).toContain('إنهاء درس التحيات');
     const open = html(createElement(ObjectiveRow, { row: rows().find((r) => r.id === 'c1_3')! }));
     expect(open).toMatch(/<bdi dir="ltr"[^>]*>0\/4<\/bdi>/);
   });
@@ -173,8 +173,8 @@ describe('dream picker', () => {
   it('renders in Arabic', () => {
     setLang('ar');
     const out = html(createElement(DreamPicker, { onChoose: () => {}, onLater: () => {} }));
-    expect(out).toContain('ماذا تريد أن تحقق هنا؟');
-    expect(out).toContain('قرّر لاحقًا');
+    expect(out).toContain('أي حلم سيتحقق هنا؟');
+    expect(out).toContain('القرار لاحقًا');
     expect(out).toContain('自転車でたんけん');
   });
 

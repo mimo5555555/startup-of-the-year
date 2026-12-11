@@ -59,8 +59,8 @@ export const DE_FRIENDS: FriendDef[] = [
 
 const scenario = (id: string, scenarioId: string, en: string, ar: string, ch = 1): Interaction => ({ id, kind: 'scenario', scenarioId, label: { en, ar }, ch });
 /** a shift behind the counter (jobs.ts), from the chapter that opens the job */
-const shift = (who: string, jobId: string, ch: number): Interaction => ({ id: `${who}_shift`, kind: 'shift', jobId, label: { en: 'Work a shift', ar: 'اعمل وردية' }, ch });
-const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'قدّم هدية' }, ch: 3 });
+const shift = (who: string, jobId: string, ch: number): Interaction => ({ id: `${who}_shift`, kind: 'shift', jobId, label: { en: 'Work a shift', ar: 'العمل في وردية' }, ch });
+const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'تقديم هدية' }, ch: 3 });
 /** a chat on any day (`smalltalk_<who>`, social.ts), once the first meeting is done; listed first, so it is what Talk does from then on */
 const talk = (who: string, met: string, ch = 1): Interaction => ({
   id: `${who}_talk`,
@@ -82,15 +82,15 @@ const hang = (who: string, scenarioId: string): Interaction => ({
 
 /** characterId -> what you can do with them (the first open one is what Talk does) */
 export const DE_INTERACTIONS: Record<string, Interaction[]> = {
-  jana: [scenario('jana_shop', 'berlin_bakery', 'Buy breakfast', 'اشترِ الفطور')],
-  murat: [scenario('murat_shop', 'berlin_spaeti', 'Buy a drink', 'اشترِ مشروبًا'), shift('murat', 'job_spaeti', 2)],
-  emre: [scenario('emre_shop', 'berlin_doener', 'Order lunch', 'اطلب الغداء', 2)],
-  sabine: [scenario('sabine_shop', 'berlin_ubahn', 'Buy a ticket', 'اشترِ تذكرة', 2)],
-  greta: [scenario('greta_shop', 'berlin_flohmarkt', 'Look at her stall', 'تفرّج على كشكها', 3)],
+  jana: [scenario('jana_shop', 'berlin_bakery', 'Buy breakfast', 'شراء الفطور')],
+  murat: [scenario('murat_shop', 'berlin_spaeti', 'Buy a drink', 'شراء مشروب'), shift('murat', 'job_spaeti', 2)],
+  emre: [scenario('emre_shop', 'berlin_doener', 'Order lunch', 'طلب الغداء', 2)],
+  sabine: [scenario('sabine_shop', 'berlin_ubahn', 'Buy a ticket', 'شراء تذكرة', 2)],
+  greta: [scenario('greta_shop', 'berlin_flohmarkt', 'Look at her stall', 'نظرة على كشكها', 3)],
   // Chapters 4-6 (places.ts)
-  anke: [scenario('anke_shop', 'berlin_apotheke', 'Get something for a cold', 'اشترِ شيئًا لنزلة البرد', 4)],
+  anke: [scenario('anke_shop', 'berlin_apotheke', 'Get something for a cold', 'شيء لنزلة البرد', 4)],
   uwe: [scenario('uwe_bar', 'berlin_kneipe', 'An evening at the bar', 'أمسية في الحانة', 5)],
-  krause: [scenario('krause_desk', 'berlin_buergeramt', 'Register your address', 'سجّل عنوانك', 6)],
+  krause: [scenario('krause_desk', 'berlin_buergeramt', 'Register your address', 'تسجيل عنوانك', 6)],
   lena: [talk('lena', 'berlin_lena'), scenario('lena_meet', 'berlin_lena', 'Our first chat', 'حديثنا الأول'), gift('lena'), hang('lena', 'hang_lena_backen')],
   kofi: [talk('kofi', 'berlin_kofi', 2), scenario('kofi_meet', 'berlin_kofi', 'Our first chat', 'حديثنا الأول', 2), gift('kofi'), hang('kofi', 'hang_kofi_rad')],
   jonas: [talk('jonas', 'berlin_jonas', 3), scenario('jonas_meet', 'berlin_jonas', 'Our first chat', 'حديثنا الأول', 3), gift('jonas'), hang('jonas', 'hang_jonas_spiel')],

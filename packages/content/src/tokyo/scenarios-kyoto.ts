@@ -68,14 +68,14 @@ export const KYOTO_RYOKAN: Scenario = {
   title: { en: 'Checking in at a ryokan', ar: 'تسجيل الوصول في ريوكان' },
   setup: {
     en: 'You arrived in Kyoto by Shinkansen. The okami, Fujiwara-san, welcomes you at the ryokan in polite keigo. Give the name of your reservation, say how many nights, choose the dinner time and thank her.',
-    ar: 'وصلت إلى كيوتو بالشينكانسن. ترحّب بك الأوكامي السيدة فوجيوارا في الريوكان بلغة مهذبة (كيغو). قل اسم حجزك وعدد الليالي واختر وقت العشاء واشكرها.',
+    ar: 'وصلت إلى كيوتو بالشينكانسن. ترحّب بك الأوكامي السيدة فوجيوارا في الريوكان بلغة مهذبة (كيغو): اسم حجزك، ثم عدد الليالي، ثم اختيار وقت العشاء، ثم شكرها.',
   },
   minutes: 4,
   steps: [
-    { id: 'greet', text: { en: 'Give the name of your reservation', ar: 'قل اسم حجزك' } },
-    { id: 'nights', text: { en: 'Say how many nights you stay', ar: 'قل كم ليلة ستبقى' } },
-    { id: 'dinner', text: { en: 'Choose the dinner time', ar: 'اختر وقت العشاء' } },
-    { id: 'thanks', text: { en: 'Thank her politely', ar: 'اشكرها بأدب' } },
+    { id: 'greet', text: { en: 'Give the name of your reservation', ar: 'اسم حجزك' } },
+    { id: 'nights', text: { en: 'Say how many nights you stay', ar: 'عدد الليالي' } },
+    { id: 'dinner', text: { en: 'Choose the dinner time', ar: 'اختيار وقت العشاء' } },
+    { id: 'thanks', text: { en: 'Thank her politely', ar: 'شكرها بأدب' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -181,14 +181,14 @@ export const KYOTO_TEMPLE: Scenario = {
   title: { en: 'At a temple in Kyoto', ar: 'في معبد في كيوتو' },
   setup: {
     en: 'An old temple in Kyoto, the leaves are turning red. At the counter, Ishida-san speaks polite keigo. Ask about the garden, buy an omamori, ask for a goshuin stamp and pay in cash.',
-    ar: 'معبد قديم في كيوتو، والأوراق تحمرّ. عند الشبّاك يتحدث السيد إيشيدا بلغة مهذبة (كيغو). اسأل عن الحديقة واشترِ تميمة واطلب ختم غوشوين وادفع نقدًا.',
+    ar: 'معبد قديم في كيوتو، والأوراق تحمرّ. عند الشبّاك يتحدث السيد إيشيدا بلغة مهذبة (كيغو): سؤال عن الحديقة، ثم شراء تميمة، ثم طلب ختم غوشوين، ثم الدفع نقدًا.',
   },
   minutes: 4,
   steps: [
-    { id: 'garden', text: { en: 'Ask about the garden', ar: 'اسأل عن الحديقة' } },
-    { id: 'omamori', text: { en: 'Choose an omamori', ar: 'اختر تميمة' } },
-    { id: 'goshuin', text: { en: 'Ask for a goshuin stamp', ar: 'اطلب ختم غوشوين' } },
-    { id: 'pay', text: { en: 'Pay in cash', ar: 'ادفع نقدًا' } },
+    { id: 'garden', text: { en: 'Ask about the garden', ar: 'السؤال عن الحديقة' } },
+    { id: 'omamori', text: { en: 'Choose an omamori', ar: 'اختيار تميمة' } },
+    { id: 'goshuin', text: { en: 'Ask for a goshuin stamp', ar: 'طلب ختم غوشوين' } },
+    { id: 'pay', text: { en: 'Pay in cash', ar: 'الدفع نقدًا' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -311,14 +311,14 @@ export const KYOTO_MATCHA: Scenario = {
   title: { en: 'A matcha café in Kyoto', ar: 'مقهى ماتشا في كيوتو' },
   setup: {
     en: 'A small matcha and wagashi café in Kyoto. Order from Mori-san, say something nice about it, ask what she recommends (a souvenir for a friend, perhaps) and pay. Cash or IC card.',
-    ar: 'مقهى صغير للماتشا والحلوى اليابانية في كيوتو. اطلب من السيدة موري وقل شيئًا لطيفًا واسألها بماذا تنصح (ربما هدية لصديق) وادفع. نقدًا أو ببطاقة IC.',
+    ar: 'مقهى صغير للماتشا والحلوى اليابانية في كيوتو: طلب من السيدة موري، ثم كلمة لطيفة، ثم سؤالها بماذا تنصح (ربما هدية لصديق)، ثم الدفع، نقدًا أو ببطاقة IC.',
   },
   minutes: 4,
   steps: [
-    { id: 'order', text: { en: 'Order matcha', ar: 'اطلب الماتشا' } },
-    { id: 'compliment', text: { en: 'Say something nice about it', ar: 'قل شيئًا لطيفًا عنه' } },
-    { id: 'reco', text: { en: 'Ask what she recommends', ar: 'اسألها بماذا تنصح' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'order', text: { en: 'Order matcha', ar: 'طلب الماتشا' } },
+    { id: 'compliment', text: { en: 'Say something nice about it', ar: 'كلمة لطيفة عنه' } },
+    { id: 'reco', text: { en: 'Ask what she recommends', ar: 'سؤالها بماذا تنصح' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([

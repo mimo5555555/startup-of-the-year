@@ -39,16 +39,16 @@ export const KARAOKE_DESK: Scenario = {
   locationId: 'karaoke',
   characterId: 'nanami',
   level: 'A1',
-  title: { en: 'Book a karaoke room', ar: 'احجز غرفة كاريوكي' },
+  title: { en: 'Book a karaoke room', ar: 'حجز غرفة كاريوكي' },
   setup: {
     en: 'You are at the desk of the karaoke box. Say how many people you are and how long you want the room, then pay first, as everyone does.',
-    ar: 'أنت عند مكتب صالة الكاريوكي. قل كم عددكم وكم من الوقت تريد الغرفة، ثم ادفع مسبقًا كما يفعل الجميع.',
+    ar: 'عند مكتب صالة الكاريوكي: عددكم، ومدة الحجز، ثم الدفع مسبقًا كما يفعل الجميع.',
   },
   minutes: 3,
   steps: [
-    { id: 'people', text: { en: 'Say how many people', ar: 'قل كم عددكم' } },
-    { id: 'hours', text: { en: 'Say how long', ar: 'قل كم من الوقت' } },
-    { id: 'pay', text: { en: 'Pay first', ar: 'ادفع مسبقًا' } },
+    { id: 'people', text: { en: 'Say how many people', ar: 'عددكم' } },
+    { id: 'hours', text: { en: 'Say how long', ar: 'مدة الحجز' } },
+    { id: 'pay', text: { en: 'Pay first', ar: 'الدفع مسبقًا' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -120,15 +120,15 @@ export const KARAOKE_ROOM: Scenario = {
   title: { en: 'Karaoke with a friend', ar: 'كاريوكي مع صديق' },
   setup: {
     en: 'You are in room three with a friend. Choose a song, order drinks, make a toast, sing the chorus of 「桜通り」 together and answer the compliments.',
-    ar: 'أنت في الغرفة رقم ثلاثة مع صديق. اختر أغنية، واطلب المشروبات، واشرب نخبًا، وغنِّيا لازمة 「桜通り」 معًا، وردّ على المجاملات.',
+    ar: 'في الغرفة رقم ثلاثة مع صديق: اختيار أغنية، ثم طلب المشروبات، ثم نخب، ثم غناء لازمة 「桜通り」 معًا، ثم الرد على المجاملات.',
   },
   minutes: 5,
   steps: [
-    { id: 'song', text: { en: 'Choose the song', ar: 'اختر الأغنية' } },
-    { id: 'drink', text: { en: 'Order a drink', ar: 'اطلب مشروبًا' } },
-    { id: 'toast', text: { en: 'Make the toast', ar: 'اشرب النخب' } },
-    { id: 'sing', text: { en: 'Sing the chorus', ar: 'غنِّ اللازمة' } },
-    { id: 'bye', text: { en: 'Agree to come again', ar: 'اتفقا على المجيء مجددًا' } },
+    { id: 'song', text: { en: 'Choose the song', ar: 'اختيار الأغنية' } },
+    { id: 'drink', text: { en: 'Order a drink', ar: 'طلب مشروب' } },
+    { id: 'toast', text: { en: 'Make the toast', ar: 'شرب النخب' } },
+    { id: 'sing', text: { en: 'Sing the chorus', ar: 'غناء اللازمة' } },
+    { id: 'bye', text: { en: 'Agree to come again', ar: 'الاتفاق على المجيء مجددًا' } },
   ],
   start: 'start',
   nodes: asRecord([

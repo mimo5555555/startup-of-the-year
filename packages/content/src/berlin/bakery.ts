@@ -65,13 +65,13 @@ export const BAKERY: Scenario = {
   title: { en: 'Breakfast from the bakery', ar: 'فطور من المخبز' },
   setup: {
     en: 'Bäckerei Krüger on the corner, eight in the morning. Order something for breakfast, maybe a coffee, and pay.',
-    ar: 'مخبز كروغر على الناصية، الثامنة صباحًا. اطلب شيئًا للفطور، وربما قهوة، ثم ادفع.',
+    ar: 'مخبز كروغر على الناصية، الثامنة صباحًا: طلب شيء للفطور، وربما قهوة، ثم الدفع.',
   },
   minutes: 3,
   steps: [
-    { id: 'order', text: { en: 'Order something to eat', ar: 'اطلب شيئًا تأكله' } },
-    { id: 'drink', text: { en: 'Get a drink, for here or to go', ar: 'اطلب مشروبًا، هنا أو للأخذ' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'order', text: { en: 'Order something to eat', ar: 'طلب شيء للأكل' } },
+    { id: 'drink', text: { en: 'Get a drink, for here or to go', ar: 'طلب مشروب، هنا أو للأخذ' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([

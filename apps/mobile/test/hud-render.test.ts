@@ -111,7 +111,7 @@ describe('sheets', () => {
       const out = html(createElement(InteractionSheet, { character: tanaka, rows, hasGoods: true, onPick: () => {}, onGoods: () => {}, onClose: () => {} }));
       expect(out).toContain('data-opt="tanaka_shop"');
       expect(out).toContain('data-opt="goods"');
-      expect(out).toContain(lang === 'ar' ? 'اشترِ شيئًا' : 'Buy something');
+      expect(out).toContain(lang === 'ar' ? 'شراء شيء' : 'Buy something');
     }
   });
 

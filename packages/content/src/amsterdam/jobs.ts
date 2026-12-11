@@ -14,16 +14,16 @@ export const JOBINTRO_AMS_CAFE: Scenario = {
   locationId: 'ams_cafe',
   characterId: 'femke',
   level: 'A1',
-  title: { en: 'Help out at the café', ar: 'ساعد في المقهى' },
+  title: { en: 'Help out at the café', ar: 'مساعدة في المقهى' },
   setup: {
     en: 'Femke needs a hand in Café De Gracht. Say yes, then say the two things you say to a guest: welcome, and thanks with a nice day.',
-    ar: 'تحتاج فيمكه إلى مساعدة في مقهى «دي خراخت». قل نعم، ثم قل عبارتين تقولهما للضيف: أهلًا، وشكرًا مع أمنية بيوم سعيد.',
+    ar: 'فيمكه بحاجة إلى مساعدة في مقهى «دي خراخت»: «نعم»، ثم عبارتان للضيف: أهلًا، وشكرًا مع أمنية بيوم سعيد.',
   },
   minutes: 2,
   steps: [
-    { id: 'accept', text: { en: 'Say you will help out', ar: 'قل إنك ستساعد' } },
-    { id: 'greet', text: { en: 'Welcome a guest: Hallo, welkom!', ar: 'رحّب بضيف: Hallo, welkom!' } },
-    { id: 'thanks', text: { en: 'Thank a guest: Dank u wel!', ar: 'اشكر ضيفًا: Dank u wel!' } },
+    { id: 'accept', text: { en: 'Say you will help out', ar: 'الموافقة على المساعدة' } },
+    { id: 'greet', text: { en: 'Welcome a guest: Hallo, welkom!', ar: 'الترحيب بضيف: Hallo, welkom!' } },
+    { id: 'thanks', text: { en: 'Thank a guest: Dank u wel!', ar: 'شكر ضيف: Dank u wel!' } },
   ],
   start: 'start',
   nodes: asRecord([

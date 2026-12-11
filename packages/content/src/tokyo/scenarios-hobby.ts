@@ -105,17 +105,17 @@ export const HOBBY_FIGURES: Scenario = {
   locationId: 'hobby',
   characterId: 'daichi',
   level: 'A1',
-  title: { en: 'Buy a figure', ar: 'اشترِ مجسّمًا' },
+  title: { en: 'Buy a figure', ar: 'شراء مجسّم' },
   setup: {
     en: 'You are at Hoshizora Hobby, the figure shop. Ask what they have, choose a figure by its colour or its size, say whether it is a present, and pay.',
-    ar: 'أنت في هوشيزورا هوبي، متجر المجسّمات. اسأل عمّا لديهم، واختر مجسّمًا بلونه أو حجمه، وقل إن كان هدية، ثم ادفع.',
+    ar: 'في هوشيزورا هوبي، متجر المجسّمات: سؤال عمّا لديهم، ثم اختيار مجسّم بلونه أو حجمه، ثم هل هو هدية، ثم الدفع.',
   },
   minutes: 4,
   steps: [
-    { id: 'look', text: { en: 'Ask what they have', ar: 'اسأل عمّا لديهم' } },
-    { id: 'choose', text: { en: 'Choose a figure by its colour or size', ar: 'اختر مجسّمًا بلونه أو حجمه' } },
-    { id: 'wrap', text: { en: 'Say if it is a present', ar: 'قل إن كان هدية' } },
-    { id: 'pay', text: { en: 'Pay and say thanks', ar: 'ادفع واشكر' } },
+    { id: 'look', text: { en: 'Ask what they have', ar: 'السؤال عمّا لديهم' } },
+    { id: 'choose', text: { en: 'Choose a figure by its colour or size', ar: 'اختيار مجسّم بلونه أو حجمه' } },
+    { id: 'wrap', text: { en: 'Say if it is a present', ar: 'هل هو هدية؟' } },
+    { id: 'pay', text: { en: 'Pay and say thanks', ar: 'الدفع والشكر' } },
   ],
   start: 'start',
   nodes: asRecord([

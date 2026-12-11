@@ -14,13 +14,13 @@ export const HANG_SANNE: Scenario = {
   title: { en: 'Pancakes on the houseboat', ar: 'فطائر على البيت العائم' },
   setup: {
     en: 'Sanne is making pancakes on her houseboat. Help her, hand her what she asks for, choose the topping and say how it tastes.',
-    ar: 'سانه تحضّر الفطائر على بيتها العائم. ساعدها وناولها ما تطلبه واختر الإضافة وقل كيف طعمها.',
+    ar: 'سانه تحضّر الفطائر على بيتها العائم: مساعدتها، ومناولتها ما تطلبه، ثم اختيار الإضافة، ثم رأيك في الطعم.',
   },
   minutes: 4,
   steps: [
-    { id: 'help', text: { en: 'Offer to help', ar: 'اعرض المساعدة' } },
-    { id: 'kitchen', text: { en: 'Hand her the milk and eggs, flip the pancake', ar: 'ناولها الحليب والبيض واقلب الفطيرة' } },
-    { id: 'praise', text: { en: 'Say how it tastes', ar: 'قل كيف طعمها' } },
+    { id: 'help', text: { en: 'Offer to help', ar: 'عرض المساعدة' } },
+    { id: 'kitchen', text: { en: 'Hand her the milk and eggs, flip the pancake', ar: 'مناولتها الحليب والبيض، ثم قلب الفطيرة' } },
+    { id: 'praise', text: { en: 'Say how it tastes', ar: 'رأيك في الطعم' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -75,13 +75,13 @@ export const HANG_DAAN: Scenario = {
   title: { en: 'A bike ride with Daan', ar: 'جولة بالدرّاجة مع دان' },
   setup: {
     en: 'Daan cycles with you to the Vondelpark. Signal your turn, watch out for the tram, and chat on the grass.',
-    ar: 'دان يركب الدرّاجة معك إلى حديقة «فوندلبارك». أشِر بيدك عند الانعطاف، وانتبه للترام، ودردشا على العشب.',
+    ar: 'دان يركب الدرّاجة معك إلى حديقة «فوندلبارك»: إشارة باليد عند الانعطاف، وانتباه للترام، ثم دردشة على العشب.',
   },
   minutes: 4,
   steps: [
-    { id: 'join', text: { en: 'Say yes to the ride', ar: 'وافق على الجولة' } },
-    { id: 'signal', text: { en: 'Signal your turn', ar: 'أشِر بيدك عند الانعطاف' } },
-    { id: 'chat', text: { en: 'Say what you think of cycling here', ar: 'قل رأيك في ركوب الدرّاجة هنا' } },
+    { id: 'join', text: { en: 'Say yes to the ride', ar: 'الموافقة على الجولة' } },
+    { id: 'signal', text: { en: 'Signal your turn', ar: 'إشارة باليد عند الانعطاف' } },
+    { id: 'chat', text: { en: 'Say what you think of cycling here', ar: 'رأيك في ركوب الدرّاجة هنا' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -136,13 +136,13 @@ export const HANG_NOOR: Scenario = {
   title: { en: 'A Dutch birthday with Noor', ar: 'عيد ميلاد هولندي مع نور' },
   setup: {
     en: 'Noor’s mother’s birthday: the guests sit in a circle and you congratulate everyone. Gefeliciteerd!',
-    ar: 'عيد ميلاد والدة نور: يجلس الضيوف في دائرة وتهنّئ الجميع. Gefeliciteerd!',
+    ar: 'عيد ميلاد والدة نور: يجلس الضيوف في دائرة، والتهنئة للجميع. Gefeliciteerd!',
   },
   minutes: 4,
   steps: [
-    { id: 'join', text: { en: 'Say yes to the party', ar: 'وافق على الحفلة' } },
-    { id: 'congrats', text: { en: 'Congratulate the family', ar: 'هنّئ العائلة' } },
-    { id: 'chat', text: { en: 'Answer Noor at the end', ar: 'أجب نور في النهاية' } },
+    { id: 'join', text: { en: 'Say yes to the party', ar: 'الموافقة على الحفلة' } },
+    { id: 'congrats', text: { en: 'Congratulate the family', ar: 'تهنئة العائلة' } },
+    { id: 'chat', text: { en: 'Answer Noor at the end', ar: 'الرد على نور في النهاية' } },
   ],
   start: 'start',
   nodes: asRecord([

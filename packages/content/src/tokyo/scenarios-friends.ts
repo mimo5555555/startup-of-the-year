@@ -45,14 +45,14 @@ export const HANG_MIO_PHOTO: Scenario = {
   title: { en: 'Photo walk with Mio', ar: 'جولة تصوير مع ميو' },
   setup: {
     en: 'Mio wants to take your photo in the park. Pose for her, name three things you can see, pick the best photo and say thank you.',
-    ar: 'تريد ميو أن تلتقط لك صورة في الحديقة. قف بوضعية للصورة، وسمِّ ثلاثة أشياء تراها، واختر أفضل صورة، ثم اشكرها.',
+    ar: 'ميو تودّ أن تلتقط لك صورة في الحديقة: وضعية للصورة، ثم أسماء ثلاثة أشياء في المكان، ثم اختيار أفضل صورة، ثم شكرها.',
   },
   minutes: 7,
   steps: [
-    { id: 'pose', text: { en: 'Pose for the photo', ar: 'قف بوضعية للصورة' } },
-    { id: 'see', text: { en: 'Name three things you see', ar: 'سمِّ ثلاثة أشياء تراها' } },
-    { id: 'pick', text: { en: 'Pick the best photo', ar: 'اختر أفضل صورة' } },
-    { id: 'thank', text: { en: 'Say thank you', ar: 'قل شكرًا' } },
+    { id: 'pose', text: { en: 'Pose for the photo', ar: 'وضعية للصورة' } },
+    { id: 'see', text: { en: 'Name three things you see', ar: 'تسمية ثلاثة أشياء حولك' } },
+    { id: 'pick', text: { en: 'Pick the best photo', ar: 'اختيار أفضل صورة' } },
+    { id: 'thank', text: { en: 'Say thank you', ar: 'الشكر' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -134,14 +134,14 @@ export const HANG_YUKI_JAM: Scenario = {
   title: { en: 'Jam session with Yuki', ar: 'جلسة عزف مع يوكي' },
   setup: {
     en: 'The café is closed and Yuki picks up her guitar. Choose a genre, say what music you like, compliment her playing and ask for a song.',
-    ar: 'أُغلق المقهى وأمسكت يوكي بغيتارها. اختر نوع الموسيقى، وقل ما تحب من الموسيقى، وامدح عزفها، واطلب أغنية.',
+    ar: 'أُغلق المقهى وأمسكت يوكي بغيتارها: اختيار نوع الموسيقى، ثم الموسيقى المفضلة لديك، ثم مدح عزفها، ثم طلب أغنية.',
   },
   minutes: 7,
   steps: [
-    { id: 'genre', text: { en: 'Choose a genre', ar: 'اختر نوع الموسيقى' } },
-    { id: 'like', text: { en: 'Say what music you like', ar: 'قل ما تحب من الموسيقى' } },
-    { id: 'praise', text: { en: 'Compliment her playing', ar: 'امدح عزفها' } },
-    { id: 'request', text: { en: 'Request a song', ar: 'اطلب أغنية' } },
+    { id: 'genre', text: { en: 'Choose a genre', ar: 'اختيار نوع الموسيقى' } },
+    { id: 'like', text: { en: 'Say what music you like', ar: 'الموسيقى المفضلة لديك' } },
+    { id: 'praise', text: { en: 'Compliment her playing', ar: 'مدح عزفها' } },
+    { id: 'request', text: { en: 'Request a song', ar: 'طلب أغنية' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -211,14 +211,14 @@ export const HANG_KENJI_COOK: Scenario = {
   title: { en: 'Cooking with Kenji', ar: 'الطبخ مع كينجي' },
   setup: {
     en: "Kenji lets you into the ramen kitchen. Name three ingredients, follow his steps, taste the soup (it may need a little more salt) and say ごちそうさまでした.",
-    ar: 'يُدخلك كينجي إلى مطبخ الرامن. سمِّ ثلاث مكوّنات، واتبع خطواته، وتذوّق الحساء (قد يحتاج إلى قليل من الملح)، وقل ごちそうさまでした.',
+    ar: 'يُدخلك كينجي إلى مطبخ الرامن: تسمية ثلاثة مكوّنات، واتباع خطواته، وتجربة طعم الحساء (قد يحتاج إلى قليل من الملح)، ثم ごちそうさまでした.',
   },
   minutes: 7,
   steps: [
-    { id: 'ingredients', text: { en: 'Name three ingredients', ar: 'سمِّ ثلاث مكوّنات' } },
-    { id: 'steps', text: { en: 'Follow the steps: cut and put in', ar: 'اتبع الخطوات: قطّع وأضف' } },
-    { id: 'taste', text: { en: 'Taste the soup', ar: 'تذوّق الحساء' } },
-    { id: 'thanks', text: { en: 'Say ごちそうさまでした', ar: 'قل ごちそうさまでした' } },
+    { id: 'ingredients', text: { en: 'Name three ingredients', ar: 'تسمية ثلاثة مكوّنات' } },
+    { id: 'steps', text: { en: 'Follow the steps: cut and put in', ar: 'اتباع الخطوات: تقطيع وإضافة' } },
+    { id: 'taste', text: { en: 'Taste the soup', ar: 'تجربة طعم الحساء' } },
+    { id: 'thanks', text: { en: 'Say ごちそうさまでした', ar: 'قول ごちそうさまでした' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -292,14 +292,14 @@ export const HANG_AIKO_WAGASHI: Scenario = {
   title: { en: 'Making wagashi with Aiko', ar: 'صنع الواغاشي مع أيكو' },
   setup: {
     en: "Aiko invites you to the tea house's back room to make wagashi. Say how many to make, choose a shape and a colour, say it is pretty or tasty, and thank her.",
-    ar: 'تدعوك أيكو إلى الغرفة الخلفية في بيت الشاي لصنع الواغاشي. قل كم قطعة تصنعان، واختر الشكل واللون، وقل إنها جميلة أو لذيذة، واشكرها.',
+    ar: 'تدعوك أيكو إلى الغرفة الخلفية في بيت الشاي لصنع الواغاشي: عدد القطع، ثم الشكل واللون، ثم مدحها (جميلة أو لذيذة)، ثم الشكر.',
   },
   minutes: 6,
   steps: [
-    { id: 'count', text: { en: 'Say how many to make', ar: 'قل كم قطعة تصنعان' } },
-    { id: 'choose', text: { en: 'Choose a shape and a colour', ar: 'اختر الشكل واللون' } },
-    { id: 'praise', text: { en: 'Say it is pretty or tasty', ar: 'قل إنها جميلة أو لذيذة' } },
-    { id: 'thank', text: { en: 'Thank Aiko', ar: 'اشكر أيكو' } },
+    { id: 'count', text: { en: 'Say how many to make', ar: 'عدد القطع' } },
+    { id: 'choose', text: { en: 'Choose a shape and a colour', ar: 'اختيار الشكل واللون' } },
+    { id: 'praise', text: { en: 'Say it is pretty or tasty', ar: 'مدحها: جميلة أو لذيذة' } },
+    { id: 'thank', text: { en: 'Thank Aiko', ar: 'شكر أيكو' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -347,11 +347,11 @@ export const HANG_AIKO_WAGASHI: Scenario = {
 // ---------------------------------------------------------------------------------------------------------------
 
 export const HOME_STEPS = [
-  { id: 'enter', text: { en: 'Say おじゃまします', ar: 'قل おじゃまします' } },
-  { id: 'offer', text: { en: 'Accept the tea', ar: 'اقبل الشاي' } },
-  { id: 'look', text: { en: 'Compliment the room or ask about something', ar: 'امدح الغرفة أو اسأل عن شيء' } },
-  { id: 'unique', text: { en: 'Join in', ar: 'شارك' } },
-  { id: 'leave', text: { en: 'Say おじゃましました', ar: 'قل おじゃましました' } },
+  { id: 'enter', text: { en: 'Say おじゃまします', ar: 'قول おじゃまします' } },
+  { id: 'offer', text: { en: 'Accept the tea', ar: 'قبول الشاي' } },
+  { id: 'look', text: { en: 'Compliment the room or ask about something', ar: 'مدح الغرفة أو سؤال عن شيء' } },
+  { id: 'unique', text: { en: 'Join in', ar: 'المشاركة' } },
+  { id: 'leave', text: { en: 'Say おじゃましました', ar: 'قول おじゃましました' } },
 ];
 const homeSteps = (unique: { en: string; ar: string }) => HOME_STEPS.map((s) => (s.id === 'unique' ? { id: s.id, text: unique } : s));
 
@@ -440,9 +440,9 @@ export const HOME_MIO: Scenario = homeVisit({
   title: { en: "Visiting Mio's room", ar: 'زيارة غرفة ميو' },
   setup: {
     en: "Mio has invited you to her one-room flat. Take your shoes off at the genkan first. Then greet her, accept her tea, say something nice about the room, ask about her poster or camera, and say goodbye politely.",
-    ar: 'دعتك ميو إلى شقتها الصغيرة. اخلع حذاءك عند الجنكان أولًا. ثم حيِّها، واقبل شايها، وقل شيئًا لطيفًا عن الغرفة، واسأل عن ملصقها أو كاميرتها، وودّعها بأدب.',
+    ar: 'دعتك ميو إلى شقتها الصغيرة. أولًا: خلع الحذاء عند الجنكان. ثم تحيتها، وقبول شايها، وكلمة لطيفة عن الغرفة، وسؤال عن ملصقها أو كاميرتها، ثم وداع مهذب.',
   },
-  uniqueStep: { en: 'Ask about the poster or camera', ar: 'اسأل عن الملصق أو الكاميرا' },
+  uniqueStep: { en: 'Ask about the poster or camera', ar: 'السؤال عن الملصق أو الكاميرا' },
   minutes: 7,
   enter: reg(L('いらっしゃい！|上がって、|上がって！', 'Welcome! Come in, come in!', 'أهلًا! تفضّل بالدخول!'), L('いらっしゃい。|どうぞ、|上がって|ください。', 'Welcome. Please come in.', 'أهلًا. تفضّل بالدخول من فضلك.')),
   offer: reg(L('お茶、|飲む？|どうぞ、|座って！', 'Want some tea? Please sit down!', 'هل تريد شايًا؟ تفضّل بالجلوس!'), L('お茶|を|どうぞ。|座って|ください。', 'Please have some tea. Please sit down.', 'تفضّل الشاي. تفضّل بالجلوس.')),
@@ -481,9 +481,9 @@ export const HOME_AIKO: Scenario = homeVisit({
   title: { en: "Visiting Aiko's tatami room", ar: 'زيارة غرفة أيكو' },
   setup: {
     en: "Aiko has invited you to her tatami room above the tea shop. Take your shoes off at the genkan first. Then greet her, accept her tea, say something nice about the room, sit at the kotatsu, look at the room next door, and say goodbye politely.",
-    ar: 'دعتك أيكو إلى غرفتها ذات الحصير فوق بيت الشاي. اخلع حذاءك عند الجنكان أولًا. ثم حيِّها، واقبل شايها، وقل شيئًا لطيفًا عن الغرفة، واجلس إلى الكوتاتسو، وانظر إلى الغرفة المجاورة، وودّعها بأدب.',
+    ar: 'دعتك أيكو إلى غرفتها ذات الحصير فوق بيت الشاي. أولًا: خلع الحذاء عند الجنكان. ثم تحيتها، وقبول شايها، وكلمة لطيفة عن الغرفة، وجلسة إلى الكوتاتسو، ونظرة إلى الغرفة المجاورة، ثم وداع مهذب.',
   },
-  uniqueStep: { en: 'Sit at the kotatsu and see the next room', ar: 'اجلس إلى الكوتاتسو وانظر إلى الغرفة المجاورة' },
+  uniqueStep: { en: 'Sit at the kotatsu and see the next room', ar: 'جلسة إلى الكوتاتسو، ونظرة إلى الغرفة المجاورة' },
   minutes: 7,
   enter: same(L('いらっしゃい。|どうぞ、|お上がり|ください。', 'Welcome. Please come in.', 'أهلًا. تفضّل بالدخول من فضلك.')),
   offer: same(L('お茶|を|入れましょう|か。|どうぞ、|座って|ください。', 'Shall I pour some tea? Please sit down.', 'هل أصبّ لك بعض الشاي؟ تفضّل بالجلوس.')),
@@ -517,9 +517,9 @@ export const HOME_KENJI: Scenario = homeVisit({
   title: { en: "Dinner at Kenji's flat", ar: 'العشاء في شقة كينجي' },
   setup: {
     en: "Kenji has invited you to dinner at his flat above the ramen shop. Take your shoes off at the genkan first. Then greet him, accept the tea, say something nice about the flat, say いただきます, praise the food and answer his daughter Hina's three questions.",
-    ar: 'دعاك كينجي إلى العشاء في شقته فوق محل الرامن. اخلع حذاءك عند الجنكان أولًا. ثم حيِّه، واقبل الشاي، وقل شيئًا لطيفًا عن الشقة، وقل いただきます، وامدح الطعام، وأجب عن أسئلة ابنته هينا الثلاثة.',
+    ar: 'دعاك كينجي إلى العشاء في شقته فوق محل الرامن. أولًا: خلع الحذاء عند الجنكان. ثم تحيته، وقبول الشاي، وكلمة لطيفة عن الشقة، ثم いただきます، ومدح الطعام، والإجابة عن أسئلة ابنته هينا الثلاثة.',
   },
-  uniqueStep: { en: 'Eat dinner and answer Hina', ar: 'تناول العشاء وأجب هينا' },
+  uniqueStep: { en: 'Eat dinner and answer Hina', ar: 'العشاء، والإجابة عن أسئلة هينا' },
   minutes: 8,
   enter: reg(L('おう、|{name}！|よく|来た|な。|上がれ、|上がれ！', 'Hey, {name}! Good to see you. Come in, come in!', 'مرحبًا يا {name}! سعيد برؤيتك. تفضّل بالدخول!'), L('いらっしゃい。|どうぞ、|上がって|ください。', 'Welcome. Please come in.', 'أهلًا. تفضّل بالدخول من فضلك.')),
   offer: reg(L('まず|お茶|だ。|ざぶとん|に|座れ。', 'Tea first. Sit on the cushion.', 'الشاي أولًا. اجلس على الوسادة.'), L('まず|お茶|を|どうぞ。|ざぶとん|に|座って|ください。', 'Tea first, please. Please sit on the cushion.', 'الشاي أولًا من فضلك. تفضّل بالجلوس على الوسادة.')),

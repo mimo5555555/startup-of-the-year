@@ -86,7 +86,7 @@ const wrongParticle: Rule = (turn, { text }) => {
       better,
       explanation: {
         en: 'What you ask for takes を: ～をください ("please give me ～").',
-        ar: 'الشيء الذي تطلبه تتبعه أداة を: ～をください («من فضلك أعطني ～»).',
+        ar: 'الشيء المطلوب تتبعه أداة を: ～をください («من فضلك أعطني ～»).',
       },
     },
   ];
@@ -130,7 +130,7 @@ const bareRequest: Rule = (turn, { text }) => {
       better: turn.ideal.written,
       explanation: {
         en: 'A bare word sounds abrupt. Add ください or お願いします to make it a polite request.',
-        ar: 'الكلمة وحدها تبدو حادّة. أضف ください أو お願いします لتصبح طلبًا مهذبًا.',
+        ar: 'الكلمة وحدها تبدو حادّة. ومع ください أو お願いします تصبح طلبًا مهذبًا.',
       },
     },
   ];
@@ -169,7 +169,7 @@ const missingDesu: Rule = (turn, { text }) => {
       better,
       explanation: {
         en: 'Finish a polite sentence with です: わたしは〜です.',
-        ar: 'أنهِ الجملة المهذبة بـ です: わたしは〜です.',
+        ar: 'الجملة المهذبة تنتهي بـ です: わたしは〜です.',
       },
     },
   ];
@@ -188,7 +188,7 @@ const shortThanks: Rule = (turn, { friend, register, text }) => {
       better: 'ありがとうございます。',
       explanation: {
         en: 'ありがとう is for friends. With staff, use ありがとうございます.',
-        ar: 'ありがとう للأصدقاء. مع الموظفين استخدم ありがとうございます.',
+        ar: 'ありがとう للأصدقاء، ومع الموظفين ありがとうございます.',
       },
     },
   ];
@@ -206,7 +206,7 @@ const casualSorry: Rule = (turn, { friend, register, text }) => {
       better: text.replace(/ごめん(なさい)?/, 'すみません'),
       explanation: {
         en: 'ごめん is casual. With someone you do not know, say すみません.',
-        ar: 'ごめん عامية. مع شخص لا تعرفه قل すみません.',
+        ar: 'ごめん عامية. ومع الغرباء: すみません.',
       },
     },
   ];
@@ -264,11 +264,11 @@ const casualWithStaff: Rule = (turn, { text, register, friend, markers, casualMa
         register === 'keigo'
           ? {
               en: `「${hit.marker}」 is casual speech. In a formal setting like this, use the polite form (です／ます／ください).`,
-              ar: `«${hit.marker}» أسلوب عامّي. في موقف رسمي كهذا استخدم الصيغة المهذبة (です／ます／ください).`,
+              ar: `«${hit.marker}» أسلوب عامّي. في موقف رسمي كهذا الأنسب الصيغة المهذبة (です／ます／ください).`,
             }
           : {
               en: `「${hit.marker}」 is casual speech. With staff, use the polite form (です／ます／ください).`,
-              ar: `«${hit.marker}» أسلوب عامّي. مع الموظفين استخدم الصيغة المهذبة (です／ます／ください).`,
+              ar: `«${hit.marker}» أسلوب عامّي. مع الموظفين الأنسب الصيغة المهذبة (です／ます／ください).`,
             },
     },
   ];
@@ -388,7 +388,7 @@ function formalWithFriend(table: Array<[RegExp, string]>, explain: (marker: stri
 
 const deDuWithStaff = informalWithStaff(DU_TO_SIE, (m, better) => ({
   en: `「${m}」 is the informal du. With staff and people you do not know, Germans say Sie: 「${better}」.`,
-  ar: `«${m}» هي صيغة du غير الرسمية. مع الموظفين ومن لا تعرفهم يقول الألمان Sie: «${better}».`,
+  ar: `«${m}» هي صيغة du غير الرسمية. مع الموظفين والغرباء يقول الألمان Sie: «${better}».`,
 }));
 const deSieWithFriend = formalWithFriend(SIE_TO_DU, (m) => ({
   en: `「${m}」 is the formal Sie. Your friend says du to you, so Sie sounds a little distant. It is not wrong.`,
@@ -420,7 +420,7 @@ const U_TO_JE: Array<[RegExp, string]> = [
 ];
 const nlJeWithStaff = informalWithStaff(JE_TO_U, (m, better) => ({
   en: `「${m}」 is the informal je. With staff and people you do not know, u is the polite form: 「${better}」. (Many Amsterdammers say je, but u is always safe.)`,
-  ar: `«${m}» هي صيغة je غير الرسمية. مع الموظفين ومن لا تعرفهم الصيغة المهذبة هي u: «${better}». (كثير من أهل أمستردام يقولون je، لكن u مناسبة دائمًا.)`,
+  ar: `«${m}» هي صيغة je غير الرسمية. مع الموظفين والغرباء الصيغة المهذبة هي u: «${better}». (كثير من أهل أمستردام يقولون je، لكن u مناسبة دائمًا.)`,
 }));
 const nlUWithFriend = formalWithFriend(U_TO_JE, (m) => ({
   en: `「${m}」 is the polite u. Your friend says je to you, so u sounds a little distant. It is not wrong.`,
@@ -591,23 +591,23 @@ export function evaluateSession(session: ConversationSession, opts: FeedbackOpti
   if (total >= 2 && ratio < 0.5) {
     focusNext.push({
       en: 'Try answering one line without a suggestion or translation next time.',
-      ar: 'جرّب في المرة القادمة أن تجيب عن سطر واحد دون اقتراح أو ترجمة.',
+      ar: 'تحدٍّ للمرة القادمة: إجابة سطر واحد دون اقتراح أو ترجمة.',
     });
   }
   if (goal < 100 && focusNext.length < 2) {
     const missing = scenario.steps.find((s) => !session.stepsDone.has(s.id));
-    if (missing) focusNext.push({ en: `Finish the goal: ${missing.text.en.toLowerCase()}.`, ar: `أكمل الهدف: ${missing.text.ar}.` });
+    if (missing) focusNext.push({ en: `Finish the goal: ${missing.text.en.toLowerCase()}.`, ar: `الهدف الناقص: ${missing.text.ar}.` });
   }
   if (sum.fallbacks >= 2 && focusNext.length < 2) {
     focusNext.push({
       en: 'When you miss something, say もう一度お願いします. It is always polite.',
-      ar: 'عندما يفوتك شيء قل もう一度お願いします. إنها دائمًا مهذبة.',
+      ar: 'إذا فاتك شيء: もう一度お願いします. إنها دائمًا مهذبة.',
     });
   }
   if (!focusNext.length) {
     focusNext.push({
       en: 'Next, try a conversation at a new place to meet more vocabulary.',
-      ar: 'بعد ذلك جرّب محادثة في مكان جديد لتتعرف على مفردات أكثر.',
+      ar: 'الخطوة التالية: محادثة في مكان جديد، ومعها مفردات أكثر.',
     });
   }
 
@@ -621,7 +621,7 @@ export function evaluateSession(session: ConversationSession, opts: FeedbackOpti
   } else if (total >= 1) {
     praise = { en: `You completed ${sum.goalDone} of ${sum.goalTotal} goals. Every conversation adds words you can reuse.`, ar: `أكملت ${sum.goalDone} من ${sum.goalTotal} أهداف. كل محادثة تضيف كلمات يمكنك إعادة استخدامها.` };
   } else {
-    praise = { en: 'You showed up. Next time, say something and see what happens.', ar: 'لقد حضرت. في المرة القادمة قل شيئًا وشاهد ما يحدث.' };
+    praise = { en: 'You showed up. Next time, say something and see what happens.', ar: 'لقد حضرت. وفي المرة القادمة: جملة واحدة، ولنرَ ما يحدث.' };
   }
 
   const seen = new Set<string>();

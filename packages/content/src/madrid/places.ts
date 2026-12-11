@@ -48,13 +48,13 @@ export const MAD_FARMACIA: Scenario = {
   title: { en: 'Something for a cold', ar: 'شيء لنزلة البرد' },
   setup: {
     en: 'You are not feeling well. At the farmacia, say what hurts (Me duele…), take what Pilar recommends, and pay.',
-    ar: 'لست على ما يرام. في الصيدلية قل ما يؤلمك (Me duele…)، وخذ ما تنصحك به بيلار، ثم ادفع.',
+    ar: 'لست على ما يرام. في الصيدلية: ما يؤلمك (Me duele…)، ثم ما تنصح به بيلار، ثم الدفع.',
   },
   minutes: 3,
   steps: [
-    { id: 'symptom', text: { en: 'Say what hurts', ar: 'قل ما يؤلمك' } },
-    { id: 'remedy', text: { en: 'Take the remedy', ar: 'خذ الدواء' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'symptom', text: { en: 'Say what hurts', ar: 'ما يؤلمك' } },
+    { id: 'remedy', text: { en: 'Take the remedy', ar: 'أخذ الدواء' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -123,14 +123,14 @@ export const MAD_TABERNA: Scenario = {
   title: { en: 'An evening at the taberna', ar: 'أمسية في الحانة' },
   setup: {
     en: 'Taberna El Farolillo, in the evening. Order a drink (it comes with a free tapa), maybe a ración to share, say ¡Salud!, ask for the bill and pay.',
-    ar: 'حانة «إل فاروليو» في المساء. اطلب مشروبًا (يأتي معه طبق صغير مجاني)، وربما طبقًا للمشاركة، وقل «¡Salud!»، واطلب الحساب وادفع.',
+    ar: 'حانة «إل فاروليو» في المساء: طلب مشروب (يأتي معه طبق صغير مجاني)، وربما طبق للمشاركة، ثم «¡Salud!»، ثم طلب الحساب والدفع.',
   },
   minutes: 4,
   steps: [
-    { id: 'order', text: { en: 'Order a drink', ar: 'اطلب مشروبًا' } },
-    { id: 'salud', text: { en: 'Say ¡Salud!', ar: 'قل «¡Salud!»' } },
-    { id: 'bill', text: { en: 'Ask for the bill', ar: 'اطلب الحساب' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'order', text: { en: 'Order a drink', ar: 'طلب مشروب' } },
+    { id: 'salud', text: { en: 'Say ¡Salud!', ar: 'قول «¡Salud!»' } },
+    { id: 'bill', text: { en: 'Ask for the bill', ar: 'طلب الحساب' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -222,14 +222,14 @@ export const MAD_PADRON: Scenario = {
   title: { en: 'Getting on the padrón', ar: 'التسجيل في سجل السكان' },
   setup: {
     en: 'Everyone who lives in Spain registers their address on the padrón at the town hall: you need it for the health centre, school and many forms. You have an appointment (cita previa); bring your papers and say your address.',
-    ar: 'كل من يسكن في إسبانيا يسجّل عنوانه في سجل السكان («البادرون») في البلدية: تحتاجه للمركز الصحي والمدرسة وكثير من المعاملات. لديك موعد مسبق؛ أحضر أوراقك وقل عنوانك.',
+    ar: 'كل من يسكن في إسبانيا يسجّل عنوانه في سجل السكان («البادرون») في البلدية، وهو لازم للمركز الصحي والمدرسة وكثير من المعاملات. لديك موعد مسبق: تقديم الأوراق وذكر العنوان.',
   },
   minutes: 4,
   steps: [
-    { id: 'cita', text: { en: 'Say you have an appointment', ar: 'قل إن لديك موعدًا' } },
-    { id: 'motivo', text: { en: 'Say why you are here', ar: 'قل لماذا أتيت' } },
-    { id: 'papeles', text: { en: 'Hand over your papers', ar: 'قدّم أوراقك' } },
-    { id: 'direccion', text: { en: 'Say your new address', ar: 'قل عنوانك الجديد' } },
+    { id: 'cita', text: { en: 'Say you have an appointment', ar: 'ذكر الموعد' } },
+    { id: 'motivo', text: { en: 'Say why you are here', ar: 'سبب الزيارة' } },
+    { id: 'papeles', text: { en: 'Hand over your papers', ar: 'تقديم أوراقك' } },
+    { id: 'direccion', text: { en: 'Say your new address', ar: 'ذكر عنوانك الجديد' } },
   ],
   start: 'start',
   nodes: asRecord([

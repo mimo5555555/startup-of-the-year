@@ -99,10 +99,10 @@ const answerNode = (round: 1 | 2 | 3, q: ViewQ): SceneNode => {
  * (shown in Prepare, over the conversation and in the debrief) say nothing about renting. The host swaps them in for a minor (`shownScenario`).
  */
 export const VIEWING_MINOR_TEXT = {
-  title: { en: "Visit Aiko's tea room", ar: 'زُر بيت شاي أيكو' },
+  title: { en: "Visit Aiko's tea room", ar: 'زيارة بيت شاي أيكو' },
   setup: {
     en: 'Aiko invites you to the tea room next door. Take your shoes off at the genkan, then ask her three questions about the room (its size, the sunlight, how quiet it is, how old it is) and thank her.',
-    ar: 'تدعوك أيكو إلى غرفة الشاي المجاورة. اخلع حذاءك عند الجنكان، ثم اسألها ثلاثة أسئلة عن الغرفة (مساحتها وضوء الشمس وهدوؤها وعمرها) واشكرها.',
+    ar: 'تدعوك أيكو إلى غرفة الشاي المجاورة: خلع الحذاء عند الجنكان، ثم ثلاثة أسئلة عن الغرفة (مساحتها وضوء الشمس وهدوؤها وعمرها)، ثم الشكر.',
   },
 } as const;
 
@@ -111,18 +111,18 @@ export const AIKO_VIEWING: Scenario = {
   locationId: 'ono',
   characterId: 'aiko',
   level: 'A2',
-  title: { en: 'See the room at Ono-sō', ar: 'شاهد الغرفة في أونو-سو' },
+  title: { en: 'See the room at Ono-sō', ar: 'معاينة الغرفة في أونو-سو' },
   setup: {
     en: "Aiko shows you the room she can rent out at Ono-sō. Take your shoes off at the genkan, then ask her three questions about the room (its size, the sunlight, how quiet it is, how old it is) and thank her.",
-    ar: 'تُريك أيكو الغرفة التي يمكنها تأجيرها في أونو-سو. اخلع حذاءك عند الجنكان، ثم اسألها ثلاثة أسئلة عن الغرفة (مساحتها وضوء الشمس وهدوؤها وعمرها) واشكرها.',
+    ar: 'تُريك أيكو الغرفة التي يمكنها تأجيرها في أونو-سو: خلع الحذاء عند الجنكان، ثم ثلاثة أسئلة عن الغرفة (مساحتها وضوء الشمس وهدوؤها وعمرها)، ثم الشكر.',
   },
   minutes: 5,
   steps: [
-    { id: 'shoes', text: { en: 'Take your shoes off and step up', ar: 'اخلع حذاءك واصعد' } },
-    { id: 'ask1', text: { en: 'Ask a first question', ar: 'اطرح السؤال الأول' } },
-    { id: 'ask2', text: { en: 'Ask a second question', ar: 'اطرح السؤال الثاني' } },
-    { id: 'ask3', text: { en: 'Ask a third question', ar: 'اطرح السؤال الثالث' } },
-    { id: 'thanks', text: { en: 'Say what you think and thank her', ar: 'قل رأيك واشكرها' } },
+    { id: 'shoes', text: { en: 'Take your shoes off and step up', ar: 'خلع الحذاء والصعود' } },
+    { id: 'ask1', text: { en: 'Ask a first question', ar: 'السؤال الأول' } },
+    { id: 'ask2', text: { en: 'Ask a second question', ar: 'السؤال الثاني' } },
+    { id: 'ask3', text: { en: 'Ask a third question', ar: 'السؤال الثالث' } },
+    { id: 'thanks', text: { en: 'Say what you think and thank her', ar: 'رأيك، ثم الشكر' } },
   ],
   start: 'shoes',
   nodes: asRecord([
@@ -188,18 +188,18 @@ export const AIKO_CONTRACT: Scenario = {
   locationId: 'ono',
   characterId: 'aiko',
   level: 'A2',
-  title: { en: 'Sign for the room', ar: 'وقّع على الغرفة' },
+  title: { en: 'Sign for the room', ar: 'توقيع عقد الغرفة' },
   setup: {
     en: 'You like the room. Tell Aiko you will take it, say the move-in total (a deposit of 30,000 yen plus the first month of 30,000 yen), sign with your name, pay in cash and receive the key.',
-    ar: 'أعجبتك الغرفة. أخبر أيكو أنك ستأخذها، وقل مجموع تكاليف الانتقال (وديعة 30,000 ين وإيجار الشهر الأول 30,000 ين)، ووقّع باسمك، وادفع نقدًا، واستلم المفتاح.',
+    ar: 'أعجبتك الغرفة: إخبار أيكو بأخذها، ثم مجموع تكاليف الانتقال (وديعة 30,000 ين وإيجار الشهر الأول 30,000 ين)، ثم التوقيع باسمك، والدفع نقدًا، واستلام المفتاح.',
   },
   minutes: 5,
   steps: [
-    { id: 'decide', text: { en: 'Tell Aiko you will take the room', ar: 'أخبر أيكو أنك ستأخذ الغرفة' } },
-    { id: 'deposit', text: { en: 'Say the total: deposit plus first month', ar: 'قل المجموع: الوديعة مع الشهر الأول' } },
-    { id: 'sign', text: { en: 'Sign the contract with your name', ar: 'وقّع العقد باسمك' } },
-    { id: 'pay', text: { en: 'Pay in cash', ar: 'ادفع نقدًا' } },
-    { id: 'keys', text: { en: 'Receive the key', ar: 'استلم المفتاح' } },
+    { id: 'decide', text: { en: 'Tell Aiko you will take the room', ar: 'إخبار أيكو بأخذ الغرفة' } },
+    { id: 'deposit', text: { en: 'Say the total: deposit plus first month', ar: 'المجموع: الوديعة مع الشهر الأول' } },
+    { id: 'sign', text: { en: 'Sign the contract with your name', ar: 'توقيع العقد باسمك' } },
+    { id: 'pay', text: { en: 'Pay in cash', ar: 'الدفع نقدًا' } },
+    { id: 'keys', text: { en: 'Receive the key', ar: 'استلام المفتاح' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -308,15 +308,15 @@ export const HOME_OWN_GUEST: Scenario = {
   title: { en: 'Housewarming: your guest', ar: 'حفل الانتقال: ضيفك' },
   setup: {
     en: 'A friend has come to your own room. Welcome them in, offer slippers and tea, answer their compliments and say goodbye warmly.',
-    ar: 'جاء صديق إلى غرفتك الخاصة. رحّب به، وقدّم له خفّ البيت والشاي، وردّ على مجاملاته، وودّعه بحرارة.',
+    ar: 'جاء صديق إلى غرفتك الخاصة: ترحيب، ثم خفّ البيت والشاي، ثم رد على المجاملات، ثم وداع حار.',
   },
   minutes: 6,
   steps: [
-    { id: 'welcome', text: { en: 'Welcome your guest in', ar: 'رحّب بضيفك' } },
-    { id: 'slippers', text: { en: 'Offer the slippers', ar: 'قدّم له خفّ البيت' } },
-    { id: 'compliment', text: { en: 'Answer the compliment', ar: 'ردّ على المجاملة' } },
-    { id: 'tea', text: { en: 'Offer tea', ar: 'قدّم له الشاي' } },
-    { id: 'goodbye', text: { en: 'Say goodbye', ar: 'ودّعه' } },
+    { id: 'welcome', text: { en: 'Welcome your guest in', ar: 'الترحيب بالضيف' } },
+    { id: 'slippers', text: { en: 'Offer the slippers', ar: 'تقديم خفّ البيت' } },
+    { id: 'compliment', text: { en: 'Answer the compliment', ar: 'الرد على المجاملة' } },
+    { id: 'tea', text: { en: 'Offer tea', ar: 'تقديم الشاي' } },
+    { id: 'goodbye', text: { en: 'Say goodbye', ar: 'الوداع' } },
   ],
   start: 'welcome',
   nodes: asRecord([

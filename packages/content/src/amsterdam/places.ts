@@ -43,13 +43,13 @@ export const AMS_DROGIST: Scenario = {
   title: { en: 'Something for a cold', ar: 'شيء لنزلة البرد' },
   setup: {
     en: 'You have a cold. At the drogist, say what hurts, take what Mirjam recommends, and pay.',
-    ar: 'أصبت بنزلة برد. في محلّ «الدروخيست» قل ما يؤلمك، وخذ ما تنصحك به ميريام، ثم ادفع.',
+    ar: 'أصبت بنزلة برد. في محلّ «الدروخيست»: ما يؤلمك، ثم ما تنصح به ميريام، ثم الدفع.',
   },
   minutes: 3,
   steps: [
-    { id: 'symptom', text: { en: 'Say what hurts', ar: 'قل ما يؤلمك' } },
-    { id: 'remedy', text: { en: 'Take the remedy', ar: 'خذ الدواء' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'symptom', text: { en: 'Say what hurts', ar: 'ما يؤلمك' } },
+    { id: 'remedy', text: { en: 'Take the remedy', ar: 'أخذ الدواء' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -121,14 +121,14 @@ export const AMS_KROEG: Scenario = {
   title: { en: 'An evening at the brown café', ar: 'أمسية في المقهى البنّي' },
   setup: {
     en: 'The brown café ’t Hoekje by the bridge. Order a drink, maybe bitterballen, say Proost, ask for the bill and pay (cards only!).',
-    ar: 'المقهى البنّي «تهوكيه» عند الجسر. اطلب مشروبًا، وربما «بِترْبالن»، وقل «Proost»، واطلب الحساب وادفع (بالبطاقة فقط!).',
+    ar: 'المقهى البنّي «تهوكيه» عند الجسر: طلب مشروب، وربما «بِترْبالن»، ثم «Proost»، ثم طلب الحساب والدفع (بالبطاقة فقط!).',
   },
   minutes: 4,
   steps: [
-    { id: 'order', text: { en: 'Order a drink', ar: 'اطلب مشروبًا' } },
-    { id: 'proost', text: { en: 'Say Proost', ar: 'قل «Proost»' } },
-    { id: 'bill', text: { en: 'Ask for the bill', ar: 'اطلب الحساب' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'order', text: { en: 'Order a drink', ar: 'طلب مشروب' } },
+    { id: 'proost', text: { en: 'Say Proost', ar: 'قول «Proost»' } },
+    { id: 'bill', text: { en: 'Ask for the bill', ar: 'طلب الحساب' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -225,14 +225,14 @@ export const AMS_GEMEENTE: Scenario = {
   title: { en: 'Registering your address', ar: 'تسجيل عنوانك' },
   setup: {
     en: 'Everyone who comes to live in the Netherlands registers at the gemeente and gets a BSN (citizen service number). You have an appointment; bring your papers and say your address.',
-    ar: 'كل من يأتي للعيش في هولندا يسجّل في البلدية ويحصل على رقم الخدمة المدنية (BSN). لديك موعد؛ أحضر أوراقك وقل عنوانك.',
+    ar: 'كل من يأتي للعيش في هولندا يسجّل في البلدية ويحصل على رقم الخدمة المدنية (BSN). لديك موعد: تقديم الأوراق وذكر العنوان.',
   },
   minutes: 4,
   steps: [
-    { id: 'afspraak', text: { en: 'Say you have an appointment', ar: 'قل إن لديك موعدًا' } },
-    { id: 'doel', text: { en: 'Say why you are here', ar: 'قل لماذا أتيت' } },
-    { id: 'papieren', text: { en: 'Hand over your papers', ar: 'قدّم أوراقك' } },
-    { id: 'adres', text: { en: 'Say your new address', ar: 'قل عنوانك الجديد' } },
+    { id: 'afspraak', text: { en: 'Say you have an appointment', ar: 'ذكر الموعد' } },
+    { id: 'doel', text: { en: 'Say why you are here', ar: 'سبب الزيارة' } },
+    { id: 'papieren', text: { en: 'Hand over your papers', ar: 'تقديم أوراقك' } },
+    { id: 'adres', text: { en: 'Say your new address', ar: 'ذكر عنوانك الجديد' } },
   ],
   start: 'start',
   nodes: asRecord([

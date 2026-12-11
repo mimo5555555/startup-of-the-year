@@ -6,5 +6,5 @@ export const en = {
 } as const;
 
 export const ar = {
-  'culture.hint.shoesoff': 'زر بيت صديق (يدعوك الصديق عند أربعة قلوب).',
+  'culture.hint.shoesoff': 'زيارة بيت صديق (الدعوة تأتي عند أربعة قلوب).',
 } as const;

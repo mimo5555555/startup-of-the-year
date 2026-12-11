@@ -664,6 +664,16 @@ game, a bigger city with better conversations, and the same game for German, Dut
     the fonts).
   * Tests: the pages' content and safety, and an e2e of the pages and the links (EN and AR).
 
+- **Arabic that never guesses the player's gender** (done, GAME_DESIGN §8.5): the app and the cities used to tell the player what to
+  do with masculine commands («قل», «ادفع», «تحدّث») and call them «مستعد» or «مبتدئ».
+  * Now the buttons, goals, hints, titles, notes, culture cards, lesson intros, the coaching after a conversation, the quests and
+    Koko's tour use verbal nouns («طلب قهوة», «الدفع»), the passive for customs («تُقال»), «لنـ…» for invitations, and «يمكنك» or
+    «يكفي» for advice.
+  * About 440 app strings and about 970 fields in the cities. Characters' own lines, glosses, the lexicon and the phrasebook are
+    unchanged.
+  * Tests: `apps/mobile/test/arabic-neutral.test.ts` checks every Arabic UI string, every Arabic UI field in the content packages and
+    the Arabic in the engine, game and app code against the list of gendered words in `apps/mobile/test/_arabicGender.ts`.
+
 ## Next
 
 1. **Turn the AI on** (the video calls and Koko's typed answers): add `ANTHROPIC_API_KEY` to the Vercel project's environment variables

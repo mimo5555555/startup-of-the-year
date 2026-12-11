@@ -107,9 +107,9 @@ export function buildSmalltalk(c: SmalltalkLines, f: string): Scenario {
     setup: c.setup,
     minutes: 3,
     steps: [
-      { id: 'greet', text: { en: 'Greet your friend', ar: 'حيِّ صديقك' } },
-      { id: 'answer', text: { en: 'Answer the question', ar: 'أجب عن السؤال' } },
-      { id: 'react', text: { en: 'React to the answer', ar: 'علّق على الرد' } },
+      { id: 'greet', text: { en: 'Greet your friend', ar: 'تحية صديقك' } },
+      { id: 'answer', text: { en: 'Answer the question', ar: 'الإجابة عن السؤال' } },
+      { id: 'react', text: { en: 'React to the answer', ar: 'التعليق على الرد' } },
     ],
     start: `g_${first}`,
     nodes: asRecord(nodes),
@@ -145,12 +145,12 @@ export function buildGiveGift(c: GiftLines): Scenario {
     locationId: c.locationId,
     characterId: c.characterId,
     level: 'A1',
-    title: { en: 'Give a gift', ar: 'قدّم هدية' },
+    title: { en: 'Give a gift', ar: 'تقديم هدية' },
     setup: c.setup,
     minutes: 1,
     steps: [
-      { id: 'give', text: { en: 'Hand over the present and name it', ar: 'قدّم الهدية وسمِّها' } },
-      { id: 'reply', text: { en: 'Answer the reaction', ar: 'أجب على ردّ الفعل' } },
+      { id: 'give', text: { en: 'Hand over the present and name it', ar: 'تقديم الهدية وتسميتها' } },
+      { id: 'reply', text: { en: 'Answer the reaction', ar: 'الرد على ردّ الفعل' } },
     ],
     start: 'start',
     nodes: asRecord([

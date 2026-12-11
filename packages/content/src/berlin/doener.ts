@@ -39,13 +39,13 @@ export const DOENER: Scenario = {
   title: { en: 'Lunch at the Döner stand', ar: 'غداء عند كشك الدونر' },
   setup: {
     en: 'Lunchtime at Kottbusser Tor. Order a Döner, a Dürüm or a Falafel just the way you like it, and pay.',
-    ar: 'وقت الغداء عند «كوتبوسر تور». اطلب دونر أو دوروم أو فلافل كما تحبّه، ثم ادفع.',
+    ar: 'وقت الغداء عند «كوتبوسر تور»: طلب دونر أو دوروم أو فلافل على ذوقك، ثم الدفع.',
   },
   minutes: 3,
   steps: [
-    { id: 'order', text: { en: 'Order', ar: 'اطلب' } },
-    { id: 'extras', text: { en: 'Say how you want it', ar: 'قل كيف تريده' } },
-    { id: 'pay', text: { en: 'Pay', ar: 'ادفع' } },
+    { id: 'order', text: { en: 'Order', ar: 'الطلب' } },
+    { id: 'extras', text: { en: 'Say how you want it', ar: 'على ذوقك' } },
+    { id: 'pay', text: { en: 'Pay', ar: 'الدفع' } },
   ],
   start: 'start',
   nodes: asRecord([

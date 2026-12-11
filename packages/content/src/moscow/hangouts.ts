@@ -31,13 +31,13 @@ export const HANG_ANYA: Scenario = {
   title: { en: 'The old courtyards with Anya', ar: 'الأفنية القديمة مع آنيا' },
   setup: {
     en: 'Anya draws Moscow’s old courtyards. Walk through the arches with her, choose the colour of a wall, and offer an old lady on a bench a look at the drawing (with вы: you do not know her).',
-    ar: 'آنيا ترسم أفنية موسكو القديمة. تمشَّ معها عبر الأقواس، واختر لون جدار، واعرض على سيدة مسنّة على مقعد أن تنظر إلى الرسم (بصيغة вы: أنت لا تعرفها).',
+    ar: 'آنيا ترسم أفنية موسكو القديمة: مشي معها عبر الأقواس، ثم اختيار لون جدار، ثم دعوة سيدة مسنّة على مقعد لتنظر إلى الرسم (بصيغة вы، فهي غريبة عنكما).',
   },
   minutes: 4,
   steps: [
-    { id: 'join', text: { en: 'Say yes to the walk', ar: 'وافق على النزهة' } },
-    { id: 'colour', text: { en: 'Choose the colour of the wall', ar: 'اختر لون الجدار' } },
-    { id: 'ask', text: { en: 'Offer the old lady a look, with вы', ar: 'اعرض على السيدة المسنّة أن تنظر، بصيغة вы' } },
+    { id: 'join', text: { en: 'Say yes to the walk', ar: 'الموافقة على النزهة' } },
+    { id: 'colour', text: { en: 'Choose the colour of the wall', ar: 'اختيار لون الجدار' } },
+    { id: 'ask', text: { en: 'Offer the old lady a look, with вы', ar: 'دعوة السيدة المسنّة لتنظر، بصيغة вы' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -93,13 +93,13 @@ export const HANG_MISHA: Scenario = {
   title: { en: 'Hockey with Misha', ar: 'الهوكي مع ميشا' },
   setup: {
     en: 'Saturday: Misha’s team plays at home. Say yes, choose something hot to drink (the rink is cold), shout 「Шайбу! Шайбу!」 with the stands, cheer the goal and say how you liked it.',
-    ar: 'السبت: فريق ميشا يلعب على أرضه. وافق، واختر مشروبًا ساخنًا (الملعب بارد)، واهتف «Шайбу! Шайбу!» مع المدرّجات، وشجّع عند الهدف، وقل إن كانت المباراة قد أعجبتك.',
+    ar: 'السبت: فريق ميشا يلعب على أرضه: الموافقة، ثم اختيار مشروب ساخن (الملعب بارد)، ثم الهتاف «Шайбу! Шайбу!» مع المدرّجات، والتشجيع عند الهدف، ثم رأيك في المباراة.',
   },
   minutes: 4,
   steps: [
-    { id: 'join', text: { en: 'Say yes to the match', ar: 'وافق على المباراة' } },
-    { id: 'cheer', text: { en: 'Cheer the goal', ar: 'شجّع عند الهدف' } },
-    { id: 'chat', text: { en: 'Say how you liked the match', ar: 'قل كيف وجدت المباراة' } },
+    { id: 'join', text: { en: 'Say yes to the match', ar: 'الموافقة على المباراة' } },
+    { id: 'cheer', text: { en: 'Cheer the goal', ar: 'التشجيع عند الهدف' } },
+    { id: 'chat', text: { en: 'Say how you liked the match', ar: 'رأيك في المباراة' } },
   ],
   start: 'start',
   nodes: asRecord([
@@ -165,13 +165,13 @@ export const HANG_LEILA: Scenario = {
   title: { en: 'Chak-chak with Leila', ar: '«تشاك تشاك» مع ليلى' },
   setup: {
     en: 'Leila’s mum has sent chak-chak from Kazan. Come for tea: ask what it is, say how you take your tea, try it, and swap thank-yous: Tatar for Arabic.',
-    ar: 'أرسلت أم ليلى «تشاك تشاك» من قازان. تعال لشرب الشاي: اسأل ما هو، وقل كيف تشرب الشاي، وتذوّقه، وتبادلا كلمة الشكر: التترية مقابل العربية.',
+    ar: 'أرسلت أم ليلى «تشاك تشاك» من قازان، وهذه دعوة لشرب الشاي: سؤال عن «تشاك تشاك»، ثم طريقتك في شرب الشاي، ثم التذوّق، ثم تبادل كلمة الشكر: التترية مقابل العربية.',
   },
   minutes: 4,
   steps: [
-    { id: 'join', text: { en: 'Say yes to tea', ar: 'وافق على الشاي' } },
-    { id: 'taste', text: { en: 'Try the chak-chak and say how it is', ar: 'تذوّق «تشاك تشاك» وقل كيف طعمه' } },
-    { id: 'thanks', text: { en: 'Say thank you in Arabic', ar: 'قل شكرًا بالعربية' } },
+    { id: 'join', text: { en: 'Say yes to tea', ar: 'الموافقة على الشاي' } },
+    { id: 'taste', text: { en: 'Try the chak-chak and say how it is', ar: 'تجربة «تشاك تشاك» ورأيك في طعمه' } },
+    { id: 'thanks', text: { en: 'Say thank you in Arabic', ar: 'الشكر بالعربية' } },
   ],
   start: 'start',
   nodes: asRecord([
