@@ -35,7 +35,7 @@ export const IZAKAYA_DINNER: Scenario = {
   },
   minutes: 5,
   steps: [
-    { id: 'people', text: { en: 'Say how many you are', ar: 'عددكم' } },
+    { id: 'people', text: { en: 'Say how many you are', ar: 'ذكر عدد الأشخاص' } },
     { id: 'drinks', text: { en: 'Order drinks for two', ar: 'طلب مشروبين' } },
     { id: 'food', text: { en: 'Order a dish to share', ar: 'طلب طبق للمشاركة' } },
     { id: 'kanpai', text: { en: 'Make a toast', ar: 'شرب نخب' } },

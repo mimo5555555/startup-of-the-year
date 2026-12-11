@@ -46,7 +46,7 @@ export const KARAOKE_DESK: Scenario = {
   },
   minutes: 3,
   steps: [
-    { id: 'people', text: { en: 'Say how many people', ar: 'عددكم' } },
+    { id: 'people', text: { en: 'Say how many people', ar: 'ذكر عدد الأشخاص' } },
     { id: 'hours', text: { en: 'Say how long', ar: 'مدة الحجز' } },
     { id: 'pay', text: { en: 'Pay first', ar: 'الدفع مسبقًا' } },
   ],

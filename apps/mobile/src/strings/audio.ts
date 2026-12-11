@@ -164,7 +164,7 @@ export const ar: Record<keyof typeof en, string> = {
   'audio.btn.speaking': 'جارٍ النطق…',
   'audio.btn.working': 'يرجى الانتظار…',
 
-  'audio.spk.hint': 'المفروض أن تُسمع تحية باليابانية.',
+  'audio.spk.hint': 'من المفترض أن تُسمع تحية باليابانية.',
   'audio.spk.playing': 'جارٍ التشغيل…',
   'audio.spk.ok': 'تم التشغيل بصوت «{voice}». وإن لم يُسمع شيء: رفع مستوى الصوت، والتحقق من مفتاح الصامت.',
   'audio.spk.okNoName': 'تم التشغيل بالصوت الافتراضي. وإن لم يُسمع شيء: رفع مستوى الصوت، والتحقق من مفتاح الصامت.',
