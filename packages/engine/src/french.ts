@@ -1,0 +1,60 @@
+// French as a target language (French step 1): Paris's dictionary, slots and reactions, compared the French way. A session learns French
+// with `new ConversationSession({ ..., language: FR })`, or every session does after `setTargetLanguage(FR)`.
+import { FR_LEXICON, FR_REACTIONS, FR_SLOTS, FR_WORDS, segmentWords } from '@lw/content';
+import { captureFrenchCountry, captureFrenchName, frContains, frFoldWord, frMatchForms, hasArabic, hasJapanese, parseFrenchNumbers } from '@lw/core';
+import type { GlobalIntent, TargetLanguage } from './matching';
+
+/**
+ * The things a learner says anywhere in a conversation, in French; keys are compared from the start of a word, accents and apostrophes
+ * or not. A conversation's own intents come first, so 「Comment ça marche ?」 at the Métro is a question, not a 「Pardon ?」; a bare
+ * 「comment」 is no key here for that reason, nor 「une autre fois」 (another time, not again).
+ */
+export const FR_GLOBAL_INTENTS: GlobalIntent[] = [
+  { id: 'slow', any: ['plus lentement', 'moins vite', 'lentement', 'plus doucement'], priority: 9 },
+  { id: 'repeat', any: ['répétez', 'répète', 'répéter', 'encore une fois', 'vous avez dit quoi', 'tu as dit quoi', 'qu’est-ce que vous avez dit', 'qu’est-ce que tu as dit'], priority: 8 },
+  { id: 'dont_understand', any: ['je ne comprends pas', 'je comprends pas', 'pas compris', 'je ne comprends rien'], priority: 8 },
+  { id: 'how_are_you', any: ['ça va', 'comment allez-vous', 'comment vas-tu', 'vous allez bien', 'tu vas bien'], priority: 5 },
+  { id: 'thanks', any: ['merci', 'merci beaucoup', 'je vous remercie', 'je te remercie'], priority: 5 },
+  { id: 'goodbye', any: ['au revoir', 'à bientôt', 'bonne journée', 'bonne soirée', 'à plus tard', 'à demain', 'à la prochaine'], priority: 5 },
+  { id: 'greet', any: ['bonjour', 'bonsoir', 'salut', 'coucou'], priority: 3 },
+  { id: 'excuse', any: ['pardon', 'excusez-moi', 'excuse-moi', 'désolé'], priority: 2 },
+];
+
+/** every dictionary word in its folded form, a hyphenated one as its parts: a typed 「cafe」, 「plait」 or 「excusez moi」 is French */
+const KNOWN = new Set(FR_WORDS.flatMap((e) => frFoldWord(e.s).split(' ')));
+/** an elided word typed onto the next without its apostrophe (sil, laddition, jaime): the word after it is what counts */
+const GLUED = /^(?:qu|[cdjlmnst])(?=[aeiouyh])/;
+const isKnown = (w: string): boolean => KNOWN.has(w) || (GLUED.test(w) && KNOWN.has(w.replace(GLUED, '')));
+const PRICE = /^\s*€?\s*\d+(?:[\s.,]\d+)*\s*(?:€|euros?|centimes?)?\s*$/i;
+
+/**
+ * Is a line French (to be answered) rather than English or Arabic (to be helped with)? Arabic or Japanese script never is; a bare number
+ * or price always is; otherwise at least half of its words must be French dictionary words, typed with accents and apostrophes or
+ * without (「Un café, s’il vous plaît」 and 「un cafe sil vous plait」 are; 「a coffee please」 is not).
+ */
+export function isFrench(text: string): boolean {
+  const t = text.normalize('NFKC').trim();
+  if (!t || hasArabic(t) || hasJapanese(t)) return false;
+  if (PRICE.test(t)) return true;
+  const words = frMatchForms(t).folded.split(' ').filter((w) => w && !/^\d/.test(w));
+  if (!words.length) return false;
+  const known = words.filter(isKnown).length;
+  return known > 0 && known * 2 >= words.length;
+}
+
+export const FR: TargetLanguage = {
+  id: 'fr',
+  locale: 'fr-FR',
+  lexicon: FR_LEXICON,
+  slots: FR_SLOTS,
+  reactions: FR_REACTIONS,
+  globalIntents: FR_GLOBAL_INTENTS,
+  matchForms: frMatchForms,
+  keyUsable: (f) => f.loose.length >= 2 || /^\d$/.test(f.loose),
+  contains: frContains,
+  parseNumbers: parseFrenchNumbers,
+  segment: (text) => segmentWords(text, FR_LEXICON),
+  captureName: captureFrenchName,
+  captureCountry: captureFrenchCountry,
+  isTarget: isFrench,
+};

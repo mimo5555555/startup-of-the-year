@@ -14,6 +14,16 @@ const LATIN = /[A-Za-z\u00c0-\u024f\u0400-\u04ff]/;
  */
 const LATIN_PUNCT = PUNCT_CHARS + '„“”":;–—¿¡«»';
 
+/** the elided words French writes onto the next one: l’, d’, j’, c’, s’, qu’ (and jusqu’, lorsqu’, puisqu’) */
+const ELISION = /^((?:[cdjlmnst]|qu|jusqu|lorsqu|puisqu)['’])(?=\p{L})/iu;
+
+/** French: 「l’addition」 is 「l’」 and 「addition」, 「qu’est-ce」 「qu’」 and 「est-ce」; a word the dictionary has whole stays (aujourd’hui) */
+function splitElision(part: string, lex: Lexicon): string[] {
+  if (!lex.elision || lex.get(part)) return [part];
+  const m = ELISION.exec(part);
+  return m ? [m[1]!, ...splitElision(part.slice(m[1]!.length), lex)] : [part];
+}
+
 /** Split trailing/leading punctuation off a piece so authors can write `ですか？`. */
 function splitPunct(piece: string, punct = PUNCT_CHARS): string[] {
   const chars = Array.from(piece);
@@ -49,13 +59,21 @@ export class Lexicon {
    * (Japanese lines keep `Wi-Fi` or a password as raw text)
    */
   readonly latin: boolean;
-  constructor(entries: LexEntry[], opts: { latin?: boolean } = {}) {
+  /**
+   * `elision`: French, which writes an elided word onto the next (l’addition, s’il, qu’est-ce): the tokenizers split it off as a word of
+   * its own, and a straight apostrophe as typed (l'addition) finds a word written with the curly one
+   */
+  readonly elision: boolean;
+  constructor(entries: LexEntry[], opts: { latin?: boolean; elision?: boolean } = {}) {
     this.latin = !!opts.latin;
+    this.elision = !!opts.elision;
     for (const e of entries) {
       if (this.map.has(e.s)) throw new Error(`Duplicate lexicon entry: ${e.s}`);
       this.map.set(e.s, e);
       const k = e.s.toLowerCase();
       if (k !== e.s && !this.lower.has(k)) this.lower.set(k, e);
+      const straight = k.replace(/’/g, "'");
+      if (this.elision && straight !== k && !this.lower.has(straight)) this.lower.set(straight, e);
     }
   }
   /** the entry written exactly so, else one that differs only in letter case */
@@ -112,7 +130,7 @@ export function tokenize(markup: string, lex: Lexicon, vars: Vars = {}): Tokeniz
       tokens.push(first && piece.sp ? { ...t, sp: true } : t);
       first = false;
     };
-    for (const part of splitPunct(piece.text, piece.latin ? LATIN_PUNCT : PUNCT_CHARS)) {
+    for (const part of splitPunct(piece.text, piece.latin ? LATIN_PUNCT : PUNCT_CHARS).flatMap((p) => splitElision(p, lex))) {
       if (isPunctOnly(part, piece.latin ? LATIN_PUNCT : PUNCT_CHARS)) {
         push({ s: part, rom: part === '。' ? '.' : part === '、' ? ',' : part === '？' ? '?' : part === '！' ? '!' : part, punct: true });
         continue;
@@ -258,7 +276,7 @@ export function segmentWords(text: string, lex: Lexicon): Token[] {
   const words = text.replace(/\|/g, ' ').split(/\s+/).filter(Boolean);
   words.forEach((word, i) => {
     let first = i > 0;
-    for (const part of splitPunct(word, LATIN_PUNCT)) {
+    for (const part of splitPunct(word, LATIN_PUNCT).flatMap((p) => splitElision(p, lex))) {
       const sp = first;
       first = false;
       if (isPunctOnly(part, LATIN_PUNCT)) {

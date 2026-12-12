@@ -327,10 +327,17 @@ const SIE_TO_DU: Array<[RegExp, string]> = [
   [deWord('Ihnen', 'u'), 'dir'],
 ];
 
-/** applies every replacement that matches; keeps a capital at the start of the sentence */
+/** applies every replacement that matches ($1, $2: the rule's groups, kept as written); keeps a capital at the start of the sentence */
 function rewriteDe(text: string, table: Array<[RegExp, string]>): string {
   let out = text;
-  for (const [re, to] of table) out = out.replace(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'), (m) => (/^\p{Lu}/u.test(m) ? to.charAt(0).toUpperCase() + to.slice(1) : to));
+  for (const [re, to] of table) {
+    out = out.replace(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'), (m: string, ...rest: unknown[]) => {
+      // the callback gets the groups, then the offset and the whole text
+      const groups = rest.slice(0, -2);
+      const filled = to.replace(/\$(\d)/g, (_, n: string) => String(groups[Number(n) - 1] ?? ''));
+      return /^\p{Lu}/u.test(m) ? filled.charAt(0).toUpperCase() + filled.slice(1) : filled;
+    });
+  }
   return out;
 }
 
@@ -518,6 +525,114 @@ const ruVyWithFriend = formalWithFriend(VY_TO_TY, (m) => ({
   ar: `«${m}» هي صيغة вы المهذبة. صديقك يخاطبك بـ ты، فتبدو вы بعيدة قليلًا. وهي ليست خطأ.`,
 }));
 
+// ---------- French (vous and tu) ----------
+
+/** an apostrophe as typed: curly, straight, or none (「s’il」, 「s'il」, 「sil」) */
+const AP = "['’]?";
+/** an object pronoun between the subject and the verb, kept as it is: 「tu me donnes」 → 「vous me donnez」 */
+const OBJ = "((?:me |m['’]|nous |en |y |le |la |les |l['’])?)";
+
+/**
+ * The tu forms a learner says to staff and their vous forms, the longest first (「s’il te plaît」 before 「te」, 「tu as」 before 「tu」). In
+ * France tu to a shopkeeper or a waiter is a real slip, as German du is; so is a 「Salut」 or 「Coucou」 to open with, which is for friends
+ * (a shop is entered with 「Bonjour」). An inverted question is found with its hyphen or a space (「peux-tu」, 「peux tu」). A tu form in -es
+ * is an -er verb's (or ouvrir's, offrir's), whose vous form is -ez (aimes → aimez); the ones that change an accent are listed first.
+ */
+const TU_TO_VOUS: Array<[RegExp, string]> = [
+  [deWord(`s${AP}il te pla[iî]t`), 's’il vous plaît'],
+  [deWord(`je t${AP}en prie`), 'je vous en prie'],
+  [deWord('stp'), 'svp'],
+  [new RegExp('(?<=^[\\s«"“]*)(?:salut|coucou)(?![\\p{L}])', 'iu'), 'bonjour'],
+  [deWord("t['’]as"), 'vous avez'],
+  [deWord("t['’]es"), 'vous êtes'],
+  [deWord(`tu t${AP}appelles`), 'vous vous appelez'],
+  [deWord('tu as'), 'vous avez'],
+  [deWord('as[- ]tu'), 'avez-vous'],
+  [deWord('tu en as'), 'vous en avez'],
+  [deWord('en as[- ]tu'), 'en avez-vous'],
+  [deWord('tu peux'), 'vous pouvez'],
+  [deWord('peux[- ]tu'), 'pouvez-vous'],
+  [deWord('tu pourrais'), 'vous pourriez'],
+  [deWord('pourrais[- ]tu'), 'pourriez-vous'],
+  [deWord('tu veux'), 'vous voulez'],
+  [deWord('veux[- ]tu'), 'voulez-vous'],
+  [deWord('tu es'), 'vous êtes'],
+  [deWord('es[- ]tu'), 'êtes-vous'],
+  [deWord('tu sais'), 'vous savez'],
+  [deWord('sais[- ]tu'), 'savez-vous'],
+  [deWord('tu fais'), 'vous faites'],
+  [deWord('tu vas'), 'vous allez'],
+  [deWord('vas[- ]tu'), 'allez-vous'],
+  [deWord('tu prends'), 'vous prenez'],
+  [deWord(`tu ${OBJ}mets`), 'vous $1mettez'],
+  [deWord(`tu ${OBJ}vends`), 'vous $1vendez'],
+  [deWord('tu viens'), 'vous venez'],
+  [deWord('tu connais'), 'vous connaissez'],
+  [deWord(`tu ${OBJ}dis`), 'vous $1dites'],
+  [deWord(`tu ${OBJ}paies`), 'vous $1payez'],
+  [deWord(`tu ${OBJ}ach[èe]tes`), 'vous $1achetez'],
+  [deWord(`tu ${OBJ}pr[ée]f[èe]res`), 'vous $1préférez'],
+  [deWord(`tu ${OBJ}(\\p{L}{2,})es`), 'vous $1$2ez'],
+  [deWord('donne[- ]moi'), 'donnez-moi'],
+  [deWord('mets[- ]moi'), 'mettez-moi'],
+  [deWord('excuse[- ]moi'), 'excusez-moi'],
+  [deWord('dis[- ]moi'), 'dites-moi'],
+  [deWord('montre[- ]moi'), 'montrez-moi'],
+  [deWord('tu'), 'vous'],
+  [deWord('toi'), 'vous'],
+  [deWord('te'), 'vous'],
+  [new RegExp("(?<![\\p{L}])t['’](?=[\\p{L}])", 'iu'), 'vous '],
+  [deWord('ton'), 'votre'],
+  [deWord('ta'), 'votre'],
+  [deWord('tes'), 'vos'],
+];
+/**
+ * The vous forms a friend would not use, and their tu forms (a soft note: vous could be several people). Only whole phrases: a bare vous
+ * or votre is left alone (votre is ton or ta by the noun), and of the -ez verbs only the -er ones listed, since an irregular verb's tu
+ * form is not -es (vous devez, tu dois).
+ */
+const VOUS_TO_TU: Array<[RegExp, string]> = [
+  [deWord(`s${AP}il vous pla[iî]t`), 's’il te plaît'],
+  [deWord('je vous en prie'), 'je t’en prie'],
+  [deWord('svp'), 'stp'],
+  [deWord('vous vous appelez'), 'tu t’appelles'],
+  [deWord('vous avez'), 'tu as'],
+  [deWord('avez[- ]vous'), 'as-tu'],
+  [deWord('vous en avez'), 'tu en as'],
+  [deWord('vous pouvez'), 'tu peux'],
+  [deWord('pouvez[- ]vous'), 'peux-tu'],
+  [deWord('vous pourriez'), 'tu pourrais'],
+  [deWord('pourriez[- ]vous'), 'pourrais-tu'],
+  [deWord('vous voulez'), 'tu veux'],
+  [deWord('voulez[- ]vous'), 'veux-tu'],
+  [deWord('vous [êe]tes'), 'tu es'],
+  [deWord('[êe]tes[- ]vous'), 'es-tu'],
+  [deWord('vous savez'), 'tu sais'],
+  [deWord('savez[- ]vous'), 'sais-tu'],
+  [deWord('vous faites'), 'tu fais'],
+  [deWord('vous allez'), 'tu vas'],
+  [deWord('allez[- ]vous'), 'vas-tu'],
+  [deWord('vous venez'), 'tu viens'],
+  [deWord('vous prenez'), 'tu prends'],
+  [deWord('vous connaissez'), 'tu connais'],
+  [deWord('vous dites'), 'tu dis'],
+  [deWord(`vous ${OBJ}(aim|ador|parl|habit|regard|mang|cherch|travaill|jou|pens|trouv|rest|pass|aid|apport|donn|montr|recommand|conseill|prépar|commenc|écout|étudi|dessin|cuisin|voyag|détest)ez`), 'tu $1$2es'],
+  [deWord('excusez[- ]moi'), 'excuse-moi'],
+  [deWord('donnez[- ]moi'), 'donne-moi'],
+  [deWord('dites[- ]moi'), 'dis-moi'],
+  [deWord('mettez[- ]moi'), 'mets-moi'],
+  [deWord('et vous'), 'et toi'],
+  [deWord('chez vous'), 'chez toi'],
+];
+const frTuWithStaff = informalWithStaff(TU_TO_VOUS, (m, better) => ({
+  en: `「${m}」 is the informal tu (or a hello for friends). In France you say vous to staff and to people you do not know, and a shop starts with «Bonjour»: 「${better}」.`,
+  ar: `«${m}» صيغة tu غير الرسمية (أو تحية للأصدقاء). في فرنسا يُخاطَب الموظفون ومن لا نعرفهم بصيغة vous، ويبدأ الحديث في المتجر بـ«Bonjour»: «${better}».`,
+}));
+const frVousWithFriend = formalWithFriend(VOUS_TO_TU, (m) => ({
+  en: `「${m}」 is the polite vous. Your friend says tu to you, so vous sounds a little distant. It is not wrong.`,
+  ar: `«${m}» هي صيغة vous المهذبة. صديقك يخاطبك بـ tu، فتبدو vous بعيدة قليلًا. وهي ليست خطأ.`,
+}));
+
 /** the rules of each target language; a language without its own rules gets no corrections, only its scores */
 const RULES_BY_LANGUAGE: Record<string, Rule[]> = {
   ja: RULES,
@@ -525,6 +640,7 @@ const RULES_BY_LANGUAGE: Record<string, Rule[]> = {
   nl: [nlJeWithStaff, nlUWithFriend],
   es: [esTuWithStaff, esUstedWithFriend],
   ru: [ruTyWithStaff, ruVyWithFriend],
+  fr: [frTuWithStaff, frVousWithFriend],
 };
 
 const clamp = (n: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Math.round(n)));

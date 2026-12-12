@@ -674,6 +674,32 @@ game, a bigger city with better conversations, and the same game for German, Dut
   * Tests: `apps/mobile/test/arabic-neutral.test.ts` checks every Arabic UI string, every Arabic UI field in the content packages and
     the Arabic in the engine, game and app code against the list of gendered words in `apps/mobile/test/_arabicGender.ts`.
 
+- **French step 1: Paris in French** (done): the sixth language, in Paris (Belleville). Not in the app yet (French step 2).
+  * French text (`@lw/core` french.ts): matching with or without accents (café = cafe, ça = ca, œuf = oeuf); an elided word or an
+    inverted question is a word break, and still matches typed without its apostrophe or hyphen (「sil vous plait」, 「laddition」,
+    「peux tu」); keys from the start of a word, one or two letters a whole word (「un」 never in 「une」). Numbers counted in twenties,
+    written and read (soixante-dix, quatre-vingts; Belgium's septante and nonante understood); prices in euros said every way (deux euros
+    cinquante, deux cinquante, 2,50 €). A name (「Je m’appelle …」, 「Moi, c’est …」, 「Mon prénom, c’est …」) and a country with its
+    preposition, as a friend says it back (d’Égypte, du Maroc, des États-Unis).
+  * The engine's `FR` target language (`@lw/engine` french.ts): French vs English/Arabic input (half the words French, accents and
+    apostrophes or not), global intents (plus lentement, répétez, je ne comprends pas, merci, au revoir, bonjour, pardon, …). Feedback:
+    tu with staff is a slip, given back in vous with the verb made whole (「Tu as des croissants ?」 → 「Vous avez des croissants ?」,
+    「tu me conseilles」 → 「vous me conseillez」), and a 「Salut」 or 「Coucou」 to open a shop becomes 「Bonjour」; vous with a friend gets a
+    soft note (「Et vous ?」 → 「Et toi ?」). Speech in fr-FR.
+  * Paris in French (`@lw/content` paris/): Martine's boulangerie (「Bonjour」 before anything: an order without it is sent back for
+    one; a baguette or a tradition), Antoine at the Café du Square (a café crème and a tartine; the bill only comes when it is asked for,
+    「L’addition, s’il vous plaît !」), Rachid's stall at the Belleville market (a kilo or a livre, half a kilo; fresh mint for tea; cash
+    only), Yann's crêpe stand (a crêpe is sweet, a galette is savoury) and Sylvie at the Métro counter (the Navigo Easy card first, then
+    tickets on it, at the 2026 Île-de-France fares). Staff say vous. Three friends who say tu: Camille your flatmate, Lucas from the fourth
+    floor (PSG, and the Classique against Marseille), Théo at the language exchange, who studies Arabic at INALCO. No line asks the player
+    for a word that shows their gender (no enchanté / enchantée, no 「je t’ai vu(e)」).
+  * 375 dictionary words. An elided word is an entry of its own (l’, d’, j’, c’, s’, qu’, n’, m’, t’): the tokenizer splits it off the
+    next word (l’addition is l’ and addition) unless the dictionary has the whole word (aujourd’hui), and a straight apostrophe as typed
+    finds the curly one. Lines are written French-style, with a space before ? ! : ; and inside « ».
+  * Tests: core french (matching, numbers, prices, names, countries), content paris (every word in the dictionary, elision, spacing),
+    engine paris (every chip of the eight conversations with and without the game's hooks, cash only, EN and AR; typed routes through
+    each shop with their charges in euros; the friends; French vs English; tu and vous).
+
 ## Next
 
 1. **Turn the AI on** (the video calls and Koko's typed answers): add `ANTHROPIC_API_KEY` to the Vercel project's environment variables
@@ -689,9 +715,9 @@ game, a bigger city with better conversations, and the same game for German, Dut
    docs/GOEN.md "Stage 2 with Paymob". The policy pages Paymob asks for are ready (docs/LEGAL.md): set `BUSINESS_NAME`,
    `BUSINESS_ADDRESS` and `BUSINESS_PHONE`, and have the pages reviewed. A Google Play build has to sell the same packs through Google
    Play Billing instead.
-4. **French in Paris** (the sixth language; paused while the game's first steps and the payments come first): its text layer is done
-   (`packages/core/src/french.ts`). Next the engine's target, then Paris, the same way as the other cities: the city in French, the
-   city in the app, its voices, Chapters 4–6, then a job.
+4. **French in Paris** (the sixth language): step 1 is done (above): the text layer, the engine's target and Paris in French. Next, the
+   same way as the other cities: the city in the app (with a no-break space before ? ! : ; so a line never wraps before its mark), its
+   voices, Chapters 4–6, then a job.
 
 ## Other languages (German in Berlin first)
 

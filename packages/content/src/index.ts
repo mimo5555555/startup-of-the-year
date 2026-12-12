@@ -27,6 +27,7 @@ export * from './berlin';
 export * from './amsterdam';
 export * from './madrid';
 export * from './moscow';
+export * from './paris';
 
 export const CITY_ID = 'tokyo';
 export * from './tokyo/media/theatre';
