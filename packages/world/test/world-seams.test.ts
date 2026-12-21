@@ -186,14 +186,24 @@ describe('setMoveMultiplier: sub-steps never tunnel', () => {
     let maxX = -Infinity;
     let maxFrame = 0;
     let prev = startX;
+    // how far off the lamp's line the player was when it drew level with the lamp (a tunnel goes through on the line; a walk round
+    // the lamp, which the world does for a post hit head-on, passes at least the lamp's half-width plus the radius off it)
+    let offLine: number | null = null;
     for (let i = 0; i < 90; i++) {
       w.step(dt);
       maxX = Math.max(maxX, w.playerPos.x);
       maxFrame = Math.max(maxFrame, Math.abs(w.playerPos.x - prev));
+      if (offLine === null && w.playerPos.x > lamp.x0) offLine = Math.abs(w.playerPos.z - LAMPS.northZ);
       prev = w.playerPos.x;
     }
     world.dispose();
-    return { maxX, maxFrame };
+    return { maxX, maxFrame, offLine };
+  };
+  /** never through the lamp: either it stops short of it, or it went round it */
+  const notThrough = (r: { maxX: number; offLine: number | null }, label: string) => {
+    if (r.maxX <= limit + 1e-6) return;
+    expect(r.offLine, label).not.toBeNull();
+    expect(r.offLine!, label).toBeGreaterThanOrEqual(LAMPS.size / 2 + 0.42 - 1e-3);
   };
 
   it('one big step does jump through the lamp (this is the failure the sub-steps prevent)', () => {
@@ -203,17 +213,17 @@ describe('setMoveMultiplier: sub-steps never tunnel', () => {
     expect(p.x).toBeGreaterThan(lamp.x1); // came out the far side
   });
 
-  it('x3 at the 0.05 s frame cap never gets past the lamp, from any starting phase', () => {
+  it('x3 at the 0.05 s frame cap never goes through the lamp, from any starting phase', () => {
     for (let k = 0; k < 12; k++) {
-      const { maxX, maxFrame } = runAt(3, limit - 3 + k * 0.047, 0.05);
-      expect(maxFrame, `phase ${k}`).toBeGreaterThan(0.1); // it really was moving fast
-      expect(maxX, `phase ${k}`).toBeLessThanOrEqual(limit + 1e-6);
+      const r = runAt(3, limit - 3 + k * 0.047, 0.05);
+      expect(r.maxFrame, `phase ${k}`).toBeGreaterThan(0.1); // it really was moving fast
+      notThrough(r, `phase ${k}`);
     }
   }, 20_000);
 
   it('holds at the top of the range and at a 1/60 frame', () => {
-    expect(runAt(10, limit - 5, 0.05).maxX).toBeLessThanOrEqual(limit + 1e-6);
-    expect(runAt(2.5, limit - 3, 1 / 60).maxX).toBeLessThanOrEqual(limit + 1e-6);
+    notThrough(runAt(10, limit - 5, 0.05), 'x10');
+    notThrough(runAt(2.5, limit - 3, 1 / 60), 'x2.5 at 1/60');
   });
 
   it('a x1 frame is a single step, so normal movement is the same as before', () => {

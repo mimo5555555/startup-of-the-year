@@ -1,29 +1,30 @@
 import { useRef, useState } from 'react';
+import { stickOrigin, stickReading } from './stickMath';
 
-/** On-screen stick. y is positive when pushed up (forward). */
+/** On-screen stick. y is positive when pushed up (forward). The reading itself is in stickMath.ts. */
 export function Joystick({ onMove }: { onMove: (x: number, y: number) => void }) {
   const base = useRef<HTMLDivElement>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const active = useRef<number | null>(null);
-  const R = 46;
+  /** the stick's centre for the current touch, in px from the drawn centre */
+  const origin = useRef({ x: 0, y: 0 });
 
-  const update = (e: React.PointerEvent) => {
+  const offset = (e: React.PointerEvent) => {
     const r = base.current!.getBoundingClientRect();
-    let dx = e.clientX - (r.left + r.width / 2);
-    let dy = e.clientY - (r.top + r.height / 2);
-    const len = Math.hypot(dx, dy);
-    if (len > R) {
-      dx = (dx / len) * R;
-      dy = (dy / len) * R;
-    }
-    setKnob({ x: dx, y: dy });
-    const dead = 6;
-    const mag = Math.max(0, (Math.min(len, R) - dead) / (R - dead));
-    onMove(len > 0 ? (dx / Math.max(len, 1e-6)) * mag : 0, len > 0 ? (-dy / Math.max(len, 1e-6)) * mag : 0);
+    return { x: e.clientX - (r.left + r.width / 2), y: e.clientY - (r.top + r.height / 2) };
+  };
+  const update = (e: React.PointerEvent) => {
+    const o = offset(e);
+    const read = stickReading(o.x - origin.current.x, o.y - origin.current.y);
+    setKnob(read.knob);
+    onMove(read.x, read.y);
   };
 
-  const end = () => {
+  const end = (e: React.PointerEvent) => {
+    // only the finger that holds the stick lets it go (a second finger on the screen does not stop the walk)
+    if (active.current !== e.pointerId) return;
     active.current = null;
+    origin.current = { x: 0, y: 0 };
     setKnob({ x: 0, y: 0 });
     onMove(0, 0);
   };
@@ -35,8 +36,10 @@ export function Joystick({ onMove }: { onMove: (x: number, y: number) => void })
       role="application"
       aria-label="Movement stick"
       onPointerDown={(e) => {
+        if (active.current !== null) return;
         active.current = e.pointerId;
         e.currentTarget.setPointerCapture(e.pointerId);
+        origin.current = stickOrigin(offset(e).x, offset(e).y);
         update(e);
       }}
       onPointerMove={(e) => {
@@ -44,6 +47,7 @@ export function Joystick({ onMove }: { onMove: (x: number, y: number) => void })
       }}
       onPointerUp={end}
       onPointerCancel={end}
+      onLostPointerCapture={end}
     >
       <div className="stick-knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
     </div>

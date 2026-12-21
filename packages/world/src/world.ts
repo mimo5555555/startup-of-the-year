@@ -5,7 +5,7 @@ import { toonRamp } from './batch';
 import { buildRide, type RideKind, type RideSkin } from './buildings';
 import { SHRINE_RITUAL_STEPS, type ShrineRitualStep } from './buildings/shrine';
 import { buildCity, type City } from './city';
-import { clamp, clampToBounds, clipDistance, resolveCircle } from './collision';
+import { clamp, clampToBounds, clipDistance, moveCircle, resolveCircle, type SlideState } from './collision';
 import { TOKYO_DISTRICT, type District } from './district';
 import {
   buildFestival,
@@ -233,6 +233,8 @@ export class TokyoWorld {
   // input
   private keys = new Set<string>();
   private stick = new THREE.Vector2();
+  /** which way the last nudge round an obstacle went (collision.ts `moveCircle`) */
+  private slide: SlideState = { side: 0 };
   private moveTarget: THREE.Vector3 | null = null;
   private moveTimer = 0;
   /** the turning points still ahead of a planned walk (`moveTarget` is the end) */
@@ -1484,7 +1486,9 @@ export class TokyoWorld {
         this.moveTarget = null;
         const fx = -Math.sin(this.yaw);
         const fz = -Math.cos(this.yaw);
-        wish.set(fx * input.y + -fz * input.x, 0, fz * input.y + fx * input.x);
+        // the direction only: how far the stick is pushed is already in `speed` (scaled twice, a half-pushed stick walked at a quarter
+        // of the speed and a relaxed thumb made the player crawl, as if something held it back)
+        wish.set(fx * input.y + -fz * input.x, 0, fz * input.y + fx * input.x).normalize();
       } else if (this.moveTarget) {
         // the stop distance and the slow-down ramp scale with the boost, or a fast ride would overshoot the target
         const reach = Math.max(1, mult);
@@ -1509,15 +1513,10 @@ export class TokyoWorld {
     this.vel.x = damp(this.vel.x, targetVel.x, 14, dt);
     this.vel.z = damp(this.vel.z, targetVel.z, 14, dt);
     const before = this.playerPos.clone();
-    // sub-steps: resolve collisions every MAX_STEP metres so a boosted frame cannot jump through a thin collider
-    const sx = this.vel.x * dt;
-    const sz = this.vel.z * dt;
-    const steps = Math.max(1, Math.ceil(Math.hypot(sx, sz) / MAX_STEP));
-    for (let i = 0; i < steps; i++) {
-      this.playerPos.x += sx / steps;
-      this.playerPos.z += sz / steps;
-      this.resolveCollisions(this.playerPos);
-    }
+    // sub-steps of at most MAX_STEP metres (a boosted frame cannot jump through a thin collider), sliding along what is in the way and
+    // slipping round the end of a stool or a planter that the step ran into head-on
+    if (this.stage) moveCircle(this.playerPos, this.vel.x * dt, this.vel.z * dt, PLAYER_RADIUS, this.stage.colliders, this.stage.def.bounds, MAX_STEP, this.slide);
+    else moveCircle(this.playerPos, this.vel.x * dt, this.vel.z * dt, PLAYER_RADIUS, this.city.colliders, this.district.bounds, MAX_STEP, this.slide);
     const moved = this.playerPos.distanceTo(before) / Math.max(dt, 1e-4);
 
     if (this.moveTarget) {
@@ -1543,7 +1542,8 @@ export class TokyoWorld {
       const want = Math.atan2(dx, dz);
       this.playerHeading += angleDiff(this.playerHeading, want) * (1 - Math.exp(-8 * dt));
     } else if (moved > 0.3) {
-      const want = Math.atan2(this.vel.x, this.vel.z);
+      // the way the player actually went (along a wall, round a stool), not only the way the stick points
+      const want = Math.atan2(this.playerPos.x - before.x, this.playerPos.z - before.z);
       this.playerHeading += angleDiff(this.playerHeading, want) * (1 - Math.exp(-12 * dt));
     }
 
