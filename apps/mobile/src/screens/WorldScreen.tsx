@@ -72,6 +72,8 @@ export function WorldScreen() {
   const [world, setWorld] = useState<TokyoWorld | null>(null);
   const [failed, setFailed] = useState(false);
   const [nearby, setNearby] = useState<string | null>(null);
+  /** a "take me there" walk is under way: the HUD shows its Stop button */
+  const [walking, setWalking] = useState(false);
   const [menu, setMenu] = useState(false);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [goods, setGoods] = useState<{ shopId: string; window: boolean } | null>(null);
@@ -228,6 +230,10 @@ export function WorldScreen() {
       } else if (e.type === 'quality' && e.quality === 'low') {
         // (not over Koko's tour on a first visit: the switch is made either way, and Settings shows it)
         if (useStore.getState().settings.seenTutorial) say(t('w.lowFps'));
+      } else if (e.type === 'walk' && e.auto) {
+        // the goal card's walk (and the map's, the phone's): a Stop button while it lasts, a word when the way stayed shut
+        setWalking(e.phase === 'start');
+        if (e.phase === 'blocked') say(t('hud.walk.blocked'));
       }
     });
     // routePicked reads everything through refs and stable store actions
@@ -420,6 +426,15 @@ export function WorldScreen() {
 
             {/* always on the HUD (§7.5): the old "next up" card hid itself next to an NPC, but the tracker is the one thing that must stay */}
             {goal && <TrackerCard goal={goal} onGo={goToGoal} />}
+            {walking && (
+              <button className="walk-stop glass-card" onClick={() => world.cancelWalk()} aria-label={t('hud.walk.stopLabel')}>
+                <Icon name="walk" size={16} />
+                <span>{t('hud.walk.on')}</span>
+                <span className="walk-stop-x">
+                  <Icon name="x" size={14} /> {t('hud.walk.stop')}
+                </span>
+              </button>
+            )}
             {!goal && (
               <div className="next-up glass-card static">
                 <span className="next-text">

@@ -21,6 +21,7 @@ import {
   type FestivalPark,
 } from './festival';
 import { DOOR_RETURN, KARAOKE, PLAYER_START, SHRINE, SHRINE_PICKS, shopRect, spotsAt, type NpcSpawn, type Rect, type ShopBox, type SpotId } from './layout';
+import { planRoute } from './nav';
 import { COLORS } from './palette';
 import type { Stage, StageHandle, StageId, StagePick, StageState } from './stage';
 import { STAGES } from './stages';
@@ -41,7 +42,13 @@ export type WorldEvent =
    * walked into the door strip (once per entry; the world does not exit by itself: the app answers with `exitStage()`).
    * A tap on the door is the pick `stage:exit`.
    */
-  | { type: 'stage'; phase: 'enter' | 'exit' | 'leave'; id: StageId };
+  | { type: 'stage'; phase: 'enter' | 'exit' | 'leave'; id: StageId }
+  /**
+   * A walk the player did not steer (`walkTo`, a tap on the ground or on someone): 'start'; then 'arrive' at the end (or at the
+   * nearest clear spot to it), 'blocked' when the way stayed shut after two new routes, or 'stop' when it ended any other way (the
+   * stick or the keys, `cancelWalk`, a conversation, a teleport, a door). `auto`: started by `walkTo` ("take me there").
+   */
+  | { type: 'walk'; phase: 'start' | 'arrive' | 'blocked' | 'stop'; auto: boolean };
 
 export interface WorldOptions {
   canvas: HTMLCanvasElement;
@@ -228,6 +235,12 @@ export class TokyoWorld {
   private stick = new THREE.Vector2();
   private moveTarget: THREE.Vector3 | null = null;
   private moveTimer = 0;
+  /** the turning points still ahead of a planned walk (`moveTarget` is the end) */
+  private route: THREE.Vector3[] = [];
+  /** the walk under way: who started it, the place asked for, how it ended (read by `settleWalk`), routes planned again */
+  private walk: { auto: boolean; goal: THREE.Vector3; end: 'arrive' | 'blocked' | null; replans: number } | null = null;
+  /** how long the player has been pushing without getting anywhere */
+  private stuckTime = 0;
   private marker: THREE.Mesh;
   private pointers = new Map<number, { x: number; y: number; sx: number; sy: number; t: number; moved: boolean }>();
   private pinch = 0;
@@ -1054,10 +1067,58 @@ export class TokyoWorld {
     if (!this.stage) this.updateSpots();
   }
 
-  /** walk to a spot automatically (tap-to-move for the UI's "take me there") */
+  /**
+   * Walks to a spot by itself (the UI's "take me there"), around whatever is in the way. The stick, the keys, a tap on the ground and
+   * `cancelWalk` all take over at once.
+   */
   walkTo(x: number, z: number) {
-    this.moveTarget = new THREE.Vector3(x, 0, z);
+    this.beginWalk(new THREE.Vector3(x, 0, z), true);
+  }
+
+  /** Stops a walk the player did not steer (the HUD's Stop); a no-op when there is none. */
+  cancelWalk() {
+    this.moveTarget = null;
+    this.route = [];
+    this.settleWalk();
+  }
+
+  /** Whether a walk the player did not steer is under way. */
+  get walking() {
+    return !!this.moveTarget;
+  }
+
+  /** The planned route from where the player stands: its legs, or a straight line when no route is found. */
+  private planWalk(goal: THREE.Vector3) {
+    const rects = this.stage ? this.stage.colliders : this.city.colliders;
+    const bounds = this.stage ? this.stage.def.bounds : this.district.bounds;
+    const legs = planRoute({ x: this.playerPos.x, z: this.playerPos.z }, { x: goal.x, z: goal.z }, PLAYER_RADIUS, rects, bounds);
+    if (!legs?.length) {
+      this.route = [];
+      this.moveTarget = goal.clone();
+      return;
+    }
+    const pts = legs.map((p) => new THREE.Vector3(p.x, 0, p.z));
+    this.moveTarget = pts.pop()!;
+    this.route = pts;
+  }
+
+  private beginWalk(goal: THREE.Vector3, auto: boolean) {
+    // a walk that replaces another ends that one first ('stop'), so every 'start' has its own end
+    if (this.walk) this.settleWalk(true);
+    this.walk = { auto, goal: goal.clone(), end: null, replans: 0 };
     this.moveTimer = 0;
+    this.stuckTime = 0;
+    this.planWalk(goal);
+    this.emit({ type: 'walk', phase: 'start', auto });
+  }
+
+  /** Sends the end of the walk once its target is gone (or at once with `replaced`). */
+  private settleWalk(replaced = false) {
+    const w = this.walk;
+    if (!w || (this.moveTarget && !replaced)) return;
+    this.walk = null;
+    this.route = [];
+    this.emit({ type: 'walk', phase: replaced ? 'stop' : (w.end ?? 'stop'), auto: w.auto });
   }
 
   npcPosition(id: string) {
@@ -1351,8 +1412,7 @@ export class TokyoWorld {
       dir.normalize();
       // in a room the range is long for the camera but the table is in the way: walk up to a talking distance
       const stop = npcHit.home.clone().addScaledVector(dir, this.stage ? Math.min(npcHit.radius * 0.6, 1.1) : npcHit.radius * 0.6);
-      this.moveTarget = stop;
-      this.moveTimer = 0;
+      this.beginWalk(stop, false);
       if (this.stage) this.emit({ type: 'pick', id: `host:${npcHit.id}`, x: clientX - rect.left, y: clientY - rect.top });
       return;
     }
@@ -1366,8 +1426,7 @@ export class TokyoWorld {
       const g = ray.origin.clone().addScaledVector(ray.direction, t);
       g.y = 0;
       this.resolveBounds(g);
-      this.moveTarget = g;
-      this.moveTimer = 0;
+      this.beginWalk(g, false);
     }
   }
 
@@ -1394,6 +1453,8 @@ export class TokyoWorld {
         this.updateWalkers(dt);
       }
     }
+    // a walk ended this frame, or by a call since the last one (the stick, a conversation, a teleport): say so
+    this.settleWalk();
     this.updateFestival(dt, t);
     this.updateCamera(dt);
 
@@ -1425,15 +1486,20 @@ export class TokyoWorld {
         const fz = -Math.cos(this.yaw);
         wish.set(fx * input.y + -fz * input.x, 0, fz * input.y + fx * input.x);
       } else if (this.moveTarget) {
-        const to = this.moveTarget.clone().sub(this.playerPos).setY(0);
-        const d = to.length();
         // the stop distance and the slow-down ramp scale with the boost, or a fast ride would overshoot the target
         const reach = Math.max(1, mult);
-        if (d < 0.25 * reach) {
+        // a turning point counts as passed a little before it is reached, so the corner is rounded instead of stopped at
+        while (this.route.length && Math.hypot(this.route[0].x - this.playerPos.x, this.route[0].z - this.playerPos.z) < 0.45 * reach) this.route.shift();
+        const aim = this.route[0] ?? this.moveTarget;
+        const to = aim.clone().sub(this.playerPos).setY(0);
+        const d = to.length();
+        const end = this.route.length ? Infinity : d;
+        if (end < 0.25 * reach) {
           this.moveTarget = null;
+          if (this.walk) this.walk.end = 'arrive';
         } else {
-          wish.copy(to).divideScalar(d);
-          speed = WALK_SPEED * 1.15 * Math.min(1, d / (0.6 * reach) + 0.35) * mult;
+          wish.copy(to).divideScalar(Math.max(d, 1e-6));
+          speed = WALK_SPEED * 1.15 * Math.min(1, end / (0.6 * reach) + 0.35) * mult;
         }
       }
     }
@@ -1456,7 +1522,19 @@ export class TokyoWorld {
 
     if (this.moveTarget) {
       this.moveTimer += dt;
-      if (wish.lengthSq() > 0.01 && moved < 0.4 && this.moveTimer > 0.6) this.moveTarget = null;
+      // pushing without getting anywhere for 0.6 s: plan again from here (something moved, or a corner was cut); twice is enough
+      this.stuckTime = wish.lengthSq() > 0.01 && moved < 0.4 ? this.stuckTime + dt : 0;
+      if (this.stuckTime > 0.6) {
+        this.stuckTime = 0;
+        const w = this.walk;
+        if (w && w.replans < 2) {
+          w.replans++;
+          this.planWalk(w.goal);
+        } else {
+          this.moveTarget = null;
+          if (w) w.end = 'blocked';
+        }
+      }
     }
 
     if (conv) {

@@ -35,7 +35,14 @@ export function Stats() {
   const week = lastDays(7);
   const mins = week.map((d) => Math.round(((days[d]?.seconds ?? 0) / 60) * 10) / 10);
   const top = Math.max(5, Math.ceil(Math.max(...mins) / 5) * 5);
-  const catLabel: Record<string, string> = { grammar: t('f.cat.grammar'), vocabulary: t('f.cat.vocabulary'), naturalness: t('f.cat.naturalness') };
+  // conversation feedback's three kinds, then the lessons' wrong first answers (quiz and typing)
+  const catLabel: Record<string, string> = {
+    grammar: t('f.cat.grammar'),
+    vocabulary: t('f.cat.vocabulary'),
+    naturalness: t('f.cat.naturalness'),
+    lesson_quiz: t('s.err.lesson_quiz'),
+    lesson_typing: t('s.err.lesson_typing'),
+  };
   const errTotal = Object.values(errors).reduce((a, b) => a + b, 0);
   const wd = new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : 'en', { weekday: 'short' });
 
@@ -128,6 +135,7 @@ export function Stats() {
 
         <section>
           <h2 className="h2">{t('s.errors')}</h2>
+          <p className="muted small stats-sub">{t('s.errors.sub')}</p>
           {errTotal === 0 ? (
             <p className="muted">{t('s.errors.none')}</p>
           ) : (
@@ -151,6 +159,7 @@ export function Stats() {
           <h2 className="h2">
             {t('s.found')} <span className="pill">{discovered.filter((d) => SIGNS.some((s) => s.id === d)).length}/{SIGNS.length}</span>
           </h2>
+          <p className="muted small stats-sub">{t('s.found.sub')}</p>
           <div className="found-grid">
             {SIGNS.map((s) => {
               const ok = discovered.includes(s.id);

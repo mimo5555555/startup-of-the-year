@@ -60,23 +60,34 @@ export function isDue(card: SrsCard, now = new Date()): boolean {
   return new Date(card.due).getTime() <= now.getTime();
 }
 
-/** Human label for how long until the card returns after each answer, e.g. "10m", "3d". */
-export function previewIntervals(card: SrsCard, now = new Date()): Record<Grade, string> {
-  const out = {} as Record<Grade, string>;
-  for (const g of Object.keys(GRADE) as Grade[]) {
-    const next = scheduler.next(toCard(card), now, GRADE[g]).card;
-    out[g] = formatInterval(next.due.getTime() - now.getTime());
-  }
+/** How long until the card returns after each answer, in milliseconds (the app words it in the reader's language). */
+export function previewDueIn(card: SrsCard, now = new Date()): Record<Grade, number> {
+  const out = {} as Record<Grade, number>;
+  for (const g of Object.keys(GRADE) as Grade[]) out[g] = scheduler.next(toCard(card), now, GRADE[g]).card.due.getTime() - now.getTime();
   return out;
 }
 
-export function formatInterval(ms: number): string {
+/** Short English label for how long until the card returns after each answer, e.g. "10m", "3d". */
+export function previewIntervals(card: SrsCard, now = new Date()): Record<Grade, string> {
+  const ms = previewDueIn(card, now);
+  const out = {} as Record<Grade, string>;
+  for (const g of Object.keys(GRADE) as Grade[]) out[g] = formatInterval(ms[g]);
+  return out;
+}
+
+/** The unit and count `formatInterval` rounds to: minutes under an hour, hours under a day, days under 30, months under 12, years. */
+export function intervalParts(ms: number): { n: number; unit: 'min' | 'h' | 'd' | 'mo' | 'y' } {
   const min = Math.max(1, Math.round(ms / 60000));
-  if (min < 60) return `${min}m`;
+  if (min < 60) return { n: min, unit: 'min' };
   const h = Math.round(min / 60);
-  if (h < 24) return `${h}h`;
+  if (h < 24) return { n: h, unit: 'h' };
   const d = Math.round(h / 24);
-  if (d < 30) return `${d}d`;
+  if (d < 30) return { n: d, unit: 'd' };
   const mo = Math.round(d / 30);
-  return mo < 12 ? `${mo}mo` : `${Math.round(mo / 12)}y`;
+  return mo < 12 ? { n: mo, unit: 'mo' } : { n: Math.round(mo / 12), unit: 'y' };
+}
+
+export function formatInterval(ms: number): string {
+  const { n, unit } = intervalParts(ms);
+  return `${n}${unit === 'min' ? 'm' : unit}`;
 }

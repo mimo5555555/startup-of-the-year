@@ -12,6 +12,9 @@ import assert from 'node:assert/strict';
 import { assertNoConsoleErrors, assertNoHScroll, liveGame, onboard, start, BASE } from './_common.mjs';
 import { launch } from '../browser.mjs';
 
+// the script checks that the autumn season (15 Oct - 15 Dec) is open: it plays in the middle of it unless E2E_NOW says otherwise (run on
+// a December 21st, the real date failed that check, not the game)
+process.env.E2E_NOW ??= `${new Date().getFullYear()}-11-20T10:00`;
 const t = await start('goen', { weekday: true });
 const { page } = t;
 const AR = t.arabic;

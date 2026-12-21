@@ -118,6 +118,33 @@ html[dir='rtl'] .chip.glass.hud-dream {
   flex: none;
 }
 
+/* ---------- the walk under way ("take me there"): a Stop button right under the goal card ---------- */
+.walk-stop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 6px 0 12px;
+  max-width: min(80vw, 340px);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.walk-stop-x {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--fg);
+  font-weight: 800;
+}
+
 /* ---------- tracker card (the old "next up" look plus the two constraints) ---------- */
 .next-up.hud-track {
   align-items: flex-start;

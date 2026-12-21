@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { entryToToken, type Token } from '@lw/content';
-import { previewIntervals, type Grade } from '@lw/core';
+import { previewDueIn, type Grade } from '@lw/core';
 import { Icon } from '../components/Icon';
 import { JaText } from '../components/JaText';
 import { useStore, dueCount, type VocabItem } from '../store';
@@ -13,6 +13,8 @@ import { recallMark, recallScore } from '../game/prepareLogic';
 import { applyRespace, enforceGoalCaps, isParked, planReview, reviewEvent } from '../game/srsHooks';
 import { LEXICON, segmentFree } from '../target';
 import { GuideNote } from '../guide/GuideNote';
+import { intervalLabel } from '../intervals';
+import { searchMatches } from '../search';
 
 /** The label of where a card came from: the four sources the game adds have their own keys (the v1 table has the other five). */
 const SOURCE_KEYS: Record<VocabItem['source'], StringKey> = {
@@ -90,14 +92,7 @@ function WordList() {
   const settings = useStore((s) => s.settings);
   const remove = useStore((s) => s.removeWord);
   const [q, setQ] = useState('');
-  const items = useMemo(() => {
-    const k = q.trim().toLowerCase();
-    if (!k) return vocab;
-    // 「privet」 finds 「privét」 (Russian's stress mark), 「hola」 finds 「Hola」
-    const bare = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-    const kb = bare(k);
-    return vocab.filter((v) => v.s.toLowerCase().includes(k) || bare(v.rom).includes(kb) || (v.meaning.en ?? '').toLowerCase().includes(k) || (v.meaning.ar ?? '').includes(k));
-  }, [vocab, q]);
+  const items = useMemo(() => (q.trim() ? vocab.filter((v) => searchMatches(q, v)) : vocab), [vocab, q]);
 
   if (vocab.length === 0) {
     return (
@@ -110,7 +105,7 @@ function WordList() {
   }
   return (
     <div className="panel-body">
-      <input className="field" id="vsearch" placeholder={t('v.search')} value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="field" id="vsearch" type="search" dir="auto" placeholder={t('v.search')} aria-label={t('v.search')} value={q} onChange={(e) => setQ(e.target.value)} />
       <ul className="wordlist">
         {items.map((v) => (
           <li key={v.id} className="word-row">
@@ -191,7 +186,7 @@ function Review() {
     setRevealed(false);
     setPicked(null);
   };
-  const intervals = previewIntervals(item.card);
+  const intervals = previewDueIn(item.card);
   const meaning = meaningOf(item.meaning, lang);
   const prompt = mode === 'cloze' ? t('v.cloze') : mode === 'recall' ? t('v.recall') : t('v.produce');
   const front = mode === 'produce';
@@ -329,7 +324,7 @@ function Review() {
                 {(['again', 'hard', 'good', 'easy'] as const).map((g) => (
                   <button key={g} className={`rate ${g}`} onClick={() => rate(g)}>
                     <strong>{t(`v.${g}` as 'v.again')}</strong>
-                    <small>{intervals[g]}</small>
+                    <small>{intervalLabel(intervals[g], lang)}</small>
                   </button>
                 ))}
               </div>

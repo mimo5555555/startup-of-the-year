@@ -163,6 +163,13 @@ interface State extends Persisted {
     facts?: ConversationFacts;
   }): ReportData;
   completeLesson(id: string, xp: number): void;
+  /**
+   * A wrong first answer in a lesson's quiz or typing practice: counted with the conversation mistakes on the Progress screen
+   * (`errors.lesson_quiz`, `errors.lesson_typing`).
+   */
+  recordLessonMistake(kind: 'quiz' | 'typing'): void;
+  /** Brings these saved words (by `s`) to the front of the review: due now, unless already due or parked by the daily cap. */
+  reviewSoon(words: readonly string[]): void;
   say(text: string, tone?: 'good' | 'info'): void;
   setPendingTalk(id: string | null): void;
   /** clears only the game save (wallet, chapter, friends...), keeping vocabulary, XP and settings (§14.7) */
@@ -485,6 +492,27 @@ export const useStore = create<State>()((set, get) => ({
     get().addXp(xp);
   },
 
+  recordLessonMistake(kind) {
+    const key = `lesson_${kind}`;
+    const errors = get().errors;
+    set({ errors: { ...errors, [key]: (errors[key] ?? 0) + 1 } });
+  },
+
+  reviewSoon(words) {
+    if (!words.length) return;
+    const now = Date.now();
+    const iso = new Date(now).toISOString();
+    let changed = false;
+    const vocab = get().vocab.map((v) => {
+      // a card parked by the daily cap (srsHooks' PARKED_DUE, year 9999) stays parked
+      const due = Date.parse(v.card.due);
+      if (!words.includes(v.s) || due >= PARKED_FROM || due <= now) return v;
+      changed = true;
+      return { ...v, card: { ...v.card, due: iso } };
+    });
+    if (changed) set({ vocab });
+  },
+
   say(text, tone = 'info') {
     set({ toast: { id: nextToast++, text, tone } });
   },
@@ -506,6 +534,9 @@ export const useStore = create<State>()((set, get) => ({
     set({ ...initialPersisted(), ready: true, screen: 'onboarding', report: null, lessonId: null, pendingTalk: null, toast: null });
   },
 }));
+
+/** srsHooks' parked cards are due from this date on (not imported: srsHooks reads this store) */
+const PARKED_FROM = Date.parse('9000-01-01T00:00:00.000Z');
 
 function snapshot(s: State): Persisted {
   return {
