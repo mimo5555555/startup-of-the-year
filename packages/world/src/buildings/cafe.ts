@@ -4,7 +4,7 @@ import { FRONT_Z, shopRect, type ShopDef } from '../layout';
 // Cafe: striped awning, espresso machine and cakes on the counter, jars on the back shelves, two outdoor tables.
 export function buildCafe(ctx: BuildCtx, s: ShopDef): void {
   const { solid, glow, pick, collide, hangSign, shopFrame } = ctx;
-  shopFrame(s, { wall: '#fbeee1', inner: '#f9e2d2', trim: '#ee9ab4', roof: '#e7b9a6', floor: '#d8b48c', ceil: '#fff3e6', openH: 3.4 });
+  shopFrame(s, { wall: '#f3dac8', inner: '#f2d2bf', trim: '#ee9ab4', roof: '#e7b9a6', floor: '#d8b48c', ceil: '#f8e6d6', openH: 3.4 });
   hangSign('cafe', s, 'カフェ', 'sakura cafe', '#f28aa6', '#ffffff', 3.4, 2.1, '#ffe3ec');
   // striped awning
   for (let i = 0; i < 12; i++) {
@@ -37,10 +37,15 @@ export function buildCafe(ctx: BuildCtx, s: ShopDef): void {
     solid.cyl(s.cx + dx, 0, FRONT_Z + 1.2, 0.5, 0.5, 0.06, '#fff', { seg: 14 });
     solid.cyl(s.cx + dx, 0, FRONT_Z + 1.2, 0.06, 0.06, 0.8, '#7d5238');
     solid.cyl(s.cx + dx, 0.8, FRONT_Z + 1.2, 0.52, 0.52, 0.05, '#f6b3c8', { seg: 14 });
-    for (const [ox, oz] of [[-0.8, 0], [0.8, 0], [0, 0.7]] as const) solid.cyl(s.cx + dx + ox, 0, FRONT_Z + 1.2 + oz, 0.2, 0.2, 0.45, '#8a5a3a', { seg: 8 });
+    for (const [ox, oz] of [[-0.8, 0], [0.8, 0], [0, 0.7]] as const) {
+      solid.cyl(s.cx + dx + ox, 0, FRONT_Z + 1.2 + oz, 0.2, 0.2, 0.45, '#8a5a3a', { seg: 8 });
+      ctx.contact(s.cx + dx + ox, FRONT_Z + 1.2 + oz, 0.42, 0.42, 0, 0.8);
+    }
+    ctx.contact(s.cx + dx, FRONT_Z + 1.2, 1.15, 1.15, 0, 0.9);
     collide(s.cx + dx, FRONT_Z + 1.2, 1.9, 1.7);
   }
   solid.cyl(s.cx + 5.2, 0, FRONT_Z + 0.8, 0.35, 0.28, 0.45, '#8a5a3a');
   solid.sphere(s.cx + 5.2, 0.85, FRONT_Z + 0.8, 0.5, '#5aa86a', { sy: 0.9 });
+  ctx.contact(s.cx + 5.2, FRONT_Z + 0.8, 0.75, 0.75, 0, 0.85);
   ctx.mapRect(shopRect(s), '#f28aa6', 'cafe');
 }

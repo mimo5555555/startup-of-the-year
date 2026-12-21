@@ -55,7 +55,7 @@ export interface SlotOption {
 }
 
 export type HairStyle = 'short' | 'bob' | 'ponytail' | 'bun' | 'spiky' | 'long' | 'bald';
-export type Accessory = 'apron' | 'glasses' | 'headband' | 'cap' | 'scarf' | 'backpack' | 'camera' | 'tie' | 'mask' | 'beanie' | 'helmet' | 'kimono';
+export type Accessory = 'apron' | 'glasses' | 'headband' | 'cap' | 'scarf' | 'backpack' | 'camera' | 'tie' | 'mask' | 'beanie' | 'helmet' | 'kimono' | 'skirt' | 'coat';
 
 export interface AvatarSpec {
   skin: string;

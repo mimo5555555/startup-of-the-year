@@ -8,7 +8,7 @@ import { signTexture } from '../textures';
 export function buildStation(ctx: BuildCtx, s: ShopDef): void {
   const { group, solid, glow, toon, R, pickAt, own, animate, shopFrame } = ctx;
   const openH = 4.6;
-  shopFrame(s, { wall: '#e9edf2', inner: '#f2f4f7', trim: '#2e9e5b', roof: '#c9cfd8', floor: '#dfe3ea', ceil: '#f4f6f9', openH });
+  shopFrame(s, { wall: '#d8dfe9', inner: '#e1e7ef', trim: '#2e9e5b', roof: '#bcc3ce', floor: '#d2d8e1', ceil: '#e7ebf1', openH });
   // big sign + clock
   {
     const tex = signTexture('駅', { bg: '#2e9e5b', fg: '#ffffff', sub: 'eki · station', border: '#a7e3bd' }, 512, 300);

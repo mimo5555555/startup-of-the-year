@@ -267,7 +267,7 @@ function noiseTexture(base: string, specks: string[], count: number, size = 256,
 }
 
 export const asphaltTexture = () => noiseTexture('#6a7089', ['#737a93', '#5d6480', '#7a819c'], 900, 256, 5);
-export const sidewalkTexture = () => noiseTexture('#d9d2c6', ['#cfc8bb', '#e3dcd0'], 300, 256, 9, { color: 'rgba(120,108,96,0.28)', every: 64, width: 3 });
+export const sidewalkTexture = () => noiseTexture('#c9bdab', ['#bfb3a1', '#d3c8b7'], 300, 256, 9, { color: 'rgba(104,90,78,0.34)', every: 64, width: 3 });
 export const grassTexture = () => noiseTexture('#86c477', ['#79b86b', '#93d084', '#6fae62'], 1200, 256, 11);
 export const pathTexture = () => noiseTexture('#e2cf9f', ['#d6c28f', '#ecdcb0'], 500, 256, 13);
 

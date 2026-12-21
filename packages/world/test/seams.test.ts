@@ -134,8 +134,9 @@ describe('FRONT_OVERRIDES', () => {
   });
 
   /** signs the other overrides add besides their own sign: the karaoke box's price board on the sidewalk, the public bath's two curtains and
-   * the ゆ on its chimney, the izakaya's noren and its menu board */
-  const EXTRA_SIGNS = 6;
+   * the ゆ on its chimney, the izakaya's noren and its menu board; and the boards the dressed fronts stand out (the drugstore's 特売, the
+   * bookshop's 新刊) */
+  const EXTRA_SIGNS = 8;
 
   it('styles every south front, in the order of layout.SOUTH_FRONTS', () => {
     expect(SOUTH_FRONTS.map((f) => f.id)).toEqual(['izakaya', 'yakkyoku', 'hanaya', 'honya', 'hotel', 'game', 'sento']);

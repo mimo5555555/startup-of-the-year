@@ -112,13 +112,17 @@ export interface WalkerDef {
 }
 
 export const WALKERS: WalkerDef[] = [
-  { spec: 0, route: { points: [[-42, -7], [58, -7]], speed: 1.3, loop: false } },
+  // the north sidewalk's lane, between the lamps (z -6) and the parked bicycles and benches (z -6.95 and beyond)
+  { spec: 0, route: { points: [[-42, -6.6], [58, -6.6]], speed: 1.3, loop: false } },
   // starts at the east end (x 102) so the extension has foot traffic
   { spec: 1, route: { points: [[102, 7.2], [-30, 7.2]], speed: 1.15, loop: false } },
   { spec: 2, route: { points: [[30, -7], [30, 7.4], [30, -7]], speed: 1.25, loop: true } },
-  { spec: 3, route: { points: [[-12, 15], [-12, 22], [-26, 22], [-26, 30], [-12, 30], [-12, 22]], speed: 1.0, loop: true } },
+  // a stroll round the park's lawn, clear of the benches, the trees and the pond with its ring of rocks (the old loop crossed the water)
+  { spec: 3, route: { points: [[-12, 15], [-12, 19], [-24, 19], [-24, 24.6], [-14.8, 24.6], [-14.8, 19]], speed: 1.0, loop: true } },
   // keeps to the south sidewalk: the old leg along z = 12 ran through the solid shop fronts (z 9.7..18.7)
   { spec: 4, route: { points: [[-40, 7.4], [10, 7.4], [48, 7.4], [10, 7.4]], speed: 1.2, loop: true } },
+  // the office worker heads east along the street's south edge (clear of the lamps at z 6 and the crossing light)
+  { spec: 5, route: { points: [[-30, 6.6], [60, 6.6]], speed: 1.2, loop: false } },
 ];
 
 export interface MapRect extends Rect {

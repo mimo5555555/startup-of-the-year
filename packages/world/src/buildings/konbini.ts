@@ -15,7 +15,7 @@ export function buildKonbini(ctx: BuildCtx, s: ShopDef): void {
       }
     }
   };
-  shopFrame(s, { wall: '#f3f5f7', inner: '#e9f1f4', trim: C.teal, roof: '#cfd8e0', floor: '#e4e9ec', ceil: '#f6f8fa', openH: 3.5 });
+  shopFrame(s, { wall: '#dfe8ee', inner: '#d7e5eb', trim: C.teal, roof: '#c3cdd6', floor: '#d4dde2', ceil: '#e9eff3', openH: 3.5 });
   hangSign('konbini', s, 'コンビニ', 'konbini', '#1f9d8f', '#ffffff', 3.5, 1.7, '#ffffff');
   // shelves on the back wall
   for (const dx of [-3.6, 0, 3.6]) {

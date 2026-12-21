@@ -22,6 +22,7 @@ import { buildStation } from './station';
 
 export type { RideKind, RideMaterials, RideSkin } from './rides';
 export { buildRide, RIDE_SKINS } from './rides';
+export { FRONT_DRESSING } from './fronts';
 
 /** Builds one open-front shop diorama for its `ShopDef`. */
 export type BuildingBuilder = (ctx: BuildCtx, shop: ShopDef) => void;
@@ -69,13 +70,13 @@ export interface FrontStyle {
 }
 
 export const FRONT_STYLES: Record<SouthFrontId, FrontStyle> = {
-  izakaya: { h: 7, wall: '#e8d5bd', trim: '#8a5a3a', text: '居酒屋', bg: '#2b2b36', fg: '#ffd166', sub: 'izakaya', lantern: true },
-  yakkyoku: { h: 6.4, wall: '#d9e7e0', trim: '#2e9e5b', text: '薬局', bg: '#2e9e5b', fg: '#ffffff', sub: 'yakkyoku' },
-  hanaya: { h: 6, wall: '#f3dfe3', trim: '#e8789e', text: '花屋', bg: '#e8789e', fg: '#ffffff', sub: 'hanaya', flowers: true },
-  honya: { h: 8, wall: '#dfe4f0', trim: '#3f4a86', text: '本屋', bg: '#3f4a86', fg: '#ffffff', sub: 'honya' },
-  hotel: { h: 12, wall: '#f0ece4', trim: '#9a8f7c', text: 'ホテル', bg: '#6b5b95', fg: '#ffffff', sub: 'hotel' },
-  game: { h: 6.6, wall: '#f6e6c7', trim: '#d8433f', text: 'ゲーム', bg: '#d8433f', fg: '#fff', sub: 'geemu' },
-  sento: { h: 6.4, wall: '#efe4cf', trim: '#5b4130', text: '銭湯', bg: '#24467a', fg: '#fff', sub: 'sentō' },
+  izakaya: { h: 7, wall: '#e2caa9', trim: '#8a5a3a', text: '居酒屋', bg: '#2b2b36', fg: '#ffd166', sub: 'izakaya', lantern: true },
+  yakkyoku: { h: 6.4, wall: '#c9e0d2', trim: '#2e9e5b', text: '薬局', bg: '#2e9e5b', fg: '#ffffff', sub: 'yakkyoku' },
+  hanaya: { h: 6, wall: '#efcfd6', trim: '#e8789e', text: '花屋', bg: '#e8789e', fg: '#ffffff', sub: 'hanaya', flowers: true },
+  honya: { h: 8, wall: '#cdd6ec', trim: '#3f4a86', text: '本屋', bg: '#3f4a86', fg: '#ffffff', sub: 'honya' },
+  hotel: { h: 12, wall: '#e6d9c4', trim: '#9a8f7c', text: 'ホテル', bg: '#6b5b95', fg: '#ffffff', sub: 'hotel' },
+  game: { h: 6.6, wall: '#f0d6a4', trim: '#d8433f', text: 'ゲーム', bg: '#d8433f', fg: '#fff', sub: 'geemu' },
+  sento: { h: 6.4, wall: '#e8d3ad', trim: '#5b4130', text: '銭湯', bg: '#24467a', fg: '#fff', sub: 'sentō' },
 };
 
 export interface FrontInfo {

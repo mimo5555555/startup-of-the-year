@@ -351,11 +351,18 @@ export class TokyoWorld {
 
     // ambient walkers share the character look-alikes
     const walkerSpecs: AvatarSpec[] = [
-      { skin: '#f1c9a6', hair: { style: 'short', color: '#2a2224' }, top: '#e8c547', bottom: '#3a4058', shoes: '#f5f5f5', accent: '#ffffff', accessories: ['backpack'] },
-      { skin: '#f6d3ba', hair: { style: 'long', color: '#3a2c3e' }, top: '#d9627a', bottom: '#ece6dc', shoes: '#8a5a3a', accent: '#ffffff', accessories: ['scarf'] },
-      { skin: '#e9c19c', hair: { style: 'bun', color: '#d9d9de' }, top: '#8aa6c9', bottom: '#4a4a55', shoes: '#4a3f3a', accent: '#f4c542', accessories: ['glasses'] },
-      { skin: '#f8dcc6', hair: { style: 'ponytail', color: '#6b3f2e' }, top: '#6bc7a6', bottom: '#2f3a57', shoes: '#ffffff', accent: '#f08fa8', accessories: ['camera'] },
-      { skin: '#e8bd98', hair: { style: 'spiky', color: '#1f1b1d' }, top: '#3b3f5c', bottom: '#2a2d3e', shoes: '#d8433f', accent: '#f4f4f4', accessories: ['beanie'] },
+      // a student in a cap with a school bag
+      { skin: '#f1c9a6', hair: { style: 'short', color: '#2a2224' }, top: '#e8c547', bottom: '#3a4058', shoes: '#f5f5f5', accent: '#3f7fd0', accessories: ['cap', 'backpack'], height: 0.94 },
+      // a camel coat and a red scarf
+      { skin: '#f6d3ba', hair: { style: 'long', color: '#3a2c3e' }, top: '#b5835a', bottom: '#3c3a48', shoes: '#5a3a2a', accent: '#c8423e', accessories: ['coat', 'scarf'], height: 1.04 },
+      // a grandmother with a grey bun
+      { skin: '#e9c19c', hair: { style: 'bun', color: '#d9d9de' }, top: '#8aa6c9', bottom: '#4a4a55', shoes: '#4a3f3a', accent: '#f4c542', accessories: ['glasses'], height: 0.9, stocky: 1.12 },
+      // a tourist with a camera, in a skirt
+      { skin: '#f8dcc6', hair: { style: 'ponytail', color: '#6b3f2e' }, top: '#6bc7a6', bottom: '#2f3a57', shoes: '#ffffff', accent: '#f08fa8', accessories: ['camera', 'skirt'] },
+      // tall and thin, an orange beanie and a mask
+      { skin: '#e8bd98', hair: { style: 'spiky', color: '#1f1b1d' }, top: '#3b3f5c', bottom: '#2a2d3e', shoes: '#d8433f', accent: '#e8743b', accessories: ['beanie', 'mask'], height: 1.07, stocky: 0.92 },
+      // an office worker: pale-blue shirt, red tie
+      { skin: '#d9a982', hair: { style: 'bald', color: '#2a2224' }, top: '#dfe7f2', bottom: '#3a3f4f', shoes: '#2a2a30', accent: '#c8423e', accessories: ['tie', 'glasses'], stocky: 1.22 },
     ];
     for (const w of this.district.walkers) {
       const avatar = new Avatar(walkerSpecs[w.spec % walkerSpecs.length], this.toon, this.blobMat);
@@ -858,6 +865,7 @@ export class TokyoWorld {
     this.player.root.position.copy(this.playerPos);
     this.player.root.rotation.y = this.playerHeading;
     this.player.setBlob(true);
+    this.remotes.setBlobFull(true);
     this.player.setWalking(0);
     this.vel.set(0, 0, 0);
     this.stick.set(0, 0);
@@ -895,6 +903,7 @@ export class TokyoWorld {
     this.hemi.visible = true;
     this.sun.visible = true;
     this.player.setBlob(this.quality === 'low');
+    this.remotes.setBlobFull(this.quality === 'low');
     this.applyLighting();
 
     const door = opts.toPrevious ? undefined : DOOR_RETURN[st.def.returnDoor];
@@ -1027,6 +1036,7 @@ export class TokyoWorld {
     this.player?.setBlob(!high || !!this.stage); // no sun inside a room, so the contact shadow is always the blob
     for (const n of this.npcs) n.avatar.setBlob(!high);
     for (const w of this.walkers) w.avatar.setBlob(!high);
+    this.remotes?.setBlobFull(!high || !!this.stage);
     this.applyLighting();
     this.renderer.setSize(this.width, this.height, false);
     // shadows on or off change the shaders: compile the new set at once rather than over the next few spots

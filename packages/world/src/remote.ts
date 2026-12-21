@@ -35,7 +35,7 @@ const SNAP_M = 6;
 const SAY_MS = 6500;
 
 const HAIR: readonly HairStyle[] = ['short', 'bob', 'ponytail', 'bun', 'spiky', 'long', 'bald'];
-const ACC: readonly Accessory[] = ['apron', 'glasses', 'headband', 'cap', 'scarf', 'backpack', 'camera', 'tie', 'mask', 'beanie', 'helmet', 'kimono'];
+const ACC: readonly Accessory[] = ['apron', 'glasses', 'headband', 'cap', 'scarf', 'backpack', 'camera', 'tie', 'mask', 'beanie', 'helmet', 'kimono', 'skirt', 'coat'];
 const COLOR = /^#[0-9a-f]{6}$/i;
 
 /** A look another player sent, checked field by field (anything odd falls back to a plain outfit): it is drawn, never trusted. */
@@ -181,6 +181,8 @@ const angleLerp = (a: number, b: number, k: number) => {
 export class RemotePlayers {
   private list = new Map<string, Remote>();
   private ringGeo = new THREE.RingGeometry(0.46, 0.6, 32);
+  /** the avatars' own shadow is the whole blob (no sun: light graphics, or a room), else a contact shadow at the feet (Avatar.setBlob) */
+  private blobFull = true;
 
   constructor(
     private scene: THREE.Scene,
@@ -199,6 +201,7 @@ export class RemotePlayers {
       this.scene.remove(r.avatar.root);
       r.avatar.dispose();
       r.avatar = new Avatar(spec, this.material, this.blobMaterial);
+      r.avatar.setBlob(this.blobFull);
       r.avatar.root.add(r.label, r.ring);
       if (r.say) r.avatar.root.add(r.say);
       r.avatar.root.position.set(r.x, 0, r.z);
@@ -207,6 +210,7 @@ export class RemotePlayers {
     }
     if (!r) {
       const avatar = new Avatar(spec, this.material, this.blobMaterial);
+      avatar.setBlob(this.blobFull);
       const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: playerLabelTexture(name), transparent: true, depthWrite: false, depthTest: false, fog: false }));
       label.scale.set(1.75, 0.41, 1);
       label.position.y = 2.35;
@@ -228,6 +232,12 @@ export class RemotePlayers {
       m.needsUpdate = true;
     }
     r.name = name;
+  }
+
+  /** Whether the sun casts the players' shadows (see `blobFull`). */
+  setBlobFull(full: boolean) {
+    this.blobFull = full;
+    for (const r of this.list.values()) r.avatar.setBlob(full);
   }
 
   /** A position from the relay (`at`: when it arrived, in the world's clock, ms). */

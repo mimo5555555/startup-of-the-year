@@ -6,6 +6,7 @@ import { Batch, rng, toonRamp } from './batch';
 import { COLORS } from './palette';
 import { FRONT_Z, shopRect, type MapRect, type Occluder, type Rect, type ShopBox, type SpawnSite } from './layout';
 import { signTexture, type SignStyle } from './textures';
+import type { ContactSpot } from './contact';
 
 export interface Pickable {
   id: string;
@@ -74,6 +75,11 @@ export interface BuildCtx {
 
   /** a box collider centred on (x, z) */
   collide(x: number, z: number, w: number, d: number): void;
+  /**
+   * A soft contact shadow on the ground under something standing on it (`w` x `d` is its footprint along its own axes, turned by
+   * `ry`; `k` 0..1 how dark). Tokyo's city draws them all as one mesh (contact.ts).
+   */
+  contact(x: number, z: number, w: number, d: number, ry?: number, k?: number): void;
   collideRect(r: Rect): void;
   /** something the conversation/follow camera has to stay out of */
   occlude(r: Occluder): void;
@@ -108,6 +114,8 @@ export interface BuildOutput {
   animators: Array<(dt: number, t: number, player: THREE.Vector3) => void>;
   disposables: Array<{ dispose(): void }>;
   built: Set<SpawnSite>;
+  /** where the contact shadows go (contact.ts) */
+  contacts: ContactSpot[];
   shutters: Map<string, THREE.Object3D>;
   openings: Map<string, ShopOpening>;
 }
@@ -133,6 +141,7 @@ export function createBuildCtx(): { ctx: BuildCtx; out: BuildOutput } {
     animators: [],
     disposables: [],
     built: new Set(),
+    contacts: [],
     shutters: new Map(),
     openings: new Map(),
   };
@@ -212,6 +221,7 @@ export function createBuildCtx(): { ctx: BuildCtx; out: BuildOutput } {
     pick: (items) => items[Math.floor(R() * items.length)],
     rng: (key) => rng(seedOf(key)),
     collide,
+    contact: (x, z, w, d, ry = 0, k = 1) => out.contacts.push({ x, z, w, d, ry, k }),
     collideRect: (r) => out.colliders.push({ ...r }),
     occlude,
     pickAt,

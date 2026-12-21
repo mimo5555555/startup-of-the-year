@@ -11,12 +11,14 @@ export const KIMONO_ACCESSORY = 'kimono';
 /** The momiji kimono's colours (the item's avatar patch carries them with `accessory: 'kimono'`). */
 export const KIMONO_MOMIJI_LOOK = { top: '#c4472b', bottom: '#8f2f24', accent: '#e9b949', shoes: '#6b4a3c' } as const;
 /** accessories that would clash with the obi and the robe's front; they are not drawn while the kimono is worn */
-const UNDER_KIMONO = ['backpack', 'apron', 'tie', 'camera'];
+const UNDER_KIMONO = ['backpack', 'apron', 'tie', 'camera', 'skirt', 'coat'];
 /** small momiji leaves on the robe: gold, orange and a deep red (the robe's own red would vanish on it) */
 const LEAF_COLOURS = ['#f2b33d', '#f07a2a', '#ffd27a', '#7a1f1a'];
 /** a flat five-pointed leaf: a five-sided cone pressed flat (its axis is turned to face out of the robe) */
 const LEAF = new THREE.ConeGeometry(1, 1, 5);
 const MOUTH = '#8a3b45';
+/** with the sun's shadows on, the blob shrinks to this: a contact shadow right under the feet, where the sun's own falls aside */
+const CONTACT_BLOB = 0.6;
 const TABI = '#f7f4ec';
 
 const shade = (hex: string, k: number) => {
@@ -73,6 +75,8 @@ export class Avatar {
   private mouth!: THREE.Mesh;
   private blob: THREE.Mesh;
   private parts: THREE.Mesh[] = [];
+  /** the body's width (spec.stocky), which the blob follows */
+  private girth = 1;
 
   private phase = Math.random() * 6;
   private walkBlend = 0;
@@ -98,6 +102,7 @@ export class Avatar {
 
   constructor(readonly spec: AvatarSpec, material: THREE.Material, blobMaterial?: THREE.Material) {
     const stocky = spec.stocky ?? 1;
+    this.girth = stocky;
     this.build(spec, material, stocky);
     const scale = spec.height ?? 1;
     this.root.scale.setScalar(scale);
@@ -125,6 +130,10 @@ export class Avatar {
       for (const a of UNDER_KIMONO) acc.delete(a);
       this.stride = 0.42;
     }
+    const skirt = acc.has('skirt');
+    const coat = acc.has('coat');
+    // under a skirt the legs show (tights a shade darker than the skin)
+    const legC = skirt ? shade(skin, 0.86) : spec.bottom;
 
     // ---- legs ----
     for (const side of [-1, 1] as const) {
@@ -137,7 +146,7 @@ export class Avatar {
         b.box(0, -0.555, 0.05, 0.15 * stocky, 0.035, 0.3, spec.shoes, { jitter: 0.0 });
         b.sphere(0, -0.48, 0.13, 0.075, TABI, { sx: 0.95, sy: 0.65, sz: 1.1, ws: 8, hs: 6 });
       } else {
-        b.cyl(0, -0.46, 0, 0.098 * stocky, 0.088 * stocky, 0.46, spec.bottom, { seg: 10 });
+        b.cyl(0, -0.46, 0, (skirt ? 0.082 : 0.098) * stocky, 0.08 * stocky, 0.46, legC, { seg: 10 });
         b.box(0, -0.51, 0.045, 0.17 * stocky, 0.1, 0.3, spec.shoes, { jitter: 0.0 });
         b.sphere(0, -0.47, 0.17, 0.085, spec.shoes, { sx: 0.95, sy: 0.7, sz: 0.9, ws: 8, hs: 6 });
       }
@@ -152,7 +161,21 @@ export class Avatar {
     // ---- torso ----
     const t = new Batch();
     t.cyl(0, 0, 0, 0.205 * stocky, 0.225 * stocky, 0.5, spec.top, { seg: 14 });
-    t.cyl(0, -0.02, 0, 0.23 * stocky, 0.235 * stocky, 0.14, spec.bottom, { seg: 14 });
+    // the hips (a coat's skirts cover them)
+    if (!coat) t.cyl(0, -0.02, 0, 0.23 * stocky, 0.235 * stocky, 0.14, spec.bottom, { seg: 14 });
+    if (skirt) {
+      // a flared skirt over the thighs: the legs swing inside it
+      t.cyl(0, -0.3, 0, 0.24 * stocky, 0.34 * stocky, 0.34, spec.bottom, { seg: 16 });
+      t.torus(0, 0.03, 0, 0.236 * stocky, 0.018, shade(spec.bottom, 0.8), { rx: Math.PI / 2 });
+    }
+    if (coat) {
+      // a long coat: its skirts flare to mid-thigh, a belt in the accent colour, lapels and buttons
+      t.cyl(0, -0.36, 0, 0.232 * stocky, 0.3 * stocky, 0.38, spec.top, { seg: 16 });
+      t.torus(0, 0.05, 0, 0.229 * stocky, 0.026, spec.accent, { rx: Math.PI / 2 });
+      t.box(0, 0.05, 0.236 * stocky, 0.07, 0.06, 0.02, shade(spec.accent, 0.8), { jitter: 0 });
+      for (const s of [-1, 1]) t.box(s * 0.06, 0.4, 0.2 * stocky, 0.05, 0.2, 0.02, shade(spec.top, 0.78), { rz: s * 0.35, jitter: 0 });
+      for (const y of [0.16, 0.27]) t.sphere(0, y, 0.218 * stocky, 0.022, shade(spec.top, 0.6), { ws: 6, hs: 4 });
+    }
     t.sphere(0, 0.5, 0, 0.205 * stocky, spec.top, { sy: 0.5, ws: 14, hs: 8 });
     t.cyl(0, 0.52, 0, 0.07, 0.075, 0.1, skinShade, { seg: 8 });
     if (kimono) this.kimonoTorso(t, spec, stocky);
@@ -425,8 +448,14 @@ export class Avatar {
     yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
     this.lookYaw = Math.max(-0.9, Math.min(0.9, yaw));
   }
-  setBlob(visible: boolean) {
-    this.blob.visible = visible;
+  /**
+   * The soft shadow on the ground. `full` (light graphics, or a room with no sun) is the whole shadow; otherwise the sun casts the
+   * avatar's shadow a little to one side, and a smaller, contact shadow stays right under the feet so they stand on the ground.
+   */
+  setBlob(full: boolean) {
+    this.blob.visible = true;
+    const k = this.girth * (full ? 1 : CONTACT_BLOB);
+    this.blob.scale.set(k, k, 1);
   }
 
   update(dt: number, time: number) {

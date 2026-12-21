@@ -1,15 +1,16 @@
 // One place for the district's colours so the mood stays consistent.
 export const COLORS = {
-  sky: { top: '#6fa8e8', mid: '#bcd6f0', bottom: '#ffd8bc' },
-  fog: '#f4d9c6',
+  // a deeper blue to the horizon and a warmer, less white haze (the old near-white made the street look washed out)
+  sky: { top: '#5b97e0', mid: '#a2c5ec', bottom: '#f5c7a5' },
+  fog: '#ecccb5',
   sun: '#ffe2b8',
   hemiSky: '#c6dcff',
   hemiGround: '#f0c6aa',
   road: '#646b84',
   roadLine: '#f4f1e6',
   roadYellow: '#f4c64a',
-  curb: '#c9c1b4',
-  walk: '#d9d2c6',
+  curb: '#b4a999',
+  walk: '#c9bdab',
   tactile: '#f2c94c',
   grass: '#86c477',
   path: '#e2cf9f',

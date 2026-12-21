@@ -5,7 +5,7 @@ import { FRONT_Z, shopRect, type ShopDef } from '../layout';
 // Language school: classroom with desks, a hiragana whiteboard, a waving flag and a second-floor facade.
 export function buildSchool(ctx: BuildCtx, s: ShopDef): void {
   const { group, solid, glow, pick, own, animate, hangSign, shopFrame } = ctx;
-  shopFrame(s, { wall: '#f8efc9', inner: '#fbf6df', trim: '#3f4a86', roof: '#4a5185', floor: '#e9d9b0', ceil: '#fff9e8', openH: 3.5 });
+  shopFrame(s, { wall: '#efdfa8', inner: '#f3e8c4', trim: '#3f4a86', roof: '#4a5185', floor: '#e2d0a2', ceil: '#f7edd2', openH: 3.5 });
   hangSign('school', s, '学校', 'gakkō · school', '#3f4a86', '#ffffff', 3.5, 1.45, '#9aa6e8', true);
   // second floor facade
   const upperY0 = 5.4;

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { Batch, resetJitter } from './batch';
 import { createBuildCtx, makeShutter, type Pickable } from './buildctx';
-import { FRONT_OVERRIDES, FRONT_STYLES } from './buildings';
+import { buildContactShadows } from './contact';
+import { FRONT_DRESSING, FRONT_OVERRIDES, FRONT_STYLES } from './buildings';
 import { TOKYO_DISTRICT, type District } from './district';
 import { COLORS as C } from './palette';
 import { ALLEY, GROUND_X, LAMPS, POLES, SHRINE, SKYLINE, SOUTH_FRONT, SOUTH_FRONTS, TRAFFIC, VENDING, VENDING_SIZE, type MapRect, type Occluder, type Rect, type SpawnSite } from './layout';
@@ -63,7 +64,7 @@ const pick = <T,>(r: () => number, a: T[]) => a[Math.floor(r() * a.length)];
 export function buildCity(district: District = TOKYO_DISTRICT): City {
   resetJitter(11);
   const { ctx, out } = createBuildCtx();
-  const { group, solid, glow, R, toon, glowMat, ramp, collide, occlude, pickAt, animate, own } = ctx;
+  const { group, solid, glow, R, toon, glowMat, ramp, collide, contact, occlude, pickAt, animate, own } = ctx;
   const { colliders, occluders, pickables, mapRects } = out;
 
   // parts the camera fades: each fills its own two batches (the calls keep their order, so the shared colour jitter is unchanged),
@@ -108,7 +109,7 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     return m;
   };
 
-  flat(900, 900, 0, 0, -0.04, new THREE.MeshToonMaterial({ color: '#cdc5b8', gradientMap: ramp }));
+  flat(900, 900, 0, 0, -0.04, new THREE.MeshToonMaterial({ color: '#bcb1a1', gradientMap: ramp }));
   const X0 = GROUND_X.x0;
   const X1 = GROUND_X.x1;
   flat(X1 - X0, 10, (X0 + X1) / 2, 0, 0.0, planeMat(asphaltTexture(), (X1 - X0) / 7, 10 / 7));
@@ -238,6 +239,9 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     solid.disc(x, 0.045, z, 3.0 * s, '#fbd9e4', { seg: 16, jitter: 0.04 });
     for (let i = 0; i < 6; i++) solid.disc(x + (R() - 0.5) * 5 * s, 0.05, z + (R() - 0.5) * 5 * s, 0.4 + R() * 0.5, '#f7b5cb', { seg: 8 });
     collide(x, z, 0.9 * s, 0.9 * s);
+    // the trunk's foot, and the canopy's broad shade (the only one there is with light graphics)
+    contact(x, z, 0.8 * s, 0.8 * s, 0, 0.8);
+    contact(x, z, 3.4 * s, 3.4 * s, 0, 0.3);
     occlude({ x0: x - 0.5, x1: x + 0.5, z0: z - 0.5, z1: z + 0.5, y1: 3 });
     occlude({ x0: x - 2.2 * s, x1: x + 2.2 * s, z0: z - 2.2 * s, z1: z + 2.2 * s, y0: 2.4 * s, y1: 6.2 * s });
     if (idx < 6) pickAt('sakura', x, 4.2 * s, z, 2.4 * s);
@@ -248,6 +252,8 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     solid.sphere(x, 3.4, z, 1.7, col, { sy: 1.15, ws: 10, hs: 8, jitter: 0.08 });
     solid.sphere(x + 0.7, 4.3, z - 0.3, 1.1, col, { ws: 8, hs: 6, jitter: 0.08 });
     collide(x, z, 0.7, 0.7);
+    contact(x, z, 0.65, 0.65, 0, 0.8);
+    contact(x, z, 3.0, 3.0, 0, 0.3);
     occlude({ x0: x - 2, x1: x + 2, z0: z - 2, z1: z + 2, y0: 1.6, y1: 5.6 });
   }
 
@@ -311,6 +317,7 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     solid.boxB(x, 0.42, z, 1.7, 0.1, 0.55, '#b07a52', { ry });
     solid.boxB(x, 0.7, z - Math.cos(ry) * 0.3, 1.7, 0.45, 0.08, '#b07a52', { ry, rx: -0.12 });
     for (const dx of [-0.7, 0.7]) solid.boxB(x + Math.cos(ry) * dx, 0, z - Math.sin(ry) * dx, 0.1, 0.42, 0.45, '#4a4a54', { ry });
+    contact(x, z, 1.75, 0.62, ry, 0.9);
     const bw = Math.abs(Math.cos(ry)) * 1.7 + Math.abs(Math.sin(ry)) * 0.6;
     const bd = Math.abs(Math.sin(ry)) * 1.7 + Math.abs(Math.cos(ry)) * 0.6;
     collide(x, z, bw, bd);
@@ -330,12 +337,14 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     (part?.solid ?? solid).boxB(x, h, z, 0.5, 0.08, 0.5, col);
     (part?.glow ?? glow).cyl(x, h - 0.34, z, 0.2, 0.26, 0.34, '#ffe3a8', { seg: 8 });
     collide(x, z, LAMPS.size, LAMPS.size);
+    contact(x, z, 0.42, 0.42, 0, 0.75);
   };
   for (const [x, z] of [[-14.2, 20.2], [-9.8, 24], [-14.2, 24], [-9.8, 20.2], [-12, 13], [-26, 21], [-1, 21], [-12, 33]] as const) lamp(x, z, 4.0);
   const bin = (x: number, z: number) => {
     solid.boxB(x, 0, z, 0.55, 0.85, 0.55, '#6d7a85');
     solid.boxB(x, 0.85, z, 0.62, 0.1, 0.62, '#4a545c');
     collide(x, z, 0.6, 0.6);
+    contact(x, z, 0.62, 0.62);
     pickAt('bin', x, 0.6, z, 0.8);
   };
   bin(SHRINE.bin.x, SHRINE.bin.z); // moved from (-14.8, 11.5): it stood on the stepping stones to the shrine
@@ -381,9 +390,12 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     const cx = sf.cx;
     const zf = SOUTH_FRONT.z0;
     const d = SOUTH_FRONT.d;
+    const dress = FRONT_DRESSING[sf.id];
     solid.boxB(cx, 0, zf + d / 2, f.w, f.h, d, f.wall);
-    solid.boxB(cx, 0, zf + 0.15, f.w, 3.2, 0.3, f.trim);
-    glow.boxB(cx, 0.5, zf - 0.02, f.w - 1.4, 2.2, 0.06, '#f6e8c6');
+    // the ground floor's band stands 2 cm proud of the wall (flush, the two faces flickered through each other)
+    solid.boxB(cx, 0, zf + 0.13, f.w, 3.2, 0.3, f.trim);
+    // one lit pane, unless the front has its own windows and door (buildings/fronts.ts)
+    if (!dress) glow.boxB(cx, 0.5, zf - 0.02, f.w - 1.4, 2.2, 0.06, '#f6e8c6');
     solid.boxB(cx, 3.2, zf - 0.25, f.w + 0.2, 0.2, 0.9, f.trim);
     solid.boxB(cx, f.h, zf + d / 2, f.w + 0.4, 0.3, d + 0.4, '#8b8f9a');
     // upper windows
@@ -394,7 +406,8 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
       }
     }
     // sign, lanterns and flower pots, unless the front's override (Aiko's stall) dresses it itself
-    const handled = FRONT_OVERRIDES[sf.id]?.(ctx, { id: sf.id, cx, w: f.w, zf, d, style: FRONT_STYLES[sf.id] });
+    const info = { id: sf.id, cx, w: f.w, zf, d, style: FRONT_STYLES[sf.id] };
+    const handled = FRONT_OVERRIDES[sf.id]?.(ctx, info);
     if (!handled) {
       const tex = signTexture(f.text, { bg: f.bg, fg: f.fg, sub: f.sub, subColor: f.fg, round: 14 }, 384, 140);
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false });
@@ -417,6 +430,7 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
         }
       }
     }
+    dress?.(ctx, info);
     collide(cx, zf + d / 2, f.w, d);
     occlude({ x0: cx - f.w / 2, x1: cx + f.w / 2, z0: zf, z1: zf + d });
     mapRects.push({ x0: cx - f.w / 2, x1: cx + f.w / 2, z0: zf, z1: zf + d, color: '#d8d0c4' });
@@ -438,6 +452,7 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     pole.boxB(x, 7.4, POLES.z, 0.12, 0.12, 2.0, '#6a6258');
     pole.cyl(x, 5.8, POLES.z, 0.2, 0.2, 0.5, '#9a9fa8', { seg: 8 });
     collide(x, POLES.z, POLES.size, POLES.size);
+    contact(x, POLES.z, 0.4, 0.4, 0, 0.8);
   });
   for (let i = 0; i < polesX.length - 1; i++) {
     for (const [y, dz] of [[8.1, -1.1], [8.1, 1.1], [7.5, -0.9], [7.5, 0.9]] as const) {
@@ -473,6 +488,7 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     solid.boxB(x, 2.5, z - sgn * 0.12, 0.28, 0.5, 0.14, '#2b2b36');
     glow.boxB(x, 2.55, z - sgn * 0.2, 0.18, 0.28, 0.02, '#58e08a');
     collide(x, z, 0.4, 0.4);
+    contact(x, z, 0.32, 0.32, 0, 0.75);
     pickAt('signal', x, 3.2, z, 1.1);
   }
   // post box
@@ -480,6 +496,7 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
   solid.sphere(-2.6, 0.95, 8.6, 0.28, '#d8433f', { sy: 0.7, ws: 12, hs: 8 });
   glow.boxB(-2.6, 0.6, 8.32, 0.3, 0.05, 0.02, '#222');
   collide(-2.6, 8.6, 0.6, 0.6);
+  contact(-2.6, 8.6, 0.62, 0.62);
   pickAt('post', -2.6, 0.7, 8.6, 0.9);
   bin(-16, -8.2);
   bin(28, 8.2);
@@ -499,6 +516,7 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     }
     vg.boxB(x + nx * 1.05, 0.35, z + nz * 1.05, 0.5, 0.2, 0.03, '#fff6dd', { ry: face });
     collide(x, z, VENDING_SIZE.w, VENDING_SIZE.d);
+    contact(x, z, 1.05, 0.85, face);
     pickAt('vending', x, 1.0, z + Math.cos(face) * 0.6, 1.2);
   };
   for (const v of VENDING) vending(v.x, v.z, v.face, v.body);
@@ -518,6 +536,7 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
       group.add(m);
     }
     collide(x, z, 1.4, 0.5);
+    contact(x, z, 1.55, 0.4, ry, 0.85);
     pickAt('bicycle', x, 0.6, z, 1.0);
   };
   bike(-19.8, -7.3, 0.2);
@@ -532,7 +551,8 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     const mat = new THREE.MeshBasicMaterial({ map: winTex, vertexColors: true });
     own(winTex, mat);
     const sky = new Batch(true);
-    const tints = ['#dfe6f2', '#f0e1d8', '#d8e8e4', '#e9e0f0', '#f4ecd8', '#cfd9e8'];
+    // pastels with some colour in them, not near-white: the towers are unlit, so these are the colours on screen before the haze
+    const tints = ['#a8bde0', '#dfb39e', '#a5cfc0', '#c1aee0', '#e3c995', '#9fb5d6'];
     const place = (x: number, z: number) => {
       const w = 8 + R() * 8;
       const d = 8 + R() * 8;
@@ -708,6 +728,14 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     take(part.glow.build(glowPartMat, { cast: false, receive: false }), glowPartMat, true);
     for (const m of part.extra) take(m, m.material as THREE.Material & { opacity: number }, false);
     fades.push(fade);
+  }
+
+  // the soft contact shadows under the furniture, the trees and what the shop builders set out on the pavement (one draw call)
+  const contactMesh = buildContactShadows(out.contacts);
+  if (contactMesh) {
+    group.add(contactMesh);
+    const cm = contactMesh.material as THREE.MeshBasicMaterial;
+    own(contactMesh.geometry, cm, cm.map!);
   }
 
   mapRects.push({ x0: GROUND_X.x0, x1: GROUND_X.x1, z0: -5, z1: 5, color: '#8f95a8' });
