@@ -37,7 +37,24 @@ export interface City {
   setShopOpen(shopId: string, open: boolean): void;
   update(dt: number, t: number, player: THREE.Vector3): void;
   setShadows(on: boolean): void;
+  /** geometry the follow camera fades when it stands between the camera and the player (the park gate's torii, lanterns and trees) */
+  fades: Fade[];
   dispose(): void;
+}
+
+/**
+ * Something the camera looks through instead of losing the player behind it (manual test: orbiting at the park gate, the torii's
+ * posts, its sign or a tree hid most of the avatar). Its own meshes and materials: the world sets `opacity` each frame.
+ */
+export interface Fade {
+  name: string;
+  /** world-space bounds the camera's view of the player is tested against */
+  box: THREE.Box3;
+  /** used by this fade only; transparent from the start, so fading never recompiles a shader */
+  materials: Array<THREE.Material & { opacity: number }>;
+  meshes: THREE.Mesh[];
+  /** 1 = solid; the world eases it towards FADE_OPACITY while the part is in the way */
+  opacity: number;
 }
 
 const pick = <T,>(r: () => number, a: T[]) => a[Math.floor(r() * a.length)];
@@ -48,6 +65,15 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
   const { ctx, out } = createBuildCtx();
   const { group, solid, glow, R, toon, glowMat, ramp, collide, occlude, pickAt, animate, own } = ctx;
   const { colliders, occluders, pickables, mapRects } = out;
+
+  // parts the camera fades: each fills its own two batches (the calls keep their order, so the shared colour jitter is unchanged),
+  // built at the end into meshes centred on their bounds (for transparent sorting) with materials of their own
+  const fadeParts: Array<{ name: string; solid: Batch; glow: Batch; extra: THREE.Mesh[] }> = [];
+  const fadePart = (name: string) => {
+    const part = { name, solid: new Batch(), glow: new Batch(), extra: [] as THREE.Mesh[] };
+    fadeParts.push(part);
+    return part;
+  };
 
   // ============ sky & lights are owned by the world; the dome lives here so it travels with the city ============
   const skyGeo = new THREE.SphereGeometry(400, 24, 16);
@@ -144,14 +170,16 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     const x = -12;
     const z = 9.2;
     for (const dx of [-2.2, 2.2]) {
-      solid.cyl(x + dx, 0, z, 0.24, 0.28, 4.4, '#d8433f', { seg: 12 });
-      solid.cyl(x + dx, 0, z, 0.36, 0.36, 0.3, '#2b2b36', { seg: 12 });
+      const post = fadePart(dx < 0 ? 'torii-post-w' : 'torii-post-e').solid;
+      post.cyl(x + dx, 0, z, 0.24, 0.28, 4.4, '#d8433f', { seg: 12 });
+      post.cyl(x + dx, 0, z, 0.36, 0.36, 0.3, '#2b2b36', { seg: 12 });
       collide(x + dx, z, 0.8, 0.8);
     }
-    solid.boxB(x, 3.5, z, 5.6, 0.28, 0.4, '#d8433f');
-    solid.boxB(x, 4.3, z, 6.8, 0.3, 0.55, '#2b2b36', { rz: 0 });
-    solid.boxB(x, 4.52, z, 7.2, 0.14, 0.65, '#2b2b36');
-    solid.boxB(x, 3.8, z, 0.28, 0.7, 0.4, '#d8433f');
+    const top = fadePart('torii-top');
+    top.solid.boxB(x, 3.5, z, 5.6, 0.28, 0.4, '#d8433f');
+    top.solid.boxB(x, 4.3, z, 6.8, 0.3, 0.55, '#2b2b36', { rz: 0 });
+    top.solid.boxB(x, 4.52, z, 7.2, 0.14, 0.65, '#2b2b36');
+    top.solid.boxB(x, 3.8, z, 0.28, 0.7, 0.4, '#d8433f');
     const tex = signTexture('公園', { bg: '#f1e3c4', fg: '#3d2f2b', sub: 'kōen · park', border: '#b07a52', round: 10 }, 256, 140);
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
     const g = new THREE.PlaneGeometry(1.8, 1.0);
@@ -159,15 +187,17 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     m.position.set(x, 2.55, z + 0.05);
     group.add(m);
     own(tex, mat, g);
+    top.extra.push(m); // the 公園 sign fades with the beams it hangs from
     pickAt('park', x, 2.6, z + 0.4, 1.4);
     pickAt('torii', x + 2.2, 2.4, z + 0.3, 1.2);
     // stone lanterns
     for (const dx of [-3.7, 3.7]) {
-      solid.cyl(x + dx, 0, z + 0.4, 0.28, 0.34, 0.45, '#9ca3a8');
-      solid.cyl(x + dx, 0.45, z + 0.4, 0.12, 0.14, 0.7, '#a8aeb2');
-      solid.boxB(x + dx, 1.15, z + 0.4, 0.62, 0.42, 0.62, '#b4babd');
-      glow.boxB(x + dx, 1.22, z + 0.4, 0.3, 0.26, 0.64, '#ffd9a0');
-      solid.cone(x + dx, 1.57, z + 0.4, 0.55, 0.34, '#8d9498', { seg: 4, ry: Math.PI / 4 });
+      const lantern = fadePart(dx < 0 ? 'lantern-w' : 'lantern-e');
+      lantern.solid.cyl(x + dx, 0, z + 0.4, 0.28, 0.34, 0.45, '#9ca3a8');
+      lantern.solid.cyl(x + dx, 0.45, z + 0.4, 0.12, 0.14, 0.7, '#a8aeb2');
+      lantern.solid.boxB(x + dx, 1.15, z + 0.4, 0.62, 0.42, 0.62, '#b4babd');
+      lantern.glow.boxB(x + dx, 1.22, z + 0.4, 0.3, 0.26, 0.64, '#ffd9a0');
+      lantern.solid.cone(x + dx, 1.57, z + 0.4, 0.55, 0.34, '#8d9498', { seg: 4, ry: Math.PI / 4 });
       collide(x + dx, z + 0.4, 0.7, 0.7);
     }
   }
@@ -191,16 +221,18 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
   ];
   const pinks = ['#f9b8cd', '#f6a5c0', '#fbc9da', '#f4a0bd', '#ffd3e0', '#f08fb0'];
   sakuraSpots.forEach(([x, z, s], idx) => {
-    solid.cyl(x, 0, z, 0.2 * s, 0.34 * s, 2.6 * s, '#6b4a3c', { seg: 8 });
+    // the trees on either side of the path in from the gate fade when the camera looks past them (the rest are out of the way)
+    const tree = idx < 3 ? fadePart(`sakura-${idx}`).solid : solid;
+    tree.cyl(x, 0, z, 0.2 * s, 0.34 * s, 2.6 * s, '#6b4a3c', { seg: 8 });
     for (let b = 0; b < 3; b++) {
       const a = b * 2.1 + idx;
-      solid.cyl(x + Math.cos(a) * 0.5 * s, 2.0 * s, z + Math.sin(a) * 0.5 * s, 0.07 * s, 0.14 * s, 1.5 * s, '#6b4a3c', { rx: Math.sin(a) * 0.7, rz: -Math.cos(a) * 0.7, seg: 6 });
+      tree.cyl(x + Math.cos(a) * 0.5 * s, 2.0 * s, z + Math.sin(a) * 0.5 * s, 0.07 * s, 0.14 * s, 1.5 * s, '#6b4a3c', { rx: Math.sin(a) * 0.7, rz: -Math.cos(a) * 0.7, seg: 6 });
     }
     const n = 9;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + idx;
       const rr = (i === 0 ? 0 : 1.0 + R() * 0.9) * s;
-      solid.sphere(x + Math.cos(a) * rr, (3.6 + R() * 1.2) * s, z + Math.sin(a) * rr, (1.15 + R() * 0.7) * s, pick(R, pinks), { ws: 9, hs: 7, jitter: 0.06 });
+      tree.sphere(x + Math.cos(a) * rr, (3.6 + R() * 1.2) * s, z + Math.sin(a) * rr, (1.15 + R() * 0.7) * s, pick(R, pinks), { ws: 9, hs: 7, jitter: 0.06 });
     }
     // petals on the ground
     solid.disc(x, 0.045, z, 3.0 * s, '#fbd9e4', { seg: 16, jitter: 0.04 });
@@ -292,9 +324,11 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
   bench(-26, 22.8, 0);
   bench(-0.5, 22.8, 0);
   const lamp = (x: number, z: number, h = 4.6, col = '#2b2b36') => {
-    solid.cyl(x, 0, z, 0.07, 0.1, h, col, { seg: 8 });
-    solid.boxB(x, h, z, 0.5, 0.08, 0.5, col);
-    glow.cyl(x, h - 0.34, z, 0.2, 0.26, 0.34, '#ffe3a8', { seg: 8 });
+    // the one on the path just inside the gate stands right behind a player walking in: it fades
+    const part = x === -12 && z === 13 ? fadePart('gate-lamp') : null;
+    (part?.solid ?? solid).cyl(x, 0, z, 0.07, 0.1, h, col, { seg: 8 });
+    (part?.solid ?? solid).boxB(x, h, z, 0.5, 0.08, 0.5, col);
+    (part?.glow ?? glow).cyl(x, h - 0.34, z, 0.2, 0.26, 0.34, '#ffe3a8', { seg: 8 });
     collide(x, z, LAMPS.size, LAMPS.size);
   };
   for (const [x, z] of [[-14.2, 20.2], [-9.8, 24], [-14.2, 24], [-9.8, 20.2], [-12, 13], [-26, 21], [-1, 21], [-12, 33]] as const) lamp(x, z, 4.0);
@@ -397,10 +431,12 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
   const wireMat = new THREE.LineBasicMaterial({ color: '#3a3a44' });
   own(wireMat);
   polesX.forEach((x) => {
-    solid.cyl(x, 0, POLES.z, 0.11, 0.14, 9.2, '#7d746a', { seg: 8 });
-    solid.boxB(x, 8.0, POLES.z, 0.12, 0.12, 2.4, '#6a6258');
-    solid.boxB(x, 7.4, POLES.z, 0.12, 0.12, 2.0, '#6a6258');
-    solid.cyl(x, 5.8, POLES.z, 0.2, 0.2, 0.5, '#9a9fa8', { seg: 8 });
+    // the one beside the park gate stands between the camera and a player walking along to the gate: it fades
+    const pole = x === -16 ? fadePart('gate-pole').solid : solid;
+    pole.cyl(x, 0, POLES.z, 0.11, 0.14, 9.2, '#7d746a', { seg: 8 });
+    pole.boxB(x, 8.0, POLES.z, 0.12, 0.12, 2.4, '#6a6258');
+    pole.boxB(x, 7.4, POLES.z, 0.12, 0.12, 2.0, '#6a6258');
+    pole.cyl(x, 5.8, POLES.z, 0.2, 0.2, 0.5, '#9a9fa8', { seg: 8 });
     collide(x, POLES.z, POLES.size, POLES.size);
   });
   for (let i = 0; i < polesX.length - 1; i++) {
@@ -451,13 +487,17 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
   bench(-30, -8, 0);
   // vending machines
   const vending = (x: number, z: number, face: number, body: string) => {
-    solid.boxB(x, 0, z, 1.0, 1.9, 0.8, body, { ry: face });
+    // the machine just inside the park gate is beside the player at the gate, in front of a camera swung round to the west: it fades
+    const part = x === -14.4 && z === 9.9 ? fadePart('gate-vending') : null;
+    const vs = part?.solid ?? solid;
+    const vg = part?.glow ?? glow;
+    vs.boxB(x, 0, z, 1.0, 1.9, 0.8, body, { ry: face });
     const nx = Math.sin(face) * 0.41;
     const nz = Math.cos(face) * 0.41;
     for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) {
-      glow.boxB(x + nx + Math.cos(face) * (-0.32 + k * 0.21), 1.2 + r * 0.22 - 0.4 + 0.35, z + nz - Math.sin(face) * (-0.32 + k * 0.21), 0.14, 0.18, 0.02, pick(R, ['#ff6b6b', '#4cc9f0', '#ffd166', '#06d6a0', '#f78fb3']), { ry: face });
+      vg.boxB(x + nx + Math.cos(face) * (-0.32 + k * 0.21), 1.2 + r * 0.22 - 0.4 + 0.35, z + nz - Math.sin(face) * (-0.32 + k * 0.21), 0.14, 0.18, 0.02, pick(R, ['#ff6b6b', '#4cc9f0', '#ffd166', '#06d6a0', '#f78fb3']), { ry: face });
     }
-    glow.boxB(x + nx * 1.05, 0.35, z + nz * 1.05, 0.5, 0.2, 0.03, '#fff6dd', { ry: face });
+    vg.boxB(x + nx * 1.05, 0.35, z + nz * 1.05, 0.5, 0.2, 0.03, '#fff6dd', { ry: face });
     collide(x, z, VENDING_SIZE.w, VENDING_SIZE.d);
     pickAt('vending', x, 1.0, z + Math.cos(face) * 0.6, 1.2);
   };
@@ -634,6 +674,42 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
   const glowMesh = glow.build(glowMat, { cast: false, receive: false, name: 'city-glow' });
   if (glowMesh) group.add(glowMesh);
 
+  const fades: Fade[] = [];
+  const fadeCasters: THREE.Mesh[] = [];
+  for (const part of fadeParts) {
+    const fade: Fade = { name: part.name, box: new THREE.Box3(), materials: [], meshes: [], opacity: 1 };
+    const take = (mesh: THREE.Mesh | null, material: THREE.Material & { opacity: number }, built: boolean) => {
+      if (!mesh) {
+        if (built) material.dispose();
+        return;
+      }
+      if (built) {
+        // centred on its own bounds, so the renderer sorts it against other see-through things by where it really is
+        mesh.geometry.computeBoundingBox();
+        const c = mesh.geometry.boundingBox!.getCenter(new THREE.Vector3());
+        mesh.geometry.translate(-c.x, -c.y, -c.z);
+        mesh.geometry.computeBoundingSphere();
+        mesh.position.copy(c);
+        mesh.name = `fade:${part.name}`;
+        group.add(mesh);
+        own(mesh.geometry, material);
+      }
+      mesh.updateMatrixWorld(true);
+      fade.box.expandByObject(mesh);
+      fade.materials.push(material);
+      fade.meshes.push(mesh);
+    };
+    // transparent from the start (at full opacity), so fading in and out never recompiles a shader mid-walk
+    const solidMat = Object.assign(toon.clone(), { transparent: true, opacity: 1 });
+    const solidPart = part.solid.build(solidMat, { cast: true, receive: true });
+    take(solidPart, solidMat, true);
+    if (solidPart) fadeCasters.push(solidPart);
+    const glowPartMat = Object.assign(glowMat.clone(), { transparent: true, opacity: 1 });
+    take(part.glow.build(glowPartMat, { cast: false, receive: false }), glowPartMat, true);
+    for (const m of part.extra) take(m, m.material as THREE.Material & { opacity: number }, false);
+    fades.push(fade);
+  }
+
   mapRects.push({ x0: GROUND_X.x0, x1: GROUND_X.x1, z0: -5, z1: 5, color: '#8f95a8' });
 
   const walk = new THREE.Vector3();
@@ -667,7 +743,9 @@ export function buildCity(district: District = TOKYO_DISTRICT): City {
     },
     setShadows(on) {
       if (solidMesh) solidMesh.castShadow = on;
+      for (const m of fadeCasters) m.castShadow = on;
     },
+    fades,
     dispose() {
       for (const d of out.disposables) d.dispose();
       group.traverse((o) => {

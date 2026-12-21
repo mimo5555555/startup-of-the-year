@@ -409,6 +409,8 @@ export function buildBerlinCity(): City {
       sunSprite.position.copy(player).addScaledVector(sunDir, 330);
       for (const a of out.animators) a(dt, t, player);
     },
+    // nothing here stands where the follow camera looks past it at the player (city.ts `Fade`)
+    fades: [],
     setShadows(on) {
       if (solidMesh) solidMesh.castShadow = on;
     },

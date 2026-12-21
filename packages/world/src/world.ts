@@ -82,6 +82,17 @@ const WALK_SPEED = 4.1;
 const RUN_SPEED = 6.6;
 /** the longest single world step; a slower frame runs several */
 const MAX_FRAME_STEP = 0.05;
+/** how see-through a part in front of the player gets (city.ts `Fade`), and how fast it eases there and back, per second */
+export const FADE_OPACITY = 0.22;
+const FADE_RATE = 10;
+/** the heights on the player the camera's view is tested at: the feet, the chest, the head */
+const FADE_SIGHT_HEIGHTS = [0.3, 1.0, 1.6];
+/** a part's bounds grow by this for the test, so one that only covers the avatar's side, or the camera itself, fades too */
+const FADE_MARGIN = 0.25;
+const fadeBox = new THREE.Box3();
+const fadeRay = new THREE.Ray();
+const fadeEye = new THREE.Vector3();
+const fadeHit = new THREE.Vector3();
 /**
  * One movement sub-step never exceeds this (§6.4): colliders are 0.5 m thick, and a x2.5 ride with the 0.05 s frame
  * cap would otherwise move 0.8 m per frame and step through them. The world package is pure rendering with no
@@ -1937,6 +1948,43 @@ export class TokyoWorld {
     const convFov = this.stage ? (this.camera.aspect >= 1 ? 42 : 52) : this.camera.aspect >= 1 ? 36 : 40;
     this.camera.fov = this.baseFov + (convFov - this.baseFov) * easeInOut(this.convBlend);
     this.applyViewOffset();
+    this.updateFades(dt);
+  }
+
+  /**
+   * Fades what stands between the camera and the player (the park gate's torii, lanterns, lamp and nearest trees: city.ts `Fade`)
+   * to a ghost, and back once it is out of the way. The view is tested at the feet, the chest and the head.
+   */
+  private updateFades(dt: number) {
+    const fades = this.stage ? null : this.city.fades;
+    if (!fades?.length) return;
+    const cam = this.camera.position;
+    const k = 1 - Math.exp(-FADE_RATE * dt);
+    for (const f of fades) {
+      let target = 1;
+      // only parts near the player can be in the way (the camera is never more than ~12 m off)
+      if (f.box.distanceToPoint(this.playerPos) < 16) {
+        fadeBox.copy(f.box).expandByScalar(FADE_MARGIN);
+        for (const h of FADE_SIGHT_HEIGHTS) {
+          fadeEye.set(this.playerPos.x, this.playerPos.y + h, this.playerPos.z);
+          const len = fadeEye.distanceTo(cam);
+          fadeRay.set(cam, fadeEye.sub(cam).divideScalar(Math.max(len, 1e-6)));
+          const hit = fadeRay.intersectBox(fadeBox, fadeHit);
+          if (hit && cam.distanceTo(hit) < len - 0.2) {
+            target = FADE_OPACITY;
+            break;
+          }
+        }
+      }
+      if (f.opacity === target) continue;
+      f.opacity += (target - f.opacity) * k;
+      if (Math.abs(f.opacity - target) < 0.01) f.opacity = target;
+      for (const m of f.materials) {
+        m.opacity = f.opacity;
+        // a ghost does not hide what is behind it; solid again, it writes depth like everything else
+        m.depthWrite = f.opacity > 0.97;
+      }
+    }
   }
 
   /**
