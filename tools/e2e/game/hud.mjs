@@ -188,7 +188,7 @@ t.step('menu: the game group above the three original entries');
 await page.locator('.icon-btn.glass').first().click();
 await t.sleep(300);
 const menuIds = await page.locator('.hud-menu-wrap [data-menu]').evaluateAll((els) => els.map((e) => e.getAttribute('data-menu')));
-assert.deepEqual(menuIds, ['quests', 'calls', 'wallet', 'lessons', 'vocab', 'theatre', 'stats', 'settings'], 'menu entries of a fresh profile (Video calls from the start; no Friends before Chapter 3, no Phone before it is owned)');
+assert.deepEqual(menuIds, ['quests', 'calls', 'together', 'wallet', 'lessons', 'vocab', 'theatre', 'stats', 'settings'], 'menu entries of a fresh profile (Video calls and Play together from the start; no Friends before Chapter 3, no Phone before it is owned)');
 assert.equal(await page.locator('.menu button').count(), 4, 'the study group: the three original entries and the Mini-theatre');
 await t.shot('05-menu');
 await assertInside('menu');
