@@ -9,6 +9,10 @@
 //   node tools/e2e/game/shared-world.mjs              one relay (tools/world-relay.mjs on :8787, the dev server proxies /api/world to it)
 //   node tools/e2e/game/shared-world.mjs --relays 2   Ali on one relay, Ibrahim on another, linked through Redis (needs redis-server on
 //                                                     127.0.0.1:6379, or REDIS_URL): what Vercel's separate instances do
+//   BASE=https://<the site>/ node tools/e2e/game/shared-world.mjs --live
+//                                                     the deployed site and its own relay (/api/world): no local relay, so no forced
+//                                                     restart; instead both stay past the platform's connection time limit (300 s) and
+//                                                     must come back by themselves
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -20,7 +24,13 @@ const ROOT = new URL('../../../', import.meta.url).pathname;
 const shots = new URL('../shots/game/', import.meta.url).pathname;
 mkdirSync(shots, { recursive: true });
 const TWO = process.argv.includes('--relays') && process.argv[process.argv.indexOf('--relays') + 1] === '2';
-const TAG = TWO ? 'shared2-' : 'shared-';
+const LIVE = process.argv.includes('--live');
+const TAG = LIVE ? 'shared-live-' : TWO ? 'shared2-' : 'shared-';
+if (LIVE) assert.ok(/^https:\/\//.test(BASE) && !TWO, "--live needs BASE=https://<the site>/ and the site's own relay (no --relays 2)");
+/** a live run goes out through this machine's HTTPS proxy, if it has one (the browser already trusts its certificate) */
+const PROXY = LIVE ? (process.env.HTTPS_PROXY ?? process.env.https_proxy) : undefined;
+/** the platform ends a function's connection at its time limit (vercel.json: api/world.ts maxDuration 300 s) */
+const LIVE_LIMIT_S = 300;
 const PORT_A = 8787;
 const PORT_B = 8788;
 const REDIS = process.env.REDIS_URL ?? 'redis://127.0.0.1:6379';
@@ -85,6 +95,7 @@ async function person(name) {
       '--disable-features=WebRtcHideLocalIpsWithMdns',
       '--autoplay-policy=no-user-gesture-required',
     ],
+    ...(PROXY ? { proxy: { server: PROXY } } : {}),
   });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'en-US', permissions: ['microphone'] });
   const page = await context.newPage();
@@ -220,8 +231,10 @@ async function moveAndWatch(who, watcher, how, label) {
 const report = [];
 let failed = null;
 try {
-  await startRelay(PORT_A);
-  if (TWO) await startRelay(PORT_B);
+  if (!LIVE) {
+    await startRelay(PORT_A);
+    if (TWO) await startRelay(PORT_B);
+  }
 
   // ---------------- solo play: no connection at all ----------------
   const ali = await person('Ali');
@@ -252,6 +265,7 @@ try {
   step('Ali starts a shared world');
   await ali.page.locator('[data-sw-start]').click();
   await ali.page.waitForSelector('[data-sw-status=connected]', { timeout: 15000 });
+  const aliConnectedAt = Date.now();
   assert.equal(ali.sockets.length, 1, 'one connection, made when Ali pressed Start');
   const link = await ali.page.inputValue('.sw-link');
   const code = (await ali.page.locator('[data-sw-code]').innerText()).trim();
@@ -418,19 +432,41 @@ try {
   await moveAndWatch(ibrahim, ali, { key: 'd', ms: 500 }, 'Ibrahim after reconnecting');
   report.push(`network drop: ${awayShown ? 'Ali saw "Reconnecting…", then' : 'the drop was too short for Ali to see it; then'} Ibrahim came back as the same player and moved`);
 
-  // ---------------- the relay restarts (what a Vercel instance does at its time limit) ----------------
-  step('the relay restarts: both come back by themselves');
-  await killRelay(PORT_A);
-  if (TWO) await killRelay(PORT_B);
-  await until(async () => (await shared(ali)).status !== 'connected', 'Ali notices the relay is gone', 10000);
-  await ali.shot('ali-reconnecting');
-  await startRelay(PORT_A);
-  if (TWO) await startRelay(PORT_B);
-  for (const p of [ali, ibrahim]) await until(async () => (await shared(p)).status === 'connected', `${p.name} reconnected after the restart`, 30000, 250);
-  await until(() => sees(ali, 'Ibrahim'), 'Ali sees Ibrahim after the restart', 10000);
-  await until(() => sees(ibrahim, 'Ali'), 'Ibrahim sees Ali after the restart', 10000);
-  await moveAndWatch(ali, ibrahim, { key: 'a', ms: 500 }, 'Ali after the restart');
-  report.push('relay restart: both reconnected by themselves and saw each other move again');
+  if (LIVE) {
+    // ---------------- live: past the platform's connection time limit ----------------
+    const waitS = Math.max(0, LIVE_LIMIT_S + 40 - (Date.now() - aliConnectedAt) / 1000);
+    step(`live: both stay in the world for another ${Math.round(waitS)} s, past the ${LIVE_LIMIT_S} s limit of the site's connections`);
+    const [aliSockets, ibrahimSockets] = [ali.sockets.length, ibrahim.sockets.length];
+    const states = { Ali: new Set(), Ibrahim: new Set() };
+    const t0 = Date.now();
+    while (Date.now() - t0 < waitS * 1000) {
+      for (const p of [ali, ibrahim]) states[p.name].add((await shared(p)).status);
+      await sleep(1000);
+    }
+    for (const p of [ali, ibrahim]) await until(async () => (await shared(p)).status === 'connected', `${p.name} connected after the time limit`, 30000, 250);
+    await until(() => sees(ali, 'Ibrahim'), 'Ali sees Ibrahim after the time limit', 15000);
+    await until(() => sees(ibrahim, 'Ali'), 'Ibrahim sees Ali after the time limit', 15000);
+    await moveAndWatch(ali, ibrahim, { key: 'a', ms: 500 }, 'Ali after the time limit');
+    const again = { Ali: ali.sockets.length - aliSockets, Ibrahim: ibrahim.sockets.length - ibrahimSockets };
+    report.push(
+      `time limit: ${Math.round((Date.now() - aliConnectedAt) / 1000)} s after Ali started; new connections meanwhile: Ali ${again.Ali}, Ibrahim ${again.Ibrahim}; ` +
+        `states seen: Ali ${[...states.Ali].join('/')}, Ibrahim ${[...states.Ibrahim].join('/')}; both still saw each other move`,
+    );
+  } else {
+    // ---------------- the relay restarts (what a Vercel instance does at its time limit) ----------------
+    step('the relay restarts: both come back by themselves');
+    await killRelay(PORT_A);
+    if (TWO) await killRelay(PORT_B);
+    await until(async () => (await shared(ali)).status !== 'connected', 'Ali notices the relay is gone', 10000);
+    await ali.shot('ali-reconnecting');
+    await startRelay(PORT_A);
+    if (TWO) await startRelay(PORT_B);
+    for (const p of [ali, ibrahim]) await until(async () => (await shared(p)).status === 'connected', `${p.name} reconnected after the restart`, 30000, 250);
+    await until(() => sees(ali, 'Ibrahim'), 'Ali sees Ibrahim after the restart', 10000);
+    await until(() => sees(ibrahim, 'Ali'), 'Ibrahim sees Ali after the restart', 10000);
+    await moveAndWatch(ali, ibrahim, { key: 'a', ms: 500 }, 'Ali after the restart');
+    report.push('relay restart: both reconnected by themselves and saw each other move again');
+  }
 
   // ---------------- another room: isolation ----------------
   step('Chika starts her own shared world: nobody sees anybody across rooms');
@@ -469,4 +505,4 @@ if (failed) {
   console.error(failed);
   process.exit(1);
 }
-console.log(`shared-world${TWO ? ' (two relays, Redis)' : ''}: PASS`);
+console.log(`shared-world${LIVE ? ` (live: ${BASE})` : TWO ? ' (two relays, Redis)' : ''}: PASS`);
