@@ -25,6 +25,7 @@ import { planRoute } from './nav';
 import { COLORS } from './palette';
 import type { Stage, StageHandle, StageId, StagePick, StageState } from './stage';
 import { STAGES } from './stages';
+import { RemotePlayers, sayTexture, type RemoteInfo, type RemotePose } from './remote';
 import { bubbleTexture, labelTexture, sparkleTexture, watchFonts, blobTexture } from './textures';
 
 export type Badge = 'none' | 'new' | 'lesson' | 'done' | 'locked';
@@ -71,6 +72,8 @@ export interface WorldSnapshot {
   inConversation: boolean;
   /** the stage the player is in (the city is hidden, the coordinates are the room's, `npcs` is empty), else null */
   stage: StageId | null;
+  /** the other real people of a shared world (docs/SHARED_WORLD.md); `visible` when they are in this player's place */
+  players: RemoteInfo[];
 }
 
 const PLAYER_RADIUS = 0.42;
@@ -203,6 +206,10 @@ export class TokyoWorld {
   private labelCache = new Map<string, THREE.Texture>();
   private badgeCache = new Map<string, THREE.Texture>();
   private readonly district: District;
+  /** a shared world's other players (docs/SHARED_WORLD.md): none in solo play */
+  private remotes: RemotePlayers;
+  /** this player's own chat line over their head, while it shows */
+  private ownSay: { sprite: THREE.Sprite; until: number } | null = null;
 
   // game seams: shutters, speed boosts, rides, festival
   private closedShops = new Set<string>();
@@ -330,6 +337,7 @@ export class TokyoWorld {
     // player
     this.player = new Avatar(opts.playerSpec ?? DEFAULT_PLAYER, this.toon, this.blobMat);
     this.scene.add(this.player.root);
+    this.remotes = new RemotePlayers(this.scene, this.toon, this.blobMat, DEFAULT_PLAYER);
 
     // NPCs
     this.sparkleTex = sparkleTexture();
@@ -1191,7 +1199,77 @@ export class TokyoWorld {
       npcs: this.stage ? [] : this.npcs.filter((n) => !n.hidden).map((n) => ({ id: n.id, x: n.home.x, z: n.home.z })),
       inConversation: !!this.conv,
       stage: this.stage?.def.id ?? null,
+      players: this.remotes.info(this.place()),
     };
+  }
+
+  // ---------------- the shared world: other real people (docs/SHARED_WORLD.md) ----------------
+
+  /** where the player is, as the shared world names it: the district on the street, `<district>/<stage>` inside a room */
+  place(): string {
+    return this.stage ? `${this.district.id}/${this.stage.def.id}` : this.district.id;
+  }
+
+  /** this player's position for the others: where, which way, how fast */
+  playerPose(): RemotePose {
+    const r = (v: number, k: number) => Math.round(v * k) / k;
+    return { x: r(this.playerPos.x, 100), z: r(this.playerPos.z, 100), h: r(this.playerHeading, 1000), m: r(Math.hypot(this.vel.x, this.vel.z), 100), place: this.place() };
+  }
+
+  /** this player's look, as the others draw it */
+  playerLook(): AvatarSpec {
+    return this.player.spec;
+  }
+
+  setRemote(pid: string, name: string, look: unknown) {
+    this.remotes.upsert(pid, name, look);
+  }
+
+  poseRemote(pid: string, pose: RemotePose) {
+    this.remotes.pose(pid, pose, performance.now());
+  }
+
+  awayRemote(pid: string, away: boolean) {
+    this.remotes.setAway(pid, away);
+  }
+
+  sayRemote(pid: string, text: string) {
+    this.remotes.say(pid, text, performance.now());
+  }
+
+  removeRemote(pid: string) {
+    this.remotes.remove(pid);
+  }
+
+  clearRemotes() {
+    this.remotes.clear();
+  }
+
+  /** this player's own chat line, over their head for a few seconds, as the others see it */
+  sayOwn(text: string) {
+    const map = sayTexture(text);
+    if (!this.ownSay) {
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, fog: false }));
+      sprite.scale.set(2.6, 0.85, 1);
+      sprite.renderOrder = 11;
+      this.scene.add(sprite);
+      this.ownSay = { sprite, until: 0 };
+    } else {
+      const m = this.ownSay.sprite.material;
+      m.map?.dispose();
+      m.map = map;
+      m.needsUpdate = true;
+    }
+    this.ownSay.sprite.visible = true;
+    this.ownSay.until = performance.now() + 6500;
+    this.updateOwnSay();
+  }
+
+  private updateOwnSay() {
+    const s = this.ownSay;
+    if (!s?.sprite.visible) return;
+    if (performance.now() > s.until) s.sprite.visible = false;
+    else s.sprite.position.set(this.playerPos.x, this.playerPos.y + 3.05, this.playerPos.z);
   }
 
   mapRects() {
@@ -1211,6 +1289,11 @@ export class TokyoWorld {
     this.badgeCache.forEach((t) => t.dispose());
     if (this.rideMesh) this.disposeObject(this.rideMesh);
     this.festivalScenery?.dispose();
+    this.remotes.dispose();
+    if (this.ownSay) {
+      this.ownSay.sprite.material.map?.dispose();
+      this.ownSay.sprite.material.dispose();
+    }
     this.toon.dispose();
     this.ramp.dispose();
     this.renderer.dispose();
@@ -1466,6 +1549,9 @@ export class TokyoWorld {
         this.updateWalkers(dt);
       }
     }
+    // the other players keep moving while this one talks or reads a panel
+    this.remotes.update(dt, performance.now(), this.place(), this.time);
+    this.updateOwnSay();
     // a walk ended this frame, or by a call since the last one (the stick, a conversation, a teleport): say so
     this.settleWalk();
     this.updateFestival(dt, t);

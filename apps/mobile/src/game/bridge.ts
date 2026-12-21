@@ -2,6 +2,7 @@
 // Prepare, Shift, Phone, the panels and the app shell all call `dispatch(event)`. It builds the reducer's context, stores the new
 // state and routes the UI effects. The reducer is pure; everything with a side effect on the app (toasts, sound, the vocabulary
 // of the v1 store, the beat and culture requests) happens here.
+import { bootShared, useShared, voiceStats } from '../net/shared';
 import {
   BALANCE,
   awayDays,
@@ -311,8 +312,10 @@ export function init(): Promise<void> {
       unwatch();
     };
     // a handle for the e2e scripts and for QA in the console, as `window.__world` is for the 3D world
-    if (typeof window !== 'undefined') Object.assign(window, { __lw: { dispatch, getGame, useGame, useStore, useUi, useGuide } });
+    if (typeof window !== 'undefined') Object.assign(window, { __lw: { dispatch, getGame, useGame, useStore, useUi, useGuide, useShared, voiceStats } });
     observeDay();
+    // an invitation in the address bar waits for a yes; a tab that was in a shared world (a reload) goes back in (docs/SHARED_WORLD.md)
+    bootShared();
   })();
   return booting;
 }

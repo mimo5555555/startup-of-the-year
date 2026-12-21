@@ -54,7 +54,7 @@ export function hudElements(d: Pick<Disclosure, 'dreamChip' | 'phoneIcon'>): Hud
   return out;
 }
 
-export type MenuId = 'quests' | 'friends' | 'calls' | 'phone' | 'wallet' | 'lessons' | 'vocab' | 'theatre' | 'stats' | 'settings';
+export type MenuId = 'quests' | 'friends' | 'calls' | 'together' | 'phone' | 'wallet' | 'lessons' | 'vocab' | 'theatre' | 'stats' | 'settings';
 
 /**
  * The menu entries (§7.5): the game group first (Quests; Friends from Chapter 3; Phone once owned; Wallet; Lessons), then the study
@@ -65,6 +65,8 @@ export function menuIds(d: Pick<Disclosure, 'friends' | 'phoneIcon'>): { play: M
   if (d.friends) play.push('friends');
   // the AI video calls: in every city, from the start (a host is always there to call)
   play.push('calls');
+  // playing with a real friend (docs/SHARED_WORLD.md): in every city, from the start; nothing connects until the learner starts or joins
+  play.push('together');
   if (d.phoneIcon) play.push('phone');
   // Hanako's lessons and the Mini-theatre are Tokyo's (Japanese lessons, Japanese songs): Berlin and Amsterdam have none of their own yet
   play.push('wallet', ...(IS_JAPANESE ? (['lessons'] as MenuId[]) : []));

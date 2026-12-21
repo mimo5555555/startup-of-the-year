@@ -4,9 +4,10 @@ import { openScreen } from '../../game/bridge';
 import { useDerivedFlags, useDisclosure, useGameState } from '../../game/hooks';
 import { menuIds, type MenuId } from '../../game/worldSync';
 import { dueCount, useStore } from '../../store';
+import { useShared } from '../../net/shared';
 import { Icon, type IconName } from '../Icon';
 
-const ICON: Record<MenuId, IconName> = { quests: 'target', friends: 'heart', calls: 'video', phone: 'phone', wallet: 'wallet', lessons: 'book', vocab: 'book', theatre: 'play', stats: 'chart', settings: 'sliders' };
+const ICON: Record<MenuId, IconName> = { quests: 'target', friends: 'heart', calls: 'video', together: 'people', phone: 'phone', wallet: 'wallet', lessons: 'book', vocab: 'book', theatre: 'play', stats: 'chart', settings: 'sliders' };
 
 /**
  * The world menu (§7.5). Two groups: the game's entries, then the three the app always had (Words, Progress, Settings), which keep
@@ -30,6 +31,7 @@ export function GameMenu({ showLevel, onClose, onLessons }: { showLevel: boolean
     quests: t('hud.quests'),
     friends: t('hud.friends'),
     calls: t('hud.calls'),
+    together: t('sw.menu'),
     phone: t('hud.phone'),
     wallet: t('hud.wallet'),
     lessons: t('hud.lessons'),
@@ -43,6 +45,7 @@ export function GameMenu({ showLevel, onClose, onLessons }: { showLevel: boolean
     if (id === 'quests') openScreen('quests', {});
     else if (id === 'phone') openScreen('phone', {});
     else if (id === 'lessons') onLessons();
+    else if (id === 'together') useShared.getState().openSheet(true);
     else go(id);
   };
   const row = (id: MenuId) => (

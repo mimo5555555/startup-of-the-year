@@ -4,7 +4,8 @@
 //
 // The business's details come from the build's environment, never from the code: BUSINESS_NAME, BUSINESS_ADDRESS, BUSINESS_PHONE and the
 // shop's GOEN_SUPPORT_EMAIL. What the privacy policy says leaves the device must match the code: api/call.ts, api/guide.ts, api/goen.ts
-// (with api/_lib/paymob.ts and goenstore.ts), the browser's speech recognition, Google Fonts in index.html, and the hosting.
+// (with api/_lib/paymob.ts and goenstore.ts), api/world.ts (the shared world's relay; voice is peer to peer, apps/mobile/src/net/voice.ts),
+// the browser's speech recognition, Google Fonts in index.html, and the hosting.
 // The Arabic never guesses the reader's gender: no imperative or second-person verb aimed at the reader (GAME_DESIGN §8.5).
 import { LEGAL_PAGES, legalHref, type LegalLang, type LegalPage } from './links';
 
@@ -267,6 +268,14 @@ const EN: Record<LegalPage, PageText> = {
         ],
       },
       {
+        h: 'Playing with a friend (shared world)',
+        p: [
+          'Nothing here connects until you start a shared world or accept an invitation to one. Then, while you are in it, the game sends our server the name you chose in the game, how your character looks, where it is in the world, and the messages you write there. Our server passes them only to the people in the same private session, keeps them in its memory while the session lasts (the last 30 messages at most, so that someone who joins can read them) and writes none of it to disk. If the site runs on several servers at once, the messages pass between them through Upstash without being stored.',
+          'Anyone who has the invitation link or its code can join that session, up to six people, so share it only with people you know. The link also carries the name of the person who sent it.',
+          'Voice is off until you switch it on. It goes directly between the devices in the session, encrypted, not through our server: our server only passes the messages that set the connection up. To find a direct path, each device asks a public address service run by Google for its own internet address, and the devices in a voice chat learn each other’s internet address.',
+        ],
+      },
+      {
         h: 'Buying Goen packs',
         p: [
           'You pay on Paymob’s page. Your card or wallet details go to Paymob and your bank, never to us, and Paymob handles them under its own privacy policy. Paymob tells our server whether the payment went through. We do not send Paymob your name, e-mail address or phone number.',
@@ -289,8 +298,8 @@ const EN: Record<LegalPage, PageText> = {
           'Vercel: hosts the site (United States).',
           'Anthropic: writes the AI replies, when switched on (United States).',
           'Paymob: takes the payments (Egypt).',
-          'Upstash: the database that keeps the purchase records.',
-          'Google: the fonts, and speech recognition in Chrome.',
+          'Upstash: the database that keeps the purchase records, and passes shared-world messages between servers when there are several.',
+          'Google: the fonts, speech recognition in Chrome, and the address service for voice in a shared world.',
         ],
         p: ['We do not sell data or share it for advertising.'],
       },
@@ -454,6 +463,14 @@ const AR: Record<LegalPage, PageText> = {
         ],
       },
       {
+        h: 'اللعب مع صديق (العالم المشترك)',
+        p: [
+          'لا يتصل شيء هنا إلا عند بدء عالم مشترك أو قبول دعوة إليه. وبعد ذلك، وطوال البقاء فيه، ترسل اللعبة إلى خادمنا الاسم المختار في اللعبة، وشكل الشخصية، ومكانها في العالم، والرسائل المكتوبة فيه. ولا ينقلها خادمنا إلا إلى أعضاء الجلسة الخاصة نفسها، ويحفظها في ذاكرته طوال الجلسة فقط (آخر 30 رسالة على الأكثر، ليقرأها من ينضم لاحقًا)، ولا يكتب شيئًا منها على القرص. وإذا عمل الموقع على أكثر من خادم في الوقت نفسه، تمر الرسائل بينها عبر Upstash دون أن تُخزَّن.',
+          'يستطيع أي شخص لديه رابط الدعوة أو رمزها الانضمام إلى تلك الجلسة، حتى ستة أشخاص، لذا فالأفضل ألا يُشارَك الرابط إلا مع أشخاص معروفين. ويحمل الرابط أيضًا الاسم الذي يظهر في الدعوة.',
+          'الصوت مطفأ حتى يُشغَّل. وينتقل مباشرة بين أجهزة الجلسة، مشفّرًا، لا عبر خادمنا: فخادمنا لا ينقل إلا رسائل إعداد الاتصال. ولإيجاد طريق مباشر، يسأل كل جهاز خدمة عناوين عامة تديرها Google عن عنوان الإنترنت الخاص به، ومن طبيعة هذا الاتصال المباشر اطّلاع كل جهاز في المحادثة الصوتية على عناوين الإنترنت للأجهزة الأخرى.',
+        ],
+      },
+      {
         h: 'شراء باقات الغوإن',
         p: [
           'يتم الدفع في صفحة Paymob. وتذهب بيانات البطاقة أو المحفظة إلى Paymob والبنك، ولا تصل إلينا أبدًا، ويعالجها Paymob وفق سياسة الخصوصية الخاصة به. ويُبلغ Paymob خادمنا بنجاح الدفع أو فشله. ولا نرسل إلى Paymob أي اسم أو بريد إلكتروني أو رقم هاتف.',
@@ -473,8 +490,8 @@ const AR: Record<LegalPage, PageText> = {
           'Vercel: استضافة الموقع (الولايات المتحدة).',
           'Anthropic: كتابة ردود الذكاء الاصطناعي، عند تفعيلها (الولايات المتحدة).',
           'Paymob: تحصيل المدفوعات (مصر).',
-          'Upstash: قاعدة البيانات التي تحفظ سجلات المشتريات.',
-          'Google: الخطوط، والتعرف على الكلام في Chrome.',
+          'Upstash: قاعدة البيانات التي تحفظ سجلات المشتريات، وتنقل رسائل العالم المشترك بين الخوادم عند تعددها.',
+          'Google: الخطوط، والتعرف على الكلام في Chrome، وخدمة العناوين للصوت في العالم المشترك.',
         ],
         p: ['لا نبيع البيانات، ولا نشاركها لأغراض الإعلانات.'],
       },

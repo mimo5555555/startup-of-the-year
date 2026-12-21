@@ -1,6 +1,8 @@
 export { TokyoWorld, MAX_STEP, shopIdOf } from './world';
 export type { WorldEvent, WorldOptions, WorldSnapshot, Badge, Quality } from './world';
 export { Avatar, DEFAULT_PLAYER, KIMONO_ACCESSORY, KIMONO_MOMIJI_LOOK } from './avatar';
+export { PLAYER_TEAL, cleanAvatarSpec } from './remote';
+export type { RemoteInfo, RemotePose } from './remote';
 export {
   BOUNDS,
   FRONT_Z,

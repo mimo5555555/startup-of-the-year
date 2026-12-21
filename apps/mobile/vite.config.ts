@@ -24,5 +24,6 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 2000,
     outDir: mode === 'artifact' ? 'dist-artifact' : 'dist',
   },
-  server: { port: 5173 },
+  // the shared world's relay while developing (node tools/world-relay.mjs): the same address as on Vercel, /api/world
+  server: { port: 5173, proxy: { '/api/world': { target: 'http://127.0.0.1:8787', ws: true } } },
 }));

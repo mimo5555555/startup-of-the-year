@@ -1,0 +1,116 @@
+// The shared world's relay (docs/SHARED_WORLD.md): one WebSocket per player, private rooms by invitation code. It forwards names, looks,
+// positions, chat lines and voice-call signals between the people in a room and keeps them in memory only while someone is there.
+//
+//   GET       /api/world  -> { ok, v, shared, ice }   (a health check, and the servers a voice call uses to find a way between two networks)
+//   WebSocket /api/world  -> the protocol of api/_lib/worldproto.ts
+//
+// WebSockets on Vercel need Fluid compute (on by default for this project); a connection lasts at most the function's maxDuration
+// (vercel.json) and the app reconnects by itself, as the same player, within the 30 s grace (worldproto AWAY_GRACE_MS).
+// Env (all optional): REDIS_URL, a Redis for the instances to share rooms (Upstash from Vercel's Marketplace sets it; without it each
+// instance relays only the players connected to it). WORLD_TURN_URLS (comma-separated turn:/turns: URLs), WORLD_TURN_USERNAME and
+// WORLD_TURN_CREDENTIAL, a TURN server for voice between networks that block direct connections. WORLD_ORIGINS, extra origins
+// allowed to connect (comma-separated). WORLD_OFF=1 turns the relay off.
+import http from 'node:http';
+import { WebSocketServer, type WebSocket } from 'ws';
+import { createHub } from './_lib/worldhub';
+import { redisBus } from './_lib/worldbus';
+import { FRAME_MAX, WORLD_PROTO } from './_lib/worldproto';
+
+const env = process.env;
+const off = env.WORLD_OFF === '1';
+const bus = !off && env.REDIS_URL ? redisBus(env.REDIS_URL) : null;
+export const hub = createHub({ bus });
+
+/** The servers a voice call may use: public STUN (finds each side's public address), plus TURN when one is configured. */
+export function iceServers(e: NodeJS.ProcessEnv = env): { urls: string[]; username?: string; credential?: string }[] {
+  const list: { urls: string[]; username?: string; credential?: string }[] = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  const turn = (e.WORLD_TURN_URLS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => /^turns?:/.test(s));
+  if (turn.length && e.WORLD_TURN_USERNAME && e.WORLD_TURN_CREDENTIAL) list.push({ urls: turn, username: e.WORLD_TURN_USERNAME, credential: e.WORLD_TURN_CREDENTIAL });
+  return list;
+}
+
+/** Only the app's own pages (and localhost while developing) may open a connection. */
+export function originAllowed(origin: string | undefined, host: string | undefined, extra = env.WORLD_ORIGINS ?? ''): boolean {
+  if (!origin) return true; // not a browser page (a test client, a health probe)
+  let o: URL;
+  try {
+    o = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (host && o.host === host) return true;
+  if (o.hostname === 'localhost' || o.hostname === '127.0.0.1') return true;
+  return extra
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .includes(o.origin);
+}
+
+const PER_ADDRESS = 8;
+const open = new Map<string, number>();
+const addressOf = (req: http.IncomingMessage) => (String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress || '?');
+
+const server = http.createServer((req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store');
+  // the app's own pages (and localhost) may read it from another origin: a tab pointed at another relay while developing
+  const origin = req.headers.origin;
+  if (origin && originAllowed(origin, req.headers.host)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  if (req.method !== 'GET') {
+    res.statusCode = 405;
+    res.end(JSON.stringify({ error: 'method' }));
+    return;
+  }
+  res.end(JSON.stringify({ ok: !off, v: WORLD_PROTO, shared: hub.shared, ice: iceServers() }));
+});
+
+const wss = new WebSocketServer({
+  server,
+  maxPayload: FRAME_MAX,
+  verifyClient: (info: { origin: string; req: http.IncomingMessage }, done: (ok: boolean, code?: number) => void) => {
+    if (off) return done(false, 503);
+    if (!originAllowed(info.origin, info.req.headers.host)) return done(false, 403);
+    if ((open.get(addressOf(info.req)) ?? 0) >= PER_ADDRESS) return done(false, 429);
+    done(true);
+  },
+});
+
+wss.on('connection', (ws: WebSocket, req: http.IncomingMessage) => {
+  const addr = addressOf(req);
+  open.set(addr, (open.get(addr) ?? 0) + 1);
+  let alive = true;
+  const conn = hub.connect({
+    send: (s) => {
+      if (ws.readyState === ws.OPEN) ws.send(s);
+    },
+    close: (code, reason) => ws.close(code, reason),
+  });
+  ws.on('pong', () => (alive = true));
+  ws.on('message', (data, binary) => conn.message(binary ? '' : String(data)));
+  ws.on('error', () => undefined);
+  ws.on('close', () => {
+    clearInterval(ping);
+    const n = (open.get(addr) ?? 1) - 1;
+    if (n > 0) open.set(addr, n);
+    else open.delete(addr);
+    conn.close();
+  });
+  // a phone that lost its network never says goodbye: two missed pings and the connection is closed (the player shows as reconnecting)
+  const ping = setInterval(() => {
+    if (!alive) return ws.terminate();
+    alive = false;
+    ws.ping();
+  }, 20_000);
+});
+
+const tick = setInterval(() => hub.tick(), 1000);
+tick.unref?.();
+
+export default server;

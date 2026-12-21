@@ -1,0 +1,300 @@
+/* The shared world (docs/SHARED_WORLD.md). Real people are teal everywhere: their name tags in the 3D world (a teal pill with a person
+   mark), the tags and initials here. No character of the game wears that color, so a person and an NPC are never mistaken. */
+:root {
+  --person: #0f766e;
+  --person-bright: #14b8a6;
+  --person-soft: #d5f5ef;
+}
+
+/* the HUD chip: the connection (a dot that is never the only sign: the label says it), who is in, unread messages */
+.chip.glass.sw-chip {
+  position: relative;
+  min-height: 40px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  border-color: rgba(20, 184, 166, 0.75);
+}
+.sw-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+.ok .sw-dot {
+  background: #34d399;
+}
+.bad .sw-dot {
+  background: #f87171;
+}
+
+.sw-sheet h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.sw-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--person-soft);
+  color: var(--person);
+}
+.sw-badge.big {
+  width: 64px;
+  height: 64px;
+  margin-inline: auto;
+}
+.sw-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-weight: 700;
+  color: var(--fg);
+}
+.sw-intro,
+.sw-hint {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.sw-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bad-soft);
+  color: var(--fg);
+  border-inline-start: 5px solid var(--bad);
+  font-weight: 700;
+}
+.sw-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--line);
+}
+.sw-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.sw-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+}
+.sw-row .btn {
+  flex: none;
+  min-height: 46px;
+}
+.sw-code {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sw-code label {
+  font-weight: 700;
+}
+.sw-link {
+  font-size: 14px !important;
+  text-overflow: ellipsis;
+}
+.sw-codeline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  color: var(--fg-2);
+}
+.sw-codeline b {
+  color: var(--fg);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+.sw-share {
+  margin-inline-start: auto;
+}
+
+.sw-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sw-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.sw-person.away {
+  opacity: 0.65;
+}
+.sw-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--person);
+  color: #fff;
+  font-weight: 800;
+}
+.sw-person.me .sw-avatar {
+  background: var(--fg);
+}
+.sw-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.sw-name {
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sw-meta {
+  color: var(--fg-2);
+  font-size: 13px;
+}
+.sw-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--person-soft);
+  color: var(--person);
+  font-size: 12px;
+  font-weight: 800;
+}
+.sw-tag.me {
+  background: var(--bg-2);
+  color: var(--fg);
+}
+
+.sw-mic {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 700;
+}
+.sw-mic.denied,
+.sw-mic.nomic,
+.sw-mic.error,
+.sw-mic.unsupported {
+  color: var(--bad);
+}
+.sw-level {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg-2);
+  overflow: hidden;
+}
+.sw-level i {
+  display: block;
+  height: 100%;
+  background: var(--person-bright);
+  transition: width 0.1s linear;
+}
+
+.sw-log {
+  list-style: none;
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 180px;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.sw-log li b {
+  color: var(--person);
+}
+.sw-log li.mine b {
+  color: var(--fg);
+}
+.sw-leave {
+  margin-top: 4px;
+}
+
+/* the invitation: in the middle of the screen, over whatever is there */
+.sw-invite-scrim {
+  z-index: 80;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.sw-invite {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  padding: 24px 20px;
+}
+.sw-invite h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.sw-from {
+  margin: 0;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+/* the calls list: the people there are AI characters, said in words */
+.call-ai-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--sky-soft);
+  color: var(--sky-dark);
+  font-size: 12px;
+  font-weight: 800;
+}
+.call-ai-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--person-soft);
+}
+.call-ai-note p {
+  margin: 0;
+  color: var(--fg);
+  font-weight: 700;
+}

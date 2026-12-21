@@ -19,14 +19,14 @@ export function watchFonts() {
   fonts.ready.then(run);
 }
 
-function makeCanvas(w: number, h: number) {
+export function makeCanvas(w: number, h: number) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   return c;
 }
 
-function finish(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D) => void) {
+export function finish(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D) => void) {
   const ctx = canvas.getContext('2d')!;
   draw(ctx);
   const tex = new THREE.CanvasTexture(canvas);
@@ -41,7 +41,7 @@ function finish(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D)
   return tex;
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);

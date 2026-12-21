@@ -23,6 +23,7 @@ import { CALL_LEVEL_IDS, callTokens, callWords, callXp, callsAllowed, topicsFor,
 import { callPartners, HOST_ID, type PartnerView } from '../calls/partners';
 import { useCalls } from '../calls/callStore';
 import { GuideNote } from '../guide/GuideNote';
+import { useShared } from '../net/shared';
 
 interface CallPlan {
   partner: PartnerView;
@@ -146,8 +147,23 @@ function CallSetup({ onStart, initial }: { onStart(p: CallPlan): void; initial: 
                   {p.job[lang]}
                 </small>
               </span>
+              {/* not a person: said in words on every partner (docs/SHARED_WORLD.md) */}
+              <span className="call-ai-tag">{t('call.ai')}</span>
             </button>
           ))}
+        </div>
+        <div className="call-ai-note">
+          <p dir="auto">{t('sw.ai.note')}</p>
+          <button
+            className="btn soft"
+            data-sw-from-calls
+            onClick={() => {
+              go('world');
+              useShared.getState().openSheet(true);
+            }}
+          >
+            <Icon name="people" size={18} /> {t('sw.ai.friend')}
+          </button>
         </div>
         {remembered > 0 && (
           <p className="call-memory small" dir="auto" data-memory={remembered}>

@@ -48,6 +48,9 @@
     },
     "api/guide.ts": {
       "maxDuration": 30
+    },
+    "api/world.ts": {
+      "maxDuration": 300
     }
   }
 }

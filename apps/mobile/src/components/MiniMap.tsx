@@ -1,3 +1,4 @@
+import { PLAYER_TEAL } from '@lw/world';
 import { useEffect, useRef } from 'react';
 import type { TokyoWorld } from '@lw/world';
 import type { MapPin } from '../game/worldSync';
@@ -95,6 +96,21 @@ export function MiniMap({ world, target, pin, plans }: { world: TokyoWorld; targ
         ctx.lineWidth = 1.4;
         ctx.stroke();
       };
+      // the other real people of a shared world (docs/SHARED_WORLD.md): teal, ringed in white, bigger than a character's dot, and on the
+      // rim when they are out of range (so a friend can always be found)
+      for (const pl of s.players ?? []) {
+        if (!pl.visible) continue;
+        let p = toScreen(pl.x, pl.z);
+        const off = Math.hypot(p.x - SIZE / 2, p.y - SIZE / 2);
+        if (off > RIM) p = { x: SIZE / 2 + ((p.x - SIZE / 2) / off) * RIM, y: SIZE / 2 + ((p.y - SIZE / 2) / off) * RIM };
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 5.2, 0, Math.PI * 2);
+        ctx.fillStyle = pl.away ? 'rgba(20,184,166,0.45)' : PLAYER_TEAL;
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
       for (const id of plansRef.current) drawPin(s.npcs.find((n) => n.id === id), true, '#ff8fb1');
       if (pinned) drawPin('npc' in pinned ? s.npcs.find((n) => n.id === pinned.npc) : pinned, 'npc' in pinned, '#ffd166');
       // player arrow, relative to the camera

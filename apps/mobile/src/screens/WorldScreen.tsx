@@ -62,6 +62,8 @@ import { GuideTour } from '../guide/GuideTour';
 import { GuideButton } from '../guide/GuideButton';
 import { GuideSheet } from '../guide/GuideSheet';
 import { useGuide } from '../guide/guideStore';
+import { SharedChip, SharedSheet, useSharedNotices } from '../components/SharedWorld';
+import { attachSharedWorld, useShared } from '../net/shared';
 
 /** What the player is looking at over the world: the NPC's options, a shop front, or Hanako's lesson list. */
 type Sheet = { kind: 'npc'; id: string; lessonsOnly?: boolean } | { kind: 'shop'; id: string };
@@ -240,6 +242,16 @@ export function WorldScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [world, t, discover, openWord, say]);
 
+  // the shared world (docs/SHARED_WORLD.md) draws the other real people in this world and reads this player's position from it
+  const myName = useStore((s) => s.profile?.name ?? '');
+  useEffect(() => {
+    if (!world) return;
+    attachSharedWorld(world, myName);
+    return () => attachSharedWorld(null, myName);
+  }, [world, myName]);
+  useSharedNotices();
+  const sharedOpen = useShared((s) => s.sheet);
+
   // keep the 3D scene in step with app state
   useEffect(() => {
     if (!world) return;
@@ -303,7 +315,7 @@ export function WorldScreen() {
 
   const tourOn = !settings.seenTutorial;
   const guideOpen = useGuide((s) => s.sheet);
-  const busy = inConvo || !!sheet || !!goods || !!panel || !!visit || !!own || !!ritual || kyoto || tourOn || guideOpen;
+  const busy = inConvo || !!sheet || !!goods || !!panel || !!visit || !!own || !!ritual || kyoto || tourOn || guideOpen || sharedOpen;
   // E or Enter talks to whoever is closest: not with the menu or a sheet open, not while typing, and not over a focused button or link
   // (Enter is that control's own there)
   useEffect(() => {
@@ -410,6 +422,7 @@ export function WorldScreen() {
                 </div>
                 <WalletPill />
                 {elements.includes('dream') && <DreamChip />}
+                <SharedChip />
               </div>
               <div className="hud-right">
                 <MiniMap world={world} pin={pinOf(goal)} plans={planPins} />
@@ -499,6 +512,7 @@ export function WorldScreen() {
             onClose={() => setSheet(null)}
           />
         )}
+        {world && screen === 'world' && !inConvo && <SharedSheet placeOf={() => world.place()} />}
         {goods && screen === 'world' && <GoodsSheet shopId={goods.shopId} window={goods.window} onClose={() => setGoods(null)} />}
         {screen === 'world' && <KaraokeInvite />}
         {screen === 'world' && <SentoBath />}

@@ -280,6 +280,15 @@ const P: Record<string, ReactNode> = {
       <path d="M12 6v3" />
     </>
   ),
+  // two people: the shared world (real friends, never the NPCs)
+  people: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 20v-1.2A4.8 4.8 0 0 1 7.8 14h2.4a4.8 4.8 0 0 1 4.8 4.8V20" />
+      <circle cx="17" cy="9" r="2.6" />
+      <path d="M16.5 14H17a4 4 0 0 1 4 4v1.5" />
+    </>
+  ),
   copy: (
     <>
       <rect x="9" y="9" width="12" height="12" rx="2" />

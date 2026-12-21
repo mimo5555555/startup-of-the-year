@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useStore } from './store';
 import { Onboarding } from './screens/Onboarding';
 import { WorldScreen } from './screens/WorldScreen';
+import { InvitePrompt } from './components/SharedWorld';
 import { Feedback } from './screens/Feedback';
 import { Vocab } from './screens/Vocab';
 import { Stats } from './screens/Stats';
@@ -103,6 +104,7 @@ export default function App() {
       <CultureCardHost />
       <WordSheet />
       <Toasts />
+      <InvitePrompt />
     </div>
   );
 }
