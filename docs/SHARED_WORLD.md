@@ -104,6 +104,11 @@ one is configured) relays the encrypted audio. The privacy page says the same.
 node tools/world-relay.mjs        # the relay on ws://127.0.0.1:8787/api/world (the Vite dev server proxies /api/world to it)
 npx vitest run apps/mobile/test/shared-world.test.ts packages/world/test/remote.test.ts
 node tools/e2e/game/shared-world.mjs   # two separate browsers: invite, join, meet, move, chat, voice, reconnect, isolation, solo
+node tools/e2e/game/shared-world.mjs --relays 2   # Ali and Ibrahim on two relays linked through a local Redis
+BASE=https://language-world-mu.vercel.app/ node tools/e2e/game/shared-world.mjs --live   # the deployed site and its own relay
 ```
 
-The e2e test runs two independent Chromium instances (separate profiles), one relay or two relays linked through a local Redis.
+The e2e test runs two independent Chromium instances (separate profiles), one relay or two relays linked through a local Redis. With
+`--live` it plays the same steps on the deployed site; instead of restarting a relay, both players stay past the 300 s connection limit
+and must come back by themselves. On the site without Redis, a live pass shows that everyone reached the same instance that time, not
+that they always will (see Backend changes above).
