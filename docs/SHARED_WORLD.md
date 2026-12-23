@@ -72,9 +72,15 @@ time, and the others only see a short "Reconnecting…".
 
 1. **Redis, for reliability (recommended).** Each function instance keeps its own rooms in memory. Two friends whose connections land on
    different instances would be in two different copies of the room and would not see each other. With `REDIS_URL` set, the instances
-   share rooms through Redis pub/sub. The easiest way: Vercel dashboard > the project > Storage (Marketplace) > Upstash for Redis >
-   connect to the project; it sets `REDIS_URL`. Without it, the shared world works whenever everyone in a room reaches the same instance,
-   which is likely for a few players at a time but not guaranteed.
+   share rooms through Redis pub/sub (messages only pass through; no keys are stored). To add it: Vercel dashboard > the project >
+   **Storage** > **Create Database** > **Upstash for Redis**, Free plan, primary region `iad1` (the functions' region), then connect it to
+   the project for Production and Preview with the variable prefix left empty, so the variable is named `REDIS_URL`. Redeploy: variables
+   reach new deployments only. `GET /api/world` then answers `"shared": true, "redis": "connected"`; a `"connecting"` that stays means the
+   instance cannot reach Redis, and the function's log says why (`[world] redis (pub|sub): …`, at most once a minute). Cost: the Free
+   plan has 500,000 commands a month; a room whose players are all on one instance costs a handful of commands (a join, a leave, each
+   chat line, voice set-up), a room split between instances about ten a second per walking player and one every two seconds per player
+   standing still. Without Redis, the shared world works whenever everyone in a room reaches the same instance, which is likely for a few
+   players at a time but not guaranteed.
 2. **TURN, optional, for voice on strict networks.** Voice first tries a direct connection, helped by public STUN servers (Google's). Some
    mobile and office networks block that; then the call shows "no connection" while text still works. A TURN service (for example
    Cloudflare Calls TURN, Twilio, or a self-hosted coturn) fixes it: set `WORLD_TURN_URLS` (comma-separated `turn:`/`turns:` URLs),

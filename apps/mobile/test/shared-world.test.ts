@@ -2,6 +2,7 @@
 // with fake sockets and a fake clock. The browser test with two independent browsers is tools/e2e/game/shared-world.mjs.
 import { describe, expect, it } from 'vitest';
 import { createHub, type Bus, type BusMsg, type Sock } from '../../../api/_lib/worldhub';
+import { redisBus, redisErrorText, redisState } from '../../../api/_lib/worldbus';
 import {
   AWAY_GRACE_MS,
   CHAT_MAX,
@@ -420,5 +421,43 @@ describe('the app connection', () => {
     expect(s.status).toBe('reconnecting');
     run(500);
     expect(ws()).not.toBe(first);
+  });
+});
+
+describe('the Redis link between relay instances: health check and log', () => {
+  it('says connected only when both connections are ready, and down only when ioredis gave up', () => {
+    expect(redisState('ready', 'ready')).toBe('connected');
+    expect(redisState('ready', 'reconnecting')).toBe('connecting');
+    expect(redisState('connecting', 'connect')).toBe('connecting');
+    expect(redisState('close', 'ready')).toBe('connecting');
+    expect(redisState('wait', 'wait')).toBe('connecting');
+    expect(redisState('end', 'ready')).toBe('down');
+    expect(redisState()).toBe('connecting');
+  });
+
+  it('never writes the password of REDIS_URL to the log', () => {
+    const url = 'rediss://default:s3cr%2Ft@example-123.upstash.io:6379';
+    expect(redisErrorText(new Error('WRONGPASS invalid username-password pair s3cr/t'), url)).toBe('WRONGPASS invalid username-password pair ***');
+    expect(redisErrorText(new Error('getaddrinfo ENOTFOUND example-123.upstash.io'), url)).toBe('getaddrinfo ENOTFOUND example-123.upstash.io');
+    expect(redisErrorText('plain words', 'not a url')).toBe('plain words');
+    expect(redisErrorText(new Error('x'.repeat(500)), url)).toHaveLength(300);
+  });
+
+  it('a Redis that cannot be reached: the health check says connecting, the log gets one line per connection, close ends it', async () => {
+    const lines: string[] = [];
+    const bus = redisBus('redis://:hunter2@127.0.0.1:1', (line) => lines.push(line));
+    try {
+      await new Promise((r) => setTimeout(r, 500));
+      expect(bus.state()).toBe('connecting');
+      expect(lines).toHaveLength(2);
+      expect(lines.some((l) => l.startsWith('[world] redis (pub): '))).toBe(true);
+      expect(lines.some((l) => l.startsWith('[world] redis (sub): '))).toBe(true);
+      expect(lines.join('\n')).not.toContain('hunter2');
+      // publishing into a broken link is harmless: the rooms keep working on this instance
+      expect(() => bus.publish('abcdefghjk', 'inst', { k: 'who' })).not.toThrow();
+    } finally {
+      bus.close();
+    }
+    expect(bus.state()).toBe('down');
   });
 });

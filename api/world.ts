@@ -1,7 +1,8 @@
 // The shared world's relay (docs/SHARED_WORLD.md): one WebSocket per player, private rooms by invitation code. It forwards names, looks,
 // positions, chat lines and voice-call signals between the people in a room and keeps them in memory only while someone is there.
 //
-//   GET       /api/world  -> { ok, v, shared, ice }   (a health check, and the servers a voice call uses to find a way between two networks)
+//   GET       /api/world  -> { ok, v, shared, redis, ice }   (a health check, and the servers a voice call uses to find a way between two
+//                                                       networks; redis: 'off' without REDIS_URL, else 'connected' | 'connecting' | 'down')
 //   WebSocket /api/world  -> the protocol of api/_lib/worldproto.ts
 //
 // WebSockets on Vercel need Fluid compute (on by default for this project); a connection lasts at most the function's maxDuration
@@ -68,7 +69,7 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({ error: 'method' }));
     return;
   }
-  res.end(JSON.stringify({ ok: !off, v: WORLD_PROTO, shared: hub.shared, ice: iceServers() }));
+  res.end(JSON.stringify({ ok: !off, v: WORLD_PROTO, shared: hub.shared, redis: bus ? bus.state() : 'off', ice: iceServers() }));
 });
 
 const wss = new WebSocketServer({
