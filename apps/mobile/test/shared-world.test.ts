@@ -1,11 +1,13 @@
 // The shared world's relay (api/_lib/worldhub.ts), its protocol checks (worldproto.ts) and the app's connection (src/net/sharedSession.ts),
 // with fake sockets and a fake clock. The browser test with two independent browsers is tools/e2e/game/shared-world.mjs.
-import { describe, expect, it } from 'vitest';
-import { createHub, type Bus, type BusMsg, type Sock } from '../../../api/_lib/worldhub';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import vercel from '../../../vercel.json';
+import { ROLL_CALL_MAX_MS, ROLL_CALL_MS, createHub, type Bus, type BusMsg, type Sock } from '../../../api/_lib/worldhub';
 import { redisBus, redisErrorText, redisState } from '../../../api/_lib/worldbus';
 import {
   AWAY_GRACE_MS,
   CHAT_MAX,
+  CONNECTION_LIMIT_S,
   NAME_MAX,
   ROOM_MAX,
   WORLD_PROTO,
@@ -15,9 +17,12 @@ import {
   cleanText,
   newRoomCode,
   parseClientMsg,
+  renewAfterMs,
   type ServerMsg,
 } from '../../../api/_lib/worldproto';
+import { attachSharedWorld, setSocketFactory, useShared, type SharedWorldView } from '../src/net/shared';
 import { SharedSession, type WsLike } from '../src/net/sharedSession';
+import { VoiceMesh } from '../src/net/voice';
 
 const pose = (x = 0, z = 0, place = 'tokyo') => ({ x, z, h: 0, m: 0, place });
 const ROOM = 'abcdefghjk';
@@ -40,16 +45,77 @@ class FakeSock implements Sock {
   }
 }
 
-function setup(opts: { bus?: Bus; inst?: string } = {}) {
+/** a clock with one-time timers; relay instances that talk to each other share one */
+function fakeClock() {
   let t = 1_000_000;
-  const hub = createHub({ now: () => t, bus: opts.bus, inst: opts.inst, id: (() => { let n = 0; return () => `line${++n}`; })() });
-  const join = (pid: string, room = ROOM, name = pid, at = pose()) => {
+  let timers: { at: number; fn: () => void }[] = [];
+  return {
+    now: () => t,
+    later: (fn: () => void, ms: number) => void timers.push({ at: t + ms, fn }),
+    advance: (ms: number) => {
+      const end = t + ms;
+      for (;;) {
+        const next = timers.filter((x) => x.at <= end).sort((a, b) => a.at - b.at)[0];
+        if (!next) break;
+        timers = timers.filter((x) => x !== next);
+        t = Math.max(t, next.at);
+        next.fn();
+      }
+      t = end;
+    },
+  };
+}
+
+/** the browser's WebSocket as the app sees it; the test plays the relay */
+class FakeWs implements WsLike {
+  static all: FakeWs[] = [];
+  readyState = 0;
+  sent: Record<string, unknown>[] = [];
+  onopen: ((e: unknown) => void) | null = null;
+  onmessage: ((e: { data: unknown }) => void) | null = null;
+  onclose: ((e: { code: number }) => void) | null = null;
+  onerror: ((e: unknown) => void) | null = null;
+  constructor(public url: string) {
+    FakeWs.all.push(this);
+  }
+  send(d: string) {
+    this.sent.push(JSON.parse(d));
+  }
+  close() {
+    this.readyState = 3;
+  }
+  open() {
+    this.readyState = 1;
+    this.onopen?.({});
+  }
+  recv(m: object) {
+    this.onmessage?.({ data: JSON.stringify(m) });
+  }
+  drop(code = 1006) {
+    this.readyState = 3;
+    this.onclose?.({ code });
+  }
+  of(t: string) {
+    return this.sent.filter((m) => m.t === t);
+  }
+}
+const welcome = (more: object = {}) => ({ t: 'welcome', you: 'playeraaaa', room: ROOM, members: [], chat: [], shared: false, ...more });
+
+function setup(opts: { bus?: Bus; inst?: string; clock?: ReturnType<typeof fakeClock>; renewMs?: number } = {}) {
+  const clock = opts.clock ?? fakeClock();
+  const { now, later, advance } = clock;
+  const id = (() => {
+    let n = 0;
+    return () => `${opts.inst ?? ''}line${++n}`;
+  })();
+  const hub = createHub({ now, later, bus: opts.bus, inst: opts.inst, id, renewMs: opts.renewMs });
+  const join = (pid: string, room = ROOM, name = pid, at = pose(), more: object = {}) => {
     const sock = new FakeSock();
     const conn = hub.connect(sock);
-    conn.message(JSON.stringify({ t: 'hello', v: WORLD_PROTO, room, pid, name, look: { top: '#123456' }, pose: at }));
+    conn.message(JSON.stringify({ t: 'hello', v: WORLD_PROTO, room, pid, name, look: { top: '#123456' }, pose: at, ...more }));
     return { sock, conn, send: (m: object) => conn.message(JSON.stringify(m)) };
   };
-  return { hub, join, advance: (ms: number) => (t += ms), now: () => t };
+  return { hub, join, advance, now };
 }
 
 describe('the protocol checks what clients send', () => {
@@ -217,33 +283,64 @@ describe('the relay', () => {
   });
 });
 
-describe('the relay across two server instances (a Redis-like bus)', () => {
-  function memoryBus() {
-    const subs = new Map<string, Set<(from: string, msg: BusMsg) => void>>();
-    let published = 0;
-    const bus: Bus = {
-      publish(room, from, msg) {
-        published++;
-        for (const fn of subs.get(room) ?? []) fn(from, JSON.parse(JSON.stringify(msg)));
-      },
-      subscribe(room, fn) {
-        if (!subs.has(room)) subs.set(room, new Set());
-        subs.get(room)!.add(fn);
-        return () => subs.get(room)!.delete(fn);
-      },
+describe('the relay across server instances (a Redis-like bus)', () => {
+  /**
+   * Redis pub/sub as the hubs see it: it keeps nothing. Each instance has its own link, which can be down; `live` tells it whenever the link
+   * (and with it the listening) is up again.
+   */
+  function redis() {
+    const links: { up: boolean; rooms: Map<string, { fn: (from: string, msg: BusMsg) => void; live: () => void }> }[] = [];
+    const sent: BusMsg[] = [];
+    /** messages to swallow, by kind (an unlucky loss while every link is up) */
+    const lose = new Set<BusMsg['k']>();
+    const link = (up = true) => {
+      const l: (typeof links)[number] = { up, rooms: new Map() };
+      links.push(l);
+      const bus: Bus = {
+        publish(room, from, msg) {
+          if (!l.up) return;
+          sent.push(msg);
+          if (lose.has(msg.k)) return;
+          for (const o of links) if (o.up) o.rooms.get(room)?.fn(from, JSON.parse(JSON.stringify(msg)));
+        },
+        subscribe(room, fn, live) {
+          l.rooms.set(room, { fn, live });
+          if (l.up) live();
+          return () => void l.rooms.delete(room);
+        },
+      };
+      return {
+        bus,
+        down: () => (l.up = false),
+        up: () => {
+          l.up = true;
+          for (const r of [...l.rooms.values()]) r.live();
+        },
+      };
     };
-    return { bus, count: () => published };
+    return { link, sent, lose };
   }
+  /** two instances on one clock, both linked */
+  function two(over: { up?: boolean } = {}) {
+    const net = redis();
+    const clock = fakeClock();
+    const [la, lb] = [net.link(), net.link(over.up ?? true)];
+    return { net, clock, la, lb, one: setup({ bus: la.bus, inst: 'one', clock }), two: setup({ bus: lb.bus, inst: 'two', clock }) };
+  }
+  const pids = (x: { sock: FakeSock }) => x.sock.of('welcome')[0]?.members.map((m) => m.pid);
 
   it('players on different instances meet, move, chat and leave as if on one', () => {
-    const { bus } = memoryBus();
-    const one = setup({ bus, inst: 'one' });
-    const two = setup({ bus, inst: 'two' });
+    const { one, two: second, clock } = two();
     const a = one.join('playeraaaa', ROOM, 'Ali', pose(1, 1));
-    const b = two.join('playerbbbb', ROOM, 'Ibrahim', pose(2, 2));
+    clock.advance(ROLL_CALL_MS);
+    const b = second.join('playerbbbb', ROOM, 'Ibrahim', pose(2, 2));
+    clock.advance(ROLL_CALL_MS);
+    // the newcomer's very first list has everyone, wherever they are
+    expect(b.sock.of('welcome')[0].members).toMatchObject([{ pid: 'playeraaaa', name: 'Ali', x: 1 }]);
+    expect(a.sock.of('join')).toHaveLength(1);
     expect(a.sock.of('join')[0].m).toMatchObject({ pid: 'playerbbbb', name: 'Ibrahim' });
-    // b's instance learned of a through the roll call (in its welcome, or as a join when the answer comes after it)
-    expect([...b.sock.of('welcome')[0].members.map((m) => m.pid), ...b.sock.of('join').map((j) => j.m.pid)]).toContain('playeraaaa');
+    // what the instances tell each other stays between them
+    expect(a.sock.of('join')[0].m).not.toHaveProperty('since');
     a.sock.clear();
     b.send({ t: 's', x: 9, z: 9, h: 0, m: 4, place: 'tokyo' });
     expect(a.sock.of('s')[0]).toMatchObject({ pid: 'playerbbbb', x: 9 });
@@ -254,62 +351,190 @@ describe('the relay across two server instances (a Redis-like bus)', () => {
   });
 
   it('a room on one instance only sends no positions through the bus', () => {
-    const { bus, count } = memoryBus();
-    const one = setup({ bus, inst: 'one' });
+    const { one, net, clock } = two();
     const a = one.join('playeraaaa');
     one.join('playerbbbb');
-    const before = count();
+    clock.advance(ROLL_CALL_MS);
+    const before = net.sent.length;
     for (let i = 0; i < 20; i++) a.send({ t: 's', x: i, z: 0, h: 0, m: 4, place: 'tokyo' });
-    expect(count()).toBe(before);
+    clock.advance(60_000);
+    one.hub.tick();
+    expect(net.sent.length).toBe(before);
   });
 
   it('players of an instance that went silent are dropped after the heartbeat timeout', () => {
-    const { bus } = memoryBus();
-    const one = setup({ bus, inst: 'one' });
-    const two = setup({ bus, inst: 'two' });
+    const { one, two: second, clock } = two();
     const a = one.join('playeraaaa');
-    two.join('playerbbbb');
+    second.join('playerbbbb');
+    clock.advance(ROLL_CALL_MS);
     a.sock.clear();
     // instance two stops (no ticks, no heartbeats); instance one ticks on
     for (let s = 0; s < 40; s++) {
-      one.advance(1000);
+      clock.advance(1000);
       one.hub.tick();
     }
     expect(a.sock.of('leave')).toEqual([{ t: 'leave', pid: 'playerbbbb' }]);
   });
+
+  it('an instance that has just started: its player waits until it is linked, and then finds everyone and the chat', () => {
+    const { one, two: second, clock, lb } = two({ up: false });
+    const a = one.join('playeraaaa', ROOM, 'Ali');
+    clock.advance(ROLL_CALL_MS);
+    a.send({ t: 'chat', text: 'anyone?' });
+    const b = second.join('playerbbbb', ROOM, 'Ibrahim');
+    clock.advance(300); // the connection to Redis takes this long
+    expect(b.sock.got).toEqual([]);
+    expect(a.sock.of('join')).toEqual([]); // nor is a player announced who is not in yet
+    lb.up();
+    clock.advance(ROLL_CALL_MS);
+    expect(pids(b)).toEqual(['playeraaaa']);
+    expect(b.sock.of('welcome')[0].chat.map((l) => l.text)).toEqual(['anyone?']);
+    expect(b.sock.got.map((m) => m.t)).toEqual(['welcome']); // the old lines are not sent again as new ones
+    expect(a.sock.of('join')[0].m.pid).toBe('playerbbbb');
+  });
+
+  it('without Redis the first player waits a moment only, and the room is linked when Redis comes up', () => {
+    const { one, two: second, clock, la, lb } = two({ up: false });
+    la.down();
+    const a = one.join('playeraaaa');
+    const b = second.join('playerbbbb');
+    clock.advance(ROLL_CALL_MAX_MS);
+    expect(pids(a)).toEqual([]);
+    expect(pids(b)).toEqual([]);
+    // the room is open here now: the next one to come in does not wait
+    expect(pids(one.join('playercccc'))).toEqual(['playeraaaa']);
+    la.up();
+    lb.up();
+    expect(a.sock.of('join').map((j) => j.m.pid)).toContain('playerbbbb');
+    expect(b.sock.of('join').map((j) => j.m.pid)).toEqual(expect.arrayContaining(['playeraaaa', 'playercccc']));
+  });
+
+  it('after an outage of Redis everyone meets again, and what was written meanwhile arrives, once and in order', () => {
+    const { one, two: second, clock, la, lb } = two();
+    const a = one.join('playeraaaa', ROOM, 'Ali');
+    const b = second.join('playerbbbb', ROOM, 'Ibrahim');
+    clock.advance(ROLL_CALL_MS);
+    a.send({ t: 'chat', text: 'before' });
+    la.down();
+    lb.down();
+    for (let s = 0; s < 40; s++) {
+      clock.advance(1000);
+      one.hub.tick();
+      second.hub.tick();
+      if (s === 5) a.send({ t: 'chat', text: 'from Ali' });
+      if (s === 6) b.send({ t: 'chat', text: 'from Ibrahim' });
+    }
+    expect(a.sock.of('leave')).toEqual([{ t: 'leave', pid: 'playerbbbb' }]);
+    expect(b.sock.of('leave')).toEqual([{ t: 'leave', pid: 'playeraaaa' }]);
+    a.sock.clear();
+    b.sock.clear();
+    lb.up();
+    la.up();
+    expect(a.sock.of('join').at(-1)!.m.pid).toBe('playerbbbb');
+    expect(b.sock.of('join').at(-1)!.m.pid).toBe('playeraaaa');
+    expect(a.sock.of('chat').map((c) => c.line.text)).toEqual(['from Ibrahim']);
+    expect(b.sock.of('chat').map((c) => c.line.text)).toEqual(['from Ali']);
+    for (const hub of [one.hub, second.hub]) expect(hub.roomOf(ROOM)!.chat.map((l) => l.text)).toEqual(['before', 'from Ali', 'from Ibrahim']);
+  });
+
+  it('whoever left during a short outage is gone once the link is back', () => {
+    const { one, two: second, clock, la, lb } = two();
+    const a = one.join('playeraaaa');
+    const b = second.join('playerbbbb');
+    const c = second.join('playercccc');
+    clock.advance(ROLL_CALL_MS);
+    lb.down();
+    b.send({ t: 'bye' });
+    a.sock.clear();
+    clock.advance(2000);
+    lb.up();
+    expect(la).toBeTruthy();
+    expect(a.sock.of('leave')).toEqual([{ t: 'leave', pid: 'playerbbbb' }]);
+    expect(one.hub.roomOf(ROOM)!.members.map((m) => m.pid).sort()).toEqual(['playeraaaa', 'playercccc']);
+    expect(c.sock.closed).toBeNull();
+  });
+
+  it('a lost message is noticed: hearing of an unknown player makes the instances introduce themselves again', () => {
+    const { one, two: second, clock, net } = two();
+    const a = one.join('playeraaaa');
+    clock.advance(ROLL_CALL_MS);
+    net.lose.add('join');
+    const b = second.join('playerbbbb');
+    clock.advance(ROLL_CALL_MS);
+    net.lose.clear();
+    expect(pids(b)).toEqual(['playeraaaa']);
+    expect(a.sock.of('join')).toEqual([]);
+    clock.advance(5000);
+    b.send({ t: 's', x: 5, z: 5, h: 0, m: 0, place: 'tokyo' });
+    expect(a.sock.of('join')[0].m).toMatchObject({ pid: 'playerbbbb', x: 5 });
+    // and it does not go on asking
+    const asked = () => net.sent.filter((m) => m.k === 'who').length;
+    const n = asked();
+    for (let i = 0; i < 20; i++) b.send({ t: 's', x: i, z: 5, h: 0, m: 0, place: 'tokyo' });
+    expect(asked()).toBe(n);
+  });
+
+  it('a player who comes back through a third instance is there at once, whatever the instance they left still thinks', () => {
+    const net = redis();
+    const clock = fakeClock();
+    const [one, second, third] = ['one', 'two', 'three'].map((inst) => setup({ bus: net.link().bus, inst, clock }));
+    const a = one.join('playeraaaa', ROOM, 'Ali');
+    const b = second.join('playerbbbb', ROOM, 'Ibrahim', pose(1, 1));
+    clock.advance(ROLL_CALL_MS);
+    b.conn.close();
+    expect(a.sock.of('away')).toHaveLength(1);
+    a.sock.clear();
+    clock.advance(500);
+    const b2 = third.join('playerbbbb', ROOM, 'Ibrahim', pose(2, 2));
+    clock.advance(ROLL_CALL_MS);
+    expect(pids(b2)).toEqual(['playeraaaa']);
+    expect(a.sock.of('join').at(-1)!.m).toMatchObject({ pid: 'playerbbbb', x: 2, away: false });
+    b2.send({ t: 's', x: 3, z: 2, h: 0, m: 4, place: 'tokyo' });
+    expect(a.sock.of('s').at(-1)).toMatchObject({ pid: 'playerbbbb', x: 3 });
+    // the grace period of the dropped connection ends without a word
+    for (let s = 0; s < 45; s++) {
+      clock.advance(1000);
+      for (const x of [one, second, third]) x.hub.tick();
+    }
+    expect(a.sock.of('leave')).toEqual([]);
+    expect(b2.sock.closed).toBeNull();
+  });
+
+  it('the next connection on another instance takes over from one that is still open, without a gap for the others', () => {
+    const { one, two: second, clock } = two();
+    const a = one.join('playeraaaa');
+    const b = one.join('playerbbbb', ROOM, 'Ibrahim', pose(1, 1), { voice: true });
+    clock.advance(ROLL_CALL_MS);
+    a.sock.clear();
+    clock.advance(230_000);
+    const b2 = second.join('playerbbbb', ROOM, 'Ibrahim', pose(2, 2), { voice: true });
+    // while the new instance asks around, the old connection still serves the player
+    b.send({ t: 's', x: 1.5, z: 1, h: 0, m: 4, place: 'tokyo' });
+    expect(a.sock.of('s')).toHaveLength(1);
+    expect(b.sock.closed).toBeNull();
+    clock.advance(ROLL_CALL_MS);
+    expect(pids(b2)).toEqual(['playeraaaa']);
+    expect(b.sock.of('error')).toEqual([{ t: 'error', code: 'replaced' }]);
+    expect(b.sock.closed?.code).toBe(4001);
+    b.conn.close();
+    expect(a.sock.of('away')).toEqual([]);
+    expect(a.sock.of('leave')).toEqual([]);
+    expect(a.sock.of('join').map((j) => j.m)).toMatchObject([{ pid: 'playerbbbb', x: 2, voice: true, away: false }]);
+  });
+
+  it('a room is full for a newcomer when its six players are on other instances', () => {
+    const { one, two: second, clock } = two();
+    for (let i = 0; i < ROOM_MAX; i++) one.join(`player${i}xxxx`);
+    clock.advance(ROLL_CALL_MS);
+    const late = second.join('playerlate1');
+    clock.advance(ROLL_CALL_MS);
+    expect(late.sock.got).toEqual([{ t: 'error', code: 'full' }]);
+    expect(late.sock.closed?.code).toBe(4003);
+    expect(one.hub.roomOf(ROOM)!.members).toHaveLength(ROOM_MAX);
+  });
 });
 
 describe('the app connection', () => {
-  class FakeWs implements WsLike {
-    static all: FakeWs[] = [];
-    readyState = 0;
-    sent: Record<string, unknown>[] = [];
-    onopen: ((e: unknown) => void) | null = null;
-    onmessage: ((e: { data: unknown }) => void) | null = null;
-    onclose: ((e: { code: number }) => void) | null = null;
-    onerror: ((e: unknown) => void) | null = null;
-    constructor(public url: string) {
-      FakeWs.all.push(this);
-    }
-    send(d: string) {
-      this.sent.push(JSON.parse(d));
-    }
-    close() {
-      this.readyState = 3;
-    }
-    open() {
-      this.readyState = 1;
-      this.onopen?.({});
-    }
-    recv(m: object) {
-      this.onmessage?.({ data: JSON.stringify(m) });
-    }
-    drop(code = 1006) {
-      this.readyState = 3;
-      this.onclose?.({ code });
-    }
-  }
-
   function session(over: Partial<ConstructorParameters<typeof SharedSession>[0]> = {}) {
     FakeWs.all = [];
     let t = 0;
@@ -326,8 +551,12 @@ describe('the app connection', () => {
       events: { status: (x) => statuses.push(x) },
       open: (u) => new FakeWs(u),
       now: () => t,
-      setTimeout: (fn, ms) => timers.push({ at: t + ms, fn }),
-      clearTimeout: () => undefined,
+      setTimeout: (fn, ms) => {
+        const timer = { at: t + ms, fn };
+        timers.push(timer);
+        return timer;
+      },
+      clearTimeout: (h) => void (timers.includes(h as (typeof timers)[number]) && timers.splice(timers.indexOf(h as (typeof timers)[number]), 1)),
       ...over,
     });
     const run = (ms: number) => {
@@ -410,17 +639,531 @@ describe('the app connection', () => {
     expect(FakeWs.all).toHaveLength(1);
   });
 
+  it('says a line again that a dying connection took with it, and only that one', () => {
+    const { s, ws, run } = session();
+    const line = (id: string, text: string, pid = 'playeraaaa') => ({ id, pid, name: 'Ali', text, at: 1 });
+    s.start();
+    ws().open();
+    ws().recv(welcome());
+    s.sendChat('hi');
+    ws().recv({ t: 'chat', line: line('1', 'hi') });
+    for (const text of ['hi', '  got\u200b  through ', 'lost']) expect(s.sendChat(text)).toBe(true);
+    ws().drop(1006);
+    expect(s.sendChat('not connected')).toBe(false);
+    run(500);
+    ws().open();
+    // the relay had the second one when the connection died; the same words of somebody else, or from before, do not count
+    ws().recv(welcome({ chat: [line('1', 'hi'), line('2', 'got through'), line('3', 'lost', 'playerbbbb')] }));
+    expect(ws().of('chat').map((m) => m.text)).toEqual(['hi', 'lost']);
+    ws().recv({ t: 'chat', line: line('4', 'hi') });
+    // refused by the relay (too many at once): the player was told, so it is not said again later
+    ws().recv({ t: 'error', code: 'rate' });
+    ws().drop(1006);
+    run(500);
+    ws().open();
+    ws().recv(welcome());
+    expect(ws().of('chat')).toEqual([]);
+  });
+
+  it('online again, or looked at again: tries at once instead of waiting, and asks a connection that may have died', () => {
+    const { s, ws, run } = session();
+    s.start();
+    ws().open();
+    ws().recv(welcome());
+    run(1000);
+    s.tick();
+    expect(ws().of('ping')).toHaveLength(0);
+    s.wake();
+    s.tick();
+    expect(ws().of('ping')).toHaveLength(1);
+    ws().drop(1006);
+    for (const wait of [400, 1000, 2000, 4000]) {
+      run(wait);
+      ws().drop(1006);
+    }
+    const n = FakeWs.all.length;
+    run(1000); // (7 s to go)
+    expect(FakeWs.all).toHaveLength(n);
+    s.wake();
+    expect(FakeWs.all).toHaveLength(n + 1);
+    ws().open();
+    ws().recv(welcome());
+    expect(s.status).toBe('connected');
+    // the wait it cut short does not open another one, nor does waking up while one is being opened or after leaving
+    run(20_000);
+    expect(FakeWs.all).toHaveLength(n + 1);
+    ws().drop(1006);
+    run(500);
+    s.wake();
+    expect(FakeWs.all).toHaveLength(n + 2);
+    s.leave();
+    s.wake();
+    run(60_000);
+    expect(FakeWs.all).toHaveLength(n + 2);
+  });
+
+  it('a tab in the background, whose timers run once a minute, does not take a live connection for a dead one', () => {
+    const { s, ws, statuses, run } = session();
+    s.start();
+    ws().open();
+    ws().recv(welcome());
+    for (let i = 0; i < 5; i++) {
+      run(60_000);
+      s.tick();
+      expect(ws().sent.at(-1)).toMatchObject({ t: 's' });
+      expect(ws().of('ping')).toHaveLength(i + 1);
+      ws().recv({ t: 'pong' });
+    }
+    expect(statuses).toEqual(['connected']);
+    expect(FakeWs.all).toHaveLength(1);
+  });
+
   it('notices a connection that went silent (a phone that changed networks) and reconnects', () => {
     const { s, ws, run } = session();
     s.start();
     ws().open();
     ws().recv({ t: 'welcome', you: 'playeraaaa', room: ROOM, members: [], chat: [], shared: false });
     const first = ws();
-    run(41_000);
-    s.tick();
+    const seconds = (n: number) => {
+      for (let i = 0; i < n; i++) {
+        run(1000);
+        s.tick();
+      }
+    };
+    seconds(20);
+    expect(s.status).toBe('connected');
+    seconds(10);
     expect(s.status).toBe('reconnecting');
     run(500);
     expect(ws()).not.toBe(first);
+  });
+});
+
+describe('the time limit of a connection: the next one is opened before it', () => {
+  function session(renew: number | undefined, voice = false) {
+    FakeWs.all = [];
+    let t = 0;
+    const timers: { at: number; fn: () => void }[] = [];
+    const statuses: string[] = [];
+    const errors: string[] = [];
+    const chat: string[] = [];
+    const s = new SharedSession({
+      url: 'ws://relay/api/world',
+      room: ROOM,
+      pid: 'playeraaaa',
+      name: 'Ali',
+      look: null,
+      pose: () => pose(1, 1),
+      voice: () => voice,
+      events: { status: (x) => statuses.push(x), error: (e) => errors.push(e), chat: (l) => chat.push(l.text) },
+      open: (u) => new FakeWs(u),
+      now: () => t,
+      random: () => 1,
+      setTimeout: (fn, ms) => timers.push({ at: t + ms, fn }),
+      clearTimeout: () => undefined,
+    });
+    /** time passes, with the app's tick ten times a second; the relay answers its pings */
+    const pongs = new Map<FakeWs, number>();
+    const run = (ms: number) => {
+      for (const end = t + ms; t < end; ) {
+        t += 100;
+        for (const x of timers.splice(0)) x.at <= t ? x.fn() : timers.push(x);
+        s.tick();
+        for (const w of FakeWs.all)
+          for (let n = pongs.get(w) ?? 0; w.readyState === 1 && n < w.of('ping').length; pongs.set(w, ++n)) w.recv({ t: 'pong' });
+      }
+    };
+    s.start();
+    const first = FakeWs.all[0];
+    first.open();
+    first.recv(welcome({ renew }));
+    return { s, first, statuses, errors, chat, run, at: (i: number) => FakeWs.all[i] };
+  }
+
+  it("matches Vercel's limit for this function, with more than a minute to spare", () => {
+    expect(vercel.functions['api/world.ts'].maxDuration).toBe(CONNECTION_LIMIT_S);
+    expect(renewAfterMs(CONNECTION_LIMIT_S)).toBe(230_000);
+    // and the relay tells every player
+    const { join } = setup({ renewMs: renewAfterMs(CONNECTION_LIMIT_S) });
+    expect(join('playeraaaa').sock.of('welcome')[0].renew).toBe(230_000);
+    expect(setup().join('playeraaaa').sock.of('welcome')[0]).not.toHaveProperty('renew');
+  });
+
+  it('the next connection takes over once it is welcomed: no gap, and nothing said meanwhile is lost', () => {
+    const { s, first, statuses, errors, run, at } = session(230_000, true);
+    expect(first.of('hello')[0]).toMatchObject({ voice: true });
+    run(229_000);
+    expect(FakeWs.all).toHaveLength(1);
+    run(1500);
+    expect(FakeWs.all).toHaveLength(2);
+    // it is being opened: everything still goes over the first one
+    expect(s.sendChat('one')).toBe(true);
+    expect(first.of('chat')).toHaveLength(1);
+    at(1).open();
+    expect(at(1).of('hello')[0]).toMatchObject({ pid: 'playeraaaa', room: ROOM, voice: true, pose: { x: 1, z: 1 } });
+    first.recv({ t: 'chat', line: { id: 'l1', pid: 'playeraaaa', name: 'Ali', text: 'one', at: 1 } });
+    // the relay now answers on the new one and lets the first one go
+    expect(s.sendChat('two')).toBe(true);
+    expect(s.sendRtc('playerbbbb', { ice: null })).toBe(true);
+    first.recv({ t: 'error', code: 'replaced' });
+    first.drop(4001);
+    expect(first.of('chat')).toHaveLength(1);
+    run(300);
+    at(1).recv(welcome({ renew: 230_000 }));
+    expect(at(1).sent.map((m) => m.t)).toEqual(['hello', 'rtc', 'chat']);
+    expect(at(1).of('chat')[0].text).toBe('two');
+    expect(statuses).toEqual(['connected']);
+    expect(errors).toEqual([]);
+    run(1000);
+    expect(at(1).of('s').length).toBeGreaterThan(0);
+    // and so on
+    run(230_000);
+    expect(FakeWs.all).toHaveLength(3);
+    expect(s.status).toBe('connected');
+  });
+
+  it('a first connection that is still open is closed when the next one takes over, and says nothing more', () => {
+    const { first, run, at, chat } = session(230_000);
+    run(230_500);
+    at(1).open();
+    at(1).recv(welcome());
+    expect(first.readyState).toBe(3);
+    first.recv({ t: 'chat', line: { id: 'x', pid: 'playerbbbb', name: 'B', text: 'late', at: 1 } });
+    expect(chat).toEqual([]);
+    run(600_000); // (no renewal time in the last welcome)
+    expect(FakeWs.all).toHaveLength(2);
+  });
+
+  it('when the next one cannot be opened or is refused, the present one goes on, and it is tried again', () => {
+    const { s, first, statuses, errors, run, at } = session(230_000);
+    run(230_500);
+    at(1).drop(1006);
+    s.sendChat('still here');
+    expect(first.of('chat')).toHaveLength(1);
+    run(15_000);
+    expect(FakeWs.all).toHaveLength(3);
+    // this one gets as far as its hello, and is refused
+    at(2).open();
+    s.sendChat('held');
+    expect(first.of('chat')).toHaveLength(1);
+    at(2).recv({ t: 'error', code: 'version' });
+    at(2).drop(4002);
+    expect(first.of('chat').map((m) => m.text)).toEqual(['still here', 'held']);
+    // this one hangs, and is given up
+    run(15_000);
+    expect(FakeWs.all).toHaveLength(4);
+    run(20_500);
+    expect(at(3).readyState).toBe(3);
+    expect(statuses).toEqual(['connected']);
+    expect(errors).toEqual([]);
+    expect(s.status).toBe('connected');
+  });
+
+  it('cut before the next one was welcomed: it takes over all the same, or the usual reconnecting begins', () => {
+    const a = session(230_000);
+    a.run(230_500);
+    a.first.drop(1006);
+    expect(a.s.status).toBe('connected');
+    a.at(1).open();
+    a.at(1).recv(welcome());
+    expect(a.statuses).toEqual(['connected']);
+
+    const b = session(230_000);
+    b.run(230_500);
+    b.at(1).open();
+    b.first.recv({ t: 'error', code: 'replaced' });
+    b.first.drop(4001);
+    b.s.sendChat('kept');
+    b.at(1).drop(1006);
+    expect(b.s.status).toBe('reconnecting');
+    b.run(500);
+    b.at(2).open();
+    b.at(2).recv(welcome());
+    expect(b.at(2).of('chat').map((m) => m.text)).toEqual(['kept']);
+    expect(b.statuses).toEqual(['connected', 'reconnecting', 'connected']);
+  });
+
+  it('cut while the next one takes its time: shown as reconnecting after a moment, and what was written meanwhile arrives', () => {
+    const { s, first, statuses, run, at } = session(230_000);
+    run(230_500);
+    first.drop(1006);
+    expect(s.sendChat('in between')).toBe(true);
+    run(1000);
+    expect(s.status).toBe('connected');
+    run(1000);
+    expect(s.status).toBe('reconnecting');
+    expect(s.sendChat('the sheet keeps this one')).toBe(false);
+    at(1).open();
+    at(1).recv(welcome());
+    expect(at(1).of('chat').map((m) => m.text)).toEqual(['in between']);
+    expect(statuses).toEqual(['connected', 'reconnecting', 'connected']);
+  });
+
+  it('let go for a next one that then came to nothing: reconnects (this is not another tab); a real other tab still ends it', () => {
+    const { s, first, errors, run, at } = session(230_000);
+    run(230_500);
+    at(1).open();
+    at(1).drop(1006);
+    // the word that the server let the first one go arrives after that
+    first.recv({ t: 'error', code: 'replaced' });
+    first.drop(4001);
+    expect(s.status).toBe('reconnecting');
+    run(500);
+    at(2).open();
+    at(2).recv(welcome());
+    expect(s.status).toBe('connected');
+    expect(errors).toEqual([]);
+    at(2).recv({ t: 'error', code: 'replaced' });
+    expect(s.status).toBe('failed');
+    expect(errors).toEqual(['replaced']);
+  });
+
+  it('leaving in the middle of it says goodbye on both', () => {
+    const { s, first, run, at } = session(230_000);
+    run(230_500);
+    at(1).open();
+    s.leave();
+    expect(first.sent.at(-1)).toEqual({ t: 'bye' });
+    expect(at(1).sent.at(-1)).toEqual({ t: 'bye' });
+    expect(s.status).toBe('closed');
+    run(60_000);
+    expect(FakeWs.all).toHaveLength(2);
+  });
+
+  it('a connection that is opened but never welcomed is given up and tried again', () => {
+    FakeWs.all = [];
+    let t = 0;
+    const timers: (() => void)[] = [];
+    const s = new SharedSession({ url: 'ws://relay', room: ROOM, pid: 'playeraaaa', name: 'Ali', look: null, pose: () => pose(), events: {}, open: (u) => new FakeWs(u), now: () => t, setTimeout: (fn) => timers.push(fn), clearTimeout: () => undefined });
+    s.start();
+    FakeWs.all[0].open();
+    t = 21_000;
+    s.tick();
+    expect(FakeWs.all[0].readyState).toBe(3);
+    timers.shift()!();
+    expect(FakeWs.all).toHaveLength(2);
+    expect(s.status).toBe('connecting');
+  });
+});
+
+/** the browser's peer connection: enough to see who calls whom */
+class FakePc {
+  static all: FakePc[] = [];
+  connectionState = 'new';
+  signalingState = 'stable';
+  localDescription: { toJSON(): object } | null = null;
+  onicecandidate: unknown = null;
+  onnegotiationneeded: (() => void) | null = null;
+  ontrack: unknown = null;
+  onconnectionstatechange: (() => void) | null = null;
+  constructor() {
+    FakePc.all.push(this);
+  }
+  addTrack() {
+    queueMicrotask(() => this.onnegotiationneeded?.()); // (the browser asks for the offer a moment later)
+  }
+  async setLocalDescription() {
+    this.localDescription = { toJSON: () => ({ type: 'offer', sdp: 'v=0' }) };
+  }
+  close() {
+    this.connectionState = 'closed';
+  }
+  restartIce() {}
+  becomes(state: string) {
+    this.connectionState = state;
+    this.onconnectionstatechange?.();
+  }
+}
+const fakeMedia = () => {
+  const track = { enabled: true, stopped: false, stop: () => void (track.stopped = true) };
+  return { track, media: { getUserMedia: async () => ({ getTracks: () => [track], getAudioTracks: () => [track] }) as unknown as MediaStream } };
+};
+
+describe('voice and the relay connection', () => {
+  const mesh = async (self: string) => {
+    FakePc.all = [];
+    const sent: { to: string; d: unknown }[] = [];
+    const v = new VoiceMesh({
+      self,
+      send: (to, d) => void sent.push({ to, d }),
+      ice: async () => [],
+      onPeer: () => undefined,
+      onMic: () => undefined,
+      media: fakeMedia().media,
+      RTC: FakePc as unknown as typeof RTCPeerConnection,
+      play: () => () => undefined,
+    });
+    await v.enable();
+    return { v, sent };
+  };
+
+  it('a call that got through goes on when either side comes back; one that did not starts again', async () => {
+    const { v, sent } = await mesh('playeraaaa');
+    const soon = () => new Promise((r) => setTimeout(r, 0));
+    v.setRemote('playerbbbb', true);
+    await soon();
+    // whatever call the other side still has from before (it could not be told when this side closed it) ends first
+    expect(sent.map((m) => Object.keys(m.d as object)[0])).toEqual(['end', 'sdp']);
+    expect(FakePc.all).toHaveLength(1);
+    FakePc.all[0].becomes('connected');
+    v.revive('playerbbbb');
+    expect(FakePc.all).toHaveLength(1);
+    expect(v.peerState('playerbbbb')).toBe('connected');
+    // the way between them broke while the relay could not be reached
+    FakePc.all[0].becomes('failed');
+    sent.length = 0;
+    v.revive('playerbbbb');
+    expect(FakePc.all).toHaveLength(2);
+    expect(FakePc.all[0].connectionState).toBe('closed');
+    expect(v.peerState('playerbbbb')).toBe('connecting');
+    await soon();
+    expect(sent.map((m) => Object.keys(m.d as object)[0])).toEqual(['end', 'sdp']);
+  });
+
+  it('the polite side waits for the call, and nobody is called whose voice is off', async () => {
+    const { v } = await mesh('playerbbbb');
+    v.setRemote('playeraaaa', true);
+    v.revive('playeraaaa');
+    expect(FakePc.all).toHaveLength(0);
+    const other = await mesh('playeraaaa');
+    other.v.revive('playerbbbb');
+    expect(FakePc.all).toHaveLength(0);
+  });
+});
+
+describe('the shared world in the app: a dropped connection', () => {
+  const b = { pid: 'playerbbbb', name: 'Ibrahim', look: null, x: 1, z: 1, h: 0, m: 0, place: 'tokyo', voice: true, away: false };
+  const calls: string[] = [];
+  const view: SharedWorldView = {
+    playerPose: () => pose(),
+    playerLook: () => null,
+    setRemote: (pid) => void calls.push(`set ${pid}`),
+    poseRemote: () => undefined,
+    awayRemote: (pid, away) => void calls.push(`away ${pid} ${away}`),
+    sayRemote: () => undefined,
+    sayOwn: () => undefined,
+    removeRemote: (pid) => void calls.push(`remove ${pid}`),
+    clearRemotes: () => undefined,
+  };
+  let mic = fakeMedia();
+  const state = () => useShared.getState();
+  const last = () => FakeWs.all.at(-1)!;
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('location', { protocol: 'https:', host: 'site.test', href: 'https://site.test/' });
+    vi.stubGlobal('fetch', async () => ({ json: async () => ({ ice: [{ urls: ['stun:x'] }] }) }));
+    vi.stubGlobal('RTCPeerConnection', FakePc);
+    mic = fakeMedia();
+    vi.stubGlobal('navigator', { mediaDevices: mic.media });
+    FakeWs.all = [];
+    FakePc.all = [];
+    calls.length = 0;
+    setSocketFactory((u) => new FakeWs(u));
+    attachSharedWorld(view, 'Ali');
+    state().join(ROOM);
+    last().open();
+    last().recv(welcome({ members: [b] }));
+    await state().voiceOn();
+    expect(state().mic).toBe('on');
+    // (which side calls depends on this tab's random id: either way there is one call once the friend's offer is in)
+    if (!FakePc.all.length) last().recv({ t: 'rtc', from: b.pid, d: { sdp: { type: 'offer', sdp: 'v=0' } } });
+    FakePc.all[0].becomes('connected');
+    expect(state().members[0].call).toBe('connected');
+    calls.length = 0;
+  });
+  afterEach(() => {
+    state().leave();
+    attachSharedWorld(null, '');
+    setSocketFactory(undefined);
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('the microphone and the call stay on while the connection comes back, and the hello says so', () => {
+    last().drop(1006);
+    expect(state().status).toBe('reconnecting');
+    expect(state().mic).toBe('on');
+    expect(mic.track.stopped).toBe(false);
+    vi.advanceTimersByTime(500);
+    last().open();
+    expect(last().of('hello')[0]).toMatchObject({ voice: true });
+    last().recv(welcome({ members: [b] }));
+    expect(state().members).toMatchObject([{ name: 'Ibrahim', voice: true, call: 'connected', away: false }]);
+    expect(FakePc.all).toHaveLength(1);
+    expect(calls).not.toContain('remove playerbbbb');
+  });
+
+  it('back online or in the foreground, it reconnects at once; once left, the page is not listened to any more', () => {
+    const page = (events: Record<string, () => void>) => ({
+      addEventListener: (type: string, fn: () => void) => void (events[type] = fn),
+      removeEventListener: (type: string, fn: () => void) => void (events[type] === fn && delete events[type]),
+    });
+    const [win, doc]: Record<string, () => void>[] = [{}, {}];
+    for (const [name, fn] of Object.entries(page(win))) vi.stubGlobal(name, fn);
+    const document = { ...page(doc), hidden: true };
+    vi.stubGlobal('document', document);
+    state().join(ROOM);
+    last().open();
+    last().recv(welcome());
+    const drop = () => {
+      last().drop(1006);
+      vi.advanceTimersByTime(500);
+      last().drop(1006); // (now it would wait a second)
+      return FakeWs.all.length;
+    };
+    let n = drop();
+    doc.visibilitychange(); // hidden: nothing
+    expect(FakeWs.all).toHaveLength(n);
+    document.hidden = false;
+    doc.visibilitychange();
+    expect(FakeWs.all).toHaveLength(n + 1);
+    last().open();
+    last().recv(welcome());
+    n = drop();
+    win.online();
+    expect(FakeWs.all).toHaveLength(n + 1);
+    state().leave();
+    expect([Object.keys(win), Object.keys(doc)]).toEqual([[], []]);
+  });
+
+  it('a friend who is not back yet after a restart of the relay shows as reconnecting, and the call goes on', () => {
+    last().drop(1006);
+    vi.advanceTimersByTime(500);
+    last().open();
+    last().recv(welcome());
+    expect(state().members).toMatchObject([{ name: 'Ibrahim', away: true, call: 'connected' }]);
+    vi.advanceTimersByTime(3000);
+    last().recv({ t: 'join', m: b });
+    expect(state().members).toMatchObject([{ name: 'Ibrahim', away: false, call: 'connected' }]);
+    vi.advanceTimersByTime(20_000);
+    expect(state().members).toHaveLength(1);
+    expect(calls).toEqual(expect.arrayContaining(['away playerbbbb true', 'away playerbbbb false']));
+    expect(calls).not.toContain('remove playerbbbb');
+  });
+
+  it('a friend who left meanwhile is gone after a few seconds, and so is the call', () => {
+    last().drop(1006);
+    vi.advanceTimersByTime(500);
+    last().open();
+    last().recv(welcome());
+    vi.advanceTimersByTime(11_000);
+    // (as long as the two still hear each other, the friend is there)
+    expect(state().members).toMatchObject([{ name: 'Ibrahim', away: true, call: 'connected' }]);
+    FakePc.all[0].becomes('disconnected');
+    vi.advanceTimersByTime(200);
+    expect(state().members).toEqual([]);
+    expect(calls).toContain('remove playerbbbb');
+    expect(FakePc.all[0].connectionState).toBe('closed');
+    expect(state().mic).toBe('on'); // still this player's own choice
+  });
+
+  it('when the connection is given up, the microphone is released', () => {
+    last().drop(4003);
+    expect(state().status).toBe('failed');
+    expect(state().mic).toBe('off');
+    expect(mic.track.stopped).toBe(true);
+    expect(FakePc.all[0].connectionState).toBe('closed');
   });
 });
 

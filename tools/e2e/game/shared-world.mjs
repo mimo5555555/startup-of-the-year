@@ -3,16 +3,17 @@
 // played, opens the link, makes a character and only then joins, by pressing Join. They meet at the school; each must see the other's
 // name tag and avatar, and the other's deliberate left and right movement (Ali with the keys, Ibrahim with the touch stick). They write to
 // each other both ways and talk (fake microphones: the call must connect and carry audio both ways). Then: leaving and joining again by
-// code, a dropped network that comes back, the relay itself restarting, a third player in another room who sees neither, and solo play,
-// which must open no connection at all. Nothing here is an NPC or an AI call standing in for a person.
+// code, a dropped network that comes back, staying past the time limit of a connection with voice on (nobody may notice it), the relay itself
+// restarting in the middle of a call, a third player in another room who sees neither, and solo play, which must open no connection at all.
+// Nothing here is an NPC or an AI call standing in for a person.
 //
-//   node tools/e2e/game/shared-world.mjs              one relay (tools/world-relay.mjs on :8787, the dev server proxies /api/world to it)
+//   node tools/e2e/game/shared-world.mjs              one relay (tools/world-relay.mjs on :8787, the dev server proxies /api/world to it),
+//                                                     which ends every connection after 40 s, as Vercel does after 300 s
 //   node tools/e2e/game/shared-world.mjs --relays 2   Ali on one relay, Ibrahim on another, linked through Redis (needs redis-server on
 //                                                     127.0.0.1:6379, or REDIS_URL): what Vercel's separate instances do
 //   BASE=https://<the site>/ node tools/e2e/game/shared-world.mjs --live
 //                                                     the deployed site and its own relay (/api/world): no local relay, so no forced
-//                                                     restart; instead both stay past the platform's connection time limit (300 s) and
-//                                                     must come back by themselves
+//                                                     restart; the time limit is the platform's own (300 s)
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -29,8 +30,8 @@ const TAG = LIVE ? 'shared-live-' : TWO ? 'shared2-' : 'shared-';
 if (LIVE) assert.ok(/^https:\/\//.test(BASE) && !TWO, "--live needs BASE=https://<the site>/ and the site's own relay (no --relays 2)");
 /** a live run goes out through this machine's HTTPS proxy, if it has one (the browser already trusts its certificate) */
 const PROXY = LIVE ? (process.env.HTTPS_PROXY ?? process.env.https_proxy) : undefined;
-/** the platform ends a function's connection at its time limit (vercel.json: api/world.ts maxDuration 300 s) */
-const LIVE_LIMIT_S = 300;
+/** every connection is ended at this age: by the platform (vercel.json: api/world.ts maxDuration), or by the local relay, sooner */
+const LIMIT_S = LIVE ? 300 : 40;
 const PORT_A = 8787;
 const PORT_B = 8788;
 const REDIS = process.env.REDIS_URL ?? 'redis://127.0.0.1:6379';
@@ -60,7 +61,7 @@ async function relayAlive(port) {
 async function startRelay(port) {
   assert.equal(await relayAlive(port), false, `port ${port} is free (stop the relay already running there)`);
   const env = { ...process.env, ...(TWO ? { REDIS_URL: REDIS } : {}) };
-  const p = spawn(process.execPath, ['tools/world-relay.mjs', '--port', String(port)], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const p = spawn(process.execPath, ['tools/world-relay.mjs', '--port', String(port), '--limit', String(LIMIT_S)], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   p.stdout.on('data', (d) => process.stdout.write(`    [relay :${port}] ${d}`));
   p.stderr.on('data', (d) => process.stdout.write(`    [relay :${port} !] ${d}`));
   relays.set(port, p);
@@ -265,7 +266,6 @@ try {
   step('Ali starts a shared world');
   await ali.page.locator('[data-sw-start]').click();
   await ali.page.waitForSelector('[data-sw-status=connected]', { timeout: 15000 });
-  const aliConnectedAt = Date.now();
   assert.equal(ali.sockets.length, 1, 'one connection, made when Ali pressed Start');
   const link = await ali.page.inputValue('.sw-link');
   const code = (await ali.page.locator('[data-sw-code]').innerText()).trim();
@@ -373,18 +373,21 @@ try {
 
   // ---------------- voice ----------------
   step('both turn voice on (fake microphones); the call must connect and carry audio both ways');
-  for (const p of [ali, ibrahim]) {
-    await openSheet(p);
-    await p.page.locator('[data-sw-voice=on]').click();
-    await p.page.waitForSelector('[data-sw-mic=on]', { timeout: 10000 });
-  }
-  for (const [p, other] of [
-    [ali, 'Ibrahim'],
-    [ibrahim, 'Ali'],
-  ])
-    await until(async () => (await shared(p)).members.find((m) => m.name === other)?.call === 'connected', `${p.name}'s call with ${other} connected`, 20000, 250);
-  await sleep(2500);
+  const talk = async () => {
+    for (const p of [ali, ibrahim]) {
+      await openSheet(p);
+      await p.page.locator('[data-sw-voice=on]').click();
+      await p.page.waitForSelector('[data-sw-mic=on]', { timeout: 10000 });
+    }
+    for (const [p, other] of [
+      [ali, 'Ibrahim'],
+      [ibrahim, 'Ali'],
+    ])
+      await until(async () => (await shared(p)).members.find((m) => m.name === other)?.call === 'connected', `${p.name}'s call with ${other} connected`, 20000, 250);
+  };
   const stats = async (p) => Object.values(await p.page.evaluate(() => window.__lw.voiceStats()));
+  await talk();
+  await sleep(2500);
   const [sa, sb] = [await stats(ali), await stats(ibrahim)];
   assert.equal(sa.length, 1);
   assert.equal(sb.length, 1);
@@ -432,29 +435,37 @@ try {
   await moveAndWatch(ibrahim, ali, { key: 'd', ms: 500 }, 'Ibrahim after reconnecting');
   report.push(`network drop: ${awayShown ? 'Ali saw "Reconnecting…", then' : 'the drop was too short for Ali to see it; then'} Ibrahim came back as the same player and moved`);
 
-  if (LIVE) {
-    // ---------------- live: past the platform's connection time limit ----------------
-    const waitS = Math.max(0, LIVE_LIMIT_S + 40 - (Date.now() - aliConnectedAt) / 1000);
-    step(`live: both stay in the world for another ${Math.round(waitS)} s, past the ${LIVE_LIMIT_S} s limit of the site's connections`);
-    const [aliSockets, ibrahimSockets] = [ali.sockets.length, ibrahim.sockets.length];
-    const states = { Ali: new Set(), Ibrahim: new Set() };
-    const t0 = Date.now();
-    while (Date.now() - t0 < waitS * 1000) {
-      for (const p of [ali, ibrahim]) states[p.name].add((await shared(p)).status);
-      await sleep(1000);
-    }
-    for (const p of [ali, ibrahim]) await until(async () => (await shared(p)).status === 'connected', `${p.name} connected after the time limit`, 30000, 250);
-    await until(() => sees(ali, 'Ibrahim'), 'Ali sees Ibrahim after the time limit', 15000);
-    await until(() => sees(ibrahim, 'Ali'), 'Ibrahim sees Ali after the time limit', 15000);
-    await moveAndWatch(ali, ibrahim, { key: 'a', ms: 500 }, 'Ali after the time limit');
-    const again = { Ali: ali.sockets.length - aliSockets, Ibrahim: ibrahim.sockets.length - ibrahimSockets };
-    report.push(
-      `time limit: ${Math.round((Date.now() - aliConnectedAt) / 1000)} s after Ali started; new connections meanwhile: Ali ${again.Ali}, Ibrahim ${again.Ibrahim}; ` +
-        `states seen: Ali ${[...states.Ali].join('/')}, Ibrahim ${[...states.Ibrahim].join('/')}; both still saw each other move`,
-    );
-  } else {
-    // ---------------- the relay restarts (what a Vercel instance does at its time limit) ----------------
-    step('the relay restarts: both come back by themselves');
+  // ---------------- past the time limit of a connection, in a call ----------------
+  /** both players for `ms`: every connection state, microphone state, call state and "reconnecting" either screen showed */
+  const watch = async (ms) => {
+    const showed = { status: new Set(), mic: new Set(), call: new Set(), friend: new Set() };
+    for (const t0 = Date.now(); Date.now() - t0 < ms; await sleep(100))
+      for (const s of await Promise.all([shared(ali), shared(ibrahim)])) {
+        showed.status.add(s.status);
+        showed.mic.add(s.mic);
+        const m = s.members[0];
+        showed.call.add(m?.call ?? 'none');
+        showed.friend.add(!m ? 'gone' : m.away ? 'reconnecting' : 'here');
+      }
+    return Object.fromEntries(Object.entries(showed).map(([k, v]) => [k, [...v].join('/')]));
+  };
+  const heard = async () => [(await stats(ali))[0]?.received ?? 0, (await stats(ibrahim))[0]?.received ?? 0];
+  step(`both turn voice on again and stay for ${LIMIT_S + 10} s: every connection open now is ended by then (time limit ${LIMIT_S} s)`);
+  await talk();
+  for (const p of [ali, ibrahim]) await closeSheet(p);
+  const socketsBefore = [ali.sockets.length, ibrahim.sockets.length];
+  const quiet = { status: 'connected', mic: 'on', call: 'connected', friend: 'here' };
+  assert.deepEqual(await watch((LIMIT_S + 10) * 1000), quiet, 'nobody noticed the time limit: connected, voice on, the call up and the friend there all the time');
+  const opened = [ali.sockets.length - socketsBefore[0], ibrahim.sockets.length - socketsBefore[1]];
+  assert.ok(opened.every((n) => n >= 1), `both opened new connections meanwhile (${opened.join(', ')})`);
+  const [h0, h1] = [await heard(), (await sleep(2500), await heard())];
+  assert.ok(h1[0] - h0[0] > 2000 && h1[1] - h0[1] > 2000, `audio still arrives both ways (${h1[0] - h0[0]} B and ${h1[1] - h0[1]} B in 2.5 s)`);
+  await moveAndWatch(ali, ibrahim, { key: 'a', ms: 500 }, 'Ali after the time limit');
+  report.push(`time limit (${LIMIT_S} s per connection): in a call for ${LIMIT_S + 10} s; new connections: Ali ${opened[0]}, Ibrahim ${opened[1]}; neither screen ever showed a reconnect, and the call never stopped`);
+
+  if (!LIVE) {
+    // ---------------- the relay restarts (a new version of the site, a server going away), in a call ----------------
+    step('the relay restarts in the middle of the call: both come back by themselves, still talking');
     await killRelay(PORT_A);
     if (TWO) await killRelay(PORT_B);
     await until(async () => (await shared(ali)).status !== 'connected', 'Ali notices the relay is gone', 10000);
@@ -462,10 +473,21 @@ try {
     await startRelay(PORT_A);
     if (TWO) await startRelay(PORT_B);
     for (const p of [ali, ibrahim]) await until(async () => (await shared(p)).status === 'connected', `${p.name} reconnected after the restart`, 30000, 250);
-    await until(() => sees(ali, 'Ibrahim'), 'Ali sees Ibrahim after the restart', 10000);
-    await until(() => sees(ibrahim, 'Ali'), 'Ibrahim sees Ali after the restart', 10000);
-    await moveAndWatch(ali, ibrahim, { key: 'a', ms: 500 }, 'Ali after the restart');
-    report.push('relay restart: both reconnected by themselves and saw each other move again');
+    await until(async () => (await shared(ali)).members[0]?.away === false, 'Ali sees Ibrahim back after the restart', 15000);
+    await until(async () => (await shared(ibrahim)).members[0]?.away === false, 'Ibrahim sees Ali back after the restart', 15000);
+    for (const p of [ali, ibrahim]) {
+      const s = await shared(p);
+      assert.deepEqual([s.mic, s.members[0].voice, s.members[0].call], ['on', true, 'connected'], `${p.name} is still in the call after the restart`);
+    }
+    await moveAndWatch(ali, ibrahim, { key: 'd', ms: 500 }, 'Ali after the restart');
+    report.push('relay restart: both reconnected by themselves, still in their call, and saw each other move again');
+  }
+  // voice off again, before the third player: the call ends on both sides
+  for (const p of [ali, ibrahim]) {
+    await openSheet(p);
+    await p.page.locator('[data-sw-voice=off]').click();
+    await p.page.waitForSelector('[data-sw-mic=off]');
+    await closeSheet(p);
   }
 
   // ---------------- another room: isolation ----------------

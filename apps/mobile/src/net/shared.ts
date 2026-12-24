@@ -65,6 +65,8 @@ const PID_KEY = 'lw.world.pid';
 const ROOM_KEY = 'lw.world.room';
 const URL_KEY = 'lw.world.url';
 const CHAT_SHOWN = 50;
+/** someone the relay does not name after a reconnect: how long they still count as on their way back (it may have restarted under both) */
+const MISSING_MS = 10_000;
 
 const ss = () => {
   try {
@@ -139,6 +141,8 @@ interface Live {
   session: SharedSession;
   voice: VoiceMesh;
   timer: ReturnType<typeof setInterval>;
+  /** the device came online, or the page is looked at again */
+  wake(): void;
 }
 
 let world: SharedWorldView | null = null;
@@ -156,9 +160,12 @@ const fallbackPose = (): Pose => ({ x: 0, z: 0, h: 0, m: 0, place: 'tokyo' });
 
 export const useShared = create<SharedState>()((set, get) => {
   const members = new Map<string, SharedMember>();
+  /** missing since the last welcome, and until when they are waited for */
+  const missing = new Map<string, number>();
   const publish = () => set({ members: [...members.values()].sort((a, b) => a.name.localeCompare(b.name)) });
   const upsert = (m: MemberInfo) => {
     const had = members.get(m.pid);
+    missing.delete(m.pid);
     members.set(m.pid, { pid: m.pid, name: m.name, place: m.place, voice: m.voice, away: m.away, call: had?.call ?? null });
     looks.set(m.pid, m.look);
     poses.set(m.pid, { x: m.x, z: m.z, h: m.h, m: m.m, place: m.place });
@@ -166,8 +173,11 @@ export const useShared = create<SharedState>()((set, get) => {
     world?.poseRemote(m.pid, m);
     world?.awayRemote(m.pid, m.away);
     live?.voice.setRemote(m.pid, m.voice);
+    // someone already here: their connection, or ours, was opened anew
+    if (had) live?.voice.revive(m.pid);
   };
   const forget = (pid: string) => {
+    missing.delete(pid);
     members.delete(pid);
     looks.delete(pid);
     poses.delete(pid);
@@ -184,10 +194,13 @@ export const useShared = create<SharedState>()((set, get) => {
   function stop(status: 'off' | SharedStatus = 'off') {
     if (live) {
       clearInterval(live.timer);
+      globalThis.removeEventListener?.('online', live.wake);
+      globalThis.document?.removeEventListener('visibilitychange', live.wake);
       live.voice.dispose();
       live = null;
     }
     members.clear();
+    missing.clear();
     looks.clear();
     poses.clear();
     pending = null;
@@ -212,20 +225,25 @@ export const useShared = create<SharedState>()((set, get) => {
       name: selfName || 'Player',
       look: world?.playerLook() ?? null,
       pose: () => world?.playerPose() ?? fallbackPose(),
+      voice: () => voice.on,
       open: openSocket,
       events: {
         status: (s) => {
           set({ status: s });
           if (s === 'failed' && !get().error) set({ error: 'unreachable' });
-          if (s === 'reconnecting' || s === 'failed') {
-            // nobody can hear anybody while the room is out of reach
-            live?.voice.disable();
-          }
+          // A call goes from player to player, so it goes on while the connection comes back. Given up, this player is out of the room.
+          if (s === 'failed') live?.voice.disable();
         },
         welcome: (list, chat, linked) => {
-          // the room as it is now: anyone missing has left meanwhile
+          // The room as the relay has it now. Anyone missing has left meanwhile, or (a relay that restarted) is not back yet: they show as
+          // reconnecting, and leave when they stay away.
           const ids = new Set(list.map((m) => m.pid));
-          for (const pid of [...members.keys()]) if (!ids.has(pid)) forget(pid);
+          for (const m of members.values()) {
+            if (ids.has(m.pid) || missing.has(m.pid)) continue;
+            missing.set(m.pid, Date.now() + MISSING_MS);
+            m.away = true;
+            world?.awayRemote(m.pid, true);
+          }
           for (const m of list) upsert(m);
           const seen = new Set(get().chat.map((l) => l.id));
           set({ chat: [...get().chat, ...chat.filter((l) => !seen.has(l.id))].slice(-CHAT_SHOWN), error: null, linked });
@@ -268,7 +286,7 @@ export const useShared = create<SharedState>()((set, get) => {
         error: (code) => set({ error: code }),
       },
     });
-    const voice = new VoiceMesh({
+    const voice: VoiceMesh = new VoiceMesh({
       self: you,
       send: (to, d) => session.sendRtc(to, d),
       ice: async () => {
@@ -288,7 +306,20 @@ export const useShared = create<SharedState>()((set, get) => {
       },
       onLevel: (level) => set({ level }),
     });
-    live = { session, voice, timer: setInterval(() => session.tick(), 100) };
+    const tick = () => {
+      session.tick();
+      // (someone this player is still talking with has not left, whatever the relay knows)
+      const gone = [...missing].filter(([pid, until]) => Date.now() > until && !voice.alive(pid));
+      if (!gone.length) return;
+      for (const [pid] of gone) forget(pid);
+      publish();
+    };
+    const wake = () => {
+      if (!globalThis.document?.hidden) session.wake();
+    };
+    globalThis.addEventListener?.('online', wake);
+    globalThis.document?.addEventListener('visibilitychange', wake);
+    live = { session, voice, timer: setInterval(tick, 100), wake };
     session.start();
   }
 

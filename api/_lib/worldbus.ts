@@ -1,8 +1,10 @@
 // The shared world's link between relay instances (api/_lib/worldhub.ts `Bus`): Redis pub/sub, one channel per room. Used only when
 // REDIS_URL is set (Upstash for Redis from Vercel's Marketplace sets it); the hub sends positions over it only for a room whose players
 // really are on different instances, so a normal session costs a handful of Redis commands (a join, a leave, chat, voice signals).
-// Nothing is stored in Redis: no keys, only messages passing through.
-import Redis from 'ioredis';
+// Nothing is stored in Redis: no keys, only messages passing through, so a message published while an instance is not listening is
+// lost to it. So an instance that has just started, or whose connection was cut (a hosted Redis closes idle ones), first listens, is told so by
+// `live`, and only then introduces itself to the others.
+import Redis, { type RedisOptions } from 'ioredis';
 import type { Bus, BusMsg } from './worldhub';
 
 const PREFIX = 'lw:world:';
@@ -38,8 +40,27 @@ export interface RedisBus extends Bus {
   close(): void;
 }
 
+/** one open room */
+interface Listener {
+  fn(from: string, msg: BusMsg): void;
+  live(): void;
+  /** Redis has confirmed that the present connection listens to this room */
+  on: boolean;
+}
+
 export function redisBus(url: string, log: (line: string) => void = (line) => console.warn(line)): RedisBus {
-  const opts = { maxRetriesPerRequest: 2, connectTimeout: 5000, lazyConnect: false };
+  const opts: RedisOptions = {
+    connectTimeout: 5000,
+    // a command without any answer for this long means a dead connection (an instance that was frozen, a lost route): it is opened again
+    socketTimeout: 5000,
+    // a connection that only listens sends nothing, so it is probed: a dead one is noticed, at no Redis command
+    keepAlive: 15_000,
+    // nothing waits for Redis or is sent late: whoever missed a message hears it all again when the link is up (`live`)
+    enableOfflineQueue: false,
+    autoResendUnfulfilledCommands: false,
+    // (done here, room by room, to know when each one is really listened to)
+    autoResubscribe: false,
+  };
   const pub = new Redis(url, opts);
   const sub = new Redis(url, opts);
   // a Redis hiccup must not end the relay: the rooms keep working on this instance and the bus comes back with the connection. The
@@ -54,13 +75,32 @@ export function redisBus(url: string, log: (line: string) => void = (line) => co
   };
   pub.on('error', onError('pub'));
   sub.on('error', onError('sub'));
-  const handlers = new Map<string, (from: string, msg: BusMsg) => void>();
+  // a command that Redis answers with a refusal (the plan's monthly limit, say) is worth a line too; one lost with its connection is not
+  const refused = (which: 'pub' | 'sub') => (err: unknown) => {
+    if ((err as { name?: unknown } | null)?.name === 'ReplyError') onError(which)(err);
+  };
+
+  const rooms = new Map<string, Listener>();
+  const tell = (l: Listener) => {
+    if (l.on && pub.status === 'ready') l.live();
+  };
+  const listen = (l: Listener, room: string) => {
+    if (sub.status !== 'ready') return; // its 'ready' comes back to every open room
+    sub.subscribe(PREFIX + room).then(() => {
+      if (rooms.get(room) !== l) return;
+      l.on = true;
+      tell(l);
+    }, refused('sub'));
+  };
+  sub.on('ready', () => rooms.forEach(listen));
+  sub.on('close', () => rooms.forEach((l) => (l.on = false)));
+  pub.on('ready', () => rooms.forEach(tell));
   sub.on('message', (channel: string, payload: string) => {
-    const fn = handlers.get(channel.slice(PREFIX.length));
-    if (!fn) return;
+    const l = rooms.get(channel.slice(PREFIX.length));
+    if (!l) return;
     try {
       const { f, m } = JSON.parse(payload) as { f: string; m: BusMsg };
-      if (typeof f === 'string' && m && typeof m === 'object') fn(f, m);
+      if (typeof f === 'string' && m && typeof m === 'object') l.fn(f, m);
     } catch {
       // not ours
     }
@@ -74,13 +114,15 @@ export function redisBus(url: string, log: (line: string) => void = (line) => co
       sub.disconnect();
     },
     publish(room, from, msg) {
-      pub.publish(PREFIX + room, JSON.stringify({ f: from, m: msg })).catch(() => undefined);
+      pub.publish(PREFIX + room, JSON.stringify({ f: from, m: msg })).catch(refused('pub'));
     },
-    subscribe(room, fn) {
-      handlers.set(room, fn);
-      sub.subscribe(PREFIX + room).catch(() => undefined);
+    subscribe(room, fn, live) {
+      const l: Listener = { fn, live, on: false };
+      rooms.set(room, l);
+      listen(l, room);
       return () => {
-        handlers.delete(room);
+        if (rooms.get(room) !== l) return;
+        rooms.delete(room);
         sub.unsubscribe(PREFIX + room).catch(() => undefined);
       };
     },

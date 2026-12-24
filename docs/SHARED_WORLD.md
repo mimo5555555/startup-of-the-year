@@ -30,10 +30,12 @@ building, Somewhere else), whether their connection dropped (Reconnecting…) an
 
 - **Messages**: to everyone in the world, at most 280 characters each and five every five seconds. A message also floats over the
   writer's avatar for a few seconds. Messages are not saved anywhere: a newcomer sees the last 30 that the relay holds in memory while
-  the room is open.
+  the room is open. A message that was on its way when the connection died is sent again on the next one.
 - **Voice** is off until each person turns it on (the browser asks for the microphone first). Two people hear each other when both have
   voice on. The sheet shows the microphone (on, muted, blocked, no microphone, unsupported), a level meter, and the call state with each
-  person (connecting, connected, no connection). Voice goes directly between the two browsers (WebRTC, encrypted), not through the relay.
+  person (connecting, connected, no connection). Voice goes directly between the two browsers (WebRTC, encrypted), not through the relay,
+  so a call goes on while a connection to the relay drops and comes back. If the app gives up reconnecting (after two minutes), voice is
+  turned off and the microphone released.
 
 ## How it works
 
@@ -57,30 +59,47 @@ building, Somewhere else), whether their connection dropped (Reconnecting…) an
 
 - A **room** is a random ten-letter code (about 50 bits), so it cannot be guessed; anyone with the link can join while it is open.
 - Each tab has a **player id** kept for the tab's life. A dropped connection comes back as the same player within 30 seconds (the
-  others see "Reconnecting…" meanwhile); after that, the player has left. A reload rejoins the same room.
+  others see "Reconnecting…" meanwhile); after that, the player has left, and joins again when the app gets through. It tries at once when
+  the device is online again or the page is looked at again, otherwise after a wait that grows to 10 seconds, and stops after two minutes
+  (**Try again** in the sheet). A reload rejoins the same room.
+- A connection that dies without a word (a phone that changed networks) is noticed by the relay after 10 to 20 seconds, and by the app
+  within half a minute.
+- A connection does not last for ever (see "Running it on Vercel"), so the app **opens the next one before the old one ends**. The new one
+  takes over once the relay has welcomed it; messages written in between wait for it. Nobody sees any of this.
 - Positions are sent when they change (at most ten times a second) and drawn about 110 ms behind, between the last two received, so
   movement is smooth. Players see each other only in the same place: the same street, or the same room.
 - The relay keeps nothing on disk. A room and its last messages disappear a minute after the last person leaves.
 
 ## Running it on Vercel
 
-`/api/world` is a Node function that serves WebSockets. That needs **Fluid compute** (on by default for this project). A WebSocket stays
-open at most the function's `maxDuration` (300 s, `vercel.json`); the app then reconnects by itself, as the same player, within the grace
-time, and the others only see a short "Reconnecting…".
+`/api/world` is a Node function that serves WebSockets. That needs **Fluid compute** (on by default for this project). Vercel ends every
+WebSocket at the function's `maxDuration` (300 s, `vercel.json`), however lively it is. The relay therefore tells the app in its welcome to
+open the next connection after about 230 s (`CONNECTION_LIMIT_S` and `renewAfterMs` in `worldproto.ts`; a unit test compares them with
+`vercel.json`). A connection that is cut all the same, for example because a phone froze the page in the background, reconnects by itself
+within the grace time, and the others see a short "Reconnecting…".
 
 ### Backend changes this needs (not made silently)
 
 1. **Redis, for reliability (recommended).** Each function instance keeps its own rooms in memory. Two friends whose connections land on
    different instances would be in two different copies of the room and would not see each other. With `REDIS_URL` set, the instances
-   share rooms through Redis pub/sub (messages only pass through; no keys are stored). To add it: Vercel dashboard > the project >
-   **Storage** > **Create Database** > **Upstash for Redis**, Free plan, primary region `iad1` (the functions' region), then connect it to
-   the project for Production and Preview with the variable prefix left empty, so the variable is named `REDIS_URL`. Redeploy: variables
-   reach new deployments only. `GET /api/world` then answers `"shared": true, "redis": "connected"`; a `"connecting"` that stays means the
-   instance cannot reach Redis, and the function's log says why (`[world] redis (pub|sub): …`, at most once a minute). Cost: the Free
-   plan has 500,000 commands a month; a room whose players are all on one instance costs a handful of commands (a join, a leave, each
-   chat line, voice set-up), a room split between instances about ten a second per walking player and one every two seconds per player
-   standing still. Without Redis, the shared world works whenever everyone in a room reaches the same instance, which is likely for a few
-   players at a time but not guaranteed.
+   share rooms through Redis pub/sub: messages only pass through, and the shared world stores nothing there. Without Redis, the shared
+   world works whenever everyone in a room reaches the same instance, which is likely for a few players at a time but not guaranteed.
+
+   To add it: Vercel dashboard > the project > **Storage** > **Create Database** > **Upstash for Redis**, primary region
+   `iad1` (Washington, D.C.: the functions' region), no read regions, eviction off. Then connect it to the project for Production and
+   Preview with the variable prefix left empty, so the variable is named `REDIS_URL`. Redeploy: variables reach new deployments only.
+   The same step adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which hold the Goen purchase records once Paymob is set up (docs/GOEN.md).
+
+   To check: `GET /api/world` answers `"shared": true, "redis": "connected"`. A `"connecting"` that stays means the instance cannot reach
+   Redis; the function's log says why (`[world] redis (pub|sub): …`, at most once a minute).
+
+   Plans: the Free plan has 500,000 commands a month. A room whose players are all on one instance costs a handful of commands (opening
+   the room, a join, a leave, each message, voice set-up); a room split between instances costs about ten a second per walking player and
+   one every two seconds per player standing still. **A Free database that is not used for a couple of weeks is archived** (Upstash writes
+   to the account's address first; a backup is kept). The shared world then goes on as if there were no Redis, `GET /api/world` keeps
+   saying `"redis": "connecting"`, and a new database has to be made and connected (the backup can be restored in Upstash's console).
+   Opening a shared world sends commands to the database; a site where nobody may do that for weeks needs a paid plan or a small daily
+   job that sends one.
 2. **TURN, optional, for voice on strict networks.** Voice first tries a direct connection, helped by public STUN servers (Google's). Some
    mobile and office networks block that; then the call shows "no connection" while text still works. A TURN service (for example
    Cloudflare Calls TURN, Twilio, or a self-hosted coturn) fixes it: set `WORLD_TURN_URLS` (comma-separated `turn:`/`turns:` URLs),
@@ -91,9 +110,20 @@ time, and the others only see a short "Reconnecting…".
 Other settings: `WORLD_ORIGINS` (extra origins allowed to connect, comma-separated; the site's own origin and localhost always are) and
 `WORLD_OFF=1` (turns the relay off; the app then says the shared world cannot be reached).
 
+### How the instances keep one room together
+
+Redis pub/sub keeps nothing: what is said while an instance is not listening never reaches it. So each instance first listens to a
+room's channel and then introduces itself: it says who it serves (with the recent messages) and asks the others to do the same. It does so
+when a room opens there, whenever its connection to Redis comes back, and when it hears of a player it does not know.
+
+- The first player of a room that is new to an instance is let in once the others have had 0.4 s to answer (1.2 s at most when Redis is slow
+  or away), so their first list of people and messages is complete.
+- A player who reconnects through another instance is on two for a moment: the newest connection counts, on every instance.
+- After an outage of Redis the players meet again by themselves, and messages written meanwhile arrive.
+
 ### Limits
 
-- Six people per room, eight connections per network address.
+- Six people per room (also when they are on different instances), eight connections per network address.
 - Messages: 280 characters, five per five seconds per person. Positions: 25 frames a second at most per person.
 - Voice is a mesh: everyone with voice on connects to everyone else with voice on. Fine for six; not meant for more.
 
@@ -108,13 +138,20 @@ one is configured) relays the encrypted audio. The privacy page says the same.
 
 ```
 node tools/world-relay.mjs        # the relay on ws://127.0.0.1:8787/api/world (the Vite dev server proxies /api/world to it)
+node tools/world-relay.mjs --limit 40   # the same, ending every connection after 40 s, as Vercel does after 300 s
 npx vitest run apps/mobile/test/shared-world.test.ts packages/world/test/remote.test.ts
+node tools/e2e/game/world-redis.mjs    # the link between instances over a real Redis, no browser (needs redis-server and openssl)
 node tools/e2e/game/shared-world.mjs   # two separate browsers: invite, join, meet, move, chat, voice, reconnect, isolation, solo
 node tools/e2e/game/shared-world.mjs --relays 2   # Ali and Ibrahim on two relays linked through a local Redis
 BASE=https://language-world-mu.vercel.app/ node tools/e2e/game/shared-world.mjs --live   # the deployed site and its own relay
 ```
 
-The e2e test runs two independent Chromium instances (separate profiles), one relay or two relays linked through a local Redis. With
-`--live` it plays the same steps on the deployed site; instead of restarting a relay, both players stay past the 300 s connection limit
-and must come back by themselves. On the site without Redis, a live pass shows that everyone reached the same instance that time, not
-that they always will (see Backend changes above).
+The browser test runs two independent Chromium instances (separate profiles) with one relay, or two relays linked through a local Redis.
+Both players stay in a voice call past the time limit of a connection, and neither screen may show a reconnect or a break in the call; then
+the relay is restarted in the middle of the call. With `--live` it plays the same steps on the deployed site (300 s limit, no restart). On
+the site without Redis, a live pass shows that everyone reached the same instance that time, not that they always will (see Backend
+changes above).
+
+`world-redis.mjs` covers what a browser test meets only by luck: instances that have just started (connections to Redis up to 120 ms apart),
+an outage in the middle of a session, a Redis that comes up late, cut connections, and a player who comes back through a third instance. Its
+Redis runs with TLS, a user and a password, like the address Upstash gives.

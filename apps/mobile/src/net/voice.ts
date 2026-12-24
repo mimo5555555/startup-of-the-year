@@ -1,5 +1,6 @@
 // Opt-in voice in a shared world (docs/SHARED_WORLD.md): WebRTC audio, one connection per pair of players, signalled through the relay.
 // Nobody hears anybody until both of them turned voice on, and turning it off ends every call at once and releases the microphone.
+// The sound goes straight from one player to the other: a call goes on while the relay's connection drops, comes back or is renewed.
 // Both sides use the "perfect negotiation" pattern (the one with the larger id is polite), so offers crossing each other settle by themselves.
 
 export type PeerVoice = 'connecting' | 'connected' | 'failed';
@@ -115,6 +116,20 @@ export class VoiceMesh {
     }
   }
 
+  /**
+   * This player's connection to the relay came back, or `pid`'s did. A call that got through never needed it and simply goes on; one that had
+   * not (or lost its way meanwhile) may have missed signals, so it starts again. The impolite side does that, as it does for a new call.
+   */
+  revive(pid: string) {
+    if (this.peers.get(pid)?.polite === false && !this.alive(pid)) this.drop(pid, false);
+    this.ensure(pid);
+  }
+
+  /** The call with them is up: they are there, whatever the relay knows. */
+  alive(pid: string): boolean {
+    return this.peers.get(pid)?.pc.connectionState === 'connected';
+  }
+
   peerState(pid: string): PeerVoice | null {
     return this.peers.get(pid)?.state ?? null;
   }
@@ -140,8 +155,10 @@ export class VoiceMesh {
 
   /** the impolite side (the smaller id) starts each call; the polite one waits for its offer */
   private ensure(pid: string) {
-    if (this.peers.has(pid) || !this.on || !this.others.has(pid)) return;
-    if (this.o.self < pid) this.create(pid);
+    if (this.peers.has(pid) || !this.on || !this.others.has(pid) || this.o.self > pid) return;
+    // (a call they still have from before is over: this side may have closed it while they could not be told)
+    this.o.send(pid, { end: true });
+    this.create(pid);
   }
 
   private create(pid: string): Peer {

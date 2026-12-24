@@ -21,6 +21,13 @@ export const AWAY_GRACE_MS = 30_000;
 /** how often a client sends its position at most, and at least while standing still */
 export const STATE_HZ = 10;
 export const IDLE_STATE_MS = 2_000;
+/** Vercel ends every connection at the function's time limit (vercel.json: api/world.ts maxDuration), however lively it is */
+export const CONNECTION_LIMIT_S = 300;
+/**
+ * When the app opens the connection that takes over (ms after its welcome): early enough that a page in the background, whose timers a
+ * browser may hold back for a minute, still makes it before the limit.
+ */
+export const renewAfterMs = (limitS: number) => Math.max(limitS / 2, limitS - 70) * 1000;
 
 // unambiguous letters and digits (no i, l, o, 0, 1): read aloud or typed from a screenshot without mistakes
 const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -58,7 +65,8 @@ export interface ChatLine {
 }
 
 export type ClientMsg =
-  | { t: 'hello'; v: number; room: string; pid: string; name: string; look: unknown; pose: Pose }
+  /** `voice`: the microphone is on (a player who comes back mid-call says so at once) */
+  | { t: 'hello'; v: number; room: string; pid: string; name: string; look: unknown; pose: Pose; voice?: boolean }
   | ({ t: 's' } & Pose)
   | { t: 'chat'; text: string }
   | { t: 'voice'; on: boolean }
@@ -69,7 +77,8 @@ export type ClientMsg =
 export type ErrorCode = 'full' | 'bad' | 'version' | 'rate' | 'replaced';
 
 export type ServerMsg =
-  | { t: 'welcome'; you: string; room: string; members: MemberInfo[]; chat: ChatLine[]; shared: boolean }
+  /** `renew`: open the next connection after about this many ms, before the server ends this one */
+  | { t: 'welcome'; you: string; room: string; members: MemberInfo[]; chat: ChatLine[]; shared: boolean; renew?: number }
   | { t: 'join'; m: MemberInfo }
   | { t: 'leave'; pid: string }
   | { t: 'away'; pid: string; away: boolean }
@@ -167,7 +176,7 @@ export function parseClientMsg(raw: string): ClientMsg | null {
       const pose = cleanPose(o.pose);
       const vNum = num(o.v, 0, 1000);
       if (!room || !pid || !name || !pose || vNum === null) return null;
-      return { t: 'hello', v: vNum, room, pid, name, look: cleanLook(o.look), pose };
+      return { t: 'hello', v: vNum, room, pid, name, look: cleanLook(o.look), pose, ...(typeof o.voice === 'boolean' ? { voice: o.voice } : {}) };
     }
     case 's': {
       const pose = cleanPose(o);
