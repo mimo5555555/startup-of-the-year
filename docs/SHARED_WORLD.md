@@ -85,10 +85,15 @@ within the grace time, and the others see a short "Reconnecting…".
    share rooms through Redis pub/sub: messages only pass through, and the shared world stores nothing there. Without Redis, the shared
    world works whenever everyone in a room reaches the same instance, which is likely for a few players at a time but not guaranteed.
 
-   To add it: Vercel dashboard > the project > **Storage** > **Create Database** > **Upstash for Redis**, primary region
-   `iad1` (Washington, D.C.: the functions' region), no read regions, eviction off. Then connect it to the project for Production and
-   Preview with the variable prefix left empty, so the variable is named `REDIS_URL`. Redeploy: variables reach new deployments only.
-   The same step adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which hold the Goen purchase records once Paymob is set up (docs/GOEN.md).
+   To add it: sign in to the Vercel team that owns the project and make a database from the Marketplace page of
+   [Upstash for Redis](https://vercel.com/marketplace/upstash/upstash-kv) (the team's databases are under **Storage** in the dashboard's
+   sidebar): Free plan, primary region `iad1` (Washington, D.C.: the functions' region), no read regions, eviction off. Then connect it to
+   the project for Production and Preview with the variable prefix left empty, so the variable is named `REDIS_URL`: the project's
+   **Settings** > **Environment Variables** lists it. Redeploy: variables reach new deployments only. The same step adds `KV_REST_API_URL`
+   and `KV_REST_API_TOKEN`, with which the Goen purchase records are kept once Paymob is set up (docs/GOEN.md).
+
+   Vercel does not know a database made on Upstash's own site. It works too when its address (`rediss://…`) is added there by hand as
+   `REDIS_URL`; the purchase records need its two REST variables as well.
 
    To check: `GET /api/world` answers `"shared": true, "redis": "connected"`. A `"connecting"` that stays means the instance cannot reach
    Redis; the function's log says why (`[world] redis (pub|sub): …`, at most once a minute).

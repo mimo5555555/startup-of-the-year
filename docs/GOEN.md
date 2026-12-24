@@ -181,9 +181,9 @@ A spend is applied under a short lock, so two devices reporting at once both cou
 3. In each integration, set the **transaction processed callback** to `https://<your domain>/api/goen?paymob=hook` and the **transaction
    response callback** to `https://<your domain>/?goen_back=1`. Each intention names both as well; the integration's own settings are
    what bring refunds and voids made in the dashboard to the game.
-4. Vercel → the project → Storage → **Upstash for Redis** (from the Marketplace), connected to the project. It adds `KV_REST_API_URL` and
-   `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`). The shared world can use the same database
-   (docs/SHARED_WORLD.md). The free plan is large enough, and fine for testing. **Take a paid plan before the first real sale**: a free
+4. Vercel's Marketplace → **Upstash for Redis**, connected to the project (the steps are in docs/SHARED_WORLD.md; the shared world uses the
+   same database). It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`; `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too.
+   The free plan is large enough, and fine for testing. **Take a paid plan before the first real sale**: a free
    database that is not used for a couple of weeks is archived, and until it is restored nobody's purchases can be read or added.
 5. Vercel → Settings → Environment Variables (Production), then redeploy:
    - `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`;
