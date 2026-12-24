@@ -96,7 +96,8 @@ within the grace time, and the others see a short "Reconnecting…".
 
    A database made at Upstash itself works too, though Vercel does not list it: add its address (`rediss://…`) as `REDIS_URL` on the same
    page; the purchase records need its two REST variables as well. Upstash also makes one in a single request, without an account
-   (`POST https://upstash.com/start-redis`). That one is deleted after three days unless somebody opens the link in the reply and claims it.
+   (`POST https://upstash.com/start-redis`). That one is deleted after three days unless somebody opens the link in the reply and claims it
+   for their Upstash account (a free account holds one database).
 
    To check: `GET /api/world` answers `"shared": true, "redis": "connected"`. An instance that has just started finishes connecting first
    (two seconds at most), so `"connecting"` means that it cannot reach Redis; the function's log says why (`[world] redis (pub|sub): …`, at
@@ -107,8 +108,8 @@ within the grace time, and the others see a short "Reconnecting…".
    one every two seconds per player standing still. **A Free database that gets no request for about 30 days is deleted**
    ([Upstash's FAQ](https://upstash.com/docs/redis/help/faq): warnings go to the account's address after 15 and 22 days, and a backup is
    kept). The shared world then goes on as if there were no Redis, `GET /api/world` says `"redis": "connecting"`, and a new database has to
-   be made and connected. Opening a shared world sends requests, and so does `GET /api/world` when an instance starts for it; a site where
-   nobody may do either for weeks needs a paid plan or a small daily job that does.
+   be made and connected. Opening a shared world sends requests; a site where nobody may do that for weeks needs a paid plan or a small daily
+   job that sends one (looking at `GET /api/world` only connects, which may not count).
 2. **TURN, optional, for voice on strict networks.** Voice first tries a direct connection, helped by public STUN servers (Google's). Some
    mobile and office networks block that; then the call shows "no connection" while text still works. A TURN service (for example
    Cloudflare Calls TURN, Twilio, or a self-hosted coturn) fixes it: set `WORLD_TURN_URLS` (comma-separated `turn:`/`turns:` URLs),
