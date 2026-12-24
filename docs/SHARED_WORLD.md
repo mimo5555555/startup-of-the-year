@@ -80,8 +80,9 @@ within the grace time, and the others see a short "Reconnecting…".
 
 The relay runs in **Frankfurt** (`regions` in `vercel.json`), nearer to players in Egypt and Europe than the other functions, which stay in
 Washington (`iad1`). Every step a player takes goes through the relay, and in a room split between instances through Redis as well, so
-the relay belongs near the players and Redis next to the relay. Give it one region only: two would split rooms between continents. The
-privacy page names the country (`apps/mobile/src/legal/pages.ts`).
+the relay belongs near the players and Redis next to the relay: measured on 24 December 2026, Redis answers in 2 to 9 ms from Frankfurt,
+and took about 95 ms from Washington. Give the relay one region only: two would split rooms between continents. The privacy page names the
+country (`apps/mobile/src/legal/pages.ts`).
 
 ### Backend changes this needs (not made silently)
 
@@ -106,7 +107,8 @@ privacy page names the country (`apps/mobile/src/legal/pages.ts`).
 
    To check: `GET /api/world` answers `"shared": true, "redis": "connected"`. An instance that has just started finishes connecting first
    (two seconds at most), so `"connecting"` means that it cannot reach Redis; the function's log says why (`[world] redis (pub|sub): …`, at
-   most once a minute).
+   most once a minute). One such line (`connect ETIMEDOUT`, `Socket timeout`) just as an idle instance gets a request is no fault: Vercel
+   had paused it, so its five-second limits ran out meanwhile, and it connects again at once.
 
    Plans: the Free plan has 500,000 commands a month. A room whose players are all on one instance costs a handful of commands (opening
    the room, a join, a leave, each message, voice set-up); a room split between instances costs about ten a second per walking player and
