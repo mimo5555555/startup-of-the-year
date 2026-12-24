@@ -36,6 +36,8 @@ export function redisErrorText(err: unknown, url: string): string {
 export interface RedisBus extends Bus {
   /** for the health check; costs no Redis command */
   state(): RedisState;
+  /** waits for both connections to be up, `ms` at most */
+  linked(ms: number): Promise<void>;
   /** ends both connections (the tests; a function instance simply goes away) */
   close(): void;
 }
@@ -108,6 +110,23 @@ export function redisBus(url: string, log: (line: string) => void = (line) => co
   return {
     // (after a disconnect() during a retry wait, ioredis can leave the status at 'reconnecting': hence `closed`)
     state: () => (closed ? 'down' : redisState(pub.status, sub.status)),
+    linked: (ms) =>
+      new Promise((done) => {
+        const up = () => closed || redisState(pub.status, sub.status) === 'connected';
+        if (up()) return done();
+        const end = () => {
+          clearTimeout(timer);
+          pub.off('ready', look);
+          sub.off('ready', look);
+          done();
+        };
+        const look = () => {
+          if (up()) end();
+        };
+        const timer = setTimeout(end, ms);
+        pub.on('ready', look);
+        sub.on('ready', look);
+      }),
     close() {
       closed = true;
       pub.disconnect();

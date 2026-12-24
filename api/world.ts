@@ -55,10 +55,12 @@ export function originAllowed(origin: string | undefined, host: string | undefin
 
 const PER_ADDRESS = 8;
 const PING_MS = 10_000;
+/** how long the health check waits for an instance that is still connecting to Redis */
+const HEALTH_WAIT_MS = 2_000;
 const open = new Map<string, number>();
 const addressOf = (req: http.IncomingMessage) => (String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress || '?');
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store');
   // the app's own pages (and localhost) may read it from another origin: a tab pointed at another relay while developing
@@ -72,6 +74,10 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({ error: 'method' }));
     return;
   }
+  // Vercel pauses an instance that has answered and serves nobody. One that has just started would so never get to Redis, and would say
+  // 'connecting' each time it is looked at: it finishes connecting first. (Not with a player on it: it is awake, and a call may be waiting
+  // for the servers below.)
+  if (bus && !wss.clients.size) await bus.linked(HEALTH_WAIT_MS);
   res.end(JSON.stringify({ ok: !off, v: WORLD_PROTO, shared: hub.shared, redis: bus ? bus.state() : 'off', ice: iceServers() }));
 });
 

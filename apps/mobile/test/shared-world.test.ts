@@ -1198,9 +1198,15 @@ describe('the Redis link between relay instances: health check and log', () => {
       expect(lines.join('\n')).not.toContain('hunter2');
       // publishing into a broken link is harmless: the rooms keep working on this instance
       expect(() => bus.publish('abcdefghjk', 'inst', { k: 'who' })).not.toThrow();
+      // the health check waits for the link, but not for long
+      const t = Date.now();
+      await bus.linked(300);
+      expect(Date.now() - t).toBeGreaterThanOrEqual(295);
+      expect(bus.state()).toBe('connecting');
     } finally {
       bus.close();
     }
     expect(bus.state()).toBe('down');
+    await bus.linked(60_000); // (nothing to wait for any more: at once)
   });
 });

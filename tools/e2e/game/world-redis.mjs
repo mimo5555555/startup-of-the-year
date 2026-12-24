@@ -5,7 +5,8 @@
 //
 //   node tools/e2e/game/world-redis.mjs            all parts, side by side (about half a minute); needs redis-server (6+, with TLS) and openssl
 //   node tools/e2e/game/world-redis.mjs --part 2   one part only: 1 two instances, 2 cold starts, 3 an outage, 4 Redis comes up late,
-//                                                  5 Redis cuts the connections, 6 a player reconnects through a third instance
+//                                                  5 Redis cuts the connections, 6 a player reconnects through a third instance,
+//                                                  7 the health check (GET /api/world) of an instance that has just started
 //
 // What must hold: two players of one room on different instances see each other, move and chat, however the connections come up, and again
 // after Redis was away; a newcomer finds everyone in the first list they get; and nobody is said to leave who did not.
@@ -17,8 +18,9 @@ import { register } from 'node:module';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const PARTS = 6;
+const PARTS = 7;
 const at = process.argv.indexOf('--part');
 const PART = at > 0 ? Number(process.argv[at + 1]) : 0;
 if (!PART) {
@@ -315,6 +317,37 @@ try {
     check('back through a third instance: Ali sees Ibrahim there and moving', wrong === 0, `${40 - wrong} of 40`);
     check('Ibrahim finds Ali in the first list', late === 0, `${40 - late} of 40`);
     check('nobody was said to leave, nor to reconnect when the next connection came first', left === 0, `${40 - left} of 40`);
+  }
+
+  // 7. The relay itself, paused as soon as it has answered, as Vercel does with an instance that serves nobody. Whoever looks at its health
+  // right after a deployment must not read 'connecting' while Redis is fine.
+  if (PART === 7) {
+    Object.assign(line, { jitter: 150, lag: 4 });
+    const port = await freePort();
+    const relay = spawn(process.execPath, [fileURLToPath(new URL('../../world-relay.mjs', import.meta.url)), '--port', String(port)], {
+      env: { ...process.env, REDIS_URL: URL_ },
+    });
+    let said = '';
+    for (const from of [relay.stdout, relay.stderr]) from.on('data', (d) => (said += d));
+    const health = async (awake = 0) => {
+      relay.kill('SIGCONT');
+      await wait(awake);
+      const t = Date.now();
+      const { redis: state } = await (await fetch(`http://127.0.0.1:${port}/api/world`)).json();
+      relay.kill('SIGSTOP');
+      return { state, ms: Date.now() - t };
+    };
+    try {
+      assert.ok((await until(() => said.includes('world relay:'), 10_000)) !== null, 'the relay started');
+      const first = await health();
+      check('an instance that has just started: its first health check says connected', first.state === 'connected', `${first.state} after ${first.ms} ms`);
+      check('and its log has no error', !said.includes('redis ('), said.split('\n').find((l) => l.includes('redis (')));
+      await redisDown();
+      const away = await health(300);
+      check('Redis away: the health check says connecting, within three seconds', away.state === 'connecting' && away.ms < 3000, `${away.state} after ${away.ms} ms`);
+    } finally {
+      relay.kill('SIGKILL');
+    }
   }
 } finally {
   for (const i of [...instances]) i.stop();
