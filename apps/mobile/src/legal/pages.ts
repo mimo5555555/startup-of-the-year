@@ -12,7 +12,7 @@ import { LEGAL_PAGES, legalHref, type LegalLang, type LegalPage } from './links'
 export { LEGAL_PAGES, legalFile, legalHref, type LegalLang, type LegalPage } from './links';
 
 /** the date shown on every page: change it with the text */
-export const UPDATED = { en: '9 December 2026', ar: '9 ديسمبر 2026' } as const;
+export const UPDATED = { en: '24 December 2026', ar: '24 ديسمبر 2026' } as const;
 
 /** The Goen packs as the pages list them (a test checks they match the server's PAYMOB_PACKS in api/_lib/paymob.ts). */
 export const PACK_PRICES = [
@@ -295,7 +295,7 @@ const EN: Record<LegalPage, PageText> = {
       {
         h: 'Who else receives data',
         ul: [
-          'Vercel: hosts the site (United States).',
+          'Vercel: hosts the site (United States) and the shared-world server (Germany).',
           'Anthropic: writes the AI replies, when switched on (United States).',
           'Paymob: takes the payments (Egypt).',
           'Upstash: the database that keeps the purchase records, and passes shared-world messages between servers when there are several.',
@@ -487,7 +487,7 @@ const AR: Record<LegalPage, PageText> = {
       {
         h: 'من يتلقى البيانات أيضًا',
         ul: [
-          'Vercel: استضافة الموقع (الولايات المتحدة).',
+          'Vercel: استضافة الموقع (الولايات المتحدة) وخادم العالم المشترك (ألمانيا).',
           'Anthropic: كتابة ردود الذكاء الاصطناعي، عند تفعيلها (الولايات المتحدة).',
           'Paymob: تحصيل المدفوعات (مصر).',
           'Upstash: قاعدة البيانات التي تحفظ سجلات المشتريات، وتنقل رسائل العالم المشترك بين الخوادم عند تعددها.',

@@ -50,7 +50,8 @@
       "maxDuration": 30
     },
     "api/world.ts": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "regions": ["fra1"]
     }
   }
 }

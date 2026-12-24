@@ -54,6 +54,8 @@ choices in `pages.ts`:
   - the AI calls and Koko's typed questions (sent to Anthropic, not stored);
   - Paymob payments (no name, e-mail or phone sent);
   - the purchase records kept under a random account number (Upstash);
+  - the shared world: name, look, position and messages, through our server in Germany (`api/world.ts`, not stored); voice goes directly
+    between the players;
   - the per-address request limits held in memory;
   - Vercel's hosting logs;
   - Google Fonts in the game.

@@ -4,8 +4,9 @@
 // everyone data goes to; links go only to our pages, mail or https; nothing is left unfilled; the Arabic never guesses the reader's gender;
 // the dev server answers the clean addresses and a build writes all eight files.
 import { describe, expect, it } from 'vitest';
+import vercel from '../../../vercel.json';
 import { PAYMOB_PACKS } from '../../../api/_lib/paymob';
-import { LEGAL_PAGES, PACK_PRICES, businessOf, legalFile, legalHref, legalTexts, lineHtml, renderLegalPage, type Business, type LegalLang } from '../src/legal/pages';
+import { LEGAL_PAGES, PACK_PRICES, UPDATED, businessOf, legalFile, legalHref, legalTexts, lineHtml, renderLegalPage, type Business, type LegalLang } from '../src/legal/pages';
 import { legalPageOf, legalSite } from '../src/legal/site';
 import { genderedWords } from './_arabicGender';
 
@@ -40,7 +41,7 @@ describe('every page, in both languages', () => {
           expect(html).toContain(`<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">`);
           expect(html).toMatch(/<title>[^<]+ · Language World<\/title>/);
           expect(html.match(/<h1>/g)).toHaveLength(1);
-          expect(html).toContain(lang === 'ar' ? '9 ديسمبر 2026' : '9 December 2026');
+          expect(html).toContain(UPDATED[lang]);
           for (const p of LEGAL_PAGES) expect(html).toContain(`href="${legalHref(p, lang)}"`);
           expect(html).toContain(`<a href="${legalHref(page, lang)}" aria-current="page">`);
           expect(html).toContain(`class="switch" href="${legalHref(page, other)}"`);
@@ -109,6 +110,13 @@ describe('what the pages say', () => {
     }
   });
 
+  it('the privacy policy names the country the shared-world server runs in (vercel.json)', () => {
+    const countries: Record<string, Record<LegalLang, string>> = { fra1: { en: 'the shared-world server (Germany)', ar: 'خادم العالم المشترك (ألمانيا)' } };
+    const [region, ...more] = vercel.functions['api/world.ts'].regions;
+    expect(more).toEqual([]); // (two regions would split rooms between continents)
+    for (const lang of LANGS) expect(renderLegalPage('privacy', lang, FULL)).toContain(countries[region!]?.[lang] ?? `the country of ${region}`);
+  });
+
   it('never guesses the reader’s gender in Arabic (GAME_DESIGN §8.5), and never slips English into it', () => {
     expect(genderedWords(legalTexts('ar'))).toEqual([]);
     // the Arabic pages are Arabic apart from names (Language World, Paymob, …) and figures
@@ -146,14 +154,13 @@ describe('the site', () => {
     expect(run('POST', '/privacy').passed).toBe(true);
   });
 
-  it('a build writes the eight pages where vercel.json looks for them', async () => {
+  it('a build writes the eight pages where vercel.json looks for them', () => {
     const plugin = legalSite({ GOEN_SUPPORT_EMAIL: 'help@game.example' });
     const files: Record<string, string> = {};
     (plugin.generateBundle as (this: unknown) => void).call({ emitFile: (f: { fileName: string; source: string }) => (files[f.fileName] = f.source) });
     expect(Object.keys(files).sort()).toEqual(LANGS.flatMap((l) => LEGAL_PAGES.map((p) => legalFile(p, l))).sort());
     expect(files['legal/ar/privacy.html']).toContain('<html lang="ar" dir="rtl">');
     expect(files['legal/refunds.html']).toContain('mailto:help@game.example');
-    const vercel = JSON.parse(await import('node:fs').then((fs) => fs.readFileSync(new URL('../../../vercel.json', import.meta.url), 'utf8'))) as { rewrites: { source: string; destination: string }[] };
     expect(vercel.rewrites).toEqual([
       { source: '/:page(contact|refunds|terms|privacy)', destination: '/legal/:page.html' },
       { source: '/ar/:page(contact|refunds|terms|privacy)', destination: '/legal/ar/:page.html' },

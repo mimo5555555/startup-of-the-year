@@ -78,6 +78,11 @@ open the next connection after about 230 s (`CONNECTION_LIMIT_S` and `renewAfter
 `vercel.json`). A connection that is cut all the same, for example because a phone froze the page in the background, reconnects by itself
 within the grace time, and the others see a short "Reconnecting…".
 
+The relay runs in **Frankfurt** (`regions` in `vercel.json`), nearer to players in Egypt and Europe than the other functions, which stay in
+Washington (`iad1`). Every step a player takes goes through the relay, and in a room split between instances through Redis as well, so
+the relay belongs near the players and Redis next to the relay. Give it one region only: two would split rooms between continents. The
+privacy page names the country (`apps/mobile/src/legal/pages.ts`).
+
 ### Backend changes this needs (not made silently)
 
 1. **Redis, for reliability (recommended).** Each function instance keeps its own rooms in memory. Two friends whose connections land on
@@ -87,10 +92,10 @@ within the grace time, and the others see a short "Reconnecting…".
 
    To add it: sign in to the Vercel team that owns the project, open the project's **Storage** and choose **Create Storage** >
    **Upstash** > **Upstash for Redis** (or start from its [Marketplace page](https://vercel.com/marketplace/upstash/upstash-kv)): Free
-   plan, primary region `iad1` (Washington, D.C.: the functions' region), no read regions, eviction off. Then connect it to the project
-   for Production and Preview with the variable prefix left empty, so the variable is named `REDIS_URL`: the project's **Settings** >
-   **Environment Variables** lists it. Redeploy: variables reach new deployments only. The same step adds `KV_REST_API_URL` and
-   `KV_REST_API_TOKEN`, with which the Goen purchase records are kept once Paymob is set up (docs/GOEN.md).
+   plan, primary region Frankfurt (`fra1`, or `eu-central-1` at Upstash itself), where the relay runs, no read regions, eviction off. Then
+   connect it to the project for Production and Preview with the variable prefix left empty, so the variable is named `REDIS_URL`: the
+   project's **Settings** > **Environment Variables** lists it. Redeploy: variables reach new deployments only. The same step adds
+   `KV_REST_API_URL` and `KV_REST_API_TOKEN`, with which the Goen purchase records are kept once Paymob is set up (docs/GOEN.md).
 
    An archived database cannot be connected any more ("reinstall this resource to connect projects"): make a new one.
 
