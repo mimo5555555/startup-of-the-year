@@ -6,7 +6,8 @@
 //   node tools/e2e/game/world-redis.mjs            all parts, side by side (about half a minute); needs redis-server (6+, with TLS) and openssl
 //   node tools/e2e/game/world-redis.mjs --part 2   one part only: 1 two instances, 2 cold starts, 3 an outage, 4 Redis comes up late,
 //                                                  5 Redis cuts the connections, 6 a player reconnects through a third instance,
-//                                                  7 the health check (GET /api/world) of an instance that has just started
+//                                                  7 the health check (GET /api/world) of an instance that has just started,
+//                                                  8 the daily job (GET /api/daily) that keeps a free database in use
 //
 // What must hold: two players of one room on different instances see each other, move and chat, however the connections come up, and again
 // after Redis was away; a newcomer finds everyone in the first list they get; and nobody is said to leave who did not.
@@ -14,13 +15,14 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
+import http from 'node:http';
 import { register } from 'node:module';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PARTS = 7;
+const PARTS = 8;
 const at = process.argv.indexOf('--part');
 const PART = at > 0 ? Number(process.argv[at + 1]) : 0;
 if (!PART) {
@@ -347,6 +349,47 @@ try {
       check('Redis away: the health check says connecting, within three seconds', away.state === 'connecting' && away.ms < 3000, `${away.state} after ${away.ms} ms`);
     } finally {
       relay.kill('SIGKILL');
+    }
+  }
+
+  // 8. The daily job (api/daily.ts), as Vercel calls it: one command that counts, nothing stored, and a failed run when Redis refuses it.
+  if (PART === 8) {
+    Object.assign(line, { jitter: 100, lag: 45 }); // (from Washington to Frankfurt)
+    const { default: daily } = await import('../../../api/daily.ts');
+    const { default: Redis } = await import('ioredis');
+    const server = http.createServer(daily);
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const run = async (url) => {
+      process.env.REDIS_URL = url;
+      const t = Date.now();
+      const res = await fetch(`http://127.0.0.1:${server.address().port}/api/daily`, { headers: { 'User-Agent': 'vercel-cron/1.0' } });
+      return { status: res.status, ...(await res.json()), ms: Date.now() - t };
+    };
+    const said = [];
+    const log = console.log;
+    const look = new Redis(URL_);
+    const published = async () => Number(/cmdstat_publish:calls=(\d+)/.exec(await look.info('commandstats'))?.[1] ?? 0);
+    try {
+      console.log = (l) => said.push(l);
+      const wrong = await run(URL_.replace('s3cret-password', 'another-password'));
+      const before = await published();
+      const first = await run(URL_);
+      const once = await published();
+      const again = await run(URL_);
+      const after = await published();
+      console.log = log;
+      check('a wrong password: a failed run, quickly, with the reason in the log', wrong.status === 503 && !wrong.ok && wrong.ms < 6000 && /WRONGPASS/.test(said[0]), `${wrong.status} after ${wrong.ms} ms; ${said[0]}`);
+      check('no password is in the log', !/another-password|s3cret-password/.test(said.join()));
+      check('the daily run sends Redis one PUBLISH', first.status === 200 && first.redis === 'used' && before === 0 && once === 1, `${first.status} after ${first.ms} ms, ${once - before} sent`);
+      check('a second call right after it sends none', again.status === 200 && after === 1, `${after - once} sent`);
+      const keys = await look.dbsize();
+      check('nothing is stored', keys === 0, `${keys} keys`);
+      const clients = (await look.client('LIST')).trim().split('\n').length;
+      check('and its connection is closed', clients === 1, `${clients - 1} left open`);
+    } finally {
+      console.log = log;
+      look.disconnect();
+      server.close();
     }
   }
 } finally {

@@ -51,6 +51,7 @@ building, Somewhere else), whether their connection dropped (Reconnecting…) an
 | Rooms: join, leave, reconnect grace, rate limits, relaying | `api/_lib/worldhub.ts` |
 | Cross-instance bus (Redis pub/sub) | `api/_lib/worldbus.ts` |
 | The Vercel function (WebSocket server, origin check, health) | `api/world.ts` |
+| The daily job that keeps a free Redis database in use | `api/daily.ts` (`crons` in `vercel.json`) |
 | The client connection (reconnects, sends the position ten times a second) | `apps/mobile/src/net/sharedSession.ts` |
 | Voice mesh (WebRTC, microphone states, level) | `apps/mobile/src/net/voice.ts` |
 | App state, invitation links, wiring to the 3D world | `apps/mobile/src/net/shared.ts` |
@@ -115,8 +116,14 @@ country (`apps/mobile/src/legal/pages.ts`).
    one every two seconds per player standing still. **A Free database that gets no request for about 30 days is deleted**
    ([Upstash's FAQ](https://upstash.com/docs/redis/help/faq): warnings go to the account's address after 15 and 22 days, and a backup is
    kept). The shared world then goes on as if there were no Redis, `GET /api/world` says `"redis": "connecting"`, and a new database has to
-   be made and connected. Opening a shared world sends requests; a site where nobody may do that for weeks needs a paid plan or a small daily
-   job that sends one (looking at `GET /api/world` only connects, which may not count).
+   be made and connected.
+
+   A **daily job** prevents that, also when nobody opens a shared world for weeks. Vercel calls `GET /api/daily` once a day, some time
+   between 7:00 and 7:59 UTC (`crons` in `vercel.json`; production only; more than once a day makes a deployment on the free plan fail), and
+   `api/daily.ts` sends Redis one message to a channel nobody listens to: a command that counts, and nothing stored. A run that worked logs
+   `[daily] redis took the message`; when Redis refuses it, the run fails with a 503 and the log says why. Vercel lists the job in the
+   project under **Schedules** > **Cron Jobs**, with **View Logs** and a button that turns such jobs off. It will move them to its newer
+   Schedules by itself after 30 June 2027 ([changelog](https://vercel.com/changelog/vercel-cron-jobs-will-migrate-to-schedules)).
 2. **TURN, optional, for voice on strict networks.** Voice first tries a direct connection, helped by public STUN servers (Google's). Some
    mobile and office networks block that; then the call shows "no connection" while text still works. A TURN service (for example
    Cloudflare Calls TURN, Twilio, or a self-hosted coturn) fixes it: set `WORLD_TURN_URLS` (comma-separated `turn:`/`turns:` URLs),
@@ -156,7 +163,7 @@ one is configured) relays the encrypted audio. The privacy page says the same.
 ```
 node tools/world-relay.mjs        # the relay on ws://127.0.0.1:8787/api/world (the Vite dev server proxies /api/world to it)
 node tools/world-relay.mjs --limit 40   # the same, ending every connection after 40 s, as Vercel does after 300 s
-npx vitest run apps/mobile/test/shared-world.test.ts packages/world/test/remote.test.ts
+npx vitest run apps/mobile/test/shared-world.test.ts apps/mobile/test/daily-job.test.ts packages/world/test/remote.test.ts
 node tools/e2e/game/world-redis.mjs    # the link between instances over a real Redis, no browser (needs redis-server and openssl)
 node tools/e2e/game/shared-world.mjs   # two separate browsers: invite, join, meet, move, chat, voice, reconnect, isolation, solo
 node tools/e2e/game/shared-world.mjs --relays 2   # Ali and Ibrahim on two relays linked through a local Redis
@@ -170,5 +177,5 @@ the site without Redis, a live pass shows that everyone reached the same instanc
 changes above).
 
 `world-redis.mjs` covers what a browser test meets only by luck: instances that have just started (connections to Redis up to 120 ms apart),
-an outage in the middle of a session, a Redis that comes up late, cut connections, and a player who comes back through a third instance. Its
-Redis runs with TLS, a user and a password, like the address Upstash gives.
+an outage in the middle of a session, a Redis that comes up late, cut connections, and a player who comes back through a third instance. It
+also runs the daily job. Its Redis runs with TLS, a user and a password, like the address Upstash gives.

@@ -42,9 +42,18 @@
       ]
     }
   ],
+  "crons": [
+    {
+      "path": "/api/daily",
+      "schedule": "0 7 * * *"
+    }
+  ],
   "functions": {
     "api/call.ts": {
       "maxDuration": 60
+    },
+    "api/daily.ts": {
+      "maxDuration": 15
     },
     "api/guide.ts": {
       "maxDuration": 30

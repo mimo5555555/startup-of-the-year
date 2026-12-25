@@ -183,9 +183,10 @@ A spend is applied under a short lock, so two devices reporting at once both cou
    what bring refunds and voids made in the dashboard to the game.
 4. Vercel's Marketplace → **Upstash for Redis**, connected to the project (the steps are in docs/SHARED_WORLD.md; the shared world uses the
    same database). It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`; `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too.
-   The free plan is large enough, and fine for testing. **Take a paid plan before the first real sale**: a free database that gets no
-   request for about 30 days is deleted (after two warnings by e-mail), and until its backup is restored nobody's purchases can be read
-   or added.
+   The free plan is large enough, and fine for testing. **Take a paid plan before the first real sale**: a free database stops answering
+   once the month's 500,000 commands are used up, and one that gets no request for about 30 days is deleted (after two warnings by
+   e-mail; the daily job in docs/SHARED_WORLD.md prevents that as long as `REDIS_URL` names the same database). Until it answers again, or
+   its backup is restored, nobody's purchases can be read or added.
 5. Vercel → Settings → Environment Variables (Production), then redeploy:
    - `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`;
    - `PAYMOB_INTEGRATION_IDS`: the integration ids, separated by commas;
