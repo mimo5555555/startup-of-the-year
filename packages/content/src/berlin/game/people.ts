@@ -26,7 +26,7 @@ export const DE_FRIENDS: FriendDef[] = [
     tier: 'B',
     register: 'casual',
     casualAt: 0,
-    unlockChapter: 2,
+    unlockChapter: 1,
     loves: ['doener', 'flohmarkt:kamera'],
     likes: ['tech', 'music', 'meal'],
     dislikes: ['flohmarkt:lampe'],
@@ -43,7 +43,7 @@ export const DE_FRIENDS: FriendDef[] = [
     tier: 'A',
     register: 'casual',
     casualAt: 0,
-    unlockChapter: 3,
+    unlockChapter: 1,
     loves: ['kaffee', 'flohmarkt:platte'],
     likes: ['tech', 'coffee'],
     dislikes: [],
@@ -84,16 +84,16 @@ const hang = (who: string, scenarioId: string): Interaction => ({
 export const DE_INTERACTIONS: Record<string, Interaction[]> = {
   jana: [scenario('jana_shop', 'berlin_bakery', 'Buy breakfast', 'شراء الفطور')],
   murat: [scenario('murat_shop', 'berlin_spaeti', 'Buy a drink', 'شراء مشروب'), shift('murat', 'job_spaeti', 2)],
-  emre: [scenario('emre_shop', 'berlin_doener', 'Order lunch', 'طلب الغداء', 2)],
-  sabine: [scenario('sabine_shop', 'berlin_ubahn', 'Buy a ticket', 'شراء تذكرة', 2)],
-  greta: [scenario('greta_shop', 'berlin_flohmarkt', 'Look at her stall', 'نظرة على كشكها', 3)],
+  emre: [scenario('emre_shop', 'berlin_doener', 'Order lunch', 'طلب الغداء')],
+  sabine: [scenario('sabine_shop', 'berlin_ubahn', 'Buy a ticket', 'شراء تذكرة')],
+  greta: [scenario('greta_shop', 'berlin_flohmarkt', 'Look at her stall', 'نظرة على كشكها')],
   // Chapters 4-6 (places.ts)
-  anke: [scenario('anke_shop', 'berlin_apotheke', 'Get something for a cold', 'شيء لنزلة البرد', 4)],
-  uwe: [scenario('uwe_bar', 'berlin_kneipe', 'An evening at the bar', 'أمسية في الحانة', 5)],
+  anke: [scenario('anke_shop', 'berlin_apotheke', 'Get something for a cold', 'شيء لنزلة البرد')],
+  uwe: [scenario('uwe_bar', 'berlin_kneipe', 'An evening at the bar', 'أمسية في الحانة')],
   krause: [scenario('krause_desk', 'berlin_buergeramt', 'Register your address', 'تسجيل عنوانك', 6)],
   lena: [talk('lena', 'berlin_lena'), scenario('lena_meet', 'berlin_lena', 'Our first chat', 'حديثنا الأول'), gift('lena'), hang('lena', 'hang_lena_backen')],
-  kofi: [talk('kofi', 'berlin_kofi', 2), scenario('kofi_meet', 'berlin_kofi', 'Our first chat', 'حديثنا الأول', 2), gift('kofi'), hang('kofi', 'hang_kofi_rad')],
-  jonas: [talk('jonas', 'berlin_jonas', 3), scenario('jonas_meet', 'berlin_jonas', 'Our first chat', 'حديثنا الأول', 3), gift('jonas'), hang('jonas', 'hang_jonas_spiel')],
+  kofi: [talk('kofi', 'berlin_kofi'), scenario('kofi_meet', 'berlin_kofi', 'Our first chat', 'حديثنا الأول'), gift('kofi'), hang('kofi', 'hang_kofi_rad')],
+  jonas: [talk('jonas', 'berlin_jonas'), scenario('jonas_meet', 'berlin_jonas', 'Our first chat', 'حديثنا الأول'), gift('jonas'), hang('jonas', 'hang_jonas_spiel')],
 };
 
 const itemMap = (slot: string, options: string[], shop: string): Record<string, string> => Object.fromEntries(options.map((o) => [o, `${shop}:${o}`]));

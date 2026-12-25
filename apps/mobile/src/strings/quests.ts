@@ -29,6 +29,7 @@ export const en = {
   'quests.objectiveDone': 'Goal complete!',
   'quests.catchUp': 'Hanako-sensei added ¥{n} toward your phone.',
   'quests.goalDone': 'Daily goal done: +¥{n}',
+  'quests.bonusDone': 'Bonus goal done: +¥{n}',
   'quests.streak': 'Streak bonus: +¥{n}',
   'dream.stepDone': 'Dream step complete!',
 
@@ -43,6 +44,9 @@ export const en = {
   'quests.easierOn': 'Made easier',
   'quests.dreamSlot': 'Dream step',
   'quests.dreamNone': 'Pick a dream to see its step here.',
+  'quests.bonusTitle': 'Bonus goals',
+  'quests.bonusNote': 'Extra money, whenever it suits you. The story goes on without them.',
+  'quests.bonusPays': '+¥{n}',
 
   // Today tab
   'quests.trioGoal': "Finish all of today's goals: +¥{n}",
@@ -112,6 +116,7 @@ export const ar: Record<keyof typeof en, string> = {
   'quests.objectiveDone': 'أنجزت هدفًا!',
   'quests.catchUp': 'أضافت المعلّمة هاناكو ¥{n} لشراء هاتفك.',
   'quests.goalDone': 'أنجزت هدفًا يوميًا: +¥{n}',
+  'quests.bonusDone': 'أنجزت هدفًا إضافيًا: +¥{n}',
   'quests.streak': 'مكافأة السلسلة: +¥{n}',
   'dream.stepDone': 'اكتملت خطوة من حلمك!',
 
@@ -125,6 +130,9 @@ export const ar: Record<keyof typeof en, string> = {
   'quests.easierOn': 'تم تسهيلها',
   'quests.dreamSlot': 'خطوة الحلم',
   'quests.dreamNone': 'باختيار حلم، تظهر خطوته هنا.',
+  'quests.bonusTitle': 'أهداف إضافية',
+  'quests.bonusNote': 'مال إضافي، على مهل. القصة تستمر بدونها.',
+  'quests.bonusPays': '+¥{n}',
 
   'quests.trioGoal': 'كل أهداف اليوم: +¥{n}',
   'quests.each': '+¥{n} لكل هدف',

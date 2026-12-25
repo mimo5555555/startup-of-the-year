@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
-import { kanaToRomaji } from '@lw/core';
-import { yenToJa, type Token } from '@lw/content';
-import { BALANCE, formatHours, ownedQty, workHours, type NameGloss } from '@lw/game';
+import { kanaToRomaji, ruToLatin } from '@lw/core';
+import type { Token } from '@lw/content';
+import { formatHours, ownedQty, priceDisplay, type NameGloss } from '@lw/game';
 import { useT } from '../../hooks';
 import { shopById, PACK } from '../../game/pack';
 import { goodsOf, shelfFor } from '../../game/worldSync';
@@ -9,6 +9,7 @@ import { useGameState } from '../../game/hooks';
 import { useStore } from '../../store';
 import { useUi } from '../../ui';
 import { lineTokens } from '../../content';
+import { IS_JAPANESE, IS_RUSSIAN, segmentFree } from '../../target';
 import { speakJa } from '../../services';
 import { Icon } from '../Icon';
 import { JaText } from '../JaText';
@@ -17,12 +18,20 @@ import { opensIn } from '../../game/opensIn';
 
 /** A word-card token for a good's name (the name carries its own reading, so it need not be in the lexicon). */
 export function nameToken(n: NameGloss): Token {
-  return { s: n.ja, r: n.reading && n.reading !== n.ja ? n.reading : undefined, rom: kanaToRomaji(n.reading ?? n.ja), gloss: { en: n.en, ar: n.ar } };
+  const rom = IS_JAPANESE ? kanaToRomaji(n.reading ?? n.ja) : IS_RUSSIAN ? ruToLatin(n.ja) : n.ja;
+  return { s: n.ja, r: n.reading && n.reading !== n.ja ? n.reading : undefined, rom, gloss: { en: n.en, ar: n.ar } };
+}
+
+/** A price as it is said: 四百五十円 in Tokyo, 「dos euros con cincuenta」 in Madrid (the words of the shopkeeper's 「Son 2,50 €」). */
+function saidPrice(n: number): { tokens: Token[]; say: string } | null {
+  if (n < 1) return null;
+  const p = PACK.lang.priceMarkup(n, PACK.currency);
+  return IS_JAPANESE ? { tokens: lineTokens(p.markup), say: p.markup.replaceAll('|', '') } : { tokens: segmentFree(p.reading), say: p.reading };
 }
 
 /**
- * The Goods sheet (§6.1): the shelves of a shop, read only. Names in Japanese (tap for the word card), meaning, the price in yen and
- * in Japanese words (tap to hear it), and the lock state. In window mode (a shop that is not open yet) it says nothing is for sale.
+ * The Goods sheet (§6.1): the shelves of a shop, read only. Names in the language being learned (tap for the word card), meaning, the
+ * price in figures and in that language's words (tap to hear it), and the lock state. In window mode (a shop that is not open yet) it says nothing is for sale.
  * You still have to ask for things in the conversation: this sheet teaches the nouns and the numerals.
  */
 export function GoodsSheet({ shopId, window: peek = false, onClose }: { shopId: string; window?: boolean; onClose: () => void }) {
@@ -64,9 +73,9 @@ export function GoodsSheet({ shopId, window: peek = false, onClose }: { shopId: 
             const locked = g.ch > game.chapter.n;
             const young = g.ageMin !== undefined && floor < g.ageMin;
             const owned = g.kind === 'item' && g.once && ownedQty(game, g.id) > 0;
-            const hours = workHours(g.price, PACK.economy);
+            const { hours } = priceDisplay(g.price, PACK.currency, PACK.economy);
             const missing = Math.max(0, g.price - game.wallet.cash);
-            const ja = g.price >= 1 ? yenToJa(g.price) : null;
+            const said = saidPrice(g.price);
             return (
               <li key={g.id} className={`hud-good${locked || young ? ' locked' : ''}`}>
                 <div className="hud-good-main">
@@ -94,15 +103,15 @@ export function GoodsSheet({ shopId, window: peek = false, onClose }: { shopId: 
                   <span className="hud-price">
                     <bdi dir="ltr">{yen(g.price)}</bdi>
                   </span>
-                  {g.price > BALANCE.workHoursChipMin && (
+                  {hours !== null && (
                     <span className="hud-hours">
                       <Ltr text={t('hud.workHours', { n: formatHours(hours) })} />
                     </span>
                   )}
-                  {ja && (
-                    <button className="hud-say" onClick={() => speakJa(ja.markup.replaceAll('|', ''), { rate: 0.8 })} aria-label={t('hud.sayPrice')}>
+                  {said && (
+                    <button className="hud-say" onClick={() => speakJa(said.say, { rate: 0.8 })} aria-label={t('hud.sayPrice')}>
                       <Icon name="volume" size={16} />
-                      <JaText tokens={lineTokens(ja.markup)} furigana={furigana} romaji={romaji} size="sm" />
+                      <JaText tokens={said.tokens} furigana={furigana} romaji={romaji} size="sm" />
                     </button>
                   )}
                 </div>

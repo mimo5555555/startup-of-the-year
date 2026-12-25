@@ -2,6 +2,9 @@
 // good friends and a cold (the Apotheke), going out (hang-outs, the Kneipe) and arriving for real (the Anmeldung at the Bürgeramt) (German
 // step 5). The beats (German lines, every word in the German dictionary), two dreams, the titles, the culture cards, the daily goals and
 // the word tags.
+// The pace is free (`storyPace`): a chapter can follow the last one on the same day, the whole street is open from the first day, and the
+// story's own goals are people and places anybody reaches by tapping suggestions. What needs a word saved, a line of one's own, stars or
+// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all six chapters so).
 import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
@@ -17,7 +20,13 @@ export const DE_CHAPTERS: ChapterDef[] = [
     reward: 3000,
     rewardTitle: 't_neu_in_berlin',
     rewardCulture: ['cc_sie_du'],
-    opens: [o('place', 'berlin_wg'), o('place', 'berlin_bakery'), o('place', 'berlin_spaeti'), o('shop', 'bakery'), o('shop', 'spaeti'), o('feature', 'prepare'), o('feature', 'culture')],
+    // the whole Kiez is open from the first day: only the Bürgeramt asks for an appointment (Chapter 6)
+    opens: [
+      ...['berlin_wg', 'berlin_bakery', 'berlin_spaeti', 'berlin_doener', 'berlin_ubahn', 'berlin_hof', 'berlin_flohmarkt', 'berlin_cafe', 'berlin_apotheke', 'berlin_kneipe'].map((id) => o('place', id)),
+      ...['bakery', 'spaeti', 'doener', 'ubahn', 'flohmarkt', 'apotheke', 'kneipe'].map((id) => o('shop', id)),
+      o('feature', 'prepare'),
+      o('feature', 'culture'),
+    ],
     beats: { open: 'b_bc1_open', close: 'b_bc1_close' },
     objectives: [
       {
@@ -35,33 +44,36 @@ export const DE_CHAPTERS: ChapterDef[] = [
         pin: { place: 'berlin_bakery' },
       },
       {
+        id: 'bc1_5',
+        pred: { k: 'scenario', id: 'berlin_spaeti', complete: true },
+        text: { en: 'Buy something to drink at Murat’s Späti', ar: 'شراء مشروب من «شبيتي» مراد' },
+        hint: { en: 'Murat is at the till: Eine Club-Mate, bitte.', ar: 'مراد عند الصندوق: Eine Club-Mate, bitte.' },
+        pin: { place: 'berlin_spaeti' },
+      },
+      {
         id: 'bc1_3',
         pred: { k: 'words_saved', n: 5 },
         text: { en: 'Save 5 words to your notebook', ar: 'حفظ 5 كلمات في دفترك' },
         hint: { en: 'Tap a word in any German line, then save it.', ar: 'ضغطة على كلمة في أي جملة ألمانية، ثم حفظها.' },
+        bonus: 500,
       },
       {
         id: 'bc1_4',
         pred: { k: 'say_new', n: 3 },
         text: { en: 'Say 3 different new words yourself in conversations', ar: 'نطق 3 كلمات جديدة مختلفة بنفسك في المحادثات' },
         hint: { en: 'Type or say a word yourself instead of tapping a suggestion.', ar: 'كتابة كلمة أو نطقها بنفسك، بدل الضغط على اقتراح.' },
-        easier: { pred: { k: 'say_new', n: 2 }, afterTries: 3 },
+        bonus: 500,
       },
     ],
   },
   {
     n: 2,
     title: { ja: 'Mein Kiez', en: 'My neighbourhood', ar: 'حيّي' },
-    minDays: 2,
+    minDays: 1,
     reward: 3000,
     rewardTitle: 't_kiez',
     rewardCulture: ['cc_mit_allem'],
     opens: [
-      o('shop', 'doener'),
-      o('shop', 'ubahn'),
-      o('place', 'berlin_doener'),
-      o('place', 'berlin_ubahn'),
-      o('place', 'berlin_hof'),
       o('feature', 'friends'),
       o('job', 'job_spaeti'),
       o('interaction', 'murat_shift'),
@@ -106,11 +118,11 @@ export const DE_CHAPTERS: ChapterDef[] = [
   {
     n: 3,
     title: { ja: 'Sonntag im Mauerpark', en: 'Sunday in Mauerpark', ar: 'الأحد في «ماورپارك»' },
-    minDays: 3,
+    minDays: 1,
     reward: 4000,
     rewardTitle: 't_flohmarkt',
     rewardCulture: ['cc_bargeld'],
-    opens: [o('shop', 'flohmarkt'), o('place', 'berlin_flohmarkt'), o('place', 'berlin_cafe'), o('feature', 'gift'), o('interaction', 'lena_gift'), o('interaction', 'kofi_gift'), o('interaction', 'jonas_gift')],
+    opens: [o('feature', 'gift'), o('interaction', 'lena_gift'), o('interaction', 'kofi_gift'), o('interaction', 'jonas_gift')],
     beats: { open: 'b_bc3_open', close: 'b_bc3_close' },
     objectives: [
       {
@@ -128,6 +140,13 @@ export const DE_CHAPTERS: ChapterDef[] = [
         pin: { place: 'berlin_flohmarkt' },
       },
       {
+        id: 'bc3_5',
+        pred: { k: 'scenario', id: 'smalltalk_lena', complete: true },
+        text: { en: 'Have a chat with Lena', ar: 'دردشة مع لينا' },
+        hint: { en: 'Say hello, answer her question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤالها، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
+        pin: { friend: 'lena' },
+      },
+      {
         id: 'bc3_3',
         pred: { k: 'culture', n: 5 },
         text: { en: 'Collect 5 Berlin culture cards', ar: 'جمع 5 بطاقات ثقافية عن برلين' },
@@ -136,19 +155,17 @@ export const DE_CHAPTERS: ChapterDef[] = [
         id: 'bc3_4',
         pred: { k: 'stars', atLeast: 2, n: 4 },
         text: { en: 'Get 2 stars in 4 different shop conversations', ar: 'نجمتان في 4 محادثات متاجر مختلفة' },
+        bonus: 500,
       },
     ],
   },
   {
     n: 4,
     title: { ja: 'Gute Freunde', en: 'Good friends', ar: 'أصدقاء طيّبون' },
-    minDays: 4,
+    minDays: 1,
     reward: 4000,
     rewardTitle: 't_gute_freunde',
     opens: [
-      o('shop', 'apotheke'),
-      o('place', 'berlin_apotheke'),
-      o('interaction', 'anke_shop'),
       o('interaction', 'lena_hang'),
       o('interaction', 'kofi_hang'),
       o('interaction', 'jonas_hang'),
@@ -156,11 +173,25 @@ export const DE_CHAPTERS: ChapterDef[] = [
     beats: { open: 'b_bc4_open', close: 'b_bc4_close' },
     objectives: [
       {
+        id: 'bc4_3',
+        pred: { k: 'scenario', id: 'berlin_apotheke', complete: true },
+        text: { en: 'Get something for your cold at the Apotheke', ar: 'شراء دواء لنزلة البرد من الصيدلية' },
+        hint: { en: 'Say what hurts: Ich habe Halsschmerzen.', ar: 'ما يؤلمك: Ich habe Halsschmerzen.' },
+        pin: { place: 'berlin_apotheke' },
+      },
+      {
         id: 'bc4_1',
-        pred: { k: 'all', of: [{ k: 'scenario', id: 'smalltalk_lena', complete: true }, { k: 'scenario', id: 'smalltalk_kofi', complete: true }, { k: 'scenario', id: 'smalltalk_jonas', complete: true }] },
-        text: { en: 'Have a chat with Lena, Kofi and Jonas', ar: 'دردشة مع لينا وكوفي ويوناس' },
-        hint: { en: 'Talk to a friend: say hello, answer their question, react. One chat a day each counts.', ar: 'حديث مع صديق: تحية، ثم إجابة عن سؤال اليوم، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل منهم.' },
+        pred: { k: 'scenario', id: 'smalltalk_kofi', complete: true },
+        text: { en: 'Have a chat with Kofi', ar: 'دردشة مع كوفي' },
+        hint: { en: 'Say hello, answer his question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤاله، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
         pin: { friend: 'kofi' },
+      },
+      {
+        id: 'bc4_5',
+        pred: { k: 'scenario', id: 'smalltalk_jonas', complete: true },
+        text: { en: 'Have a chat with Jonas', ar: 'دردشة مع يوناس' },
+        hint: { en: 'Say hello, answer his question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤاله، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
+        pin: { friend: 'jonas' },
       },
       {
         id: 'bc4_2',
@@ -170,16 +201,10 @@ export const DE_CHAPTERS: ChapterDef[] = [
         pin: { friend: 'lena' },
       },
       {
-        id: 'bc4_3',
-        pred: { k: 'scenario', id: 'berlin_apotheke', complete: true },
-        text: { en: 'Get something for your cold at the Apotheke', ar: 'شراء دواء لنزلة البرد من الصيدلية' },
-        hint: { en: 'Say what hurts: Ich habe Halsschmerzen.', ar: 'ما يؤلمك: Ich habe Halsschmerzen.' },
-        pin: { place: 'berlin_apotheke' },
-      },
-      {
         id: 'bc4_4',
         pred: { k: 'hearts_count', atLeast: 3, n: 1 },
         text: { en: 'Become close friends with someone (3 hearts)', ar: 'صداقة قريبة مع أحدهم (3 قلوب)' },
+        bonus: 1000,
         hint: { en: 'Chat with the same friend on different days, and give a present they like.', ar: 'دردشة مع الصديق نفسه في أيام مختلفة، وهدية يحبها.' },
       },
     ],
@@ -187,17 +212,25 @@ export const DE_CHAPTERS: ChapterDef[] = [
   {
     n: 5,
     title: { ja: 'Ausgehen', en: 'Going out', ar: 'الخروج' },
-    minDays: 5,
+    minDays: 1,
     reward: 5000,
     rewardTitle: 't_nachteule',
-    opens: [o('shop', 'kneipe'), o('place', 'berlin_kneipe'), o('interaction', 'uwe_bar')],
+    opens: [],
     beats: { open: 'b_bc5_open', close: 'b_bc5_close' },
     objectives: [
       {
-        id: 'bc5_1',
-        pred: { k: 'hangout', n: 1 },
-        text: { en: 'Hang out with a friend', ar: 'وقت مع صديق' },
-        hint: { en: 'A friend at 3 hearts has time: cake with Lena, a bike with Kofi, a game with Jonas.', ar: 'الصديق ذو القلوب الثلاثة لديه وقت: كعكة مع لينا، أو درّاجة مع كوفي، أو لعبة مع يوناس.' },
+        id: 'bc5_5',
+        pred: { k: 'gift', friend: 'jonas', n: 1 },
+        text: { en: 'Bring Jonas a little present for tonight', ar: 'هدية صغيرة ليوناس قبل سهرة الليلة' },
+        hint: { en: 'A record from Greta’s stall is his favourite: Ich habe eine Schallplatte für dich!', ar: 'أسطوانة من كشك غريتا هي المفضّلة عنده: Ich habe eine Schallplatte für dich!' },
+        pin: { friend: 'jonas' },
+      },
+      {
+        id: 'bc5_6',
+        pred: { k: 'shift', job: 'job_spaeti', n: 2, minAcc: 0.6 },
+        text: { en: 'Work another shift at the Späti', ar: 'وردية أخرى في «الشبيتي»' },
+        hint: { en: 'It pays for the evening. Murat is at the Späti.', ar: 'أجرها يكفي لسهرة الليلة، ومراد في «الشبيتي».' },
+        pin: { place: 'berlin_spaeti' },
       },
       {
         id: 'bc5_2',
@@ -207,21 +240,30 @@ export const DE_CHAPTERS: ChapterDef[] = [
         pin: { place: 'berlin_kneipe' },
       },
       {
+        id: 'bc5_1',
+        pred: { k: 'hangout', n: 1 },
+        text: { en: 'Hang out with a friend', ar: 'وقت مع صديق' },
+        bonus: 1000,
+        hint: { en: 'A friend at 3 hearts has time: cake with Lena, a bike with Kofi, a game with Jonas.', ar: 'الصديق ذو القلوب الثلاثة لديه وقت: كعكة مع لينا، أو درّاجة مع كوفي، أو لعبة مع يوناس.' },
+      },
+      {
         id: 'bc5_3',
         pred: { k: 'culture_said', n: 3 },
         text: { en: 'Say 3 Berlin phrases from your culture cards', ar: '3 عبارات برلينية من بطاقاتك الثقافية' },
+        bonus: 500,
       },
       {
         id: 'bc5_4',
         pred: { k: 'stars', atLeast: 2, n: 6 },
         text: { en: 'Get 2 stars in 6 different conversations', ar: 'نجمتان في 6 محادثات مختلفة' },
+        bonus: 1000,
       },
     ],
   },
   {
     n: 6,
     title: { ja: 'Angekommen', en: 'Arrived', ar: 'وصلت' },
-    minDays: 6,
+    minDays: 1,
     reward: 6000,
     rewardTitle: 't_angekommen',
     opens: [o('place', 'berlin_buergeramt'), o('interaction', 'krause_desk')],
@@ -235,20 +277,36 @@ export const DE_CHAPTERS: ChapterDef[] = [
         pin: { place: 'berlin_buergeramt' },
       },
       {
+        id: 'bc6_5',
+        pred: { k: 'gift', friend: 'kofi', n: 1 },
+        text: { en: 'Thank Kofi with a present', ar: 'هدية شكر لكوفي' },
+        hint: { en: 'A Döner from Emre, or an old camera from the flea market? Then: Ich habe … für dich!', ar: 'دونر من عند أمره، أو كاميرا قديمة من سوق البرغوث؟ ثم: Ich habe … für dich!' },
+        pin: { friend: 'kofi' },
+      },
+      {
+        id: 'bc6_6',
+        pred: { k: 'purchases', n: 12 },
+        text: { en: 'Shop for your housewarming party: 12 purchases in German in all', ar: 'التسوّق لحفلة البيت: 12 عملية شراء بالألمانية في المجموع' },
+        hint: { en: 'Everything you have bought by talking counts, from your first breakfast on.', ar: 'يُحتسب كل ما اشتريته بالحديث منذ فطورك الأول.' },
+      },
+      {
         id: 'bc6_2',
         pred: { k: 'hearts_count', atLeast: 4, n: 1 },
         text: { en: 'Become best friends with someone (4 hearts)', ar: 'صداقة متينة مع أحدهم (4 قلوب)' },
+        bonus: 1500,
       },
       {
         id: 'bc6_3',
         pred: { k: 'hangout', n: 3 },
         text: { en: 'Hang out 3 times with your friends', ar: 'وقت مع الأصدقاء 3 مرات' },
+        bonus: 1500,
       },
       {
         id: 'bc6_4',
         pred: { k: 'words_known', n: 40 },
         text: { en: 'Know 40 words (reviewed at least once)', ar: 'معرفة 40 كلمة (مراجعة مرة على الأقل)' },
         hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
+        bonus: 1500,
       },
     ],
   },
@@ -343,9 +401,9 @@ export const DE_DREAMS: DreamDef[] = [
     sticker: 'st_bike',
     defaultFor: ['travel', 'relocation'],
     steps: [
-      step('bike_1', 2, { k: 'words_known', tag: 'transport', n: 5 }, 'Learn 5 words for getting around', '5 كلمات عن التنقّل'),
-      step('bike_2', 2, { k: 'scenario', id: 'berlin_kofi', complete: true }, 'Meet Kofi, the bike mechanic', 'التعرّف على كوفي، ميكانيكي الدرّاجات'),
-      step('bike_3', 3, { k: 'own', item: 'bike_used' }, 'Buy a second-hand bike at the flea market', 'شراء درّاجة مستعملة من سوق البرغوث'),
+      step('bike_1', 1, { k: 'words_known', tag: 'transport', n: 5 }, 'Learn 5 words for getting around', '5 كلمات عن التنقّل'),
+      step('bike_2', 1, { k: 'scenario', id: 'berlin_kofi', complete: true }, 'Meet Kofi, the bike mechanic', 'التعرّف على كوفي، ميكانيكي الدرّاجات'),
+      step('bike_3', 1, { k: 'own', item: 'bike_used' }, 'Buy a second-hand bike at the flea market', 'شراء درّاجة مستعملة من سوق البرغوث'),
     ],
   },
   {
@@ -359,8 +417,8 @@ export const DE_DREAMS: DreamDef[] = [
     defaultFor: ['casual', 'work'],
     steps: [
       step('friends_1', 1, { k: 'scenario', id: 'berlin_lena', complete: true }, 'Meet your flatmate', 'التعرّف على شريكتك في السكن'),
-      step('friends_2', 3, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Become good friends with Lena, Kofi and Jonas (2 hearts each)', 'صداقة جيدة مع لينا وكوفي ويوناس (قلبان لكل منهم)'),
-      step('friends_3', 3, { k: 'culture_said', n: 2 }, 'Say 2 Berlin phrases from your culture cards', 'عبارتان برلينيتان من بطاقاتك الثقافية'),
+      step('friends_2', 1, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Become good friends with Lena, Kofi and Jonas (2 hearts each)', 'صداقة جيدة مع لينا وكوفي ويوناس (قلبان لكل منهم)'),
+      step('friends_3', 1, { k: 'culture_said', n: 2 }, 'Say 2 Berlin phrases from your culture cards', 'عبارتان برلينيتان من بطاقاتك الثقافية'),
     ],
   },
 ];

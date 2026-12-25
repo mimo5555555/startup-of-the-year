@@ -2,19 +2,21 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Character } from '@lw/content';
 import type { FriendActions } from '@lw/game';
 import { displayName } from '../../content';
-import { giftChoices } from '../../game/friendsLogic';
+import { giftChoices, presentShops } from '../../game/friendsLogic';
 import { useGameState } from '../../game/hooks';
 import { PACK, shopById } from '../../game/pack';
 import { useT } from '../../hooks';
 import { useStore } from '../../store';
+import { TARGET } from '../../target';
 import { Icon } from '../Icon';
 import { JaText } from '../JaText';
 import { nameToken } from './GoodsSheet';
 
 /**
  * The gift sheet (§8.5): the presents the player bought and still has, one to pick, then "Hand it over" starts the hand-over
- * conversation (`give_gift`), where the player names the gift in Japanese. A gift must have been bought in a shop (vending-machine
- * drinks never are), so with nothing in the bag the sheet says where to buy one; a daily limit or a day with no talk is said in words.
+ * conversation (`give_gift`), where the player names the gift in the language being learned. A gift must have been bought in a shop
+ * (vending-machine drinks never are), so with nothing in the bag the sheet says where to buy one, in the other towns by the names of the
+ * shops that sell presents, first the one with what this friend likes best; a daily limit or a day with no talk is said in words.
  */
 export function GiftSheet({ who, actions, onHandOver, onClose }: { who: Character; actions: FriendActions; onHandOver: (itemId: string) => void; onClose: () => void }) {
   const { t, lang } = useT();
@@ -23,6 +25,7 @@ export function GiftSheet({ who, actions, onHandOver, onClose }: { who: Characte
   const furigana = useStore((s) => s.settings.furigana);
   const romaji = useStore((s) => s.settings.romaji);
   const choices = useMemo(() => giftChoices(PACK, game), [game]);
+  const shops = useMemo(() => presentShops(PACK, game, who.id).slice(0, 3), [game, who.id]);
   const [sel, setSel] = useState<string | null>(null);
   const picked = choices.find((c) => c.itemId === sel) ? sel : null;
 
@@ -50,7 +53,9 @@ export function GiftSheet({ who, actions, onHandOver, onClose }: { who: Characte
         </h2>
         {choices.length === 0 ? (
           <p className="muted" data-gift-empty dir="auto">
-            {t('social.giftNone')}
+            {TARGET === 'ja' || shops.length === 0
+              ? t('social.giftNone')
+              : t('social.giftNoneTown', { shops: shops.map((s) => s.name[lang]).join(lang === 'ar' ? '، ' : ', ') })}
           </p>
         ) : (
           <>
@@ -84,7 +89,7 @@ export function GiftSheet({ who, actions, onHandOver, onClose }: { who: Characte
               ))}
             </ul>
             <p className="muted" dir="auto">
-              {t('social.giftHow')}
+              {t(TARGET === 'ja' ? 'social.giftHow' : 'social.giftHowTown')}
             </p>
           </>
         )}

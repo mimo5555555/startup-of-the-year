@@ -24,8 +24,8 @@ interface Props {
 /** opening marks that belong to the word after them: a line never ends on 「¡」, 「¿」, 「«」 or 「「」 */
 const OPENING = /^[¿¡«„“‘([「『（]$/;
 
-/** the Latin letters under a Russian word: the dictionary's (stress marked), else the word's own letters read the Russian way (a name) */
-const ruReading = (t: Token): string => t.rom ?? (hasCyrillic(t.s) ? ruToLatin(t.s) : '');
+/** the Latin letters under a Russian word: the dictionary's (stress marked), else the word's own letters read the Russian way (a name, a numeral) */
+const ruReading = (t: Token): string => (t.rom && !hasCyrillic(t.rom) ? t.rom : hasCyrillic(t.s) ? ruToLatin(t.s) : '');
 
 /**
  * Target-language text: Japanese with optional furigana (above) and romaji (below); Russian with its optional reading aid (the Latin

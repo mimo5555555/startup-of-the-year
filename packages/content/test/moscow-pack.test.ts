@@ -72,7 +72,7 @@ describe('the Moscow pack', () => {
     expect(RU_LANGUAGE.speechNormalize('Капучино, пожалуйста!')).toBe(RU_LANGUAGE.speechNormalize('kapuchino pozhaluysta'));
   });
 
-  it('the game prices it in kopecks: a start of 3 000 ₽, flowers by the stem, the Metro only from Chapter 2, prices shown the Russian way', () => {
+  it('the game prices it in kopecks: a start of 3 000 ₽, flowers by the stem, the Metro from the first day, prices shown the Russian way', () => {
     const view: GameView = {
       vocab: { total: 0, known: new Set(), dueCount: 0, reviewedKeys: new Set(), reviewedSurfaces: new Set() },
       discovered: [],
@@ -84,16 +84,14 @@ describe('the Moscow pack', () => {
     expect(state.wallet.cash).toBe(300000);
     expect(state.packId).toBe('ru');
     expect(quote(MOSCOW_PACK, state, view, { shopId: 'kofeinya', itemId: 'kofeinya:kapuchino', qty: 2 }).total).toBe(50000);
-    expect(quote(MOSCOW_PACK, state, view, { shopId: 'metro', itemId: 'metro:karta' }).total).toBe(0);
-    const ch3 = { ...state, chapter: { ...state.chapter, n: 3 } };
-    expect(quote(MOSCOW_PACK, ch3, view, { shopId: 'metro', itemId: 'metro:karta' }).total).toBe(8000);
-    expect(quote(MOSCOW_PACK, ch3, view, { shopId: 'tsvety', itemId: 'tsvety:rozy', qty: 5 }).total).toBe(75000);
+    expect(quote(MOSCOW_PACK, state, view, { shopId: 'metro', itemId: 'metro:karta' }).total).toBe(8000);
+    expect(quote(MOSCOW_PACK, state, view, { shopId: 'tsvety', itemId: 'tsvety:rozy', qty: 5 }).total).toBe(75000);
     expect(haggleLimit(MOSCOW_PACK, 'tsvety', 15000, false)).toBe(0);
     expect(priceDisplay(25000, MOSCOW_PACK.currency, MOSCOW_PACK.economy).text).toBe('250 ₽');
     expect(priceDisplay(123450, MOSCOW_PACK.currency, MOSCOW_PACK.economy).text).toBe('1 234,50 ₽');
   });
 
-  it('Chapters 4-6: the apteka from Chapter 4, the café-bar from Chapter 5, the MFC free; the hang-outs pay hearts', () => {
+  it('Chapters 4-6: the apteka and the café-bar, open from the first day; the MFC free; the hang-outs pay hearts', () => {
     const view: GameView = {
       vocab: { total: 0, known: new Set(), dueCount: 0, reviewedKeys: new Set(), reviewedSurfaces: new Set() },
       discovered: [],
@@ -102,11 +100,8 @@ describe('the Moscow pack', () => {
       profile: { age: 'adults', goal: 'casual', level: 'A1', createdAt: '2030-01-15T00:00:00.000Z' },
     };
     const state = createGameState(MOSCOW_PACK, new Date(2030, 0, 15, 12).getTime());
-    const at = (n: number) => ({ ...state, chapter: { ...state.chapter, n } });
-    expect(quote(MOSCOW_PACK, at(3), view, { shopId: 'apteka', itemId: 'apteka:gorlo' }).total).toBe(0);
-    expect(quote(MOSCOW_PACK, at(4), view, { shopId: 'apteka', itemId: 'apteka:gorlo' }).total).toBe(35000);
-    expect(quote(MOSCOW_PACK, at(4), view, { shopId: 'kafebar', itemId: 'kafebar:mors' }).total).toBe(0);
-    expect(quote(MOSCOW_PACK, at(5), view, { shopId: 'kafebar', itemId: 'kafebar:mors', qty: 2 }).total).toBe(40000);
+    expect(quote(MOSCOW_PACK, state, view, { shopId: 'apteka', itemId: 'apteka:gorlo' }).total).toBe(35000);
+    expect(quote(MOSCOW_PACK, state, view, { shopId: 'kafebar', itemId: 'kafebar:mors', qty: 2 }).total).toBe(40000);
     // a remedy is not a present; medicines pay the reduced НДС
     expect(MOSCOW_PACK.menu.filter((m) => m.shop === 'apteka').every((m) => m.giftable === false && m.taxClass === 'medicine')).toBe(true);
     expect(MOSCOW_PACK.tax.rates.medicine).toBe(0.1);

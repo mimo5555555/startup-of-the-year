@@ -2,7 +2,8 @@
 // Objectives are re-derived from state after every event (§7.1): `done` records the first day an objective held and never
 // reverts, so a later wallet drop or a replay cannot un-tick it, and a second evaluation changes nothing.
 import { BALANCE } from './balance';
-import { heartsForAp } from './friends';
+import { heartsForAp, reactionFor } from './friends';
+import { giftInfo } from './inventory';
 import { applyLedger, dayKey, LEDGER_IDS } from './ledger';
 import { walletLimits } from './money';
 import { dreamProgress, effectiveDream, evaluateDream } from './dreams';
@@ -238,8 +239,15 @@ function objectiveDone(obj: Objective, state: GameState, ctx: Ctx): boolean {
   return state.chapter.done[obj.id] !== undefined || evalPred(objectivePred(obj, state), state, ctx);
 }
 
-/** The non-dream objectives of a chapter: what completes it. */
-const storyObjectives = (def: ChapterDef): Objective[] => def.objectives.filter((o) => !o.dream);
+/** The objectives that complete a chapter: neither the dream slot nor a bonus goal. */
+export const storyObjectives = (def: ChapterDef): Objective[] => def.objectives.filter((o) => !o.dream && o.bonus === undefined);
+
+/** The bonus goals of every chapter up to `n`, in chapter order: one left behind can still be done (and paid) later. */
+const bonusObjectives = (pack: GamePack, n: number): Objective[] =>
+  [...pack.chapters]
+    .filter((c) => c.n <= n)
+    .sort((a, b) => a.n - b.n)
+    .flatMap((c) => c.objectives.filter((o) => o.bonus !== undefined));
 
 /** Unfinished non-dream objectives of chapters `from` .. `to` (inclusive), judged live. Feeds the dream tracker's language gate. */
 export function objectivesLeft(pack: GamePack, state: GameState, view: GameView, from: number, to: number): number {
@@ -275,25 +283,37 @@ export interface ObjectiveRow {
   done: boolean;
   progress: PredProgress;
   easier: 'none' | 'offered' | 'accepted';
+  /** a bonus goal: what it pays */
+  bonus?: number;
 }
 
-/** The current chapter's non-dream objectives as UI rows (§7.5). Empty at Free Walk. */
+function rowOf(o: Objective, pack: GamePack, state: GameState, view: GameView): ObjectiveRow {
+  const accepted = state.chapter.easier.includes(o.id);
+  const row: ObjectiveRow = {
+    id: o.id,
+    text: o.text,
+    done: objectiveDone(o, state, { pack, view }),
+    progress: predProgress(objectivePred(o, state), state, { pack, view }),
+    easier: accepted ? 'accepted' : easierOffered(pack, state, o.id) ? 'offered' : 'none',
+  };
+  if (o.hint) row.hint = o.hint;
+  if (o.pin) row.pin = o.pin;
+  if (o.bonus !== undefined) row.bonus = o.bonus;
+  return row;
+}
+
+/** The current chapter's story objectives as UI rows (§7.5). Empty at Free Walk. */
 export function objectiveRows(pack: GamePack, state: GameState, view: GameView): ObjectiveRow[] {
   const def = chapterDef(pack, state.chapter.n);
-  if (!def) return [];
-  return storyObjectives(def).map((o) => {
-    const accepted = state.chapter.easier.includes(o.id);
-    const row: ObjectiveRow = {
-      id: o.id,
-      text: o.text,
-      done: objectiveDone(o, state, { pack, view }),
-      progress: predProgress(objectivePred(o, state), state, { pack, view }),
-      easier: accepted ? 'accepted' : easierOffered(pack, state, o.id) ? 'offered' : 'none',
-    };
-    if (o.hint) row.hint = o.hint;
-    if (o.pin) row.pin = o.pin;
-    return row;
-  });
+  return def ? storyObjectives(def).map((o) => rowOf(o, pack, state, view)) : [];
+}
+
+/** The bonus goals to show: all of the current chapter's (done ones ticked), and the unfinished ones of earlier chapters. Also at Free Walk. */
+export function bonusRows(pack: GamePack, state: GameState, view: GameView): ObjectiveRow[] {
+  const here = chapterDef(pack, state.chapter.n)?.objectives ?? [];
+  return bonusObjectives(pack, state.chapter.n)
+    .map((o) => rowOf(o, pack, state, view))
+    .filter((r) => !r.done || here.some((o) => o.id === r.id));
 }
 
 /** Done / total of the current chapter's non-dream objectives and the "Done! The next chapter opens after {n} more days" wait (§7.1). */
@@ -308,7 +328,7 @@ export function chapterStatus(pack: GamePack, state: GameState, view: GameView):
   const next = chapterDef(pack, nextChapterN(pack, n));
   const gated = limbo && !!next?.startGate && !evalPred(next.startGate, state, { pack, view });
   let waitDays = 0;
-  if (done === objs.length && !limbo) {
+  if (done === objs.length && !limbo && pack.storyPace !== 'free') {
     const short = Math.max(0, def.minDays - state.clock.activeDays);
     // one completion per day: a chapter that began today cannot complete today
     const sameDay = n > 1 && state.chapter.began.dayIndex >= state.clock.dayIndex ? 1 : 0;
@@ -520,7 +540,7 @@ export function deriveCompleted(pack: GamePack, state: GameState, view: GameView
   const done = pack.chapters.filter((c) => c.n < n).map((c) => c.n);
   const def = chapterDef(pack, n);
   const next = def ? chapterDef(pack, nextChapterN(pack, n)) : null;
-  if (def && chapterReady(def, state) && next?.startGate && !evalPred(next.startGate, state, { pack, view })) done.push(n);
+  if (def && chapterReady(pack, def, state) && next?.startGate && !evalPred(next.startGate, state, { pack, view })) done.push(n);
   return done.sort((a, b) => a - b);
 }
 
@@ -603,6 +623,24 @@ function bumpTries(state: GameState, pack: GamePack, incoming: DerivedEvent[]): 
   return tries === state.chapter.tries ? state : { ...state, chapter: { ...state.chapter, tries } };
 }
 
+/** Records the bonus goals that hold now, of this chapter and of the ones before it, and pays each once. */
+function tickBonus(state: GameState, ctx: Ctx & { now: number }, out: EvalOut): GameState {
+  let s = state;
+  for (const o of bonusObjectives(ctx.pack, s.chapter.n)) {
+    if (s.chapter.done[o.id] !== undefined || !evalPred(objectivePred(o, s), s, ctx)) continue;
+    s = { ...s, chapter: { ...s.chapter, done: { ...s.chapter.done, [o.id]: dayKey(s.clock.dayIndex) } } };
+    out.derived.push({ t: 'objective_done', id: o.id });
+    const r = applyLedger(s, { id: LEDGER_IDS.bonus(o.id), at: ctx.now, kind: 'goal', delta: o.bonus!, pocket: 'cash', ref: o.id }, walletLimits(s, ctx.pack));
+    const paid = r.applied ? r.state.wallet.cash - s.wallet.cash : 0;
+    if (r.applied) {
+      out.derived.push({ t: 'wallet_changed', delta: paid, balance: r.state.wallet.cash, kind: 'goal' });
+      s = r.state;
+    }
+    out.effects.push({ t: 'toast', key: 'quests.bonusDone', vars: { n: paid } });
+  }
+  return s;
+}
+
 /** Records the current chapter's objectives that hold now. */
 function tickObjectives(state: GameState, ctx: Ctx, out: EvalOut): GameState {
   const def = chapterDef(ctx.pack, state.chapter.n);
@@ -617,9 +655,10 @@ function tickObjectives(state: GameState, ctx: Ctx, out: EvalOut): GameState {
   return done === state.chapter.done ? state : { ...state, chapter: { ...state.chapter, done } };
 }
 
-/** Whether chapter `def` can complete now: every non-dream objective recorded, minDays met, and not on the day it began (one per day). */
-function chapterReady(def: ChapterDef, state: GameState): boolean {
+/** Whether chapter `def` can complete now: every story objective recorded and, unless the pack's pace is free, minDays met and not on the day it began (one per day). */
+function chapterReady(pack: GamePack, def: ChapterDef, state: GameState): boolean {
   if (!storyObjectives(def).every((o) => state.chapter.done[o.id] !== undefined)) return false;
+  if (pack.storyPace === 'free') return true;
   if (state.clock.activeDays < def.minDays) return false;
   return def.n === 1 || state.chapter.began.dayIndex < state.clock.dayIndex;
 }
@@ -665,7 +704,7 @@ function settleChapter(state: GameState, ctx: Ctx & { now: number }, out: EvalOu
   if (!def) return state;
   let s = state;
   if (!s.chapter.completed.includes(def.n)) {
-    if (!chapterReady(def, s)) return s;
+    if (!chapterReady(ctx.pack, def, s)) return s;
     s = completeChapter(s, def, ctx, out);
   }
   const nextN = nextChapterN(ctx.pack, def.n);
@@ -730,6 +769,7 @@ export function evaluateAll(state: GameState, ctx: ReduceCtx, incoming: DerivedE
   for (let pass = 0; pass < MAX_PASSES; pass++) {
     const before = s;
     s = tickObjectives(s, ctx, out);
+    s = tickBonus(s, ctx, out);
     s = settleChapter(s, ctx, out);
     s = catchUp(s, ctx, out);
     s = evaluateDream(s, ctx, out);
@@ -769,43 +809,158 @@ function stuckLesson(pack: GamePack, state: GameState, view: GameView): { id: st
   return lesson ? { id: lesson.id, text: LESSON } : null;
 }
 
-/** The deterministic priority list of §11.7 (objective with pin, dream step, daily goal, due reviews, lowest-star scenario; waits and the stuck rule). */
-export function nextBestGoals(pack: GamePack, state: GameState, view: GameView): NextGoal[] {
+/** Who holds a conversation, when it can be started now: open, and the gate of its row holds. */
+function holderOf(pack: GamePack, state: GameState, view: GameView, scenarioId: string): string | null {
+  if (!isOpen(pack, state, 'scenario', scenarioId)) return null;
+  for (const [who, list] of Object.entries(pack.interactions)) {
+    const row = list.find((it) => it.scenarioId === scenarioId && state.chapter.n >= (it.ch ?? 1) && (!it.gate || evalPred(it.gate, state, { pack, view })));
+    if (row) return who;
+  }
+  return null;
+}
+
+/** The friends still below `atLeast` hearts whom the player has met and not talked with today, the closest first. */
+function friendsToSee(pack: GamePack, state: GameState, atLeast: number, only?: string): string[] {
+  const day = state.clock.dayIndex;
+  return pack.friends
+    .filter((f) => (!only || f.id === only) && state.friends[f.id]?.met)
+    .map((f) => ({ id: f.id, ap: state.friends[f.id]!.ap, today: state.friends[f.id]!.talkDay === day || state.friends[f.id]!.hangoutDay === day }))
+    .filter((f) => !f.today && heartsForAp(f.ap) < atLeast)
+    .sort((a, b) => b.ap - a.ap)
+    .map((f) => f.id);
+}
+
+/**
+ * Where a goal that names no place of its own can be worked on now: the person to walk to, null when it can be done anywhere (save a word), or
+ * 'later' when nothing more can be done for it today (every friend has been seen).
+ */
+function whereTo(pack: GamePack, state: GameState, view: GameView, pred: Pred): { friend: string } | null | 'later' {
+  const to = (who: string | null | undefined): { friend: string } | null => (who ? { friend: who } : null);
+  const talks = pack.scenarioMeta.filter((m) => m.kind === 'shop' || m.kind === 'talk');
+  /** a conversation to have, of those that pass `again`: the one played least often (never first), then the one with the fewest stars */
+  const talkTo = (list: typeof talks, again: (run: { count: number; stars: number }) => boolean): { friend: string } | null => {
+    const open = list.flatMap((m) => {
+      const who = holderOf(pack, state, view, m.id);
+      const run = { count: state.runs[m.id]?.count ?? 0, stars: state.runs[m.id]?.stars ?? 0 };
+      return who && again(run) ? [{ who, ...run }] : [];
+    });
+    return to(open.sort((a, b) => a.count - b.count || a.stars - b.stars)[0]?.who);
+  };
+  switch (pred.k) {
+    case 'hearts':
+      return to(friendsToSee(pack, state, pred.atLeast, pred.friend)[0]) ?? 'later';
+    case 'hearts_count':
+      return to(friendsToSee(pack, state, pred.atLeast)[0]) ?? 'later';
+    case 'hangout': {
+      const { minHeart, everyDays } = BALANCE.ap.hangout;
+      const ready = pack.friends.find((f) => {
+        const st = state.friends[f.id];
+        return (!pred.friend || f.id === pred.friend) && !!st?.met && heartsForAp(st.ap) >= minHeart && (st.hangoutDay === undefined || state.clock.dayIndex - st.hangoutDay >= everyDays);
+      });
+      return to(ready?.id ?? friendsToSee(pack, state, minHeart, pred.friend)[0]) ?? 'later';
+    }
+    case 'purchases':
+      return talkTo(talks.filter((m) => m.shop), () => true);
+    case 'say_new':
+      return talkTo(talks, () => true);
+    case 'culture':
+      // a card comes with the first visit to a place or person
+      return talkTo(talks, (run) => run.count === 0);
+    case 'stars':
+      return talkTo(talks, (run) => run.stars < pred.atLeast);
+    case 'all':
+    case 'any': {
+      const open = pred.of.find((p) => !evalPred(p, state, { pack, view }));
+      return open ? whereTo(pack, state, view, open) : null;
+    }
+    case 'scenario':
+      return to(holderOf(pack, state, view, pred.id));
+    default:
+      return null;
+  }
+}
+
+/**
+ * A present to give with nothing in the bag that could be one: what to buy first, the friend's favourite where a shop that is open sells it, and
+ * who sells it. Null when there is a present to hand over already, or none to be had.
+ */
+function presentToBuy(pack: GamePack, state: GameState, view: GameView, friend: string | undefined): { who: string; item: string; shop: string } | null {
+  const isPresent = (id: string): boolean => giftInfo(pack, id)?.giftable === true;
+  if (Object.entries(state.owned).some(([id, o]) => o.qty > 0 && isPresent(id))) return null;
+  const rank = { loved: 0, liked: 1, neutral: 2, disliked: 3 } as const;
+  const options = pack.menu.flatMap((m) => {
+    if (!isPresent(m.id) || !isOpen(pack, state, 'shop', m.shop)) return [];
+    const meta = pack.scenarioMeta.find((x) => x.shop?.shopId === m.shop && Object.values(x.shop.itemMap).includes(m.id));
+    const who = meta ? holderOf(pack, state, view, meta.id) : null;
+    return who ? [{ who, item: m.id, shop: m.shop, rank: friend ? rank[reactionFor(pack, friend, m.id)] : 2 }] : [];
+  });
+  const best = options.sort((a, b) => a.rank - b.rank)[0];
+  return best ? { who: best.who, item: best.item, shop: best.shop } : null;
+}
+
+interface RankedGoal {
+  /** 0 the stuck rule, 1 the story, 2 dream, 3 daily, 4 a story goal that needs another day, 5 bonus, 6 reviews, 7 practise again, 8 waiting */
+  tier: number;
+  goal: NextGoal;
+}
+
+function rankedGoals(pack: GamePack, state: GameState, view: GameView): RankedGoal[] {
   const ctx = { pack, view };
-  const goals: NextGoal[] = [];
+  const goals: RankedGoal[] = [];
+  const add = (tier: number, goal: NextGoal): void => void goals.push({ tier, goal });
 
   // stuck rule: 3 conversations in a row with >= 3 fallbacks -> a Hanako lesson comes first
   const recent = state.coach.recent.slice(-BALANCE.nextGoal.stuckConvs);
   if (recent.length >= BALANCE.nextGoal.stuckConvs && recent.every((r) => r.fallbacks >= BALANCE.nextGoal.stuckFallbacks)) {
     const lesson = stuckLesson(pack, state, view);
-    if (lesson) goals.push({ kind: 'lesson', id: lesson.id, text: lesson.text });
+    if (lesson) add(0, { kind: 'lesson', id: lesson.id, text: lesson.text });
   }
 
-  // (1) unfinished current-chapter objectives that point somewhere, in chapter order
+  // (1) the story: the current chapter's unfinished objectives, first those with a place of their own, then the others with somebody to go to
   const def = chapterDef(pack, state.chapter.n);
   const open = def ? storyObjectives(def).filter((o) => !objectiveDone(o, state, ctx)) : [];
   const done = def ? open.length === 0 : false;
-  for (const o of open) if (o.pin) goals.push({ kind: 'objective', id: o.id, text: o.text, pin: o.pin });
+  for (const o of open) {
+    if (!o.pin) continue;
+    const pred = objectivePred(o, state);
+    const buy = pred.k === 'gift' ? presentToBuy(pack, state, view, pred.friend ?? o.pin.friend) : null;
+    add(1, { kind: 'objective', id: o.id, text: o.text, ...(buy ? { pin: { friend: buy.who }, buy: { item: buy.item, shop: buy.shop } } : { pin: o.pin }) });
+  }
+  const later: Objective[] = [];
+  for (const o of open) {
+    if (o.pin) continue;
+    const to = whereTo(pack, state, view, objectivePred(o, state));
+    if (to === 'later') later.push(o);
+    else add(1, { kind: 'objective', id: o.id, text: o.text, ...(to ? { pin: to } : {}) });
+  }
 
   // (2) the dream's next visible step
   const dream = effectiveDream(pack, state, view);
   if (dream && !state.dream.done) {
     const dp = dreamProgress(state, ctx, dream);
     const step = dp.nextStep ? pack.dreams.find((d) => d.id === dream)?.steps.find((s) => s.id === dp.nextStep) : undefined;
-    if (step) goals.push({ kind: 'dream', id: step.id, text: step.text });
+    if (step) add(2, { kind: 'dream', id: step.id, text: step.text });
   }
 
   // (3) unfinished daily goals: today's trio, then yesterday's leftovers
   for (const g of [...state.daily.goals, ...state.daily.carried]) {
     if (g.done) continue;
     const t = pack.daily.find((d) => d.id === g.id);
-    if (t) goals.push({ kind: 'daily', id: g.id, text: t.text });
+    if (t) add(3, { kind: 'daily', id: g.id, text: t.text });
   }
 
-  // (4) due reviews
-  if (view.vocab.dueCount >= BALANCE.nextGoal.reviewDue) goals.push({ kind: 'review', id: 'review', text: reviewText(view.vocab.dueCount) });
+  // (4) story goals nothing more can be done for today, (5) the bonus goals
+  for (const o of later) add(4, { kind: 'objective', id: o.id, text: o.text });
+  for (const o of bonusObjectives(pack, state.chapter.n)) {
+    if (objectiveDone(o, state, ctx)) continue;
+    const to = whereTo(pack, state, view, objectivePred(o, state));
+    add(5, { kind: 'bonus', id: o.id, text: o.text, ...(to && to !== 'later' ? { pin: to } : {}) });
+  }
 
-  // (5) practise again: the played, open scenario with the fewest stars
+  // (6) due reviews
+  if (view.vocab.dueCount >= BALANCE.nextGoal.reviewDue) add(6, { kind: 'review', id: 'review', text: reviewText(view.vocab.dueCount) });
+
+  // (7) practise again: the played, open scenario with the fewest stars. Last: it must never stand in front of a goal that is still open
   const labels = new Map(interactionsOf(pack).filter((i) => i.scenarioId).map((i) => [i.scenarioId as string, i.label]));
   const played = Object.entries(state.runs)
     .filter(([id, r]) => r.count > 0 && r.stars < 3 && pack.scenarioMeta.some((m) => m.id === id && m.pay === 'full') && isOpen(pack, state, 'scenario', id))
@@ -813,29 +968,34 @@ export function nextBestGoals(pack: GamePack, state: GameState, view: GameView):
   if (played[0]) {
     const [id] = played[0];
     const label = labels.get(id);
-    goals.push({ kind: 'practice', id, text: label ? { en: `${PRACTISE.en}: ${label.en}`, ar: `${PRACTISE.ar}: ${label.ar}` } : PRACTISE });
+    add(7, { kind: 'practice', id, text: label ? { en: `${PRACTISE.en}: ${label.en}`, ar: `${PRACTISE.ar}: ${label.ar}` } : PRACTISE });
   }
-
-  // objectives without a pin are not trackable on the map but still belong to the list, after the tiers above
-  for (const o of open) if (!o.pin) goals.push({ kind: 'objective', id: o.id, text: o.text });
 
   // the waiting message: only the minimum number of days (or a closed start gate) is left
   const status = chapterStatus(pack, state, view);
-  if (def && done && status.waitDays > 0) goals.push({ kind: 'wait', id: `chapter:${def.n}:wait`, text: waitText(status.waitDays, !chapterDef(pack, nextChapterN(pack, def.n))), days: status.waitDays });
+  if (def && done && status.waitDays > 0) add(8, { kind: 'wait', id: `chapter:${def.n}:wait`, text: waitText(status.waitDays, !chapterDef(pack, nextChapterN(pack, def.n))), days: status.waitDays });
   else if (status.gated) {
     const gate = chapterDef(pack, nextChapterN(pack, state.chapter.n))?.startGate;
-    goals.push({ kind: 'wait', id: `chapter:${state.chapter.n}:gate`, text: gate && gate.k === 'hearts_count' ? CLOSER_FRIEND : NEXT_GATE });
+    add(8, { kind: 'wait', id: `chapter:${state.chapter.n}:gate`, text: gate && gate.k === 'hearts_count' ? CLOSER_FRIEND : NEXT_GATE });
   }
   return goals;
 }
 
-/** The HUD tracker target: the first of `nextBestGoals`, kept stable while `locked` (the previous target's id) is still unfinished. */
+/**
+ * The deterministic priority list of §11.7: the story first (with somebody to walk to wherever there is one), then the dream step, the daily
+ * goals, what has to wait for another day, the bonus goals, due reviews, and the lowest-star scenario; waits and the stuck rule.
+ */
+export const nextBestGoals = (pack: GamePack, state: GameState, view: GameView): NextGoal[] => rankedGoals(pack, state, view).map((r) => r.goal);
+
+/**
+ * The HUD tracker target: the first of `nextBestGoals`, kept stable while `locked` (the previous target's id) is still unfinished and nothing
+ * more important has come up: a new story goal replaces "practise again" at once.
+ */
 export function nextBestGoal(pack: GamePack, state: GameState, view: GameView, locked?: string | null): NextGoal | null {
-  const goals = nextBestGoals(pack, state, view);
+  const goals = rankedGoals(pack, state, view);
+  const first = goals[0];
+  if (!first) return null;
   // only unfinished things are listed, so a locked id that is still present is still unfinished
-  if (locked) {
-    const kept = goals.find((g) => g.id === locked);
-    if (kept) return kept;
-  }
-  return goals[0] ?? null;
+  const kept = locked ? goals.find((g) => g.goal.id === locked) : undefined;
+  return (kept && kept.tier <= first.tier ? kept : first).goal;
 }

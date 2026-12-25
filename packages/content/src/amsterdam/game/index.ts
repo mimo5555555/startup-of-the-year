@@ -38,4 +38,6 @@ export const AMSTERDAM_PACK: GamePack = {
   titles: NL_TITLES,
   ageProfiles: JP_AGE_PROFILES,
   release: { lastChapter: 6, epilogue: NL_EPILOGUE },
+  // no waiting days: the story goes on as soon as a chapter's goals are done
+  storyPace: 'free',
 };

@@ -1,6 +1,6 @@
 // What Moscow's street sells (Russian step 2): the menus of the five shops (by their conversations' slots), one owned thing (a Tula
-// gingerbread from Galina's bulochnaya, the present to take home) and the shops themselves; from Chapter 4 the apteka and the café-bar
-// «Огонёк» (Russian step 4). Prices in kopecks, НДС included.
+// gingerbread from Galina's bulochnaya, the present to take home), the apteka and the café-bar «Огонёк» (Russian step 4), and the shops
+// themselves, all open from the first day. Prices in kopecks, НДС included.
 import type { ItemDef, MenuItem, ShopDef } from '@lw/game';
 import { RU_PLACES_PRICES } from '../places';
 import { MOSCOW_PRICES } from '../shops';
@@ -84,10 +84,10 @@ const shop = (id: string, placeId: string, ru: string, en: string, ar: string, o
 export const RU_SHOPS: ShopDef[] = [
   shop('kofeinya', 'mos_kofeinya', 'Кофейня «Зерно»', 'coffee shop', 'مقهى «زيرنو»', 1, ['cash', 'card']),
   shop('bulochnaya', 'mos_bulochnaya', 'Булочная', 'bakery', 'المخبز', 1, ['cash', 'card'], ['mos_pryanik']),
-  shop('stolovaya', 'mos_stolovaya', 'Столовая', 'canteen', 'المطعم الشعبي', 2, ['cash', 'card']),
-  shop('metro', 'mos_metro', 'Метро', 'tickets', 'تذاكر المترو', 2, ['cash', 'card']),
+  shop('stolovaya', 'mos_stolovaya', 'Столовая', 'canteen', 'المطعم الشعبي', 1, ['cash', 'card']),
+  shop('metro', 'mos_metro', 'Метро', 'tickets', 'تذاكر المترو', 1, ['cash', 'card']),
   // flowers by the stem: a bunch of up to seven (odd numbers only, which the conversation sees to)
-  shop('tsvety', 'mos_tsvety', 'Цветы', 'flowers', 'كشك الزهور', 3, ['cash', 'card'], [], { maxQty: 7 }),
-  shop('apteka', 'mos_apteka', 'Аптека', 'pharmacy', 'الصيدلية', 4, ['cash', 'card']),
-  shop('kafebar', 'mos_kafebar', 'Кафе-бар «Огонёк»', 'café-bar', 'المقهى «أوغونيوك»', 5, ['cash', 'card']),
+  shop('tsvety', 'mos_tsvety', 'Цветы', 'flowers', 'كشك الزهور', 1, ['cash', 'card'], [], { maxQty: 7 }),
+  shop('apteka', 'mos_apteka', 'Аптека', 'pharmacy', 'الصيدلية', 1, ['cash', 'card']),
+  shop('kafebar', 'mos_kafebar', 'Кафе-бар «Огонёк»', 'café-bar', 'المقهى «أوغونيوك»', 1, ['cash', 'card']),
 ];

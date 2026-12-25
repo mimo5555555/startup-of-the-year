@@ -16,6 +16,7 @@ import {
   hasFeature,
   heartUnlocks,
   heartsForAp,
+  isOpen,
   ownedQty,
   pocketReady,
   reactionFor,
@@ -29,6 +30,7 @@ import {
   type GiftReaction,
   type InputEvent,
   type NameGloss,
+  type ShopDef,
 } from '@lw/game';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -178,6 +180,17 @@ export function giftChoices(pack: GamePack, state: GameState): GiftChoice[] {
   for (const i of pack.items) add(i.id, i.name, i.shop);
   for (const m of pack.menu) add(m.id, m.name, m.shop);
   return out;
+}
+
+/** The open shops that sell something the hand-over can name, first the one with what this friend likes best: where to buy a present. */
+export function presentShops(pack: GamePack, state: GameState, friendId: string): ShopDef[] {
+  const taste: Record<GiftReaction, number> = { loved: 0, liked: 1, neutral: 2, disliked: 3 };
+  const best = new Map<string, number>();
+  for (const x of [...pack.items, ...pack.menu]) {
+    if (!giftInfo(pack, x.id)?.giftable || !isOpen(pack, state, 'shop', x.shop) || !handOverOption(pack, x.id)) continue;
+    best.set(x.shop, Math.min(best.get(x.shop) ?? Infinity, taste[reactionFor(pack, friendId, x.id)]));
+  }
+  return pack.shops.filter((s) => best.has(s.id)).sort((a, b) => best.get(a.id)! - best.get(b.id)!);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

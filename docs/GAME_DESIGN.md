@@ -1407,7 +1407,41 @@ Each lesson reuses the existing `Lesson` shape (cards + `sayCount`) and screen; 
 
 ### 11.7 Next best goal and catch-up
 
-Deterministic priority (no scoring model): (1) an unfinished current-chapter objective that has a pin (nearest first); (2) the dream's next visible step; (3) an unfinished daily goal; (4) due reviews ≥ 10; (5) "Practise again" on the lowest-star scenario. The HUD tracker shows the first one and a "more goals" sheet shows the rest. **The tracker target is locked** once chosen: it changes only when it is done, dismissed or at a day boundary, never because the player walked closer to something else. When only `minDays` remains, the list falls through to (2)-(5) and the waiting message of §7.1. **Stuck rule:** 3 consecutive conversations with ≥ 3 fallbacks → the tracker offers a Hanako lesson first. **Welcome back** (away ≥ 4 days): no streak scolding; Hanako or the friend with most hearts sends a gentle message; the SRS amnesty (§11.5) applies automatically.
+Deterministic priority (no scoring model):
+
+1. an unfinished objective of the current chapter: first those with a pin of their own, then the others with the person the goal leads to
+   (a "buy three things" goal: the shopkeeper talked to least; a present to give with an empty bag: whoever sells what the friend likes);
+2. the dream's next visible step;
+3. an unfinished daily goal;
+4. a story goal that nothing more can be done for today (a friend's hearts);
+5. a bonus goal;
+6. due reviews ≥ 10;
+7. "Practise again" on the lowest-star scenario.
+
+The HUD tracker shows the first one and a "more goals" sheet shows the rest. **The tracker target is locked** once chosen: it changes only
+when it is done, dismissed, at a day boundary or when something more important comes up (a new story goal replaces "Practise again" at once),
+never because the player walked closer to something else. When only `minDays` remains, the list falls through to (2)-(7) and the waiting
+message of §7.1.
+
+**Stuck rule:** 3 consecutive conversations with ≥ 3 fallbacks → the tracker offers a Hanako lesson first.
+
+**Welcome back** (away ≥ 4 days): no streak scolding; Hanako or the friend with most hearts sends a gentle message; the SRS amnesty (§11.5)
+applies automatically.
+
+**The other towns (Madrid, Amsterdam, Berlin, Moscow): a free pace and bonus goals.**
+
+- `storyPace: 'free'`: a chapter can follow the last one on the same day, and every shop is open from the first day. Only the town office
+  waits, for Chapter 6: it asks for an appointment.
+- A chapter's own goals are people, purchases, presents, shifts and culture cards: things anybody reaches by tapping suggestions. A goal
+  that needs words saved, lines typed, stars or hearts carries `bonus` (an amount): it pays on its own when it is met, stays open in later
+  chapters and never holds the story up.
+- The reason: Chapter 1 used to ask for five saved words and three words typed by the player. A player who taps the reply options stood
+  still after breakfast, and the tracker said "Practise again".
+- Everything about places (the tracker's walk, the pins, the bubbles over people, the goods lists) reads the street of the language being
+  learned (`apps/mobile/src/game/town.ts`).
+- Tests: `packages/content/test/story-day.test.ts` plays all six chapters of each town on one day by the tracker alone, with tapped
+  suggestions only; `apps/mobile/test/town-goals.test.ts` checks that every goal walks to somebody on the street;
+  `tools/e2e/game/story.mjs` does it in the real UI on a PC and on a phone.
 
 ### 11.8 Adaptive support (two cards, not a system)
 

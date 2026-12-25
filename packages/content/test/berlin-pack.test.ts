@@ -81,10 +81,8 @@ describe('the Berlin pack', () => {
     expect(state.wallet.cash).toBe(3000);
     expect(state.packId).toBe('de');
     expect(quote(BERLIN_PACK, state, view, { shopId: 'bakery', itemId: 'bakery:broetchen', qty: 2 }).total).toBe(90);
-    // the U-Bahn counter opens with Chapter 2
-    expect(quote(BERLIN_PACK, state, view, { shopId: 'ubahn', itemId: 'ubahn:tageskarte' }).total).toBe(0);
-    const ch2 = { ...state, chapter: { ...state.chapter, n: 2 } };
-    expect(quote(BERLIN_PACK, ch2, view, { shopId: 'ubahn', itemId: 'ubahn:tageskarte' }).total).toBe(1060);
+    // every shop is open from the first day
+    expect(quote(BERLIN_PACK, state, view, { shopId: 'ubahn', itemId: 'ubahn:tageskarte' }).total).toBe(1060);
     expect(haggleLimit(BERLIN_PACK, 'flohmarkt', 6500, false)).toBe(975);
     expect(haggleLimit(BERLIN_PACK, 'flohmarkt', 6500, true)).toBe(487);
     expect(haggleLimit(BERLIN_PACK, 'bakery', 450, false)).toBe(0);

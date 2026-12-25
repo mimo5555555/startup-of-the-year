@@ -191,8 +191,9 @@ await check('after the bulochnaya');
 step('the bulochnaya: a loaf and a Tula gingerbread, cash: exactly 410 ₽');
 
 // Russian step 3: Dasha knows you now. A visit with small talk (the third in turn, with вы), then a plain return (the fourth)
+// (the story moved on to Chapter 2 the same day, so Dasha also offers a shift: the sheet asks which)
 await setVisits('mos_kofeinya', 2);
-await talkTo('dasha');
+await talkTo('dasha', 'dasha_shop');
 const remark = await lastLine();
 assert.ok(remark.startsWith('Здравствуйте! ') && remark !== 'Здравствуйте! Что будете заказывать?', `Dasha makes small talk (${remark})`);
 assert.ok(/(Вам нравится|У вас есть планы|Вы сегодня отдыхаете|Как прошли выходные)/.test(remark), `with вы (${remark})`);
@@ -211,7 +212,7 @@ assert.equal(spent(g0, await liveGame(page)), 25000, 'exactly 250 ₽ for the ca
 await check('after the small talk');
 step(`small talk at «Зерно»: 「${remark}」 → ${cs[0]} → 「${talkReply}」; a cappuccino, 250 ₽`);
 await setVisits('mos_kofeinya', 3);
-await talkTo('dasha');
+await talkTo('dasha', 'dasha_shop');
 assert.equal(await lastLine(), 'Здравствуйте! Рада вас снова видеть! Что будете заказывать?', 'a regular is greeted as one');
 await type('Американо, пожалуйста.');
 await type('Нет, спасибо, это всё.');

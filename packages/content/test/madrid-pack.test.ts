@@ -69,7 +69,7 @@ describe('the Madrid pack', () => {
     expect(ES_LANGUAGE.speechNormalize('¡Un café, por favor!')).toBe(ES_LANGUAGE.speechNormalize('un cafe por favor'));
   });
 
-  it('the game prices it in cents: a start of €30, fruit by the half kilo, the Metro only from Chapter 2, prices shown the Spanish way', () => {
+  it('the game prices it in cents: a start of €30, fruit by the half kilo, the Metro open from the first day, prices shown the Spanish way', () => {
     const view: GameView = {
       vocab: { total: 0, known: new Set(), dueCount: 0, reviewedKeys: new Set(), reviewedSurfaces: new Set() },
       discovered: [],
@@ -81,9 +81,8 @@ describe('the Madrid pack', () => {
     expect(state.wallet.cash).toBe(3000);
     expect(state.packId).toBe('es');
     expect(quote(MADRID_PACK, state, view, { shopId: 'bar', itemId: 'bar:cafe', qty: 2 }).total).toBe(360);
-    expect(quote(MADRID_PACK, state, view, { shopId: 'metro', itemId: 'metro:diez' }).total).toBe(0);
+    expect(quote(MADRID_PACK, state, view, { shopId: 'metro', itemId: 'metro:diez' }).total).toBe(1220);
     const ch3 = { ...state, chapter: { ...state.chapter, n: 3 } };
-    expect(quote(MADRID_PACK, ch3, view, { shopId: 'metro', itemId: 'metro:diez' }).total).toBe(1220);
     expect(quote(MADRID_PACK, ch3, view, { shopId: 'mercado', itemId: 'mercado:fresas', qty: 2 }).total).toBe(350);
     expect(haggleLimit(MADRID_PACK, 'mercado', 850, false)).toBe(0);
     expect(priceDisplay(250, MADRID_PACK.currency, MADRID_PACK.economy).text).toBe('2,50 €');

@@ -1,5 +1,5 @@
 // What Berlin's street sells (German step 2): the menus of the five shops (by their conversations' slots), the one owned thing (a
-// second-hand bike from the flea market) and the shops themselves. Prices in cents, VAT included.
+// second-hand bike from the flea market) and the shops themselves, all open from the first day. Prices in cents, VAT included.
 import type { ItemDef, MenuItem, ShopDef } from '@lw/game';
 import { BAKERY_PRICES } from '../bakery';
 import { DOENER_PRICES } from '../doener';
@@ -34,9 +34,9 @@ export const DE_MENU: MenuItem[] = [
   menu('doener', 'doener', 'doener', 'Döner', 'Döner kebab', 'دونر', DOENER_PRICES.doener!, 'food', ['food', 'meal']),
   menu('doener', 'doener', 'duerum', 'Dürüm', 'Dürüm wrap', 'دوروم', DOENER_PRICES.duerum!, 'food', ['food', 'meal']),
   menu('doener', 'doener', 'falafel', 'Falafel', 'Falafel', 'فلافل', DOENER_PRICES.falafel!, 'food', ['food', 'meal']),
-  menu('ubahn', 'ticket', 'einzel', 'Fahrschein', 'Single ticket (AB)', 'تذكرة ذهاب (AB)', TICKET_PRICES.einzel!, 'transport', ['transport']),
-  menu('ubahn', 'ticket', 'tageskarte', 'Tageskarte', 'Day ticket', 'تذكرة يومية', TICKET_PRICES.tageskarte!, 'transport', ['transport']),
-  menu('ubahn', 'ticket', 'kurzstrecke', 'Kurzstrecke', 'Short-trip ticket', 'تذكرة مسافة قصيرة', TICKET_PRICES.kurzstrecke!, 'transport', ['transport']),
+  menu('ubahn', 'ticket', 'einzel', 'Fahrschein', 'Single ticket (AB)', 'تذكرة ذهاب (AB)', TICKET_PRICES.einzel!, 'transport', ['transport'], false),
+  menu('ubahn', 'ticket', 'tageskarte', 'Tageskarte', 'Day ticket', 'تذكرة يومية', TICKET_PRICES.tageskarte!, 'transport', ['transport'], false),
+  menu('ubahn', 'ticket', 'kurzstrecke', 'Kurzstrecke', 'Short-trip ticket', 'تذكرة مسافة قصيرة', TICKET_PRICES.kurzstrecke!, 'transport', ['transport'], false),
   menu('flohmarkt', 'floh', 'lampe', 'Lampe', 'Old lamp', 'مصباح قديم', FLOHMARKT_PRICES.lampe!, 'standard', ['home', 'vintage'], true),
   menu('flohmarkt', 'floh', 'platte', 'Schallplatte', 'Vinyl record', 'أسطوانة', FLOHMARKT_PRICES.platte!, 'standard', ['music', 'vintage'], true),
   menu('flohmarkt', 'floh', 'jacke', 'Jacke', 'Vintage jacket', 'سترة قديمة', FLOHMARKT_PRICES.jacke!, 'standard', ['fashion', 'vintage'], true),
@@ -62,7 +62,7 @@ export const DE_ITEMS: ItemDef[] = [
     price: FLOHMARKT_PRICES.fahrrad!,
     cat: 'transport',
     shop: 'flohmarkt',
-    gate: { ch: 3 },
+    gate: { ch: 1 },
     fx: [{ t: 'ride', mul: 1.6, mesh: 'bike' }],
     tags: ['bicycle'],
     once: true,
@@ -84,11 +84,11 @@ const sellsOf = (id: string) => DE_MENU.filter((m) => m.shop === id).map((m) => 
 export const DE_SHOPS: ShopDef[] = [
   shop('bakery', 'berlin_bakery', 'Bäckerei Krüger', 'bakery', 'مخبز كروغر', 1, ['cash', 'card'], sellsOf('bakery')),
   shop('spaeti', 'berlin_spaeti', 'Späti', 'corner shop', 'محلّ «الشبيتي»', 1, ['cash', 'card'], sellsOf('spaeti')),
-  shop('doener', 'berlin_doener', 'Döner am Kotti', 'Döner stand', 'كشك الدونر', 2, ['cash', 'card'], sellsOf('doener')),
-  shop('ubahn', 'berlin_ubahn', 'BVG', 'U-Bahn ticket counter', 'شبّاك تذاكر المترو', 2, ['cash', 'card'], sellsOf('ubahn')),
+  shop('doener', 'berlin_doener', 'Döner am Kotti', 'Döner stand', 'كشك الدونر', 1, ['cash', 'card'], sellsOf('doener')),
+  shop('ubahn', 'berlin_ubahn', 'BVG', 'U-Bahn ticket counter', 'شبّاك تذاكر المترو', 1, ['cash', 'card'], sellsOf('ubahn')),
   // a flea market stall takes cash only
-  shop('flohmarkt', 'berlin_flohmarkt', 'Flohmarkt im Mauerpark', 'flea market', 'سوق البرغوث في «ماورپارك»', 3, ['cash'], [...sellsOf('flohmarkt'), 'bike_used']),
-  shop('apotheke', 'berlin_apotheke', 'Apotheke am Kiez', 'pharmacy', 'صيدلية الحيّ', 4, ['cash', 'card'], sellsOf('apotheke')),
+  shop('flohmarkt', 'berlin_flohmarkt', 'Flohmarkt im Mauerpark', 'flea market', 'سوق البرغوث في «ماورپارك»', 1, ['cash'], [...sellsOf('flohmarkt'), 'bike_used']),
+  shop('apotheke', 'berlin_apotheke', 'Apotheke am Kiez', 'pharmacy', 'صيدلية الحيّ', 1, ['cash', 'card'], sellsOf('apotheke')),
   // the corner Kneipe takes cash only, like many in Berlin
-  shop('kneipe', 'berlin_kneipe', 'Zum Eck', 'corner pub', 'حانة الناصية', 5, ['cash'], sellsOf('kneipe')),
+  shop('kneipe', 'berlin_kneipe', 'Zum Eck', 'corner pub', 'حانة الناصية', 1, ['cash'], sellsOf('kneipe')),
 ];

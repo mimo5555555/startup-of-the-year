@@ -1372,6 +1372,28 @@ html[lang='ar'] .hint-card small {
 .tools::-webkit-scrollbar {
   display: none;
 }
+/* The rows of chips (goals, reply options, tools; the manners in goen.css) go along under a finger. A mouse has no finger to push them with, so with a
+   mouse, or in the side panel of a wide window, they wrap and every chip is in sight; sideRow.ts lets the wheel move a row that is still too long. */
+@media (hover: hover) and (pointer: fine), (min-width: 860px) and (min-height: 600px) {
+  .goals,
+  .suggest,
+  .tools,
+  .call-suggest.call-suggest {
+    flex-wrap: wrap;
+  }
+  .suggest,
+  .call-suggest.call-suggest {
+    /* many long options: the messages above keep their place, and the options scroll up and down like any list */
+    max-height: max(76px, min(38vh, 100vh - 460px));
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .sg,
+  .call-sg.call-sg {
+    max-width: 100%;
+  }
+}
 .tool {
   flex: none;
   display: inline-flex;

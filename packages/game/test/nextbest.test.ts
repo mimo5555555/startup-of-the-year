@@ -27,7 +27,7 @@ describe('nextBestGoals (§11.7)', () => {
     expect(idsOf(held)).not.toContain('c1_1');
   });
 
-  it('then the dream\'s next visible step, then the daily goals, due reviews, and practice', () => {
+  it('then the story objectives without a place, the dream\'s next visible step, the daily goals, due reviews, and practice last', () => {
     const s: GameState = {
       ...mkState({ chapter: 2 }),
       // both pinned chapter-2 objectives done
@@ -37,18 +37,18 @@ describe('nextBestGoals (§11.7)', () => {
       runs: { konbini: mkRun({ stars: 1, bestR: 0.4 }), cafe: mkRun({ stars: 2 }) },
     };
     const goals = nextBestGoals(pack, s, mkView({ due: 12 }));
-    expect(kinds(goals)).toEqual(['dream', 'daily', 'daily', 'review', 'practice', 'objective', 'objective']);
-    expect(goals[0]).toMatchObject({ id: 'fe_s1' });
+    expect(kinds(goals)).toEqual(['objective', 'objective', 'dream', 'daily', 'daily', 'review', 'practice']);
+    // the story never stands behind "practise again": it is what a player follows
+    expect(idsOf(goals).slice(0, 2)).toEqual(['c2_3', 'c2_4']);
+    expect(goals[2]).toMatchObject({ id: 'fe_s1' });
     // today's trio before yesterday's leftovers; the finished goal is skipped
-    expect(idsOf(goals).slice(1, 3)).toEqual(['g_lesson', 'g_conv2']);
-    expect(goals[3]).toMatchObject({ kind: 'review', id: 'review' });
-    expect(goals[3].text.en).toContain('12');
-    expect(goals[3].text.ar).toContain('12');
+    expect(idsOf(goals).slice(3, 5)).toEqual(['g_lesson', 'g_conv2']);
+    expect(goals[5]).toMatchObject({ kind: 'review', id: 'review' });
+    expect(goals[5].text.en).toContain('12');
+    expect(goals[5].text.ar).toContain('12');
     // practise the lowest-star scenario, named by its interaction label
-    expect(goals[4]).toMatchObject({ kind: 'practice', id: 'konbini' });
-    expect(goals[4].text.en).toBe('Practise again: Konbini');
-    // objectives that point nowhere come after the tiers above
-    expect(idsOf(goals).slice(5)).toEqual(['c2_3', 'c2_4']);
+    expect(goals[6]).toMatchObject({ kind: 'practice', id: 'konbini' });
+    expect(goals[6].text.en).toBe('Practise again: Konbini');
   });
 
   it('(4) reviews are listed from 10 due cards on', () => {
@@ -178,11 +178,18 @@ describe('nextBestGoal: the locked tracker target', () => {
     expect(nextBestGoal(pack, s, mkView(), null)?.id).toBe('c1_1');
   });
 
-  it('stays on the locked target while it is unfinished, whatever else became more urgent', () => {
-    // the player locked onto the daily goal; a pinned objective outranks it in the list but the tracker does not jump
-    expect(nextBestGoals(pack, s, mkView()).findIndex((g) => g.id === 'g_lesson')).toBeGreaterThan(0);
-    expect(nextBestGoal(pack, s, mkView(), 'g_lesson')?.id).toBe('g_lesson');
+  it('stays on the locked target while it is unfinished and nothing more important has come up', () => {
+    // two story goals weigh the same: the tracker does not jump between them
     expect(nextBestGoal(pack, s, mkView(), 'c1_2')?.id).toBe('c1_2');
+    // a daily goal, or "practise again", gives way as soon as the story can go on
+    expect(nextBestGoals(pack, s, mkView()).findIndex((g) => g.id === 'g_lesson')).toBeGreaterThan(0);
+    expect(nextBestGoal(pack, s, mkView(), 'g_lesson')?.id).toBe('c1_1');
+    const played = { ...s, runs: { konbini: mkRun({ stars: 1 }) } };
+    expect(nextBestGoals(pack, played, mkView()).map((g) => g.id)).toContain('konbini');
+    expect(nextBestGoal(pack, played, mkView(), 'konbini')?.id).toBe('c1_1');
+    // with the story waiting for another day, the daily goal keeps the tracker
+    const waiting: GameState = { ...withDone(mkState({ chapter: 2, activeDays: 1, dayIndex: 1, began: { dayIndex: 0, activeDays: 1 } }), 2), dream: { id: null, steps: {}, done: true }, daily: { ...mkState().daily, goals: [goal('g_lesson', 1), goal('g_buy', 1)] } };
+    expect(nextBestGoal(pack, waiting, mkView(), 'g_buy')?.id).toBe('g_buy');
   });
 
   it('moves on when the target is done or no longer exists', () => {

@@ -1,5 +1,9 @@
 // Amsterdam's story, Chapters 1-3 (Dutch step 2): arriving on the canal, getting to know the neighbourhood, and a Saturday at the market
-// and the cheese shop; the beats (Dutch lines, every word in the Dutch dictionary), two dreams, titles, culture cards, daily goals, tags.
+// and the cheese shop; Chapters 4-6 (Dutch step 4): good friends, going out, registered at the city desk. The beats (Dutch lines, every
+// word in the Dutch dictionary), two dreams, titles, culture cards, daily goals, tags.
+// The pace is free (`storyPace`): a chapter can follow the last one on the same day, the whole street is open from the first day, and the
+// story's own goals are people and places anybody reaches by tapping suggestions. What needs a word saved, a line of one's own, stars or
+// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all six chapters so).
 import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
@@ -16,37 +20,38 @@ export const NL_CHAPTERS: ChapterDef[] = [
     reward: 3000,
     rewardTitle: 't_nieuw_in_amsterdam',
     rewardCulture: ['cc_gezellig'],
-    opens: [o('place', 'ams_boot'), o('place', 'ams_cafe'), o('shop', 'cafe'), o('feature', 'prepare'), o('feature', 'culture')],
+    // the whole street is open from the first day: only the city desk asks for an appointment (Chapter 6)
+    opens: [
+      ...['ams_boot', 'ams_cafe', 'ams_snackbar', 'ams_gvb', 'ams_straat', 'ams_kaas', 'ams_markt', 'ams_taalcafe', 'ams_drogist', 'ams_kroeg'].map((id) => o('place', id)),
+      ...['cafe', 'snackbar', 'gvb', 'kaas', 'markt', 'drogist', 'bruincafe'].map((id) => o('shop', id)),
+      o('feature', 'prepare'),
+      o('feature', 'culture'),
+    ],
     beats: { open: 'b_nc1_open', close: 'b_nc1_close' },
     objectives: [
       obj('nc1_1', { k: 'scenario', id: 'ams_sanne', complete: true }, 'Meet Sanne, your neighbour on the houseboat', 'التعرّف على سانه، جارتك في البيت العائم', { pin: { friend: 'sanne' } }),
       obj('nc1_2', { k: 'scenario', id: 'ams_cafe', complete: true }, 'Order a coffee at Café De Gracht', 'طلب قهوة في مقهى «دي خراخت»', { pin: { place: 'ams_cafe' } }),
-      obj('nc1_3', { k: 'words_saved', n: 5 }, 'Save 5 words to your notebook', 'حفظ 5 كلمات في دفترك', { hint: { en: 'Tap a word in any Dutch line, then save it.', ar: 'ضغطة على كلمة في أي جملة هولندية، ثم حفظها.' } }),
-      obj('nc1_4', { k: 'say_new', n: 3 }, 'Say 3 different new words yourself in conversations', 'نطق 3 كلمات جديدة مختلفة بنفسك في المحادثات', { easier: { pred: { k: 'say_new', n: 2 }, afterTries: 3 } }),
+      obj('nc1_5', { k: 'scenario', id: 'ams_gvb', complete: true }, 'Buy a tram ticket at the GVB desk', 'شراء تذكرة ترام من مكتب «خي في بي»', { pin: { place: 'ams_gvb' }, hint: { en: 'Now you can get around. Ingrid takes cards only: Een dagkaart, graag.', ar: 'لتنقّل أسهل في المدينة. إنغريد تقبل البطاقة فقط: Een dagkaart, graag.' } }),
+      obj('nc1_3', { k: 'words_saved', n: 5 }, 'Save 5 words to your notebook', 'حفظ 5 كلمات في دفترك', { bonus: 500, hint: { en: 'Tap a word in any Dutch line, then save it.', ar: 'ضغطة على كلمة في أي جملة هولندية، ثم حفظها.' } }),
+      obj('nc1_4', { k: 'say_new', n: 3 }, 'Say 3 different new words yourself in conversations', 'نطق 3 كلمات جديدة مختلفة بنفسك في المحادثات', { bonus: 500, hint: { en: 'Type or say a word yourself instead of tapping a suggestion.', ar: 'كتابة كلمة أو نطقها بنفسك، بدل الضغط على اقتراح.' } }),
     ],
   },
   {
     n: 2,
     title: { ja: 'Mijn buurt', en: 'My neighbourhood', ar: 'حيّي' },
-    minDays: 2,
+    minDays: 1,
     reward: 3000,
     rewardTitle: 't_buurtgenoot',
     rewardCulture: ['cc_patatje'],
     opens: [
-      o('shop', 'snackbar'),
-      o('shop', 'gvb'),
-      o('place', 'ams_snackbar'),
-      o('place', 'ams_gvb'),
-      o('place', 'ams_straat'),
       o('feature', 'friends'),
       o('job', 'job_ams_cafe'),
       o('interaction', 'femke_shift'),
     ],
     beats: { open: 'b_nc2_open', close: 'b_nc2_close' },
     objectives: [
-      obj('nc2_1', { k: 'scenario', id: 'ams_daan', complete: true }, 'Meet Daan, your neighbour down the street', 'التعرّف على دان، جارك في الشارع', { pin: { friend: 'daan' } }),
+      obj('nc2_1', { k: 'scenario', id: 'ams_daan', complete: true }, 'Meet Daan, your neighbour down the street', 'التعرّف على دان، جارك في الشارع', { pin: { friend: 'daan' }, hint: { en: 'Daan is out on the street with his bike.', ar: 'دان في الشارع مع درّاجته.' } }),
       obj('nc2_2', { k: 'scenario', id: 'ams_snackbar', complete: true }, 'Order a snack at the snack bar', 'طلب وجبة خفيفة في محل الوجبات السريعة', { pin: { place: 'ams_snackbar' } }),
-      obj('nc2_3', { k: 'scenario', id: 'ams_gvb', complete: true }, 'Buy a tram ticket at the GVB desk', 'شراء تذكرة ترام من مكتب «خي في بي»', { pin: { place: 'ams_gvb' } }),
       obj('nc2_4', { k: 'purchases', n: 4 }, 'Buy 4 things by talking in Dutch', 'شراء 4 أشياء بالحديث بالهولندية'),
       obj('nc2_5', { k: 'shift', job: 'job_ams_cafe', n: 1, minAcc: 0.6 }, 'Work your first shift at the café (all 5 guests)', 'أول وردية في المقهى (الضيوف الخمسة جميعهم)', {
         hint: { en: 'It’s busy at Café De Gracht. Talk to Femke there.', ar: 'مقهى «دي خراخت» مزدحم، وفيمكه هناك بانتظار حديث.' },
@@ -57,41 +62,50 @@ export const NL_CHAPTERS: ChapterDef[] = [
   {
     n: 3,
     title: { ja: 'Markt en kaas', en: 'Market and cheese', ar: 'السوق والجبن' },
-    minDays: 3,
+    minDays: 1,
     reward: 4000,
     rewardTitle: 't_kaaskenner',
     rewardCulture: ['cc_proeven'],
-    opens: [o('shop', 'kaas'), o('shop', 'markt'), o('place', 'ams_kaas'), o('place', 'ams_markt'), o('place', 'ams_taalcafe'), o('feature', 'gift'), o('interaction', 'sanne_gift'), o('interaction', 'daan_gift'), o('interaction', 'noor_gift')],
+    opens: [o('feature', 'gift'), o('interaction', 'sanne_gift'), o('interaction', 'daan_gift'), o('interaction', 'noor_gift')],
     beats: { open: 'b_nc3_open', close: 'b_nc3_close' },
     objectives: [
       obj('nc3_1', { k: 'scenario', id: 'ams_noor', complete: true }, 'Meet Noor at the language café', 'لقاء نور في مقهى اللغات', { pin: { friend: 'noor' } }),
       obj('nc3_2', { k: 'scenario', id: 'ams_kaas', steps: ['taste'] }, 'Taste the cheese before you buy', 'التذوّق قبل شراء الجبن', { pin: { place: 'ams_kaas' } }),
       obj('nc3_3', { k: 'scenario', id: 'ams_markt', complete: true }, 'Buy stroopwafels at the market', 'شراء «ستروبفافل» من السوق', { pin: { place: 'ams_markt' } }),
+      obj('nc3_5', { k: 'scenario', id: 'smalltalk_sanne', complete: true }, 'Have a chat with Sanne', 'دردشة مع سانه', {
+        hint: { en: 'Say hello, answer her question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤالها، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
+        pin: { friend: 'sanne' },
+      }),
       obj('nc3_4', { k: 'culture', n: 5 }, 'Collect 5 Amsterdam culture cards', 'جمع 5 بطاقات ثقافية عن أمستردام'),
     ],
   },
   {
     n: 4,
     title: { ja: 'Goede vrienden', en: 'Good friends', ar: 'أصدقاء طيّبون' },
-    minDays: 4,
+    minDays: 1,
     reward: 4000,
     rewardTitle: 't_goede_vriend',
-    opens: [o('shop', 'drogist'), o('place', 'ams_drogist'), o('interaction', 'mirjam_shop'), o('interaction', 'sanne_hang'), o('interaction', 'daan_hang'), o('interaction', 'noor_hang')],
+    opens: [o('interaction', 'sanne_hang'), o('interaction', 'daan_hang'), o('interaction', 'noor_hang')],
     beats: { open: 'b_nc4_open', close: 'b_nc4_close' },
     objectives: [
-      obj('nc4_1', { k: 'all', of: [{ k: 'scenario', id: 'smalltalk_sanne', complete: true }, { k: 'scenario', id: 'smalltalk_daan', complete: true }, { k: 'scenario', id: 'smalltalk_noor', complete: true }] }, 'Have a chat with Sanne, Daan and Noor', 'دردشة مع سانه ودان ونور', {
-        hint: { en: 'Talk to a friend: say hello, answer their question, react. One chat a day each counts.', ar: 'حديث مع صديق: تحية، ثم إجابة عن سؤال اليوم، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل منهم.' },
+      obj('nc4_3', { k: 'scenario', id: 'ams_drogist', complete: true }, 'Get something for your cold at the drogist', 'شيء لنزلة البرد من «الدروخيست»', {
+        hint: { en: 'Say what hurts: Ik heb keelpijn.', ar: 'ما يؤلمك: Ik heb keelpijn.' },
+        pin: { place: 'ams_drogist' },
+      }),
+      obj('nc4_1', { k: 'scenario', id: 'smalltalk_daan', complete: true }, 'Have a chat with Daan', 'دردشة مع دان', {
+        hint: { en: 'Say hello, answer his question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤاله، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
         pin: { friend: 'daan' },
+      }),
+      obj('nc4_5', { k: 'scenario', id: 'smalltalk_noor', complete: true }, 'Have a chat with Noor', 'دردشة مع نور', {
+        hint: { en: 'Say hello, answer her question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤالها، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
+        pin: { friend: 'noor' },
       }),
       obj('nc4_2', { k: 'gift', n: 1 }, 'Give a friend a present', 'تقديم هدية لصديق', {
         hint: { en: 'Buy something they like (apple pie for Sanne?), then: Ik heb … voor je!', ar: 'شراء شيء يحبه الصديق (فطيرة تفاح لسانه؟)، ثم: Ik heb … voor je!' },
         pin: { friend: 'sanne' },
       }),
-      obj('nc4_3', { k: 'scenario', id: 'ams_drogist', complete: true }, 'Get something for your cold at the drogist', 'شيء لنزلة البرد من «الدروخيست»', {
-        hint: { en: 'Say what hurts: Ik heb keelpijn.', ar: 'ما يؤلمك: Ik heb keelpijn.' },
-        pin: { place: 'ams_drogist' },
-      }),
       obj('nc4_4', { k: 'hearts_count', atLeast: 3, n: 1 }, 'Become close friends with someone (3 hearts)', 'صداقة قريبة مع أحدهم (3 قلوب)', {
+        bonus: 1000,
         hint: { en: 'Chat with the same friend on different days, and give a present they like.', ar: 'دردشة مع الصديق نفسه في أيام مختلفة، وهدية يحبها.' },
       }),
     ],
@@ -99,27 +113,36 @@ export const NL_CHAPTERS: ChapterDef[] = [
   {
     n: 5,
     title: { ja: 'Uitgaan', en: 'Going out', ar: 'الخروج' },
-    minDays: 5,
+    minDays: 1,
     reward: 5000,
     rewardTitle: 't_nachtuil',
-    opens: [o('shop', 'bruincafe'), o('place', 'ams_kroeg'), o('interaction', 'joop_bar')],
+    opens: [],
     beats: { open: 'b_nc5_open', close: 'b_nc5_close' },
     objectives: [
-      obj('nc5_1', { k: 'hangout', n: 1 }, 'Hang out with a friend', 'وقت مع صديق', {
-        hint: { en: 'A friend at 3 hearts has time: pancakes with Sanne, a bike ride with Daan, a birthday with Noor.', ar: 'الصديق ذو القلوب الثلاثة لديه وقت: فطائر مع سانه، أو جولة بالدرّاجة مع دان، أو عيد ميلاد مع نور.' },
+      obj('nc5_5', { k: 'gift', friend: 'noor', n: 1 }, 'Bring Noor a little present for tonight', 'هدية صغيرة لنور قبل سهرة الليلة', {
+        hint: { en: 'Old cheese from Kees is her favourite: Ik heb oude kaas voor je!', ar: 'الجبن المعتّق من عند كيس هو المفضّل عندها: Ik heb oude kaas voor je!' },
+        pin: { friend: 'noor' },
+      }),
+      obj('nc5_6', { k: 'shift', job: 'job_ams_cafe', n: 2, minAcc: 0.6 }, 'Work another shift at the café', 'وردية أخرى في المقهى', {
+        hint: { en: 'It pays for the evening. Femke is at Café De Gracht.', ar: 'أجرها يكفي لسهرة الليلة، وفيمكه في مقهى «دي خراخت».' },
+        pin: { place: 'ams_cafe' },
       }),
       obj('nc5_2', { k: 'scenario', id: 'ams_kroeg', complete: true }, 'An evening at the brown café: order, say Proost, pay', 'أمسية في المقهى البنّي: طلب، ثم «Proost»، ثم الدفع', {
         hint: { en: '’t Hoekje takes cards only. Mag ik afrekenen?', ar: '«تهوكيه» يقبل البطاقة فقط. Mag ik afrekenen?' },
         pin: { place: 'ams_kroeg' },
       }),
-      obj('nc5_3', { k: 'culture_said', n: 3 }, 'Say 3 Amsterdam phrases from your culture cards', '3 عبارات أمستردامية من بطاقاتك الثقافية'),
-      obj('nc5_4', { k: 'stars', atLeast: 2, n: 6 }, 'Get 2 stars in 6 different conversations', 'نجمتان في 6 محادثات مختلفة'),
+      obj('nc5_1', { k: 'hangout', n: 1 }, 'Hang out with a friend', 'وقت مع صديق', {
+        bonus: 1000,
+        hint: { en: 'A friend at 3 hearts has time: pancakes with Sanne, a bike ride with Daan, a birthday with Noor.', ar: 'الصديق ذو القلوب الثلاثة لديه وقت: فطائر مع سانه، أو جولة بالدرّاجة مع دان، أو عيد ميلاد مع نور.' },
+      }),
+      obj('nc5_3', { k: 'culture_said', n: 3 }, 'Say 3 Amsterdam phrases from your culture cards', '3 عبارات أمستردامية من بطاقاتك الثقافية', { bonus: 500 }),
+      obj('nc5_4', { k: 'stars', atLeast: 2, n: 6 }, 'Get 2 stars in 6 different conversations', 'نجمتان في 6 محادثات مختلفة', { bonus: 1000 }),
     ],
   },
   {
     n: 6,
     title: { ja: 'Thuis in Amsterdam', en: 'At home in Amsterdam', ar: 'في بيتي في أمستردام' },
-    minDays: 6,
+    minDays: 1,
     reward: 6000,
     rewardTitle: 't_amsterdammer',
     opens: [o('place', 'ams_gemeente'), o('interaction', 'ilse_desk')],
@@ -129,9 +152,17 @@ export const NL_CHAPTERS: ChapterDef[] = [
         hint: { en: 'Ilse wants your passport and your new address: Ik wil me inschrijven.', ar: 'إلسه تطلب جواز سفرك وعنوانك الجديد: Ik wil me inschrijven.' },
         pin: { place: 'ams_gemeente' },
       }),
-      obj('nc6_2', { k: 'hearts_count', atLeast: 4, n: 1 }, 'Become best friends with someone (4 hearts)', 'صداقة متينة مع أحدهم (4 قلوب)'),
-      obj('nc6_3', { k: 'hangout', n: 3 }, 'Hang out 3 times with your friends', 'وقت مع الأصدقاء 3 مرات'),
+      obj('nc6_5', { k: 'gift', friend: 'daan', n: 1 }, 'Thank Daan with a present', 'هدية شكر لدان', {
+        hint: { en: 'A kroket or fries from Mo’s snack bar? Then: Ik heb … voor je!', ar: '«كروكيت» أو بطاطا مقلية من محل «مو»؟ ثم: Ik heb … voor je!' },
+        pin: { friend: 'daan' },
+      }),
+      obj('nc6_6', { k: 'purchases', n: 12 }, 'Shop for your housewarming party: 12 purchases in Dutch in all', 'التسوّق لحفلة البيت: 12 عملية شراء بالهولندية في المجموع', {
+        hint: { en: 'Everything you have bought by talking counts, from your first coffee on.', ar: 'يُحتسب كل ما اشتريته بالحديث منذ قهوتك الأولى.' },
+      }),
+      obj('nc6_2', { k: 'hearts_count', atLeast: 4, n: 1 }, 'Become best friends with someone (4 hearts)', 'صداقة متينة مع أحدهم (4 قلوب)', { bonus: 1500 }),
+      obj('nc6_3', { k: 'hangout', n: 3 }, 'Hang out 3 times with your friends', 'وقت مع الأصدقاء 3 مرات', { bonus: 1500 }),
       obj('nc6_4', { k: 'words_known', n: 40 }, 'Know 40 words (reviewed at least once)', 'معرفة 40 كلمة (مراجعة مرة على الأقل)', {
+        bonus: 1500,
         hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
       }),
     ],
@@ -225,8 +256,8 @@ export const NL_DREAMS: DreamDef[] = [
     defaultFor: ['travel', 'relocation'],
     steps: [
       step('gift_1', 1, { k: 'scenario', id: 'ams_cafe', complete: true }, 'Have your first coffee in Amsterdam', 'قهوتك الأولى في أمستردام'),
-      step('gift_2', 3, { k: 'scenario', id: 'ams_markt', complete: true }, 'Find Jesse’s stroopwafel stall at the market', 'العثور على كشك «ستروبفافل» عند يسه في السوق'),
-      step('gift_3', 3, { k: 'own', item: 'ams_wafel_blik' }, 'Buy a tin of stroopwafels to take home', 'شراء علبة «ستروبفافل» للبيت'),
+      step('gift_2', 1, { k: 'scenario', id: 'ams_markt', complete: true }, 'Find Jesse’s stroopwafel stall at the market', 'العثور على كشك «ستروبفافل» عند يسه في السوق'),
+      step('gift_3', 1, { k: 'own', item: 'ams_wafel_blik' }, 'Buy a tin of stroopwafels to take home', 'شراء علبة «ستروبفافل» للبيت'),
     ],
   },
   {
@@ -240,8 +271,8 @@ export const NL_DREAMS: DreamDef[] = [
     defaultFor: ['casual', 'work'],
     steps: [
       step('friends_1', 1, { k: 'scenario', id: 'ams_sanne', complete: true }, 'Meet your neighbour', 'التعرّف على جارتك'),
-      step('friends_2', 3, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Become good friends with Sanne, Daan and Noor (2 hearts each)', 'صداقة جيدة مع سانه ودان ونور (قلبان لكل منهم)'),
-      step('friends_3', 3, { k: 'culture_said', n: 2 }, 'Say 2 Amsterdam phrases from your culture cards', 'عبارتان أمسترداميتان من بطاقاتك الثقافية'),
+      step('friends_2', 1, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Become good friends with Sanne, Daan and Noor (2 hearts each)', 'صداقة جيدة مع سانه ودان ونور (قلبان لكل منهم)'),
+      step('friends_3', 1, { k: 'culture_said', n: 2 }, 'Say 2 Amsterdam phrases from your culture cards', 'عبارتان أمسترداميتان من بطاقاتك الثقافية'),
     ],
   },
 ];

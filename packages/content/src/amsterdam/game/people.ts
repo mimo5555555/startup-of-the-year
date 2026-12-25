@@ -26,7 +26,7 @@ export const NL_FRIENDS: FriendDef[] = [
     tier: 'B',
     register: 'casual',
     casualAt: 0,
-    unlockChapter: 2,
+    unlockChapter: 1,
     loves: ['kroket', 'patat'],
     likes: ['meal'],
     dislikes: ['cafe:thee'],
@@ -43,7 +43,7 @@ export const NL_FRIENDS: FriendDef[] = [
     tier: 'A',
     register: 'casual',
     casualAt: 0,
-    unlockChapter: 3,
+    unlockChapter: 1,
     loves: ['verkeerd', 'kaas:oud'],
     likes: ['coffee', 'cheese'],
     dislikes: [],
@@ -82,16 +82,16 @@ const hang = (who: string, scenarioId: string): Interaction => ({
 
 export const NL_INTERACTIONS: Record<string, Interaction[]> = {
   femke: [scenario('femke_shop', 'ams_cafe', 'Order a coffee', 'طلب قهوة'), shift('femke', 'job_ams_cafe', 2)],
-  mo: [scenario('mo_shop', 'ams_snackbar', 'Order a snack', 'طلب وجبة خفيفة', 2)],
-  ingrid: [scenario('ingrid_shop', 'ams_gvb', 'Buy a ticket', 'شراء تذكرة', 2)],
-  kees: [scenario('kees_shop', 'ams_kaas', 'Buy cheese', 'شراء جبن', 3)],
-  jesse: [scenario('jesse_shop', 'ams_markt', 'Buy stroopwafels', 'شراء «ستروبفافل»', 3)],
+  mo: [scenario('mo_shop', 'ams_snackbar', 'Order a snack', 'طلب وجبة خفيفة')],
+  ingrid: [scenario('ingrid_shop', 'ams_gvb', 'Buy a ticket', 'شراء تذكرة')],
+  kees: [scenario('kees_shop', 'ams_kaas', 'Buy cheese', 'شراء جبن')],
+  jesse: [scenario('jesse_shop', 'ams_markt', 'Buy stroopwafels', 'شراء «ستروبفافل»')],
   sanne: [talk('sanne', 'ams_sanne'), scenario('sanne_meet', 'ams_sanne', 'Our first chat', 'حديثنا الأول'), gift('sanne'), hang('sanne', 'hang_sanne_pannenkoek')],
-  daan: [talk('daan', 'ams_daan', 2), scenario('daan_meet', 'ams_daan', 'Our first chat', 'حديثنا الأول', 2), gift('daan'), hang('daan', 'hang_daan_vondelpark')],
-  noor: [talk('noor', 'ams_noor', 3), scenario('noor_meet', 'ams_noor', 'Our first chat', 'حديثنا الأول', 3), gift('noor'), hang('noor', 'hang_noor_verjaardag')],
+  daan: [talk('daan', 'ams_daan'), scenario('daan_meet', 'ams_daan', 'Our first chat', 'حديثنا الأول'), gift('daan'), hang('daan', 'hang_daan_vondelpark')],
+  noor: [talk('noor', 'ams_noor'), scenario('noor_meet', 'ams_noor', 'Our first chat', 'حديثنا الأول'), gift('noor'), hang('noor', 'hang_noor_verjaardag')],
   // Chapters 4-6 (places.ts)
-  mirjam: [scenario('mirjam_shop', 'ams_drogist', 'Get something for a cold', 'شيء لنزلة البرد', 4)],
-  joop: [scenario('joop_bar', 'ams_kroeg', 'An evening at the café', 'أمسية في المقهى', 5)],
+  mirjam: [scenario('mirjam_shop', 'ams_drogist', 'Get something for a cold', 'شيء لنزلة البرد')],
+  joop: [scenario('joop_bar', 'ams_kroeg', 'An evening at the café', 'أمسية في المقهى')],
   ilse: [scenario('ilse_desk', 'ams_gemeente', 'Register your address', 'تسجيل عنوانك', 6)],
 };
 

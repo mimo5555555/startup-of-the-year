@@ -12,7 +12,7 @@ import { dedupe, localDateString, markActive, observeClock, payForDay } from './
 import { applyOutfit, arriveDeliveries, grantItem, hasFeature, placeItem } from './inventory';
 import { applyLedger, dayKey, LEDGER_IDS, ledgerHas, refundIc, topUp } from './ledger';
 import { walletLimits } from './money';
-import { acceptEasier, chapterDef, closingBeat, closingPlayed, evaluateAll, nextChapterN } from './objectives';
+import { acceptEasier, chapterDef, closingBeat, closingPlayed, evaluateAll, nextChapterN, storyObjectives } from './objectives';
 import { applyEcho, applySettlement, echoPassMark, settleLoop } from './payout';
 import { commitPurchase, fareFor } from './pricing';
 import { applyShift } from './shifts';
@@ -577,14 +577,14 @@ function onDev(a: Acc, ev: Extract<InputEvent, { t: 'dev' }>, ctx: ReduceCtx): v
       break;
     }
     case 'complete_objective': {
-      const o = def?.objectives.find((x) => !x.dream && a.s.chapter.done[x.id] === undefined);
+      const o = def && storyObjectives(def).find((x) => a.s.chapter.done[x.id] === undefined);
       if (o) a.s = { ...a.s, chapter: { ...a.s.chapter, done: { ...a.s.chapter.done, [o.id]: day } } };
       break;
     }
     case 'advance_chapter': {
       if (!def) break;
       const done = { ...a.s.chapter.done };
-      for (const o of def.objectives) if (!o.dream && done[o.id] === undefined) done[o.id] = day;
+      for (const o of storyObjectives(def)) if (done[o.id] === undefined) done[o.id] = day;
       // the days the chapter still needs pass (each an active day, so `activeDays <= dayIndex + 1` holds), which also meets the
       // one-completion-per-day rule: the evaluation below completes the chapter
       const wait = Math.max(0, def.minDays - a.s.clock.activeDays);
@@ -1032,7 +1032,7 @@ function pendingBeats(s: GameState, ctx: ReduceCtx): UiEffect[] {
   const out: UiEffect[] = [];
   const lastDone = chapterDef(pack, Math.max(0, ...s.chapter.completed));
   const here = !!lastDone && (s.chapter.n === lastDone.n || s.chapter.n === nextChapterN(pack, lastDone.n));
-  const played = !!lastDone && lastDone.objectives.every((o) => o.dream || s.chapter.done[o.id] !== undefined);
+  const played = !!lastDone && storyObjectives(lastDone).every((o) => s.chapter.done[o.id] !== undefined);
   if (lastDone && here && played && !closingPlayed(lastDone, s)) out.push({ t: 'beat', id: closingBeat(pack, lastDone, s, ctx.view) });
   const cur = chapterDef(pack, s.chapter.n);
   if (cur && !s.beats.includes(cur.beats.open)) out.push({ t: 'beat', id: cur.beats.open });

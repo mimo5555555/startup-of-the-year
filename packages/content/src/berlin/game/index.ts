@@ -39,4 +39,6 @@ export const BERLIN_PACK: GamePack = {
   ageProfiles: JP_AGE_PROFILES,
   // Chapters 1-3 are played, then Free Walk
   release: { lastChapter: 6, epilogue: DE_EPILOGUE },
+  // no waiting days: the story goes on as soon as a chapter's goals are done
+  storyPace: 'free',
 };

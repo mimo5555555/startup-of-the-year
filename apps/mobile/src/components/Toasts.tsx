@@ -14,9 +14,16 @@ export function Toasts() {
   // on the street a toast goes under the HUD's top (the wallet, the counters, the goal card), not over it; elsewhere at the top
   useLayoutEffect(() => {
     if (!toast || screen !== 'world') return setTop(null);
-    let bottom = 0;
-    for (const el of document.querySelectorAll('.hud .hud-top, .hud .hud-track')) bottom = Math.max(bottom, el.getBoundingClientRect().bottom);
-    setTop(bottom > 0 ? Math.round(bottom + 10) : null);
+    const parts = [...document.querySelectorAll('.hud .hud-top, .hud .hud-track')];
+    const place = () => {
+      const bottom = Math.max(0, ...parts.map((el) => el.getBoundingClientRect().bottom));
+      setTop(bottom > 0 ? Math.round(bottom + 10) : null);
+    };
+    place();
+    // the goal card can grow while the toast shows: the next goal has a longer name, or the font arrives
+    const seen = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    for (const el of parts) seen?.observe(el);
+    return () => seen?.disconnect();
   }, [toast, screen]);
   if (!toast) return null;
   return (

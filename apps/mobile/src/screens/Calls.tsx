@@ -16,6 +16,7 @@ import { useStore } from '../store';
 import { useUi } from '../ui';
 import { useGameState } from '../game/hooks';
 import { blip, deviceTts, stt } from '../services';
+import { sideWheel } from '../sideRow';
 import { IS_JAPANESE, IS_RUSSIAN, TARGET_HTML_LANG, TARGET_LOCALE } from '../target';
 import { currentUa, sttErrorKey, touchDevice } from '../voiceHelp';
 import { callStatus, callTurn, type CallError, type CallStatus } from '../calls/callClient';
@@ -520,7 +521,7 @@ function CallRoom({ plan, onEnd }: { plan: CallPlan; onEnd(r: CallResult): void 
       </div>
 
       {!waiting && !ending && last && last.suggestions.length > 0 && (
-        <div className="call-suggest">
+        <div className="call-suggest" onWheel={sideWheel}>
           {last.suggestions.map((s, i) => (
             <button key={i} className="sg call-sg" data-sg={i} onClick={() => send(s.text)}>
               <span lang={TARGET_HTML_LANG} dir="auto">

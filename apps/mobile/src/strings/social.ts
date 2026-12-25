@@ -52,6 +52,9 @@ export const en = {
   'social.giftPick': 'Choose something you bought.',
   'social.giftHow': 'You will say it in Japanese: the name of the gift and どうぞ.',
   'social.giftNone': 'You have nothing to give yet. Buy a present at the konbini first: chocolate, manga, a game card or a cake.',
+  // the other towns: no どうぞ, and the shops are named by what is open there
+  'social.giftHowTown': 'You will say it in Japanese: name the gift as you hand it over.',
+  'social.giftNoneTown': 'You have nothing to give yet. Presents are sold here: {shops}.',
   'social.giftGo': 'Hand it over',
   'social.noteDaily': 'You already gave {name} a gift today.',
   'social.noteNoTalk': 'Talk to {name} first today: a gift counts for twice as much.',
@@ -109,6 +112,8 @@ export const ar: Record<keyof typeof en, string> = {
   'social.giftPick': 'اختيار شيء من مشترياتك.',
   'social.giftHow': 'تُقال باليابانية: اسم الهدية ثم \u2068どうぞ\u2069.',
   'social.giftNone': 'لا هدايا معك بعد. الكونبيني فيه هدايا: شوكولاتة أو مانغا أو بطاقة ألعاب أو كعكة.',
+  'social.giftHowTown': 'تُقال باليابانية: اسم الهدية عند تسليمها.',
+  'social.giftNoneTown': 'لا هدايا معك بعد. الهدايا تُباع هنا: {shops}.',
   'social.giftGo': 'تسليمها',
   'social.noteDaily': 'قدّمت هدية إلى {name} اليوم بالفعل.',
   'social.noteNoTalk': 'حديث مع {name} اليوم أولًا يجعل الهدية بضعف قيمتها.',

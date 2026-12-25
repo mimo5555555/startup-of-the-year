@@ -105,6 +105,11 @@ export interface Objective {
   dream?: true;
   /** offered after `afterTries` attempts; accepting is free and permanent (D40) */
   easier?: { pred: Pred; afterTries: number };
+  /**
+   * A bonus goal (words to save, lines of one's own): it pays this once, in its chapter or in any later one, and never holds a chapter back.
+   * The story itself asks only for things a player meets by going on: people, places and shops.
+   */
+  bonus?: number;
 }
 
 /** What a predicate needs to be satisfiable (derived by `requires`, checked by validatePack level 4). */
@@ -771,6 +776,11 @@ export interface GamePack {
   keepsakes?: Record<string, NameGloss>;
   /** a capped release: only the first chapters are played, then Free Walk (see `ReleaseDef`) */
   release?: ReleaseDef;
+  /**
+   * 'free': a chapter completes as soon as its goals are done, also on the day it began (`minDays` asks for nothing). Absent: the long story's
+   * pace, at most one chapter a day and none before its `minDays`.
+   */
+  storyPace?: 'free';
   /** Goen (ご縁, docs/GOEN.md): the catalog, the seasons, the Journeys and the omikuji wording; absent = a pack without Goen */
   goen?: GoenPackDef;
 }
@@ -1906,11 +1916,14 @@ export interface DreamProgress {
 }
 
 export interface NextGoal {
-  kind: 'objective' | 'dream' | 'daily' | 'review' | 'practice' | 'lesson' | 'wait';
+  /** 'objective': the story's; 'bonus': a bonus goal of this chapter or an earlier one */
+  kind: 'objective' | 'bonus' | 'dream' | 'daily' | 'review' | 'practice' | 'lesson' | 'wait';
   /** objective / step / goal / scenario / lesson id */
   id: string;
   text: Gloss;
   pin?: { place?: string; friend?: string };
+  /** a present to give, and nothing in the bag to give: what to buy first, and the pin is the shop's keeper */
+  buy?: { item: string; shop: string };
   /** for 'wait': days of practice still needed */
   days?: number;
 }

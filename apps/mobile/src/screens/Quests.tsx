@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { objectiveRows } from '@lw/game';
+import { bonusRows, objectiveRows } from '@lw/game';
 import { ChapterCard, ChapterTeaser } from '../components/game/ChapterCard';
 import { DailyList } from '../components/game/DailyList';
 import { EarsCard } from './Ears';
@@ -144,7 +144,31 @@ export function Quests() {
   );
 }
 
-/** The Story tab: the current chapter, its waiting message, the dream slot and the chapters still to come. */
+/** The bonus goals (the other towns): extra money for words and stars, whenever it suits; the story never waits for them. */
+function BonusCard() {
+  const { t } = useT();
+  const game = useGameState();
+  const view = useGameView();
+  const rows = useMemo(() => bonusRows(PACK, game, view), [game, view]);
+  if (rows.length === 0) return null;
+  return (
+    <section className="card qst-bonus" data-bonus={rows.length}>
+      <h3 className="h2">
+        <Icon name="star" size={18} /> {t('quests.bonusTitle')}
+      </h3>
+      <p className="muted small" dir="auto">
+        {t('quests.bonusNote')}
+      </p>
+      <ul className="qst-list">
+        {rows.map((row) => (
+          <ObjectiveRow key={row.id} row={row} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The Story tab: the current chapter, its waiting message, the dream slot, the bonus goals and the chapters still to come. */
 function StoryTab() {
   const { t, lang } = useT();
   const game = useGameState();
@@ -157,7 +181,7 @@ function StoryTab() {
   const storyDone = lastChapter >= 8 && game.chapter.completed.includes(lastChapter);
 
   if (!def) {
-    return (
+    const free = (
       <section className="card center" data-freewalk="1" data-story-done={storyDone ? 1 : 0}>
         <Icon name="trophy" size={28} />
         {/* the whole story released (wave C2): Chapter 8 done is the ending, never a "to be continued" */}
@@ -176,6 +200,12 @@ function StoryTab() {
         <JourneyCard />
         <SeasonLink from="quests" />
       </section>
+    );
+    return (
+      <div className="stack" data-pane="story">
+        {free}
+        <BonusCard />
+      </div>
     );
   }
   const dreamDef = dream ? PACK.dreams.find((d) => d.id === dream.dream) : undefined;
@@ -237,6 +267,8 @@ function StoryTab() {
           <span>{t(def && PACK.chapters.find((c) => c.n === def.n + 1)?.startGate?.k === 'hearts_count' ? 'quests.gate.friend' : 'quests.gate.other')}</span>
         </section>
       )}
+
+      <BonusCard />
 
       {/* Goen (docs/GOEN.md): the Journey's objectives while it is owned, and the season */}
       <JourneyCard />

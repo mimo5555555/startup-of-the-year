@@ -191,9 +191,9 @@ describe('a chat with a friend (smalltalk_<friend>)', () => {
   });
 
   it('is offered once the first meeting is done, and Talk does it from then on', () => {
-    for (const [f, met, ch] of [['anya', 'mos_anya', 1], ['misha', 'mos_misha', 2], ['leila', 'mos_leila', 3]] as const) {
+    for (const [f, met] of [['anya', 'mos_anya'], ['misha', 'mos_misha'], ['leila', 'mos_leila']] as const) {
       const its = MOSCOW_PACK.interactions[f]!;
-      expect(its[0]).toMatchObject({ id: `${f}_talk`, scenarioId: `smalltalk_${f}`, ch, gate: { k: 'scenario', id: met, complete: true } });
+      expect(its[0]).toMatchObject({ id: `${f}_talk`, scenarioId: `smalltalk_${f}`, ch: 1, gate: { k: 'scenario', id: met, complete: true } });
       expect(its[1]).toMatchObject({ id: `${f}_meet`, scenarioId: met });
       expect(MOSCOW_PACK.scenarioMeta.find((m) => m.id === `smalltalk_${f}`)).toMatchObject({ kind: 'talk', friendId: f });
     }

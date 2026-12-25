@@ -44,6 +44,7 @@ import { PACK } from '../game/pack';
 import { gameView } from '../game/selectors';
 import { isOwnGuestScenario, shownScenario } from '../game/ownLogic';
 import { blip, haptic, stt, tts } from '../services';
+import { sideWheel } from '../sideRow';
 import { useUi } from '../ui';
 import { LEXICON, scenarioById, segmentFree, TARGET_HTML_LANG, TARGET_LOCALE, TARGET_OWN_NAME } from '../target';
 
@@ -582,7 +583,7 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
             <Icon name="pause" size={20} />
           </button>
         )}
-        <div className="goals" aria-label={t('c.goals')}>
+        <div className="goals" aria-label={t('c.goals')} onWheel={sideWheel}>
           {scenario.steps.map((s) => {
             const done = session.stepsDone.has(s.id);
             return (
@@ -803,9 +804,9 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
         ) : (
           <div className="dock">
             {suggestions.length > 0 && (
-              <div className="suggest" role="list" aria-label={t('c.suggestions')}>
+              <div className="suggest" role="group" aria-label={t('c.suggestions')} onWheel={sideWheel}>
                 {suggestions.map((sg, i) => (
-                  <button key={i} className={`sg ${hint && i === 0 ? 'hinted' : ''}`} role="listitem" onClick={() => pick(i)}>
+                  <button key={i} className={`sg ${hint && i === 0 ? 'hinted' : ''}`} onClick={() => pick(i)}>
                     <JaText tokens={sg.tokens} furigana={false} romaji={false} size="md" />
                     <small dir="auto">{lang === 'ar' ? sg.ar : sg.en}</small>
                   </button>
@@ -813,7 +814,7 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
               </div>
             )}
             {!assist && (
-            <div className="tools">
+            <div className="tools" onWheel={sideWheel}>
               <button className="tool" onClick={askHint} disabled={busy}>
                 <Icon name="bulb" size={17} /> {t('c.hint')}
               </button>

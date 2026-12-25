@@ -1,5 +1,5 @@
 // What Amsterdam's street sells (Dutch step 2): the menus of the five shops (by their conversations' slots), one owned thing (a tin of
-// stroopwafels, a present to take home) and the shops themselves. Prices in cents, BTW included.
+// stroopwafels, a present to take home) and the shops themselves, all open from the first day. Prices in cents, BTW included.
 import type { ItemDef, MenuItem, ShopDef } from '@lw/game';
 import { AMSTERDAM_PRICES } from '../shops';
 import { DROGIST_PRICES, KROEG_PRICES } from '../places';
@@ -34,8 +34,8 @@ export const NL_MENU: MenuItem[] = [
   menu('snackbar', 'snack', 'kroket', 'kroket', 'Kroket', '«كروكيت»', 'food', ['food', 'meal']),
   menu('snackbar', 'snack', 'frikandel', 'frikandel', 'Frikandel', '«فريكاندل»', 'food', ['food', 'meal']),
   menu('snackbar', 'snack', 'kaassouffle', 'kaassoufflé', 'Kaassoufflé', '«كاسوفليه»', 'food', ['food', 'meal']),
-  menu('gvb', 'kaartje', 'uur', 'uurkaart', 'One-hour ticket', 'تذكرة لساعة', 'transport', ['transport']),
-  menu('gvb', 'kaartje', 'dag', 'dagkaart', 'Day ticket', 'تذكرة يومية', 'transport', ['transport']),
+  menu('gvb', 'kaartje', 'uur', 'uurkaart', 'One-hour ticket', 'تذكرة لساعة', 'transport', ['transport'], false),
+  menu('gvb', 'kaartje', 'dag', 'dagkaart', 'Day ticket', 'تذكرة يومية', 'transport', ['transport'], false),
   // Chapter 4: the drogist (a remedy is not a present)
   menu('drogist', 'klacht', 'keel', 'keelpastilles', 'Throat sweets', 'حلوى للحلق', 'standard', ['health'], false),
   menu('drogist', 'klacht', 'hoofd', 'paracetamol', 'Paracetamol', 'باراسيتامول', 'standard', ['health'], false),
@@ -56,7 +56,7 @@ export const NL_ITEMS: ItemDef[] = [
     price: P.blik!,
     cat: 'gift',
     shop: 'markt',
-    gate: { ch: 3 },
+    gate: { ch: 1 },
     fx: [{ t: 'gift', tags: ['sweet', 'gift'] }],
     tags: ['gift', 'sweet'],
   },
@@ -75,12 +75,12 @@ const shop = (id: string, placeId: string, nl: string, en: string, ar: string, o
 
 export const NL_SHOPS: ShopDef[] = [
   shop('cafe', 'ams_cafe', 'Café De Gracht', 'café', 'مقهى «دي خراخت»', 1, ['cash', 'card']),
-  shop('snackbar', 'ams_snackbar', 'Snackbar Mo', 'snack bar', 'محل وجبات «مو»', 2, ['cash', 'card']),
+  shop('snackbar', 'ams_snackbar', 'Snackbar Mo', 'snack bar', 'محل وجبات «مو»', 1, ['cash', 'card']),
   // the trams and their desk take cards only
-  shop('gvb', 'ams_gvb', 'GVB', 'tram tickets', 'تذاكر الترام', 2, ['card']),
-  shop('kaas', 'ams_kaas', 'Kaashandel Bakker', 'cheese shop', 'متجر باكر للأجبان', 3, ['cash', 'card']),
-  shop('markt', 'ams_markt', 'Albert Cuypmarkt', 'market', 'سوق ألبرت كاوب', 3, ['cash', 'card'], ['ams_wafel_blik']),
-  shop('drogist', 'ams_drogist', 'De Drogist', 'chemist', 'محلّ «الدروخيست»', 4, ['cash', 'card']),
+  shop('gvb', 'ams_gvb', 'GVB', 'tram tickets', 'تذاكر الترام', 1, ['card']),
+  shop('kaas', 'ams_kaas', 'Kaashandel Bakker', 'cheese shop', 'متجر باكر للأجبان', 1, ['cash', 'card']),
+  shop('markt', 'ams_markt', 'Albert Cuypmarkt', 'market', 'سوق ألبرت كاوب', 1, ['cash', 'card'], ['ams_wafel_blik']),
+  shop('drogist', 'ams_drogist', 'De Drogist', 'chemist', 'محلّ «الدروخيست»', 1, ['cash', 'card']),
   // the brown café takes cards only, like many in Amsterdam now
-  shop('bruincafe', 'ams_kroeg', 'Café ’t Hoekje', 'brown café', 'المقهى البنّي «تهوكيه»', 5, ['card']),
+  shop('bruincafe', 'ams_kroeg', 'Café ’t Hoekje', 'brown café', 'المقهى البنّي «تهوكيه»', 1, ['card']),
 ];

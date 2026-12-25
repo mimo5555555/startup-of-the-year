@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AMSTERDAM_DISTRICT, BERLIN_DISTRICT, MADRID_DISTRICT, MOSCOW_DISTRICT, TokyoWorld } from '@lw/world';
+import { TokyoWorld } from '@lw/world';
 import { levelProgress } from '@lw/core';
 import { WorldCtx, useT } from '../hooks';
 import { useStore } from '../store';
@@ -57,7 +57,8 @@ import {
   type Plan,
   type PickRoute,
 } from '../game/worldSync';
-import { SCENARIOS, CHARACTERS, SIGNS, TARGET } from '../target';
+import { TOWN } from '../game/town';
+import { SCENARIOS, CHARACTERS, SIGNS } from '../target';
 import { GuideTour } from '../guide/GuideTour';
 import { GuideButton } from '../guide/GuideButton';
 import { GuideSheet } from '../guide/GuideSheet';
@@ -133,7 +134,7 @@ export function WorldScreen() {
         quality: mode === 'auto' ? 'auto' : mode,
         labels: npcLabels(useStore.getState().uiLang),
         // learning German, Dutch, Spanish or Russian: Berlin's, Amsterdam's, Madrid's or Moscow's street instead of Tokyo's
-        ...({ ja: {}, de: { district: BERLIN_DISTRICT }, nl: { district: AMSTERDAM_DISTRICT }, es: { district: MADRID_DISTRICT }, ru: { district: MOSCOW_DISTRICT } } as const)[TARGET],
+        district: TOWN,
       });
       w.start();
       setWorld(w);

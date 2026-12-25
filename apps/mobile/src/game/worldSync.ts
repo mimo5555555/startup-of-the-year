@@ -2,7 +2,6 @@
 // are testable without React or WebGL; `syncWorld` is the one function that touches the 3D world. Slice 3F extends `syncWorld` with the
 // avatar patches (avatarFx.ts); the ride and speed calls are the same kind of call as the shutters.
 import type { Badge, TokyoWorld } from '@lw/world';
-import { DOORS, NPC_SPAWNS, SHOPS, shopIdOf } from '@lw/world';
 import type { Character } from '@lw/content';
 import type { AvatarSpec } from '@lw/content';
 import { HOMES, OWN_GUEST, homeOfFriend, lessonById, type HomeDef } from '@lw/content';
@@ -29,6 +28,7 @@ import { cooldownDays, doorsOpen } from './homeLogic';
 import { furnitureOpen, inviteStatus, ownDoors } from './ownLogic';
 import { heartsOf } from './selectors';
 import { festivalOpen, festivalPickOf, festivalRowOf, isFestivalRow, syncFestival, FESTIVAL, type FestivalPick } from './festivalSync';
+import { TOWN, shopOf, spawnOf } from './town';
 import { KYOTO, isKyotoScenario, rideSkinOf } from './goenLogic';
 import { CHARACTERS, IS_JAPANESE } from '../target';
 
@@ -263,15 +263,12 @@ export function goodsOf(pack: GamePack, shopId: string): Good[] {
 
 /** The shop an NPC stands in (the world's shutter id), when the pack describes it and has something on its shelves. */
 export function goodsShopOf(pack: GamePack, characterId: string): string | null {
-  const spawn = NPC_SPAWNS.find((n) => n.id === characterId);
-  const id = spawn ? shopIdOf(spawn, SHOPS) : null;
+  const id = shopOf(characterId);
   return id && goodsOf(pack, id).length > 0 ? id : null;
 }
 
 /** The character who keeps a shop (for the sheet of a closed shop front). */
-export function keeperOf(shopId: string): string | null {
-  return NPC_SPAWNS.find((n) => shopIdOf(n, SHOPS) === shopId)?.id ?? null;
-}
+export { keeperOf } from './town';
 
 // ---------------------------------------------------------------------------------------------------------------
 // What an option does
@@ -387,7 +384,7 @@ export function syncWorld(
 ): void {
   for (const [id, open] of shopStates(env.pack, env.state)) world.setShopOpen(id, open);
   for (const c of CHARACTERS) {
-    if (!NPC_SPAWNS.some((n) => n.id === c.id)) continue;
+    if (!spawnOf(c.id)) continue;
     world.setNpcBadge(c.id, npcBadge(env, c, legacy.completed, legacy.lessonsDone));
   }
   for (const [who, open] of doorsOpen(env.state, env.scenarios)) world.setDoorOpen(who, open);
@@ -418,7 +415,7 @@ export type GoalTarget =
 export function npcAtPlace(place: string): string | null {
   if (place === 'hikarigaoka') return 'sato';
   if (place === 'ono' || place.startsWith('home_')) return null;
-  return CHARACTERS.find((c) => c.locationId === place && NPC_SPAWNS.some((n) => n.id === c.id))?.id ?? null;
+  return CHARACTERS.find((c) => c.locationId === place && !!spawnOf(c.id))?.id ?? null;
 }
 
 /** Where the player walks for a goal; screens for the goals that live in one. */
@@ -429,7 +426,7 @@ export function goalTarget(goal: NextGoal | null): GoalTarget {
     const npc = npcAtPlace(goal.pin.place);
     if (npc) return { t: 'npc', id: npc };
     if (goal.pin.place === 'ono') {
-      const d = DOORS.find((x) => x.id === 'door:aiko');
+      const d = TOWN.doors.find((x) => x.id === 'door:aiko');
       if (d) return { t: 'point', x: d.pick.x, z: d.pick.z - 1 };
     }
   }
@@ -453,7 +450,7 @@ export function goalTarget(goal: NextGoal | null): GoalTarget {
 
 /** Where to stand to talk to an NPC (the same spot "next up" always used). */
 export function approachPoint(npcId: string): { x: number; z: number } | null {
-  const spawn = NPC_SPAWNS.find((n) => n.id === npcId);
+  const spawn = spawnOf(npcId);
   if (!spawn) return null;
   const d = spawn.radius * 0.62;
   return { x: spawn.x + Math.sin(spawn.face) * d, z: spawn.z + Math.cos(spawn.face) * d };
@@ -464,7 +461,7 @@ export type MapPin = { npc: string } | { x: number; z: number };
 
 export function pinOf(goal: NextGoal | null): MapPin | null {
   const t = goalTarget(goal);
-  if (t?.t === 'npc') return NPC_SPAWNS.some((n) => n.id === t.id) ? { npc: t.id } : null;
+  if (t?.t === 'npc') return spawnOf(t.id) ? { npc: t.id } : null;
   if (t?.t === 'point') return { x: t.x, z: t.z };
   return null;
 }

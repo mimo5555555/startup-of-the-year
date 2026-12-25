@@ -1,5 +1,6 @@
 // What Madrid's street sells (Spanish step 2): the menus of the five shops (by their conversations' slots), one owned thing (a tin of
-// Andrés's olive oil, a present to take home) and the shops themselves; from Chapter 4 the farmacia and the taberna (Spanish step 4).
+// Andrés's olive oil, a present to take home), the farmacia and the taberna (Spanish step 4), and the shops themselves, all open from the
+// first day.
 // Prices in cents, IVA included.
 import type { ItemDef, MenuItem, ShopDef } from '@lw/game';
 import { MADRID_PRICES } from '../shops';
@@ -38,8 +39,8 @@ export const ES_MENU: MenuItem[] = [
   menu('churreria', 'churros', 'porras', 'porras', 'Porras (a portion)', '«بوراس» (حصة)', 'food', ['food', 'sweet'], true),
   menu('churreria', 'churroBebida', 'chocolate', 'chocolate', 'Hot chocolate', 'شوكولاتة ساخنة', 'food', ['drink', 'sweet']),
   menu('churreria', 'churroBebida', 'cafe', 'café con leche', 'Milky coffee', 'قهوة بالحليب', 'food', ['drink', 'coffee']),
-  menu('metro', 'billete', 'sencillo', 'billete sencillo', 'Single ticket', 'تذكرة ذهاب', 'transport', ['transport']),
-  menu('metro', 'billete', 'diez', 'diez viajes', 'Ten journeys', 'عشر رحلات', 'transport', ['transport']),
+  menu('metro', 'billete', 'sencillo', 'billete sencillo', 'Single ticket', 'تذكرة ذهاب', 'transport', ['transport'], false),
+  menu('metro', 'billete', 'diez', 'diez viajes', 'Ten journeys', 'عشر رحلات', 'transport', ['transport'], false),
   // Chapter 4: the farmacia (a remedy is not a present)
   menu('farmacia', 'sintoma', 'garganta', 'pastillas para la garganta', 'Throat lozenges', 'أقراص للحلق', 'medicine', ['health'], false),
   menu('farmacia', 'sintoma', 'cabeza', 'paracetamol', 'Paracetamol', 'باراسيتامول', 'medicine', ['health'], false),
@@ -61,7 +62,7 @@ export const ES_ITEMS: ItemDef[] = [
     price: P.aceite!,
     cat: 'gift',
     shop: 'mercado',
-    gate: { ch: 3 },
+    gate: { ch: 1 },
     fx: [{ t: 'gift', tags: ['food', 'gift'] }],
     tags: ['gift', 'food'],
   },
@@ -82,9 +83,9 @@ const shop = (id: string, placeId: string, es: string, en: string, ar: string, o
 export const ES_SHOPS: ShopDef[] = [
   shop('bar', 'mad_bar', 'Bar El Rincón', 'bar', '«بار إل رينكون»', 1, ['cash', 'card'], 'casual'),
   shop('panaderia', 'mad_panaderia', 'Panadería', 'bakery', 'المخبز', 1, ['cash', 'card'], 'polite'),
-  shop('churreria', 'mad_churreria', 'Churrería', 'churros', 'محل «التشوروس»', 2, ['cash', 'card'], 'casual'),
-  shop('metro', 'mad_metro', 'Metro', 'tickets', 'تذاكر المترو', 2, ['cash', 'card'], 'polite'),
-  shop('mercado', 'mad_mercado', 'Mercado', 'market', 'السوق', 3, ['cash', 'card'], 'polite', ['mad_aceite']),
-  shop('farmacia', 'mad_farmacia', 'Farmacia', 'pharmacy', 'الصيدلية', 4, ['cash', 'card'], 'polite'),
-  shop('taberna', 'mad_taberna', 'Taberna El Farolillo', 'tavern', 'حانة «إل فاروليو»', 5, ['cash', 'card'], 'casual'),
+  shop('churreria', 'mad_churreria', 'Churrería', 'churros', 'محل «التشوروس»', 1, ['cash', 'card'], 'casual'),
+  shop('metro', 'mad_metro', 'Metro', 'tickets', 'تذاكر المترو', 1, ['cash', 'card'], 'polite'),
+  shop('mercado', 'mad_mercado', 'Mercado', 'market', 'السوق', 1, ['cash', 'card'], 'polite', ['mad_aceite']),
+  shop('farmacia', 'mad_farmacia', 'Farmacia', 'pharmacy', 'الصيدلية', 1, ['cash', 'card'], 'polite'),
+  shop('taberna', 'mad_taberna', 'Taberna El Farolillo', 'tavern', 'حانة «إل فاروليو»', 1, ['cash', 'card'], 'casual'),
 ];

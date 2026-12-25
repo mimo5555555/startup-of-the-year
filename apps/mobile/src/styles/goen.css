@@ -1507,6 +1507,12 @@ html[dir='rtl'] .kyo-host {
 .manners::-webkit-scrollbar {
   display: none;
 }
+/* with a mouse or in a wide window: see the rows of chips in styles.css */
+@media (hover: hover) and (pointer: fine), (min-width: 860px) and (min-height: 600px) {
+  .manners {
+    flex-wrap: wrap;
+  }
+}
 .manners-label {
   flex: none;
   color: var(--accent-text);

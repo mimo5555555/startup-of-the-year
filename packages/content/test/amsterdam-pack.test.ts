@@ -66,7 +66,7 @@ describe('the Amsterdam pack', () => {
     expect(NL_LANGUAGE.speechNormalize('Eén café, graag!')).toBe(NL_LANGUAGE.speechNormalize('een cafe graag'));
   });
 
-  it('the game prices it in cents: a start of €30, a cheese by the pound, the tram only from Chapter 2, prices shown the Dutch way', () => {
+  it('the game prices it in cents: a start of €30, a cheese by the pound, the tram from the first day, prices shown the Dutch way', () => {
     const view: GameView = {
       vocab: { total: 0, known: new Set(), dueCount: 0, reviewedKeys: new Set(), reviewedSurfaces: new Set() },
       discovered: [],
@@ -78,10 +78,8 @@ describe('the Amsterdam pack', () => {
     expect(state.wallet.cash).toBe(3000);
     expect(state.packId).toBe('nl');
     expect(quote(AMSTERDAM_PACK, state, view, { shopId: 'cafe', itemId: 'cafe:verkeerd', qty: 2 }).total).toBe(760);
-    expect(quote(AMSTERDAM_PACK, state, view, { shopId: 'gvb', itemId: 'gvb:dag' }).total).toBe(0);
-    const ch3 = { ...state, chapter: { ...state.chapter, n: 3 } };
-    expect(quote(AMSTERDAM_PACK, ch3, view, { shopId: 'gvb', itemId: 'gvb:dag' }).total).toBe(950);
-    expect(quote(AMSTERDAM_PACK, ch3, view, { shopId: 'kaas', itemId: 'kaas:oud', qty: 2 }).total).toBe(1300);
+    expect(quote(AMSTERDAM_PACK, state, view, { shopId: 'gvb', itemId: 'gvb:dag' }).total).toBe(950);
+    expect(quote(AMSTERDAM_PACK, state, view, { shopId: 'kaas', itemId: 'kaas:oud', qty: 2 }).total).toBe(1300);
     expect(haggleLimit(AMSTERDAM_PACK, 'markt', 795, false)).toBe(0);
     expect(priceDisplay(250, AMSTERDAM_PACK.currency, AMSTERDAM_PACK.economy).text).toBe('€ 2,50');
   });

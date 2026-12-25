@@ -122,8 +122,18 @@
   color: var(--fg-2);
   white-space: nowrap;
 }
-.qst-eased {
+.qst-eased,
+.qst-bonus-pay {
   align-self: flex-start;
+}
+.qst-bonus .h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.qst-bonus > p {
+  margin: 4px 0 2px;
 }
 .qst-easier {
   display: flex;

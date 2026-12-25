@@ -3,12 +3,13 @@
 import type { GoenItemDef } from '@lw/game';
 import { useT } from '../../hooks';
 import { Icon } from '../Icon';
+import { sideWheel } from '../../sideRow';
 
 export function MannerRow({ manners, armed, onArm, disabled }: { manners: GoenItemDef[]; armed: string | null; onArm: (m: GoenItemDef) => void; disabled?: boolean }) {
   const { t, lang } = useT();
   if (manners.length === 0) return null;
   return (
-    <div className="manners" role="group" aria-label={t('mn.row')} data-manners>
+    <div className="manners" role="group" aria-label={t('mn.row')} data-manners onWheel={sideWheel}>
       <span className="manners-label" aria-hidden="true">
         <Icon name="sparkle" size={14} />
       </span>

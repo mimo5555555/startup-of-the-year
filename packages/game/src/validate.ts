@@ -4,7 +4,7 @@ import { goenGrantedItems, reconcileGoen } from './goen';
 import { HOME_SLOTS } from './inventory';
 import { reconcile } from './ledger';
 import { walletLimits } from './money';
-import { deriveCompleted, openChapter, prerequisiteIssues } from './objectives';
+import { deriveCompleted, openChapter, prerequisiteIssues, storyObjectives } from './objectives';
 import type { BeatEffect, ContentIndex, DreamDef, GamePack, GameState, GameView, Gloss, Pred, ValidationIssue, ValidationLevel } from './types';
 
 const ID_RE = /^[A-Za-z0-9_][A-Za-z0-9_:.\-]*$/;
@@ -255,7 +255,7 @@ function level2(pack: GamePack, out: Out): void {
     const base = `chapters[${pack.chapters.indexOf(c)}]`;
     gloss(out, 2, `${base}.title`, c.title);
     if (!c.beats?.open || !c.beats?.close) add(out, 2, 'chapter_beats', `${base}.beats`, `chapter ${c.n} needs an open and a close beat id`);
-    if (c.objectives.filter((o) => !o.dream).length === 0) add(out, 2, 'chapter_objectives', `${base}.objectives`, `chapter ${c.n} has no story objective`);
+    if (storyObjectives(c).length === 0) add(out, 2, 'chapter_objectives', `${base}.objectives`, `chapter ${c.n} has no story objective`);
     if (i > 0 && c.minDays < sorted[i - 1]!.minDays) add(out, 2, 'chapter_days', `${base}.minDays`, `minDays of chapter ${c.n} is below chapter ${sorted[i - 1]!.n}'s`, 'warn');
     c.objectives.forEach((o, oi) => {
       const path = `${base}.objectives[${oi}]`;
@@ -264,6 +264,7 @@ function level2(pack: GamePack, out: Out): void {
       objectiveIds.add(o.id);
       if (!o.dream) gloss(out, 2, `${path}.text`, o.text);
       if (o.hint) gloss(out, 2, `${path}.hint`, o.hint);
+      if (o.bonus !== undefined && (!isInt(o.bonus) || o.bonus < 1 || o.dream)) add(out, 2, 'bonus', `${path}.bonus`, `the bonus of ${o.id} is a whole number of at least 1, and never on the dream slot`);
       if (o.easier && (!isInt(o.easier.afterTries) || o.easier.afterTries < 1)) add(out, 2, 'easier', `${path}.easier.afterTries`, 'afterTries is a whole number of at least 1');
     });
     c.opens.forEach((o, oi) => !['place', 'job', 'feature', 'shop', 'interaction'].includes(o.kind) && add(out, 2, 'opens_kind', `${base}.opens[${oi}]`, `unknown kind "${o.kind}"`));

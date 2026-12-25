@@ -4,9 +4,9 @@
 // `planFlagEvent`.
 import { characterById, resolveLine, type Line, type Token } from '@lw/content';
 import { BALANCE, emptyFriend, heartsForAp, type FriendState, type GamePack, type GameState, type InputEvent } from '@lw/game';
-import { NPC_SPAWNS } from '@lw/world';
 import { isCasual, type FriendPlan } from './friendsLogic';
 import { PACK } from './pack';
+import { spawnOf } from './town';
 import { LEXICON, scenarioById } from '../target';
 
 /** the goal step of `chat_plan` that an accepted plan completes (a polite refusal completes `reply` only) */
@@ -133,7 +133,7 @@ export function mapPins(pack: GamePack, state: GameState): MapPinRow[] {
   for (const def of pack.friends) {
     if (state.chapter.n < def.unlockChapter) continue;
     const who = characterById(def.id);
-    if (!who || !(PLACE_IDS as readonly string[]).includes(who.locationId) || !NPC_SPAWNS.some((n) => n.id === def.id)) continue;
+    if (!who || !(PLACE_IDS as readonly string[]).includes(who.locationId) || !spawnOf(def.id)) continue;
     rows.push({ friendId: def.id, placeId: who.locationId, hearts: heartsForAp(friendOf(state, def.id).ap), plan: planToday(state, def.id) });
   }
   return rows.sort((a, b) => Number(b.plan) - Number(a.plan));

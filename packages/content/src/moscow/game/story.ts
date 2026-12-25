@@ -5,6 +5,9 @@
 // daily goals, tags. Russian marks gender on adjectives and the past tense, so nothing said to or by the player guesses it: 「Молодец」,
 // never 「рад / рада」 from the player, and no past tense about the player (the titles are Золотое сердце, Тамада, Как дома: no москвич /
 // москвичка).
+// The pace is free (`storyPace`): a chapter can follow the last one on the same day, the whole street is open from the first day, and the
+// story's own goals are people and places anybody reaches by tapping suggestions. What needs a word saved, a line of one's own, stars or
+// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all six chapters so).
 import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
@@ -20,28 +23,30 @@ export const RU_CHAPTERS: ChapterDef[] = [
     reward: 300000,
     rewardTitle: 't_privet_moskva',
     rewardCulture: ['cc_tapochki'],
-    opens: [o('place', 'mos_kvartira'), o('place', 'mos_kofeinya'), o('place', 'mos_bulochnaya'), o('shop', 'kofeinya'), o('shop', 'bulochnaya'), o('feature', 'prepare'), o('feature', 'culture')],
+    // the whole boulevard is open from the first day: only the MFC asks for papers first (Chapter 6)
+    opens: [
+      ...['mos_kvartira', 'mos_kofeinya', 'mos_bulochnaya', 'mos_stolovaya', 'mos_metro', 'mos_dvor', 'mos_tsvety', 'mos_klub', 'mos_apteka', 'mos_kafebar'].map((id) => o('place', id)),
+      ...['kofeinya', 'bulochnaya', 'stolovaya', 'metro', 'tsvety', 'apteka', 'kafebar'].map((id) => o('shop', id)),
+      o('feature', 'prepare'),
+      o('feature', 'culture'),
+    ],
     beats: { open: 'b_rc1_open', close: 'b_rc1_close' },
     objectives: [
       obj('rc1_1', { k: 'scenario', id: 'mos_anya', complete: true }, 'Meet Anya, your flatmate', 'التعرّف على آنيا، شريكتك في السكن', { pin: { friend: 'anya' } }),
       obj('rc1_2', { k: 'scenario', id: 'mos_kofeinya', complete: true }, 'Have a coffee at «Zerno»', 'قهوة في مقهى «زيرنو»', { pin: { place: 'mos_kofeinya' }, hint: { en: 'Dasha will ask what you’d like. A cappuccino and syrniki?', ar: 'ستسألك داشا عن طلبك. كابتشينو و«سيرنيكي»؟' } }),
-      obj('rc1_3', { k: 'words_saved', n: 5 }, 'Save 5 words to your notebook', 'حفظ 5 كلمات في دفترك', { hint: { en: 'Tap a word in any Russian line, then save it.', ar: 'ضغطة على كلمة في أي جملة روسية، ثم حفظها.' } }),
-      obj('rc1_4', { k: 'say_new', n: 3 }, 'Say 3 different new words yourself in conversations', 'نطق 3 كلمات جديدة مختلفة بنفسك في المحادثات', { easier: { pred: { k: 'say_new', n: 2 }, afterTries: 3 } }),
+      obj('rc1_5', { k: 'scenario', id: 'mos_bulochnaya', complete: true }, 'Buy bread for the flat at Galina Petrovna’s bulochnaya', 'شراء خبز للشقة من مخبز غالينا بتروفنا', { pin: { place: 'mos_bulochnaya' }, hint: { en: 'Anya likes it fresh: Батон, пожалуйста.', ar: 'الخبز الطازج هو المفضّل عند آنيا: Батон, пожалуйста.' } }),
+      obj('rc1_3', { k: 'words_saved', n: 5 }, 'Save 5 words to your notebook', 'حفظ 5 كلمات في دفترك', { bonus: 50000, hint: { en: 'Tap a word in any Russian line, then save it.', ar: 'ضغطة على كلمة في أي جملة روسية، ثم حفظها.' } }),
+      obj('rc1_4', { k: 'say_new', n: 3 }, 'Say 3 different new words yourself in conversations', 'نطق 3 كلمات جديدة مختلفة بنفسك في المحادثات', { bonus: 50000, hint: { en: 'Type or say a word yourself instead of tapping a suggestion.', ar: 'كتابة كلمة أو نطقها بنفسك، بدل الضغط على اقتراح.' } }),
     ],
   },
   {
     n: 2,
     title: { ja: 'Мой район', en: 'My district', ar: 'حيّي' },
-    minDays: 2,
+    minDays: 1,
     reward: 300000,
     rewardTitle: 't_moy_rayon',
     rewardCulture: ['cc_stolovaya'],
     opens: [
-      o('shop', 'stolovaya'),
-      o('shop', 'metro'),
-      o('place', 'mos_stolovaya'),
-      o('place', 'mos_metro'),
-      o('place', 'mos_dvor'),
       o('feature', 'friends'),
       // Russian step 5: Dasha's coffee shop hires
       o('job', 'job_mos_kofeinya'),
@@ -49,7 +54,7 @@ export const RU_CHAPTERS: ChapterDef[] = [
     ],
     beats: { open: 'b_rc2_open', close: 'b_rc2_close' },
     objectives: [
-      obj('rc2_1', { k: 'scenario', id: 'mos_misha', complete: true }, 'Meet Misha, your neighbour on the fifth floor', 'التعرّف على ميشا، جارك في الطابق الخامس', { pin: { friend: 'misha' } }),
+      obj('rc2_1', { k: 'scenario', id: 'mos_misha', complete: true }, 'Meet Misha, your neighbour on the fifth floor', 'التعرّف على ميشا، جارك في الطابق الخامس', { pin: { friend: 'misha' }, hint: { en: 'Misha is out in the courtyard.', ar: 'ميشا في الفناء.' } }),
       obj('rc2_2', { k: 'scenario', id: 'mos_stolovaya', complete: true }, 'Have lunch at the stolovaya: the first course, the second and kompot', 'الغداء في «الستولوفايا»: الطبق الأول والثاني و«الكومبوت»', { pin: { place: 'mos_stolovaya' } }),
       obj('rc2_3', { k: 'scenario', id: 'mos_metro', complete: true }, 'Get a Troika card for the Metro', 'الحصول على بطاقة «ترويكا» للمترو', { pin: { place: 'mos_metro' } }),
       obj('rc2_4', { k: 'purchases', n: 4 }, 'Buy 4 things by talking in Russian', 'شراء 4 أشياء بالحديث بالروسية'),
@@ -62,41 +67,49 @@ export const RU_CHAPTERS: ChapterDef[] = [
   {
     n: 3,
     title: { ja: 'Разговорный клуб', en: 'The conversation club', ar: 'نادي المحادثة' },
-    minDays: 3,
+    minDays: 1,
     reward: 400000,
     rewardTitle: 't_razgovorchivy',
     rewardCulture: ['cc_tsvety'],
-    opens: [o('shop', 'tsvety'), o('place', 'mos_tsvety'), o('place', 'mos_klub'), o('feature', 'gift'), o('interaction', 'anya_gift'), o('interaction', 'misha_gift'), o('interaction', 'leila_gift')],
+    opens: [o('feature', 'gift'), o('interaction', 'anya_gift'), o('interaction', 'misha_gift'), o('interaction', 'leila_gift')],
     beats: { open: 'b_rc3_open', close: 'b_rc3_close' },
     objectives: [
       obj('rc3_1', { k: 'scenario', id: 'mos_leila', complete: true }, 'Meet Leila at the conversation club', 'لقاء ليلى في نادي المحادثة', { pin: { friend: 'leila' } }),
       obj('rc3_2', { k: 'scenario', id: 'mos_tsvety', complete: true }, 'Buy flowers at Rustam’s kiosk (an odd number!)', 'شراء زهور من كشك رستم (بعدد فردي!)', { pin: { place: 'mos_tsvety' } }),
-      obj('rc3_3', { k: 'scenario', id: 'mos_bulochnaya', complete: true }, 'Buy bread at Galina Petrovna’s bulochnaya', 'شراء خبز من مخبز غالينا بتروفنا', { pin: { place: 'mos_bulochnaya' } }),
+      obj('rc3_5', { k: 'scenario', id: 'smalltalk_anya', complete: true }, 'Have a chat with Anya', 'دردشة مع آنيا', {
+        hint: { en: 'Say hello, answer her question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤالها، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
+        pin: { friend: 'anya' },
+      }),
       obj('rc3_4', { k: 'culture', n: 5 }, 'Collect 5 Moscow culture cards', 'جمع 5 بطاقات ثقافية عن موسكو'),
     ],
   },
   {
     n: 4,
     title: { ja: 'Хорошие друзья', en: 'Good friends', ar: 'أصدقاء طيّبون' },
-    minDays: 4,
+    minDays: 1,
     reward: 400000,
     rewardTitle: 't_zolotoe_serdtse',
-    opens: [o('shop', 'apteka'), o('place', 'mos_apteka'), o('interaction', 'boris_shop'), o('interaction', 'anya_hang'), o('interaction', 'misha_hang'), o('interaction', 'leila_hang')],
+    opens: [o('interaction', 'anya_hang'), o('interaction', 'misha_hang'), o('interaction', 'leila_hang')],
     beats: { open: 'b_rc4_open', close: 'b_rc4_close' },
     objectives: [
-      obj('rc4_1', { k: 'all', of: [{ k: 'scenario', id: 'smalltalk_anya', complete: true }, { k: 'scenario', id: 'smalltalk_misha', complete: true }, { k: 'scenario', id: 'smalltalk_leila', complete: true }] }, 'Have a chat with Anya, Misha and Leila', 'دردشة مع آنيا وميشا وليلى', {
-        hint: { en: 'Talk to a friend: say hello, answer their question, react. One chat a day each counts.', ar: 'حديث مع صديق: تحية، ثم إجابة عن سؤال اليوم، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل منهم.' },
+      obj('rc4_3', { k: 'scenario', id: 'mos_apteka', complete: true }, 'Get something for your cold at the apteka', 'شراء دواء لنزلة البرد من الصيدلية', {
+        hint: { en: 'Say what is wrong: У меня болит горло.', ar: 'ما بك: У меня болит горло.' },
+        pin: { place: 'mos_apteka' },
+      }),
+      obj('rc4_1', { k: 'scenario', id: 'smalltalk_misha', complete: true }, 'Have a chat with Misha', 'دردشة مع ميشا', {
+        hint: { en: 'Say hello, answer his question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤاله، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
         pin: { friend: 'misha' },
+      }),
+      obj('rc4_5', { k: 'scenario', id: 'smalltalk_leila', complete: true }, 'Have a chat with Leila', 'دردشة مع ليلى', {
+        hint: { en: 'Say hello, answer her question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤالها، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
+        pin: { friend: 'leila' },
       }),
       obj('rc4_2', { k: 'gift', n: 1 }, 'Give a friend a present', 'تقديم هدية لصديق', {
         hint: { en: 'Buy something they like (a cherry pirozhok for Anya?), then: У меня для тебя …!', ar: 'شراء شيء يحبه الصديق (فطيرة بالكرز لآنيا؟)، ثم: У меня для тебя …!' },
         pin: { friend: 'anya' },
       }),
-      obj('rc4_3', { k: 'scenario', id: 'mos_apteka', complete: true }, 'Get something for your cold at the apteka', 'شراء دواء لنزلة البرد من الصيدلية', {
-        hint: { en: 'Say what is wrong: У меня болит горло.', ar: 'ما بك: У меня болит горло.' },
-        pin: { place: 'mos_apteka' },
-      }),
       obj('rc4_4', { k: 'hearts_count', atLeast: 3, n: 1 }, 'Become close friends with someone (3 hearts)', 'صداقة قريبة مع أحدهم (3 قلوب)', {
+        bonus: 100000,
         hint: { en: 'Chat with the same friend on different days, and give a present they like.', ar: 'دردشة مع الصديق نفسه في أيام مختلفة، وهدية يحبها.' },
       }),
     ],
@@ -104,27 +117,36 @@ export const RU_CHAPTERS: ChapterDef[] = [
   {
     n: 5,
     title: { ja: 'Вечер с друзьями', en: 'An evening with friends', ar: 'أمسية مع الأصدقاء' },
-    minDays: 5,
+    minDays: 1,
     reward: 500000,
     rewardTitle: 't_tamada',
-    opens: [o('shop', 'kafebar'), o('place', 'mos_kafebar'), o('interaction', 'kostya_bar')],
+    opens: [],
     beats: { open: 'b_rc5_open', close: 'b_rc5_close' },
     objectives: [
-      obj('rc5_1', { k: 'hangout', n: 1 }, 'Hang out with a friend', 'وقت مع صديق', {
-        hint: { en: 'A friend at 3 hearts has time: the courtyards with Anya, hockey with Misha, chak-chak with Leila.', ar: 'الصديق ذو القلوب الثلاثة لديه وقت: الأفنية مع آنيا، أو الهوكي مع ميشا، أو «تشاك تشاك» مع ليلى.' },
+      obj('rc5_5', { k: 'gift', friend: 'leila', n: 1 }, 'Bring Leila a little present for tonight', 'هدية صغيرة لليلى قبل سهرة الليلة', {
+        hint: { en: 'Roses from Rustam’s kiosk are her favourite: У меня для тебя роза!', ar: 'الورود من كشك رستم هي المفضّلة عندها: У меня для тебя роза!' },
+        pin: { friend: 'leila' },
+      }),
+      obj('rc5_6', { k: 'shift', job: 'job_mos_kofeinya', n: 2, minAcc: 0.6 }, 'Work another shift at the coffee shop', 'وردية أخرى في المقهى', {
+        hint: { en: 'It pays for the evening. Dasha is at «Zerno».', ar: 'أجرها يكفي لسهرة الليلة، وداشا في «زيرنو».' },
+        pin: { place: 'mos_kofeinya' },
       }),
       obj('rc5_2', { k: 'scenario', id: 'mos_kafebar', complete: true }, 'An evening at «Ogonyok»: order, raise a toast, pay', 'أمسية في «أوغونيوك»: طلب، ثم نخب، ثم الدفع', {
         hint: { en: 'A toast starts with За …!: За дружбу! At the end: Счёт, пожалуйста.', ar: 'النخب يبدأ بـ За …!: За дружбу! وفي النهاية: Счёт, пожалуйста.' },
         pin: { place: 'mos_kafebar' },
       }),
-      obj('rc5_3', { k: 'culture_said', n: 3 }, 'Say 3 Moscow phrases from your culture cards', '3 عبارات موسكوفية من بطاقاتك الثقافية'),
-      obj('rc5_4', { k: 'stars', atLeast: 2, n: 6 }, 'Get 2 stars in 6 different conversations', 'نجمتان في 6 محادثات مختلفة'),
+      obj('rc5_1', { k: 'hangout', n: 1 }, 'Hang out with a friend', 'وقت مع صديق', {
+        bonus: 100000,
+        hint: { en: 'A friend at 3 hearts has time: the courtyards with Anya, hockey with Misha, chak-chak with Leila.', ar: 'الصديق ذو القلوب الثلاثة لديه وقت: الأفنية مع آنيا، أو الهوكي مع ميشا، أو «تشاك تشاك» مع ليلى.' },
+      }),
+      obj('rc5_3', { k: 'culture_said', n: 3 }, 'Say 3 Moscow phrases from your culture cards', '3 عبارات موسكوفية من بطاقاتك الثقافية', { bonus: 50000 }),
+      obj('rc5_4', { k: 'stars', atLeast: 2, n: 6 }, 'Get 2 stars in 6 different conversations', 'نجمتان في 6 محادثات مختلفة', { bonus: 100000 }),
     ],
   },
   {
     n: 6,
     title: { ja: 'Мой дом — Москва', en: 'Moscow is my home', ar: 'موسكو بيتي' },
-    minDays: 6,
+    minDays: 1,
     reward: 600000,
     rewardTitle: 't_kak_doma',
     opens: [o('place', 'mos_mfc'), o('interaction', 'svetlana_desk')],
@@ -134,9 +156,17 @@ export const RU_CHAPTERS: ChapterDef[] = [
         hint: { en: 'Svetlana wants your passport, your migration card and your address: Мне нужна регистрация.', ar: 'سفيتلانا تطلب جواز سفرك وبطاقة الهجرة وعنوانك: Мне нужна регистрация.' },
         pin: { place: 'mos_mfc' },
       }),
-      obj('rc6_2', { k: 'hearts_count', atLeast: 4, n: 1 }, 'Become best friends with someone (4 hearts)', 'صداقة متينة مع أحدهم (4 قلوب)'),
-      obj('rc6_3', { k: 'hangout', n: 3 }, 'Hang out 3 times with your friends', 'وقت مع الأصدقاء 3 مرات'),
+      obj('rc6_5', { k: 'gift', friend: 'misha', n: 1 }, 'Thank Misha with a present', 'هدية شكر لميشا', {
+        hint: { en: 'A cabbage pirozhok or a gingerbread from Galina Petrovna? Then: У меня для тебя …!', ar: 'فطيرة بالملفوف أو كعكة بالعسل من عند غالينا بتروفنا؟ ثم: У меня для тебя …!' },
+        pin: { friend: 'misha' },
+      }),
+      obj('rc6_6', { k: 'purchases', n: 12 }, 'Shop for your housewarming party: 12 purchases in Russian in all', 'التسوّق لحفلة البيت: 12 عملية شراء بالروسية في المجموع', {
+        hint: { en: 'Everything you have bought by talking counts, from your first coffee on.', ar: 'يُحتسب كل ما اشتريته بالحديث منذ قهوتك الأولى.' },
+      }),
+      obj('rc6_2', { k: 'hearts_count', atLeast: 4, n: 1 }, 'Become best friends with someone (4 hearts)', 'صداقة متينة مع أحدهم (4 قلوب)', { bonus: 150000 }),
+      obj('rc6_3', { k: 'hangout', n: 3 }, 'Hang out 3 times with your friends', 'وقت مع الأصدقاء 3 مرات', { bonus: 150000 }),
       obj('rc6_4', { k: 'words_known', n: 40 }, 'Know 40 words (reviewed at least once)', 'معرفة 40 كلمة (مراجعة مرة على الأقل)', {
+        bonus: 150000,
         hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
       }),
     ],
@@ -235,8 +265,8 @@ export const RU_DREAMS: DreamDef[] = [
     defaultFor: ['travel', 'relocation'],
     steps: [
       step('gift_1', 1, { k: 'scenario', id: 'mos_kofeinya', complete: true }, 'Have your first coffee in Moscow', 'قهوتك الأولى في موسكو'),
-      step('gift_2', 2, { k: 'scenario', id: 'mos_bulochnaya', complete: true }, 'Get to know Galina Petrovna’s bulochnaya', 'التعرّف على مخبز غالينا بتروفنا'),
-      step('gift_3', 3, { k: 'own', item: 'mos_pryanik' }, 'Buy a Tula gingerbread to take home', 'شراء كعكة «تولا» بالعسل للبيت'),
+      step('gift_2', 1, { k: 'scenario', id: 'mos_bulochnaya', complete: true }, 'Get to know Galina Petrovna’s bulochnaya', 'التعرّف على مخبز غالينا بتروفنا'),
+      step('gift_3', 1, { k: 'own', item: 'mos_pryanik' }, 'Buy a Tula gingerbread to take home', 'شراء كعكة «تولا» بالعسل للبيت'),
     ],
   },
   {
@@ -250,8 +280,8 @@ export const RU_DREAMS: DreamDef[] = [
     defaultFor: ['casual', 'work'],
     steps: [
       step('friends_1', 1, { k: 'scenario', id: 'mos_anya', complete: true }, 'Meet your flatmate', 'التعرّف على شريكتك في السكن'),
-      step('friends_2', 3, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Become good friends with Anya, Misha and Leila (2 hearts each)', 'صداقة جيدة مع آنيا وميشا وليلى (قلبان لكل منهم)'),
-      step('friends_3', 3, { k: 'culture_said', n: 2 }, 'Say 2 Moscow phrases from your culture cards', 'عبارتان موسكوفيتان من بطاقاتك الثقافية'),
+      step('friends_2', 1, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Become good friends with Anya, Misha and Leila (2 hearts each)', 'صداقة جيدة مع آنيا وميشا وليلى (قلبان لكل منهم)'),
+      step('friends_3', 1, { k: 'culture_said', n: 2 }, 'Say 2 Moscow phrases from your culture cards', 'عبارتان موسكوفيتان من بطاقاتك الثقافية'),
     ],
   },
 ];

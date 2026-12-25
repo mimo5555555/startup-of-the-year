@@ -4,6 +4,9 @@
 // whose closing is the ending before Free Walk. The beats (Spanish lines, every word in the Spanish dictionary), two dreams, titles,
 // culture cards, daily goals, tags. Nothing in it guesses the player's gender: no bienvenido / bienvenida, no encantado / encantada, no
 // madrileño / madrileña (the titles are Buena gente, Alma de la fiesta, Gato de Madrid).
+// The pace is free (`storyPace`): a chapter can follow the last one on the same day, the whole street is open from the first day, and the
+// story's own goals are people and places anybody reaches by tapping suggestions. What needs a word saved, a line of one's own, stars or
+// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all six chapters so).
 import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
@@ -19,28 +22,30 @@ export const ES_CHAPTERS: ChapterDef[] = [
     reward: 3000,
     rewardTitle: 't_hola_madrid',
     rewardCulture: ['cc_dos_besos'],
-    opens: [o('place', 'mad_piso'), o('place', 'mad_bar'), o('place', 'mad_panaderia'), o('shop', 'bar'), o('shop', 'panaderia'), o('feature', 'prepare'), o('feature', 'culture')],
+    // the whole street is open from the first day: only the citizens' office asks for an appointment (Chapter 6)
+    opens: [
+      ...['mad_piso', 'mad_bar', 'mad_panaderia', 'mad_churreria', 'mad_metro', 'mad_plaza', 'mad_mercado', 'mad_intercambio', 'mad_farmacia', 'mad_taberna'].map((id) => o('place', id)),
+      ...['bar', 'panaderia', 'churreria', 'metro', 'mercado', 'farmacia', 'taberna'].map((id) => o('shop', id)),
+      o('feature', 'prepare'),
+      o('feature', 'culture'),
+    ],
     beats: { open: 'b_ec1_open', close: 'b_ec1_close' },
     objectives: [
       obj('ec1_1', { k: 'scenario', id: 'mad_lucia', complete: true }, 'Meet Lucía, your flatmate', 'التعرّف على لوسيا، شريكتك في السكن', { pin: { friend: 'lucia' } }),
       obj('ec1_2', { k: 'scenario', id: 'mad_bar', complete: true }, 'Have breakfast at Bar El Rincón', 'الفطور في «بار إل رينكون»', { pin: { place: 'mad_bar' }, hint: { en: 'Lola will ask 「¿Qué te pongo?」. A café con leche and a tostada?', ar: 'ستسألك لولا «¿Qué te pongo?». قهوة بالحليب وخبز محمّص؟' } }),
-      obj('ec1_3', { k: 'words_saved', n: 5 }, 'Save 5 words to your notebook', 'حفظ 5 كلمات في دفترك', { hint: { en: 'Tap a word in any Spanish line, then save it.', ar: 'ضغطة على كلمة في أي جملة إسبانية، ثم حفظها.' } }),
-      obj('ec1_4', { k: 'say_new', n: 3 }, 'Say 3 different new words yourself in conversations', 'نطق 3 كلمات جديدة مختلفة بنفسك في المحادثات', { easier: { pred: { k: 'say_new', n: 2 }, afterTries: 3 } }),
+      obj('ec1_5', { k: 'scenario', id: 'mad_panaderia', complete: true }, 'Buy bread for the flat at Carmen’s panadería', 'شراء خبز للشقة من مخبز كارمن', { pin: { place: 'mad_panaderia' }, hint: { en: 'Lucía likes it fresh: Una barra de pan, por favor.', ar: 'الخبز الطازج هو المفضّل عند لوسيا: Una barra de pan, por favor.' } }),
+      obj('ec1_3', { k: 'words_saved', n: 5 }, 'Save 5 words to your notebook', 'حفظ 5 كلمات في دفترك', { bonus: 500, hint: { en: 'Tap a word in any Spanish line, then save it.', ar: 'ضغطة على كلمة في أي جملة إسبانية، ثم حفظها.' } }),
+      obj('ec1_4', { k: 'say_new', n: 3 }, 'Say 3 different new words yourself in conversations', 'نطق 3 كلمات جديدة مختلفة بنفسك في المحادثات', { bonus: 500, hint: { en: 'Type or say a word yourself instead of tapping a suggestion.', ar: 'كتابة كلمة أو نطقها بنفسك، بدل الضغط على اقتراح.' } }),
     ],
   },
   {
     n: 2,
     title: { ja: 'Mi barrio', en: 'My neighbourhood', ar: 'حيّي' },
-    minDays: 2,
+    minDays: 1,
     reward: 3000,
     rewardTitle: 't_del_barrio',
     rewardCulture: ['cc_churros'],
     opens: [
-      o('shop', 'churreria'),
-      o('shop', 'metro'),
-      o('place', 'mad_churreria'),
-      o('place', 'mad_metro'),
-      o('place', 'mad_plaza'),
       o('feature', 'friends'),
       // Spanish step 5: Rafa's churrería hires
       o('job', 'job_mad_churreria'),
@@ -48,7 +53,7 @@ export const ES_CHAPTERS: ChapterDef[] = [
     ],
     beats: { open: 'b_ec2_open', close: 'b_ec2_close' },
     objectives: [
-      obj('ec2_1', { k: 'scenario', id: 'mad_javi', complete: true }, 'Meet Javi, your neighbour on the third floor', 'التعرّف على خافي، جارك في الطابق الثالث', { pin: { friend: 'javi' } }),
+      obj('ec2_1', { k: 'scenario', id: 'mad_javi', complete: true }, 'Meet Javi, your neighbour on the third floor', 'التعرّف على خافي، جارك في الطابق الثالث', { pin: { friend: 'javi' }, hint: { en: 'Javi is out in the plaza.', ar: 'خافي في الساحة.' } }),
       obj('ec2_2', { k: 'scenario', id: 'mad_churreria', complete: true }, 'Have chocolate con churros', 'شوكولاتة مع «التشوروس»', { pin: { place: 'mad_churreria' } }),
       obj('ec2_3', { k: 'scenario', id: 'mad_metro', complete: true }, 'Buy a Metro ticket', 'شراء تذكرة مترو', { pin: { place: 'mad_metro' } }),
       obj('ec2_4', { k: 'purchases', n: 4 }, 'Buy 4 things by talking in Spanish', 'شراء 4 أشياء بالحديث بالإسبانية'),
@@ -61,41 +66,49 @@ export const ES_CHAPTERS: ChapterDef[] = [
   {
     n: 3,
     title: { ja: 'Sábado de mercado', en: 'Market Saturday', ar: 'سبت السوق' },
-    minDays: 3,
+    minDays: 1,
     reward: 4000,
     rewardTitle: 't_buen_ojo',
     rewardCulture: ['cc_ultimo'],
-    opens: [o('shop', 'mercado'), o('place', 'mad_mercado'), o('place', 'mad_intercambio'), o('feature', 'gift'), o('interaction', 'lucia_gift'), o('interaction', 'javi_gift'), o('interaction', 'nadia_gift')],
+    opens: [o('feature', 'gift'), o('interaction', 'lucia_gift'), o('interaction', 'javi_gift'), o('interaction', 'nadia_gift')],
     beats: { open: 'b_ec3_open', close: 'b_ec3_close' },
     objectives: [
       obj('ec3_1', { k: 'scenario', id: 'mad_nadia', complete: true }, 'Meet Nadia at the language exchange', 'لقاء نادية في جلسة تبادل اللغة', { pin: { friend: 'nadia' } }),
       obj('ec3_2', { k: 'scenario', id: 'mad_mercado', steps: ['weight'] }, 'Buy fruit at the market by the kilo', 'شراء فاكهة من السوق بالكيلو', { pin: { place: 'mad_mercado' } }),
-      obj('ec3_3', { k: 'scenario', id: 'mad_panaderia', complete: true }, 'Buy bread at Carmen’s panadería', 'شراء خبز من مخبز كارمن', { pin: { place: 'mad_panaderia' } }),
+      obj('ec3_5', { k: 'scenario', id: 'smalltalk_lucia', complete: true }, 'Have a chat with Lucía', 'دردشة مع لوسيا', {
+        hint: { en: 'Say hello, answer her question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤالها، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
+        pin: { friend: 'lucia' },
+      }),
       obj('ec3_4', { k: 'culture', n: 5 }, 'Collect 5 Madrid culture cards', 'جمع 5 بطاقات ثقافية عن مدريد'),
     ],
   },
   {
     n: 4,
     title: { ja: 'Buenos amigos', en: 'Good friends', ar: 'أصدقاء طيّبون' },
-    minDays: 4,
+    minDays: 1,
     reward: 4000,
     rewardTitle: 't_buena_gente',
-    opens: [o('shop', 'farmacia'), o('place', 'mad_farmacia'), o('interaction', 'pilar_shop'), o('interaction', 'lucia_hang'), o('interaction', 'javi_hang'), o('interaction', 'nadia_hang')],
+    opens: [o('interaction', 'lucia_hang'), o('interaction', 'javi_hang'), o('interaction', 'nadia_hang')],
     beats: { open: 'b_ec4_open', close: 'b_ec4_close' },
     objectives: [
-      obj('ec4_1', { k: 'all', of: [{ k: 'scenario', id: 'smalltalk_lucia', complete: true }, { k: 'scenario', id: 'smalltalk_javi', complete: true }, { k: 'scenario', id: 'smalltalk_nadia', complete: true }] }, 'Have a chat with Lucía, Javi and Nadia', 'دردشة مع لوسيا وخافي ونادية', {
-        hint: { en: 'Talk to a friend: say hello, answer their question, react. One chat a day each counts.', ar: 'حديث مع صديق: تحية، ثم إجابة عن سؤال اليوم، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل منهم.' },
+      obj('ec4_3', { k: 'scenario', id: 'mad_farmacia', complete: true }, 'Get something for your cold at the farmacia', 'شراء دواء لنزلة البرد من الصيدلية', {
+        hint: { en: 'Say what hurts: Me duele la garganta.', ar: 'ما يؤلمك: Me duele la garganta.' },
+        pin: { place: 'mad_farmacia' },
+      }),
+      obj('ec4_1', { k: 'scenario', id: 'smalltalk_javi', complete: true }, 'Have a chat with Javi', 'دردشة مع خافي', {
+        hint: { en: 'Say hello, answer his question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤاله، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
         pin: { friend: 'javi' },
+      }),
+      obj('ec4_5', { k: 'scenario', id: 'smalltalk_nadia', complete: true }, 'Have a chat with Nadia', 'دردشة مع نادية', {
+        hint: { en: 'Say hello, answer her question, react. A chat a day with a friend counts.', ar: 'تحية، ثم إجابة عن سؤالها، ثم تعليق. تُحتسب دردشة واحدة يوميًا مع كل صديق.' },
+        pin: { friend: 'nadia' },
       }),
       obj('ec4_2', { k: 'gift', n: 1 }, 'Give a friend a present', 'تقديم هدية لصديق', {
         hint: { en: 'Buy something they like (a napolitana for Lucía?), then: Tengo … para ti.', ar: 'شراء شيء يحبه الصديق («نابوليتانا» للوسيا؟)، ثم: Tengo … para ti.' },
         pin: { friend: 'lucia' },
       }),
-      obj('ec4_3', { k: 'scenario', id: 'mad_farmacia', complete: true }, 'Get something for your cold at the farmacia', 'شراء دواء لنزلة البرد من الصيدلية', {
-        hint: { en: 'Say what hurts: Me duele la garganta.', ar: 'ما يؤلمك: Me duele la garganta.' },
-        pin: { place: 'mad_farmacia' },
-      }),
       obj('ec4_4', { k: 'hearts_count', atLeast: 3, n: 1 }, 'Become close friends with someone (3 hearts)', 'صداقة قريبة مع أحدهم (3 قلوب)', {
+        bonus: 1000,
         hint: { en: 'Chat with the same friend on different days, and give a present they like.', ar: 'دردشة مع الصديق نفسه في أيام مختلفة، وهدية يحبها.' },
       }),
     ],
@@ -103,27 +116,36 @@ export const ES_CHAPTERS: ChapterDef[] = [
   {
     n: 5,
     title: { ja: 'De tapas', en: 'Out for tapas', ar: 'نخرج لتناول «التاباس»' },
-    minDays: 5,
+    minDays: 1,
     reward: 5000,
     rewardTitle: 't_alma_fiesta',
-    opens: [o('shop', 'taberna'), o('place', 'mad_taberna'), o('interaction', 'manolo_bar')],
+    opens: [],
     beats: { open: 'b_ec5_open', close: 'b_ec5_close' },
     objectives: [
-      obj('ec5_1', { k: 'hangout', n: 1 }, 'Hang out with a friend', 'وقت مع صديق', {
-        hint: { en: 'A friend at 3 hearts has time: a tortilla with Lucía, the match with Javi, the Retiro with Nadia.', ar: 'الصديق ذو القلوب الثلاثة لديه وقت: «تورتيا» مع لوسيا، أو المباراة مع خافي، أو «الريتيرو» مع نادية.' },
+      obj('ec5_5', { k: 'gift', friend: 'nadia', n: 1 }, 'Bring Nadia a little present for tonight', 'هدية صغيرة لنادية قبل سهرة الليلة', {
+        hint: { en: 'Strawberries from the market are her favourite: Tengo fresas para ti.', ar: 'فراولة السوق هي المفضّلة عندها: Tengo fresas para ti.' },
+        pin: { friend: 'nadia' },
+      }),
+      obj('ec5_6', { k: 'shift', job: 'job_mad_churreria', n: 2, minAcc: 0.6 }, 'Work another shift at the churrería', 'وردية أخرى في محل «التشوروس»', {
+        hint: { en: 'It pays for the evening. Rafa is at the churrería.', ar: 'أجرها يكفي لسهرة الليلة، ورافا في محل «التشوروس».' },
+        pin: { place: 'mad_churreria' },
       }),
       obj('ec5_2', { k: 'scenario', id: 'mad_taberna', complete: true }, 'An evening at the taberna: order, say ¡Salud!, pay', 'أمسية في الحانة: طلب، ثم «¡Salud!»، ثم الدفع', {
         hint: { en: 'Every drink comes with a free tapa. At the end: ¿Me cobras?', ar: 'كل مشروب يأتي معه طبق صغير مجاني. وفي النهاية: ¿Me cobras?' },
         pin: { place: 'mad_taberna' },
       }),
-      obj('ec5_3', { k: 'culture_said', n: 3 }, 'Say 3 Madrid phrases from your culture cards', '3 عبارات مدريدية من بطاقاتك الثقافية'),
-      obj('ec5_4', { k: 'stars', atLeast: 2, n: 6 }, 'Get 2 stars in 6 different conversations', 'نجمتان في 6 محادثات مختلفة'),
+      obj('ec5_1', { k: 'hangout', n: 1 }, 'Hang out with a friend', 'وقت مع صديق', {
+        bonus: 1000,
+        hint: { en: 'A friend at 3 hearts has time: a tortilla with Lucía, the match with Javi, the Retiro with Nadia.', ar: 'الصديق ذو القلوب الثلاثة لديه وقت: «تورتيا» مع لوسيا، أو المباراة مع خافي، أو «الريتيرو» مع نادية.' },
+      }),
+      obj('ec5_3', { k: 'culture_said', n: 3 }, 'Say 3 Madrid phrases from your culture cards', '3 عبارات مدريدية من بطاقاتك الثقافية', { bonus: 500 }),
+      obj('ec5_4', { k: 'stars', atLeast: 2, n: 6 }, 'Get 2 stars in 6 different conversations', 'نجمتان في 6 محادثات مختلفة', { bonus: 1000 }),
     ],
   },
   {
     n: 6,
     title: { ja: 'Mi casa en Madrid', en: 'My home in Madrid', ar: 'بيتي في مدريد' },
-    minDays: 6,
+    minDays: 1,
     reward: 6000,
     rewardTitle: 't_gato',
     opens: [o('place', 'mad_padron'), o('interaction', 'concha_desk')],
@@ -133,9 +155,17 @@ export const ES_CHAPTERS: ChapterDef[] = [
         hint: { en: 'Concha wants your passport, your rental contract and your address: Quiero empadronarme.', ar: 'كونتشا تطلب جواز سفرك وعقد الإيجار وعنوانك: Quiero empadronarme.' },
         pin: { place: 'mad_padron' },
       }),
-      obj('ec6_2', { k: 'hearts_count', atLeast: 4, n: 1 }, 'Become best friends with someone (4 hearts)', 'صداقة متينة مع أحدهم (4 قلوب)'),
-      obj('ec6_3', { k: 'hangout', n: 3 }, 'Hang out 3 times with your friends', 'وقت مع الأصدقاء 3 مرات'),
+      obj('ec6_5', { k: 'gift', friend: 'javi', n: 1 }, 'Thank Javi with a present', 'هدية شكر لخافي', {
+        hint: { en: 'Porras from Rafa’s, or a slice of tortilla from Lola’s bar? Then: Tengo … para ti.', ar: '«بوراس» من عند رافا، أو قطعة «تورتيا» من بار لولا؟ ثم: Tengo … para ti.' },
+        pin: { friend: 'javi' },
+      }),
+      obj('ec6_6', { k: 'purchases', n: 12 }, 'Shop for your housewarming party: 12 purchases in Spanish in all', 'التسوّق لحفلة البيت: 12 عملية شراء بالإسبانية في المجموع', {
+        hint: { en: 'Everything you have bought by talking counts, from your first breakfast on.', ar: 'يُحتسب كل ما اشتريته بالحديث منذ فطورك الأول.' },
+      }),
+      obj('ec6_2', { k: 'hearts_count', atLeast: 4, n: 1 }, 'Become best friends with someone (4 hearts)', 'صداقة متينة مع أحدهم (4 قلوب)', { bonus: 1500 }),
+      obj('ec6_3', { k: 'hangout', n: 3 }, 'Hang out 3 times with your friends', 'وقت مع الأصدقاء 3 مرات', { bonus: 1500 }),
       obj('ec6_4', { k: 'words_known', n: 40 }, 'Know 40 words (reviewed at least once)', 'معرفة 40 كلمة (مراجعة مرة على الأقل)', {
+        bonus: 1500,
         hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
       }),
     ],
@@ -229,8 +259,8 @@ export const ES_DREAMS: DreamDef[] = [
     defaultFor: ['travel', 'relocation'],
     steps: [
       step('gift_1', 1, { k: 'scenario', id: 'mad_bar', complete: true }, 'Have your first breakfast in Madrid', 'فطورك الأول في مدريد'),
-      step('gift_2', 3, { k: 'scenario', id: 'mad_mercado', complete: true }, 'Find Andrés’s stall at the market', 'العثور على كشك أندريس في السوق'),
-      step('gift_3', 3, { k: 'own', item: 'mad_aceite' }, 'Buy a tin of olive oil to take home', 'شراء علبة زيت زيتون للبيت'),
+      step('gift_2', 1, { k: 'scenario', id: 'mad_mercado', complete: true }, 'Find Andrés’s stall at the market', 'العثور على كشك أندريس في السوق'),
+      step('gift_3', 1, { k: 'own', item: 'mad_aceite' }, 'Buy a tin of olive oil to take home', 'شراء علبة زيت زيتون للبيت'),
     ],
   },
   {
@@ -244,8 +274,8 @@ export const ES_DREAMS: DreamDef[] = [
     defaultFor: ['casual', 'work'],
     steps: [
       step('friends_1', 1, { k: 'scenario', id: 'mad_lucia', complete: true }, 'Meet your flatmate', 'التعرّف على شريكتك في السكن'),
-      step('friends_2', 3, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Become good friends with Lucía, Javi and Nadia (2 hearts each)', 'صداقة جيدة مع لوسيا وخافي ونادية (قلبان لكل منهم)'),
-      step('friends_3', 3, { k: 'culture_said', n: 2 }, 'Say 2 Madrid phrases from your culture cards', 'عبارتان مدريديتان من بطاقاتك الثقافية'),
+      step('friends_2', 1, { k: 'hearts_count', atLeast: 2, n: 3 }, 'Become good friends with Lucía, Javi and Nadia (2 hearts each)', 'صداقة جيدة مع لوسيا وخافي ونادية (قلبان لكل منهم)'),
+      step('friends_3', 1, { k: 'culture_said', n: 2 }, 'Say 2 Madrid phrases from your culture cards', 'عبارتان مدريديتان من بطاقاتك الثقافية'),
     ],
   },
 ];

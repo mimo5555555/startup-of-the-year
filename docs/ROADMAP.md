@@ -700,6 +700,19 @@ game, a bigger city with better conversations, and the same game for German, Dut
     engine paris (every chip of the eight conversations with and without the game's hooks, cash only, EN and AR; typed routes through
     each shop with their charges in euros; the friends; French vs English; tu and vous).
 
+- **The towns' stories no longer get stuck, and their shops are open** (done, GAME_DESIGN §11.7): Madrid, Amsterdam, Berlin and Moscow.
+  * What was wrong: Chapter 1 asked for words saved and lines typed by the player, so somebody who taps the reply options stood still after
+    breakfast. The other shops opened only with later chapters. And the goal card's walk button did nothing outside Tokyo: it looked for the
+    person on Tokyo's street.
+  * Now the story leads on from the first hello to the ending with the goal card, Talk and the reply options, on one day if the player
+    likes. Words saved, lines typed, stars and hearts are bonus goals in Quests: they pay on their own and nothing waits for them.
+  * Every shop is open from the first day; only the town office keeps its appointment for Chapter 6.
+  * The goal card walks to the right person in every town, says whom, and for a present says what to buy first and where.
+  * Every shop of the towns has its goods list: the words, the prices, and the prices said in the language being learned.
+  * A save that was stuck moves on by itself the next time the game is opened.
+- **Reply options on a PC** (done): in a conversation, a call and the coaching, the options wrap so all of them are in sight. Where they
+  stay in one row (a phone, a small window), the mouse wheel moves the row.
+
 ## Next
 
 1. **Turn the AI on** (the video calls and Koko's typed answers): add `ANTHROPIC_API_KEY` to the Vercel project's environment variables
