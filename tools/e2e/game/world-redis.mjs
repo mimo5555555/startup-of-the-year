@@ -352,38 +352,43 @@ try {
     }
   }
 
-  // 8. The daily job (api/daily.ts), as Vercel calls it: one command that counts, nothing stored, and a failed run when Redis refuses it.
+  // 8. The daily job (api/daily.ts), as Vercel calls it: one key with the time of the run, and a failed run when Redis refuses it.
   if (PART === 8) {
     Object.assign(line, { jitter: 100, lag: 45 }); // (from Washington to Frankfurt)
     const { default: daily } = await import('../../../api/daily.ts');
     const { default: Redis } = await import('ioredis');
     const server = http.createServer(daily);
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
-    const run = async (url) => {
+    const run = async (url, by = 'vercel-cron/1.0') => {
       process.env.REDIS_URL = url;
       const t = Date.now();
-      const res = await fetch(`http://127.0.0.1:${server.address().port}/api/daily`, { headers: { 'User-Agent': 'vercel-cron/1.0' } });
+      const res = await fetch(`http://127.0.0.1:${server.address().port}/api/daily`, { headers: { 'User-Agent': by } });
       return { status: res.status, ...(await res.json()), ms: Date.now() - t };
     };
     const said = [];
     const log = console.log;
     const look = new Redis(URL_);
-    const published = async () => Number(/cmdstat_publish:calls=(\d+)/.exec(await look.info('commandstats'))?.[1] ?? 0);
+    const calls = async (cmd) => Number(new RegExp(`cmdstat_${cmd}:calls=(\\d+)`).exec(await look.info('commandstats'))?.[1] ?? 0);
     try {
       console.log = (l) => said.push(l);
       const wrong = await run(URL_.replace('s3cret-password', 'another-password'));
-      const before = await published();
+      const byHand = await run(URL_, 'curl/8');
+      const before = await calls('set');
       const first = await run(URL_);
-      const once = await published();
+      const once = await calls('set');
       const again = await run(URL_);
-      const after = await published();
+      const after = await calls('set');
+      const seen = await run(URL_, 'curl/8');
+      const reads = await calls('get');
       console.log = log;
       check('a wrong password: a failed run, quickly, with the reason in the log', wrong.status === 503 && !wrong.ok && wrong.ms < 6000 && /WRONGPASS/.test(said[0]), `${wrong.status} after ${wrong.ms} ms; ${said[0]}`);
       check('no password is in the log', !/another-password|s3cret-password/.test(said.join()));
-      check('the daily run sends Redis one PUBLISH', first.status === 200 && first.redis === 'used' && before === 0 && once === 1, `${first.status} after ${first.ms} ms, ${once - before} sent`);
-      check('a second call right after it sends none', again.status === 200 && after === 1, `${after - once} sent`);
-      const keys = await look.dbsize();
-      check('nothing is stored', keys === 0, `${keys} keys`);
+      check('a call by hand before the first run says that there was none, and writes nothing', byHand.status === 200 && byHand.lastRun === null && before === 0);
+      check('the daily run writes its time once', first.status === 200 && first.redis === 'used' && Date.now() - Date.parse(first.lastRun) < 20_000 && once === 1, `${first.status} after ${first.ms} ms, ${first.lastRun}`);
+      check('a second run right after it writes nothing', again.status === 200 && after === 1, `${after - once} written`);
+      check('a call by hand shows when the last run was', seen.lastRun === first.lastRun && reads === 1, `${seen.lastRun}, ${reads} read`);
+      const [keys, ttl] = [await look.keys('*'), await look.ttl('lw:daily:last')];
+      check('one key is stored, and it goes by itself', keys.join() === 'lw:daily:last' && ttl > 0 && ttl <= 60 * 86_400, `${keys.join(' ')}, ${Math.round(ttl / 86_400)} days`);
       const clients = (await look.client('LIST')).trim().split('\n').length;
       check('and its connection is closed', clients === 1, `${clients - 1} left open`);
     } finally {

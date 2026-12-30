@@ -120,8 +120,9 @@ country (`apps/mobile/src/legal/pages.ts`).
 
    A **daily job** prevents that, also when nobody opens a shared world for weeks. Vercel calls `GET /api/daily` once a day, some time
    between 7:00 and 7:59 UTC (`crons` in `vercel.json`; production only; more than once a day makes a deployment on the free plan fail), and
-   `api/daily.ts` sends Redis one message to a channel nobody listens to: a command that counts, and nothing stored. A run that worked logs
-   `[daily] redis took the message`; when Redis refuses it, the run fails with a 503 and the log says why. Vercel lists the job in the
+   `api/daily.ts` writes the time into one key, `lw:daily:last` (gone by itself after 60 days without a run). Opening `/api/daily` in a
+   browser shows that time as `lastRun`, which is how to see that the job runs by itself: the free plan keeps logs for an hour only. A run
+   that worked logs `[daily] redis answered`; when Redis refuses, the run fails with a 503 and the log says why. Vercel lists the job in the
    project under **Schedules** > **Cron Jobs**, with **View Logs** and a button that turns such jobs off. It will move them to its newer
    Schedules by itself after 30 June 2027 ([changelog](https://vercel.com/changelog/vercel-cron-jobs-will-migrate-to-schedules)).
 2. **TURN, optional, for voice on strict networks.** Voice first tries a direct connection, helped by public STUN servers (Google's). Some
