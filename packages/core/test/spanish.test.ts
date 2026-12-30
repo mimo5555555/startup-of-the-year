@@ -1,7 +1,7 @@
 // Spanish text (core/spanish.ts): matching forms with and without accents, word-start keys, numbers as phrases said and written, a
 // price said every way Madrid says it, a name or a country given in a sentence.
 import { describe, expect, it } from 'vitest';
-import { captureSpanishCountry, captureSpanishName, esContains, esMatchForms, euroTextEs, parseSpanishNumberWord, parseSpanishNumbers, spanishNumber } from '../src';
+import { captureSpanishCountry, captureSpanishDestination, captureSpanishName, esContains, esMatchForms, euroTextEs, parseSpanishNumberWord, parseSpanishNumbers, spanishNumber } from '../src';
 
 describe('Spanish matching forms', () => {
   it('folds case, accents, ñ, ¿ ¡, punctuation and fillers; keeps a decimal comma', () => {
@@ -103,5 +103,16 @@ describe('a name, a country', () => {
     expect(captureSpanishCountry('Vivo en Madrid.')).toBeNull();
     expect(captureSpanishCountry('Soy de Egipto y vivo aquí.')).toBe('Egipto');
     expect(captureSpanishCountry('Quiero un café.')).toBeNull();
+  });
+
+  it('takes the country a parcel goes to: after a, para, or on its own; never 「a casa」 or a person', () => {
+    expect(captureSpanishDestination('A Francia.')).toBe('Francia');
+    expect(captureSpanishDestination('Lo mando a los Países Bajos, por favor.')).toBe('Países Bajos');
+    expect(captureSpanishDestination('a islandia')).toBe('Islandia');
+    expect(captureSpanishDestination('Islandia')).toBe('Islandia');
+    expect(captureSpanishDestination('A mi madre, en Canadá.')).toBe('Canadá');
+    expect(captureSpanishDestination('A casa.')).toBeNull();
+    expect(captureSpanishDestination('Es para un amigo.')).toBeNull();
+    expect(captureSpanishDestination('¿Cuánto tarda?')).toBeNull();
   });
 });

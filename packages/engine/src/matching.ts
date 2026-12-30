@@ -44,6 +44,8 @@ export interface TargetLanguage {
   /** a spoken name ("I am Sam") and a country ("I am from Egypt"), as written */
   captureName(text: string): string | null;
   captureCountry(text: string): string | null;
+  /** the country something is sent to ("To Iceland"), as written; a language without it hears only the listed ones */
+  captureDestination?(text: string): string | null;
   /** whether typed text is in this language (else it is the learner's own, to be translated) */
   isTarget(text: string): boolean;
 }
@@ -110,10 +112,22 @@ function nk(k: string, lang: TargetLanguage): MatchForms | null {
   return v;
 }
 
-/** How much of the text a keyword covers (its length), 0 when it is not in the text. */
+const hasWord = (text: string, word: string): boolean => ` ${text} `.includes(` ${word} `);
+
+/**
+ * How much of the text a keyword covers (its length), 0 when it is not in the text. A spaced language finds a key at the start of a
+ * word; a key written with a `$` at its end has to end the word too: 「groß$」 is not in 「Größe」, 「ja$」 is not in 「Jacke」.
+ */
 function keyHit(norm: MatchForms, k: string, lang: TargetLanguage): number {
+  if (k.endsWith('$')) {
+    const w = nk(k.slice(0, -1), lang);
+    if (!w) return 0;
+    if (hasWord(norm.loose, w.loose)) return w.loose.length;
+    return w.folded && hasWord(norm.folded, w.folded) ? w.folded.length : 0;
+  }
   const key = nk(k, lang);
-  if (!key) return 0;
+  // one Latin letter (the sizes S, M and L) counts only as a word of its own
+  if (!key) return /^[a-z]$/i.test(k) && norm.loose.split(' ').includes(k.toLowerCase()) ? 1 : 0;
   if (lang.contains(norm.loose, key.loose)) return key.loose.length;
   return key.folded && lang.contains(norm.folded, key.folded) ? key.folded.length : 0;
 }
@@ -198,8 +212,9 @@ function evalIntent(it: IntentDef, norm: MatchForms, raw: string, lang: TargetLa
       option = f.opt;
       score += 8 + f.len;
       matchedSomething = true;
-    } else if (it.capture === 'country') {
-      const c = lang.captureCountry(raw);
+    } else if (it.capture === 'country' || it.capture === 'destination') {
+      // a bare word can be a country, but never one that asks to repeat or slow down
+      const c = it.capture === 'country' ? lang.captureCountry(raw) : matchGlobal(raw, lang) ? null : (lang.captureDestination?.(raw) ?? null);
       if (c) rawCountry = c;
       else if (it.slotRequired) return null;
     } else if (it.slotRequired) {

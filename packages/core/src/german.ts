@@ -1,6 +1,6 @@
 // German text: the forms the engine matches on, numbers said and written, prices in euro, a name or a country given in a sentence.
 // Pure functions; the dictionary lives in @lw/content (berlin/), the engine's `DE` target language puts them together.
-import { properNoun } from './names';
+import { destinationIn, properNoun } from './names';
 
 /** Umlauts and ß as typed without a German keyboard: ä → a (loose), ae → a (folded, both ways) */
 const UMLAUT: Record<string, string> = { ä: 'a', ö: 'o', ü: 'u', ß: 'ss' };
@@ -184,3 +184,12 @@ export function captureGermanCountry(text: string): string | null {
 
 /** German letters a learner of English or Arabic would not type by chance */
 export const hasGermanLetters = (s: string): boolean => /[äöüßÄÖÜ]/.test(s);
+
+const GERMAN_DESTINATION = {
+  lead: new Set(['nach', 'in']),
+  article: new Set(['die', 'den', 'das', 'der']),
+  polite: new Set(['bitte', 'danke']),
+  not: new Set(['hause', 'heimat', 'ordnung', 'ruhe', 'eile', 'mein', 'meine', 'meinen', 'meiner', 'ein', 'eine', 'hier', 'dort', 'was', 'wer', 'wie', 'wohin', 'nein', 'gut', 'okay', 'paket', 'päckchen', 'postkarte', 'brief', 'geschenk', 'berlin']),
+};
+/** Pulls the country something is sent to out of 「Nach Frankreich」, 「In die Schweiz, bitte」 or a bare 「Island」. */
+export const captureGermanDestination = (text: string): string | null => destinationIn(text, GERMAN_DESTINATION);

@@ -1,6 +1,6 @@
 // Dutch text: the forms the engine matches on, numbers said and written, prices in euro, a name or a country given in a sentence.
 // Pure functions; the dictionary lives in @lw/content (amsterdam/), the engine's `NL` target language puts them together.
-import { properNoun } from './names';
+import { destinationIn, properNoun } from './names';
 
 /** sounds a learner says while thinking; never part of a request */
 const FILLERS = new Set(['eh', 'ehm', 'uh', 'uhm', 'hm', 'hmm', 'ehh']);
@@ -187,3 +187,12 @@ export function captureDutchCountry(text: string): string | null {
   const v = properNoun(m[1]!);
   return v.charAt(0).toUpperCase() + v.slice(1);
 }
+
+const DUTCH_DESTINATION = {
+  lead: new Set(['naar', 'in']),
+  article: new Set(['de', 'het']),
+  polite: new Set(['graag', 'alstublieft', 'alsjeblieft', 'dank', 'bedankt']),
+  not: new Set(['huis', 'mijn', 'onze', 'een', 'hier', 'daar', 'haar', 'hem', 'hun', 'dat', 'dit', 'wat', 'wie', 'waar', 'hoe', 'nee', 'oké', 'goed', 'prima', 'zeker', 'pakket', 'pakje', 'kaart', 'brief', 'amsterdam']),
+};
+/** Pulls the country something is sent to out of 「Naar Frankrijk」, 「Het gaat naar de Verenigde Staten」 or a bare 「IJsland」. */
+export const captureDutchDestination = (text: string): string | null => destinationIn(text, DUTCH_DESTINATION)?.replace(/^Ij/, 'IJ') ?? null;

@@ -120,8 +120,11 @@ export interface IntentDef {
   /** limit which slot options count for this intent */
   slotOptions?: string[];
   slotRequired?: boolean;
-  /** capture a spoken name, country etc. as raw text when no slot option matched */
-  capture?: 'name' | 'country';
+  /**
+   * capture a spoken name or country as raw text when no slot option matched: `country` hears where somebody is from (「Soy de Islandia」),
+   * `destination` where something goes (「A Islandia」, a bare 「Islandia」)
+   */
+  capture?: 'name' | 'country' | 'destination';
   /** with `capture: 'name'`: matched only when the line really gives a name (「サムです」, 「サムと申します」) */
   captureRequired?: boolean;
   next?: string;

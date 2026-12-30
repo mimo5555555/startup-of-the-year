@@ -5,7 +5,7 @@
 // reads Latin as Cyrillic; letters a learner confuses or leaves out (й/ы/и, ь and ъ, ё/е, э/е, щ/ш) are folded; the stress, written
 // only in learners' books (молоко́), is kept for the reading aid and ignored when matching; and numbers change with what they count (один
 // рубль, два рубля, пять рублей; одна тысяча, две тысячи).
-import { properNoun } from './names';
+import { destinationIn, properNoun } from './names';
 
 /** sounds a learner says while thinking; never part of a request */
 const FILLERS = new Set(['э', 'эм', 'ээ', 'эээ', 'мм', 'ммм', 'хм', 'em', 'mm', 'hm']);
@@ -332,3 +332,12 @@ export function captureRussianCountry(text: string): string | null {
   if (/^(?:дома|москвы|moskvy|doma)$/iu.test(v)) return null;
   return v.charAt(0).toUpperCase() + v.slice(1);
 }
+
+const RUSSIAN_DESTINATION = {
+  lead: new Set(['в', 'во', 'на', 'v', 'vo', 'na']),
+  article: new Set<string>(),
+  polite: new Set(['пожалуйста', 'спасибо', 'pozhaluysta', 'spasibo']),
+  not: new Set(['дом', 'домой', 'мою', 'моей', 'мой', 'другую', 'страну', 'нет', 'что', 'как', 'где', 'куда', 'это', 'хорошо', 'ладно', 'почту', 'почта', 'посылку', 'посылка', 'открытку', 'открытка', 'письмо', 'москву']),
+};
+/** Pulls the country something is sent to out of 「Во Францию」, 「Это на Кипр」 or a bare 「Исландия」, as said. */
+export const captureRussianDestination = (text: string): string | null => destinationIn(text, RUSSIAN_DESTINATION);

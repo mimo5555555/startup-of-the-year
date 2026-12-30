@@ -1,7 +1,8 @@
 // Amsterdam's shopkeepers know you (Dutch step 3), as Berlin's do: from the second visit they greet you as a regular (flag `regular`),
 // and on some visits they make small talk about the season or the weekend (flag `talk_<topic>`, the flags the app sets for every city).
-// You answer yes or no (a chip, or your own words), they reply and go back to the shop's own question. Everything stays with u.
-import type { Scenario } from '../types';
+// You answer yes or no (a chip, or your own words), they reply and go back to the shop's own question. Each shop keeps its register: u
+// nearly everywhere; Lotte at the clothes shop and Willem with his flowers say je.
+import type { Line, Scenario } from '../types';
 import { L, S } from '../tokyo/dsl';
 import { withShopTalk, type ShopTalk, type TalkTopic } from '../shoptalk';
 
@@ -41,15 +42,37 @@ export const AMSTERDAM_SHOP_TALK: Record<string, ShopTalk> = {
     hello: L('Goedendag!', 'Good day!', 'نهارك سعيد!'),
     ask: L('Zo, waarmee kan ik u helpen?', 'So, how can I help you?', 'إذن، بماذا أستطيع مساعدتك؟'),
   },
+  // Dutch step 6: the clothes shop and the flower stall (je), the post counter (u)
+  ams_kleding: {
+    regular: L('Hé, hoi! Leuk je weer te zien! Wat zoek je vandaag?', 'Hey, hi! Nice to see you again! What are you looking for today?', 'أهلًا! جميل أن أراك مجددًا! عمّ تبحث اليوم؟'),
+    hello: L('Hoi!', 'Hi!', 'أهلًا!'),
+    ask: L('Zo, zoek je iets speciaals?', 'So, are you looking for anything special?', 'إذن، هل تبحث عن شيء معيّن؟'),
+  },
+  ams_post: {
+    regular: L('Goedemiddag! Fijn u weer te zien. Wat wilt u vandaag versturen?', 'Good afternoon! Nice to see you again. What would you like to send today?', 'مساء الخير! سعيدة برؤيتك مجددًا. ماذا تريد أن ترسل اليوم؟'),
+    hello: L('Goedemiddag!', 'Good afternoon!', 'مساء الخير!'),
+    ask: L('Zo, wat wilt u versturen?', 'So, what would you like to send?', 'إذن، ماذا تريد أن ترسل؟'),
+  },
+  ams_bloemen: {
+    regular: L('Hé, daar ben je weer! Tulpen, rozen of bollen?', 'Hey, there you are again! Tulips, roses or bulbs?', 'أهلًا، ها أنت مجددًا! توليب أم ورد أم أبصال؟'),
+    hello: L('Goedemiddag!', 'Good afternoon!', 'مساء الخير!'),
+    ask: L('Zo, tulpen, rozen of bollen?', 'So, tulips, roses or bulbs?', 'إذن، توليب أم ورد أم أبصال؟'),
+  },
 };
+
+/** the shops that say je; the others say u */
+const JE = new Set(['ams_kleding', 'ams_bloemen']);
+
+/** a line said with je or u: the question's verb is the only difference */
+const reg = (je: boolean, t: [string, string], en: string, ar: string): Line => L(je ? t[0] : t[1], en, ar);
 
 const LIKE_YES = ['ja', 'heel erg', 'hou van', 'houd van', 'zeker', 'natuurlijk', 'leuk', 'super', 'heerlijk', 'mooi', 'prachtig', 'top'];
 const LIKE_NO = ['nee', 'niet zo', 'niet echt', 'te warm', 'te heet', 'te koud', 'koud'];
 
 /** the topics, by the flags' names (Tokyo's seasons and weekend; June, Tokyo's rainy season, is early summer in Amsterdam) */
-export const AMSTERDAM_TALK_TOPICS: Record<string, TalkTopic> = {
+const topics = (je: boolean): Record<string, TalkTopic> => ({
   spring: {
-    remark: L('Eindelijk lente! Houdt u van de lente?', 'Spring at last! Do you like spring?', 'أخيرًا الربيع! هل تحب الربيع؟'),
+    remark: reg(je, ['Eindelijk lente! Hou je van de lente?', 'Eindelijk lente! Houdt u van de lente?'], 'Spring at last! Do you like spring?', 'أخيرًا الربيع! هل تحب الربيع؟'),
     yes: S('Ja, heel erg!', 'Yes, a lot!', 'نعم، كثيرًا!'),
     no: S('Niet zo erg.', 'Not so much.', 'ليس كثيرًا.'),
     yesReply: L('Ik ook!', 'Me too!', 'وأنا أيضًا!'),
@@ -58,7 +81,7 @@ export const AMSTERDAM_TALK_TOPICS: Record<string, TalkTopic> = {
     noKeys: LIKE_NO,
   },
   rainy: {
-    remark: L('De zomer komt eraan! Houdt u van de zomer?', 'Summer is coming! Do you like summer?', 'الصيف قادم! هل تحب الصيف؟'),
+    remark: reg(je, ['De zomer komt eraan! Hou je van de zomer?', 'De zomer komt eraan! Houdt u van de zomer?'], 'Summer is coming! Do you like summer?', 'الصيف قادم! هل تحب الصيف؟'),
     yes: S('Ja, heel erg!', 'Yes, a lot!', 'نعم، كثيرًا!'),
     no: S('Niet zo erg.', 'Not so much.', 'ليس كثيرًا.'),
     yesReply: L('Ik ook!', 'Me too!', 'وأنا أيضًا!'),
@@ -67,7 +90,7 @@ export const AMSTERDAM_TALK_TOPICS: Record<string, TalkTopic> = {
     noKeys: LIKE_NO,
   },
   summer: {
-    remark: L('Warm vandaag, hè? Houdt u van de zomer?', 'Warm today, isn’t it? Do you like summer?', 'الجو حارّ اليوم، أليس كذلك؟ هل تحب الصيف؟'),
+    remark: reg(je, ['Warm vandaag, hè? Hou je van de zomer?', 'Warm vandaag, hè? Houdt u van de zomer?'], 'Warm today, isn’t it? Do you like summer?', 'الجو حارّ اليوم، أليس كذلك؟ هل تحب الصيف؟'),
     yes: S('Ja, ik hou van de zomer!', 'Yes, I love summer!', 'نعم، أحب الصيف!'),
     no: S('Nee, het is me te warm.', 'No, it’s too hot for me.', 'لا، الجو حارّ جدًا بالنسبة لي.'),
     yesReply: L('Ik ook!', 'Me too!', 'وأنا أيضًا!'),
@@ -76,7 +99,7 @@ export const AMSTERDAM_TALK_TOPICS: Record<string, TalkTopic> = {
     noKeys: LIKE_NO,
   },
   autumn: {
-    remark: L('Het wordt koud. Houdt u van de herfst?', 'It’s getting cold. Do you like autumn?', 'الجو يبرد. هل تحب الخريف؟'),
+    remark: reg(je, ['Het wordt koud. Hou je van de herfst?', 'Het wordt koud. Houdt u van de herfst?'], 'It’s getting cold. Do you like autumn?', 'الجو يبرد. هل تحب الخريف؟'),
     yes: S('Ja, de herfst is mooi.', 'Yes, autumn is lovely.', 'نعم، الخريف جميل.'),
     no: S('Niet zo erg.', 'Not so much.', 'ليس كثيرًا.'),
     yesReply: L('Vind ik ook!', 'I think so too!', 'وأنا أرى ذلك أيضًا!'),
@@ -85,7 +108,7 @@ export const AMSTERDAM_TALK_TOPICS: Record<string, TalkTopic> = {
     noKeys: LIKE_NO,
   },
   winter: {
-    remark: L('Brr, koud vandaag! Houdt u van de winter?', 'Brr, cold today! Do you like winter?', 'برر، الجو بارد اليوم! هل تحب الشتاء؟'),
+    remark: reg(je, ['Brr, koud vandaag! Hou je van de winter?', 'Brr, koud vandaag! Houdt u van de winter?'], 'Brr, cold today! Do you like winter?', 'برر، الجو بارد اليوم! هل تحب الشتاء؟'),
     yes: S('Ja, ik hou van de winter.', 'Yes, I like winter.', 'نعم، أحب الشتاء.'),
     no: S('Nee, ik heb het koud.', 'No, I’m cold.', 'لا، أشعر بالبرد.'),
     yesReply: L('Leuk! Ik ook.', 'Nice! Me too.', 'جميل! وأنا أيضًا.'),
@@ -94,7 +117,7 @@ export const AMSTERDAM_TALK_TOPICS: Record<string, TalkTopic> = {
     noKeys: LIKE_NO,
   },
   weekend_before: {
-    remark: L('Bijna weekend! Heeft u al plannen?', 'It’s almost the weekend! Do you have plans yet?', 'عطلة نهاية الأسبوع قريبة! هل لديك خطط؟'),
+    remark: reg(je, ['Bijna weekend! Heb je al plannen?', 'Bijna weekend! Heeft u al plannen?'], 'It’s almost the weekend! Do you have plans yet?', 'عطلة نهاية الأسبوع قريبة! هل لديك خطط؟'),
     yes: S('Ja, ik zie vrienden.', 'Yes, I’m seeing friends.', 'نعم، سألتقي بأصدقاء.'),
     no: S('Nee, nog niet.', 'No, not yet.', 'لا، ليس بعد.'),
     yesReply: L('Leuk! Veel plezier!', 'Nice! Have fun!', 'جميل! استمتع!'),
@@ -103,7 +126,7 @@ export const AMSTERDAM_TALK_TOPICS: Record<string, TalkTopic> = {
     noKeys: ['nee', 'nog niet', 'geen', 'niets', 'niks'],
   },
   weekend_now: {
-    remark: L('Eindelijk weekend! Bent u vandaag vrij?', 'Weekend at last! Are you off today?', 'أخيرًا عطلة نهاية الأسبوع! هل أنت في إجازة اليوم؟'),
+    remark: reg(je, ['Eindelijk weekend! Ben je vandaag vrij?', 'Eindelijk weekend! Bent u vandaag vrij?'], 'Weekend at last! Are you off today?', 'أخيرًا عطلة نهاية الأسبوع! هل أنت في إجازة اليوم؟'),
     yes: S('Ja, vandaag ben ik vrij.', 'Yes, I’m off today.', 'نعم، أنا في إجازة اليوم.'),
     no: S('Nee, ik moet werken.', 'No, I have to work.', 'لا، عليّ أن أعمل.'),
     yesReply: L('Heerlijk! Geniet ervan!', 'Wonderful! Enjoy it!', 'رائع! استمتع بها!'),
@@ -112,15 +135,19 @@ export const AMSTERDAM_TALK_TOPICS: Record<string, TalkTopic> = {
     noKeys: ['nee', 'werken', 'moet', 'werk'],
   },
   weekend_after: {
-    remark: L('Hoe was uw weekend?', 'How was your weekend?', 'كيف كانت عطلة نهاية أسبوعك؟'),
-    yes: S('Heel leuk, dank u!', 'Very nice, thank you!', 'جميلة جدًا، شكرًا!'),
+    remark: reg(je, ['Hoe was je weekend?', 'Hoe was uw weekend?'], 'How was your weekend?', 'كيف كانت عطلة نهاية أسبوعك؟'),
+    yes: je ? S('Heel leuk, dank je!', 'Very nice, thank you!', 'جميلة جدًا، شكرًا!') : S('Heel leuk, dank u!', 'Very nice, thank you!', 'جميلة جدًا، شكرًا!'),
     no: S('Gaat wel.', 'So-so.', 'عادية.'),
     yesReply: L('Wat fijn!', 'How lovely!', 'ما أجمل ذلك!'),
     noReply: L('Nou ja, het volgende wordt beter!', 'Oh well, the next one will be better!', 'حسنًا، القادمة ستكون أفضل!'),
     yesKeys: ['leuk', 'goed', 'fijn', 'super', 'top', 'heerlijk', 'gezellig', 'prima'],
     noKeys: ['gaat wel', 'niet zo', 'slecht', 'saai', 'matig'],
   },
-};
+});
+
+export const AMSTERDAM_TALK_TOPICS = topics(false);
+export const AMSTERDAM_TALK_TOPICS_JE = topics(true);
 
 /** An Amsterdam shop conversation with its regular's greeting and the small talk of every topic, all gated on the app's flags. */
-export const withAmsterdamTalk = (sc: Scenario): Scenario => withShopTalk(sc, AMSTERDAM_SHOP_TALK, AMSTERDAM_TALK_TOPICS, ['niet', 'nee']);
+export const withAmsterdamTalk = (sc: Scenario): Scenario =>
+  withShopTalk(sc, AMSTERDAM_SHOP_TALK, JE.has(sc.id) ? AMSTERDAM_TALK_TOPICS_JE : AMSTERDAM_TALK_TOPICS, ['niet', 'nee']);

@@ -4,7 +4,7 @@
 // as they are said; Dutch is told from English; je with staff gets a note with u, u with a friend a soft one. Dutch step 3: every shop
 // greets a regular and makes small talk about the season or the weekend, answered with a chip or in your own words.
 import { describe, expect, it } from 'vitest';
-import { AMSTERDAM_PRICES, AMSTERDAM_SCENARIOS, AMSTERDAM_SHOP_TALK, AMSTERDAM_TALK_TOPICS, amsterdamCharacterById, amsterdamScenarioById, type L1, type Vars } from '@lw/content';
+import { AMSTERDAM_PRICES, AMSTERDAM_SCENARIOS, AMSTERDAM_SHOP_TALK, AMSTERDAM_TALK_TOPICS, AMSTERDAM_TALK_TOPICS_JE, amsterdamCharacterById, amsterdamScenarioById, type L1, type Vars } from '@lw/content';
 import { euroTextNl } from '@lw/core';
 import { ConversationSession, NL, classifyInput, evaluateSession, isDutch, targetLanguage, type SessionGameHooks, type SessionOptions, type SubmitResult } from '../src';
 
@@ -231,8 +231,17 @@ describe('Dutch or not, u and je', () => {
 
 describe('regulars and small talk (Dutch step 3)', () => {
   const first = (s: ConversationSession) => s.turns[0]!.line.written;
-  it('every shop has a regular’s greeting and small talk (the drogist and the brown café of Dutch step 4 too); the friends have none', () => {
-    expect(Object.keys(AMSTERDAM_SHOP_TALK).sort()).toEqual([...SHOPS, 'ams_drogist', 'ams_kroeg'].sort());
+  /** the shops that say je; the others say u */
+  const JE = ['ams_kleding', 'ams_bloemen'];
+  it('every shop has a regular’s greeting and small talk (the drogist and the brown café of Dutch step 4, the three of step 6 too); the friends have none', () => {
+    expect(Object.keys(AMSTERDAM_SHOP_TALK).sort()).toEqual([...SHOPS, 'ams_drogist', 'ams_kroeg', ...JE, 'ams_post'].sort());
+  });
+  it('each shop keeps its register in the small talk: je or u, never both', () => {
+    const je = /\b(je|jij|jou|jouw)\b/i;
+    const u = /\b(u|uw)\b/i;
+    for (const [id, shop] of Object.entries(AMSTERDAM_SHOP_TALK))
+      for (const tp of Object.values(JE.includes(id) ? AMSTERDAM_TALK_TOPICS_JE : AMSTERDAM_TALK_TOPICS))
+        for (const line of [shop.regular, shop.hello, shop.ask, tp.remark, tp.yes, tp.no, tp.yesReply, tp.noReply]) expect((JE.includes(id) ? u : je).test(line.ja), `${id}: ${line.ja}`).toBe(false);
   });
   for (const [id, shop] of Object.entries(AMSTERDAM_SHOP_TALK)) {
     it(`${id}: a regular is greeted as one`, () => {
@@ -241,7 +250,7 @@ describe('regulars and small talk (Dutch step 3)', () => {
       const sc = amsterdamScenarioById(id)!;
       expect(first(open(id))).toBe(sc.nodes[sc.start]!.say.at(-1)!.line.ja);
     });
-    for (const [topic, tp] of Object.entries(AMSTERDAM_TALK_TOPICS)) {
+    for (const [topic, tp] of Object.entries(JE.includes(id) ? AMSTERDAM_TALK_TOPICS_JE : AMSTERDAM_TALK_TOPICS)) {
       it(`${id}, ${topic}: the remark, yes and no in chips, back to the shop`, () => {
         const s = open(id, topic === 'winter' ? 'ar' : 'en', { flags: { regular: true, [`talk_${topic}`]: true } });
         expect(first(s)).toBe(`${shop.hello.ja} ${tp.remark.ja}`);

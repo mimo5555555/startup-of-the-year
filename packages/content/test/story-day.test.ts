@@ -58,7 +58,10 @@ class Player {
     const method = shop.pay.includes('cash') ? 'cash' : 'card';
     const ask = (itemId: string) => quote(this.pack, this.state, VIEW, { shopId: shop.id, itemId, qty: 1 });
     // what the conversation offers: the menu (the one-off catalog items, a bike or a bottle of oil, are a dream's)
-    const offered = Object.values(meta.shop!.itemMap).filter((id) => this.pack.menu.some((m) => m.id === id));
+    const things = Object.values(meta.shop!.itemMap);
+    const menu = things.filter((id) => this.pack.menu.some((m) => m.id === id));
+    // a clothes shop sells nothing else: the dearest piece not in the wardrobe yet that the wallet reaches (short of money, the shop offers something cheaper)
+    const offered = menu.length ? menu : things.filter((id) => !this.state.owned[id] && ask(id).total <= this.state.wallet.cash);
     const itemId = item ?? offered.sort((a, b) => ask(b).total - ask(a).total)[0]!;
     const q = ask(itemId);
     expect(q.total, `${itemId} has a price`).toBeGreaterThan(0);

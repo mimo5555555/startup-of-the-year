@@ -1,12 +1,13 @@
 // What Madrid's street sells (Spanish step 2): the menus of the five shops (by their conversations' slots), one owned thing (a tin of
-// Andrés's olive oil, a present to take home), the farmacia and the taberna (Spanish step 4), and the shops themselves, all open from the
-// first day.
+// Andrés's olive oil, a present to take home), the farmacia and the taberna (Spanish step 4), the clothes shop, the post office and the
+// ice-cream cart (Spanish step 6), and the shops themselves, all open from the first day.
 // Prices in cents, IVA included.
 import type { ItemDef, MenuItem, ShopDef } from '@lw/game';
 import { MADRID_PRICES } from '../shops';
 import { PLACES_PRICES } from '../places';
+import { ES_CLOTHES, NEWSHOP_PRICES_ES } from '../newshops';
 
-const P: Record<string, number> = { ...MADRID_PRICES, ...PLACES_PRICES };
+const P: Record<string, number> = { ...MADRID_PRICES, ...PLACES_PRICES, ...NEWSHOP_PRICES_ES };
 
 const menu = (shop: string, slot: string, option: string, es: string, en: string, ar: string, taxClass: string, tags: string[], giftable?: boolean): MenuItem => ({
   id: `${shop}:${option}`,
@@ -52,9 +53,17 @@ export const ES_MENU: MenuItem[] = [
   menu('taberna', 'taberna', 'refresco', 'refresco', 'Soft drink', 'مشروب غازي', 'food', ['drink'], false),
   menu('taberna', 'racion', 'bravas', 'patatas bravas', 'Patatas bravas', '«بطاطا برافاس»', 'food', ['food', 'meal'], false),
   menu('taberna', 'racion', 'croquetas', 'ración de croquetas', 'Plate of croquetas', 'طبق كروكيت', 'food', ['food', 'meal'], false),
+  // Spanish step 6: what goes by post (and the express extra), and the ice cream (and the second scoop); none of it is a present
+  menu('correos', 'post', 'parcel', 'paquete', 'Parcel abroad', 'طرد إلى الخارج', 'standard', ['service'], false),
+  menu('correos', 'post', 'postcard', 'postal', 'Postcard abroad', 'بطاقة بريدية إلى الخارج', 'standard', ['service'], false),
+  menu('correos', 'post', 'letter', 'carta', 'Registered letter', 'رسالة مسجلة', 'standard', ['service'], false),
+  menu('correos', 'postSpeed', 'urgent', 'urgente', 'Express delivery', 'توصيل مستعجل', 'standard', ['service'], false),
+  menu('helados', 'helado', 'cone', 'cucurucho', 'Ice-cream cone', 'مثلجات بالبسكويت', 'food', ['food', 'sweet'], false),
+  menu('helados', 'helado', 'tub', 'tarrina', 'Tub of ice cream', 'كوب مثلجات', 'food', ['food', 'sweet'], false),
+  menu('helados', 'bolas', 'two', 'dos bolas', 'Second scoop', 'كرة ثانية', 'food', ['food', 'sweet'], false),
 ];
 
-/** a tin of Andrés's olive oil: the present to take home (the dream 「Un regalo de Madrid」) */
+/** a tin of Andrés's olive oil: the present to take home (the dream 「Un regalo de Madrid」); then the clothes of La Percha */
 export const ES_ITEMS: ItemDef[] = [
   {
     id: 'mad_aceite',
@@ -66,6 +75,7 @@ export const ES_ITEMS: ItemDef[] = [
     fx: [{ t: 'gift', tags: ['food', 'gift'] }],
     tags: ['gift', 'food'],
   },
+  ...ES_CLOTHES,
 ];
 
 const shop = (id: string, placeId: string, es: string, en: string, ar: string, openChapter: number, pay: ShopDef['pay'], register: ShopDef['register'], extra: string[] = []): ShopDef => ({
@@ -79,7 +89,8 @@ const shop = (id: string, placeId: string, es: string, en: string, ar: string, o
   sells: [...ES_MENU.filter((m) => m.shop === id).map((m) => m.id), ...extra],
 });
 
-/** the bar, the churrería and the taberna say tú, as Madrid's bars do; the panadería, the market stall, the Metro and the farmacia say usted */
+/** the bar, the churrería, the taberna, the clothes shop and the ice-cream cart say tú; the panadería, the market stall, the Metro, the
+ * farmacia and the post office say usted */
 export const ES_SHOPS: ShopDef[] = [
   shop('bar', 'mad_bar', 'Bar El Rincón', 'bar', '«بار إل رينكون»', 1, ['cash', 'card'], 'casual'),
   shop('panaderia', 'mad_panaderia', 'Panadería', 'bakery', 'المخبز', 1, ['cash', 'card'], 'polite'),
@@ -88,4 +99,7 @@ export const ES_SHOPS: ShopDef[] = [
   shop('mercado', 'mad_mercado', 'Mercado', 'market', 'السوق', 1, ['cash', 'card'], 'polite', ['mad_aceite']),
   shop('farmacia', 'mad_farmacia', 'Farmacia', 'pharmacy', 'الصيدلية', 1, ['cash', 'card'], 'polite'),
   shop('taberna', 'mad_taberna', 'Taberna El Farolillo', 'tavern', 'حانة «إل فاروليو»', 1, ['cash', 'card'], 'casual'),
+  shop('ropa', 'mad_ropa', 'La Percha', 'clothes', 'متجر الملابس «لا بيرتشا»', 1, ['cash', 'card'], 'casual', ES_CLOTHES.map((i) => i.id)),
+  shop('correos', 'mad_correos', 'Correos', 'post office', 'مكتب البريد', 1, ['cash', 'card'], 'polite'),
+  shop('helados', 'mad_helados', 'Helados Toni', 'ice cream', 'مثلجات طوني', 1, ['cash', 'card'], 'casual'),
 ];

@@ -133,6 +133,64 @@ export const ES_SLOTS: Record<string, SlotOption[]> = {
     opt('bravas', 'patatas bravas', ['bravas', 'patatas', 'racion de bravas'], ['patatas bravas', 'spicy potatoes', 'fried potatoes'], ['بطاطا برافاس', 'بطاطا حارة'], { en: 'patatas bravas (spicy fried potatoes)', ar: '«بطاطا برافاس» (بطاطا مقلية حارّة)' }),
     opt('croquetas', 'ración de croquetas', ['croquetas', 'croqueta', 'racion de croquetas'], ['croquettes', 'croquetas'], ['كروكيت'], { en: 'a plate of croquetas', ar: 'طبق كروكيت' }),
   ],
+  // the clothes shop (newshops.ts): the piece, its size (a letter of its own is a size), its colour, how it fits
+  clothes: [
+    opt('tee', 'camiseta', ['camisetas'], ['t-shirt', 'tee', 'shirt'], ['قميص تي شيرت', 'تي شيرت', 'قميص']),
+    opt('jumper', 'jersey', ['jerseis', 'sueter', 'sudadera'], ['jumper', 'sweater', 'pullover'], ['كنزة', 'سترة صوف']),
+    opt('trainers', 'zapatillas', ['zapatilla', 'deportivas', 'zapatos', 'tenis'], ['trainers', 'sneakers', 'shoes'], ['حذاء رياضي', 'حذاء']),
+    opt('jeans', 'vaqueros', ['vaquero', 'pantalones', 'pantalon', 'tejanos'], ['jeans', 'trousers'], ['بنطال جينز', 'جينز', 'بنطال']),
+    opt('coat', 'abrigo', ['abrigos', 'chaqueta', 'chaqueton'], ['coat', 'jacket'], ['معطف', 'جاكيت']),
+    opt('cap', 'gorra', ['gorras', 'gorro'], ['cap', 'hat'], ['قبعة']),
+    opt('scarf', 'bufanda', ['bufandas', 'panuelo'], ['scarf'], ['وشاح']),
+  ],
+  // the numbers are shoe sizes, for the trainers
+  size: [
+    opt('small', 'S', ['la ese', 'pequena', '36', '37', '38'], ['small', 'size s'], ['صغير', 'مقاس S'], { en: 'S (small)', ar: 'S (صغير)' }),
+    opt('medium', 'M', ['la eme', 'mediana', 'medio', '39', '40', '41', '42'], ['medium', 'size m'], ['وسط', 'مقاس M'], { en: 'M (medium)', ar: 'M (وسط)' }),
+    opt('large', 'L', ['la ele', 'grande', 'xl', '43', '44', '45', '46'], ['large', 'size l'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
+  ],
+  clothesColour: [
+    opt('black', 'negro', ['negra', 'negros', 'negras'], ['black'], ['أسود']),
+    opt('white', 'blanco', ['blanca', 'blancos', 'blancas'], ['white'], ['أبيض']),
+    opt('red', 'rojo', ['roja', 'rojos', 'rojas'], ['red'], ['أحمر']),
+    opt('blue', 'azul', ['azules'], ['blue'], ['أزرق']),
+    opt('green', 'verde', ['verdes'], ['green'], ['أخضر']),
+    opt('yellow', 'amarillo', ['amarilla', 'amarillos', 'amarillas'], ['yellow'], ['أصفر']),
+    opt('orange', 'naranja', ['naranjas', 'anaranjado'], ['orange'], ['برتقالي'], { en: 'orange (colour)', ar: 'برتقالي' }),
+  ],
+  // asking for a bigger one means that this one is too small, and the other way round
+  fit: [
+    opt('just', 'bien', ['queda bien', 'va bien', 'perfecto', 'perfecta', 'justa', 'es mi talla'], ['fits', 'fits well', 'perfect'], ['يناسبني', 'مناسب']),
+    opt('big', 'grande', ['muy grande', 'demasiado grande', 'ancha', 'ancho', 'larga', 'largo', 'mas pequena', 'mas pequeno', 'talla menos', 'menor'], ['too big', 'big', 'loose'], ['كبير', 'واسع']),
+    opt('small', 'pequeña', ['pequeno', 'muy pequena', 'aprieta', 'estrecha', 'estrecho', 'corta', 'corto', 'mas grande', 'talla mas', 'mayor'], ['too small', 'small', 'tight'], ['صغير', 'ضيق']),
+  ],
+  // the post office: what is sent, what is in a parcel, and the express extra (standard is no option: nothing is added to the bill)
+  post: [
+    opt('parcel', 'paquete', ['paquetes', 'caja', 'un paquete'], ['parcel', 'package', 'box'], ['طرد', 'صندوق']),
+    opt('postcard', 'postal', ['postales', 'tarjeta postal'], ['postcard'], ['بطاقة بريدية']),
+    opt('letter', 'carta', ['cartas', 'carta certificada'], ['letter'], ['رسالة']),
+  ],
+  contents: [
+    opt('gift', 'regalo', ['regalos', 'un regalo'], ['a present', 'present', 'gift'], ['هدية']),
+    opt('clothes', 'ropa', ['camiseta', 'jersey', 'bufanda', 'zapatillas'], ['clothes'], ['ملابس']),
+    opt('books', 'libros', ['libro', 'cuaderno'], ['books', 'book'], ['كتب', 'كتاب']),
+    opt('food', 'comida', ['turron', 'aceite', 'dulces', 'chocolate'], ['food'], ['طعام']),
+    opt('photos', 'fotos', ['foto'], ['photos'], ['صور']),
+  ],
+  postSpeed: [opt('urgent', 'urgente', ['express', 'exprés', 'rapido', 'lo antes posible'], ['express', 'urgent', 'fast'], ['مستعجل', 'سريع'])],
+  // the ice-cream cart: a cone or a tub, the flavour, and the second scoop (one is no option: it is in the price)
+  helado: [
+    opt('cone', 'cucurucho', ['cucuruchos', 'cono'], ['cone', 'ice cream cone'], ['بسكويت', 'قمع']),
+    opt('tub', 'tarrina', ['tarrinas', 'vaso'], ['tub', 'cup'], ['كوب']),
+  ],
+  sabor: [
+    opt('chocolate', 'chocolate', [], ['chocolate'], ['شوكولاتة'], { en: 'chocolate', ar: 'شوكولاتة' }),
+    opt('nougat', 'turrón', [], ['nougat', 'turrón'], ['نوغا']),
+    opt('lemon', 'limón', [], ['lemon'], ['ليمون']),
+    opt('strawberry', 'fresa', ['fresas'], ['strawberry'], ['فراولة']),
+    opt('vanilla', 'vainilla', [], ['vanilla'], ['فانيليا']),
+  ],
+  bolas: [opt('two', 'dos', ['2', 'dos bolas', 'doble'], ['two', 'two scoops', 'double'], ['اثنتان', 'كرتان'])],
   payMethod: [
     opt('card', 'con tarjeta', ['tarjeta', 'con la tarjeta', 'contactless', 'datafono'], ['card', 'by card', 'credit card'], ['بطاقة', 'بالبطاقة']),
     opt('cash', 'en efectivo', ['efectivo', 'en metalico', 'metalico', 'cash'], ['cash', 'in cash'], ['نقدًا', 'كاش']),

@@ -1444,6 +1444,9 @@ applies automatically.
 - A chapter's own goals are people, purchases, presents, shifts and culture cards: things anybody reaches by tapping suggestions. A goal
   that needs words saved, lines typed, stars or hearts carries `bonus` (an amount): it pays on its own when it is met, stays open in later
   chapters and never holds the story up.
+- Each town has a clothes shop, a post office and a stand in the street beside its own shops. They share one shape
+  (`packages/content/src/townshops.ts`); the lines, the prices and the people are the town's. Clothes are `once` items: tried on in front of
+  the mirror, worn when bought, kept in the Wardrobe.
 - The reason: Chapter 1 used to ask for five saved words and three words typed by the player. A player who taps the reply options stood
   still after breakfast, and the tracker said "Practise again".
 - Everything about places (the tracker's walk, the pins, the bubbles over people, the goods lists) reads the street of the language being

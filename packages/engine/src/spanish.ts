@@ -1,7 +1,7 @@
 // Spanish as a target language (Spanish step 1): Madrid's dictionary, slots and reactions, compared the Spanish way. A session learns
 // Spanish with `new ConversationSession({ ..., language: ES })`, or every session does after `setTargetLanguage(ES)`.
 import { ES_LEXICON, ES_REACTIONS, ES_SLOTS, ES_WORDS, segmentWords } from '@lw/content';
-import { captureSpanishCountry, captureSpanishName, esContains, esFoldWord, esMatchForms, hasArabic, hasJapanese, parseSpanishNumbers } from '@lw/core';
+import { captureSpanishCountry, captureSpanishDestination, captureSpanishName, esContains, esFoldWord, esMatchForms, hasArabic, hasJapanese, parseSpanishNumbers } from '@lw/core';
 import type { GlobalIntent, TargetLanguage } from './matching';
 
 /** The things a learner says anywhere in a conversation, in Spanish; keys are compared from the start of a word, accents or not. */
@@ -49,5 +49,6 @@ export const ES: TargetLanguage = {
   segment: (text) => segmentWords(text, ES_LEXICON),
   captureName: captureSpanishName,
   captureCountry: captureSpanishCountry,
+  captureDestination: captureSpanishDestination,
   isTarget: isSpanish,
 };

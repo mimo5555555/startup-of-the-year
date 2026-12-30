@@ -3,6 +3,7 @@
 // say tú. Spanish step 4: the hang-outs at three hearts and the places of Chapters 4-6.
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
+import { townClothesMap } from '../../townshops';
 
 export const ES_FRIENDS: FriendDef[] = [
   {
@@ -96,6 +97,10 @@ export const ES_INTERACTIONS: Record<string, Interaction[]> = {
   pilar: [scenario('pilar_shop', 'mad_farmacia', 'Get something for a cold', 'شيء لنزلة البرد')],
   manolo: [scenario('manolo_bar', 'mad_taberna', 'An evening at the taberna', 'أمسية في الحانة')],
   concha: [scenario('concha_desk', 'mad_padron', 'Get on the padrón', 'التسجيل في سجل السكان', 6)],
+  // Spanish step 6 (newshops.ts)
+  sofia: [scenario('sofia_shop', 'mad_ropa', 'Buy something to wear', 'شراء ملابس')],
+  begona: [scenario('begona_desk', 'mad_correos', 'Send something home', 'إرسال شيء إلى البيت')],
+  toni: [scenario('toni_cart', 'mad_helados', 'Get an ice cream', 'شراء مثلجات')],
 };
 
 const map = (shop: string, options: string[]): Record<string, string> => Object.fromEntries(options.map((o) => [o, `${shop}:${o}`]));
@@ -130,6 +135,10 @@ export const ES_SCENARIO_META: ScenarioMeta[] = [
   // Chapters 4-6 (places.ts): the farmacia and the taberna sell; the padrón costs nothing
   shopMeta('mad_farmacia', 'polite', ['cc_farmacia'], { shopId: 'farmacia', itemSlot: 'sintoma', payStep: 'pay', itemMap: map('farmacia', ['garganta', 'cabeza', 'tos', 'resfriado']) }),
   shopMeta('mad_taberna', 'casual', ['cc_tapas'], { shopId: 'taberna', itemSlot: 'taberna', extraSlots: ['racion'], qtySlot: 'qty', payStep: 'pay', itemMap: map('taberna', ['cana', 'mosto', 'refresco', 'bravas', 'croquetas']) }),
+  // Spanish step 6 (newshops.ts): clothes to wear, something to send, an ice cream
+  shopMeta('mad_ropa', 'casual', ['cc_ropa'], { shopId: 'ropa', itemSlot: 'clothes', payStep: 'pay', itemMap: townClothesMap('mad') }),
+  shopMeta('mad_correos', 'polite', ['cc_correos'], { shopId: 'correos', itemSlot: 'post', extraSlots: ['postSpeed'], payStep: 'pay', itemMap: map('correos', ['parcel', 'postcard', 'letter', 'urgent']) }),
+  shopMeta('mad_helados', 'casual', ['cc_helado'], { shopId: 'helados', itemSlot: 'helado', extraSlots: ['bolas'], payStep: 'pay', itemMap: map('helados', ['cone', 'tub', 'two']) }),
   { id: 'mad_padron', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'mad_padron', culture: ['cc_padron'] },
   // Rafa hires you (jobs.ts): a normal conversation with the boss that opens the churrería shift and pays once
   { id: 'jobintro_mad_churreria', kind: 'jobintro', band: 'A1', register: 'casual', pay: 'full', real: true, place: 'mad_churreria', culture: ['cc_tu_usted'] },

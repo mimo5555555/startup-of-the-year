@@ -3,7 +3,7 @@
 // something to tap for every sign, and nothing of Tokyo's, Berlin's or Amsterdam's street.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFakeDom } from './fakeDom';
-import { FOUNTAIN, MADRID_DISTRICT, MADRID_SHOPS, MADRID_SPAWNS, buildMadridCity } from '../src/madrid';
+import { CART, FOUNTAIN, MADRID_DISTRICT, MADRID_SHOPS, MADRID_SPAWNS, buildMadridCity } from '../src/madrid';
 import { resolveCircle } from '../src/collision';
 import type { City } from '../src/city';
 import { ES_LEXICON, MADRID_CHARACTERS, MADRID_PACK, MADRID_SIGNS } from '@lw/content';
@@ -35,8 +35,9 @@ describe('the Madrid street', () => {
   });
 
   it('names its open fronts as the Madrid pack names its shops, every one of them (the citizens’ office sells nothing)', () => {
-    expect(MADRID_SHOPS.map((s) => s.id)).toEqual(['bar', 'panaderia', 'churreria', 'metro', 'mercado', 'farmacia', 'taberna', 'padron']);
-    expect(MADRID_PACK.shops.map((s) => s.id).sort()).toEqual(MADRID_SHOPS.map((s) => s.id).filter((id) => id !== 'padron').sort());
+    expect(MADRID_SHOPS.map((s) => s.id)).toEqual(['bar', 'panaderia', 'churreria', 'metro', 'mercado', 'farmacia', 'taberna', 'padron', 'ropa', 'correos']);
+    // Toni's ice-cream cart is a shop without a front: it stands on the plaza
+    expect(MADRID_PACK.shops.map((s) => s.id).sort()).toEqual([...MADRID_SHOPS.map((s) => s.id).filter((id) => id !== 'padron'), 'helados'].sort());
     // the shops do not overlap
     const spans = MADRID_SHOPS.map((s) => [s.cx - s.w / 2, s.cx + s.w / 2] as const).sort((a, b) => a[0] - b[0]);
     for (let i = 1; i < spans.length; i++) expect(spans[i]![0], `${i}`).toBeGreaterThanOrEqual(spans[i - 1]![1]);
@@ -55,17 +56,18 @@ describe('the Madrid street', () => {
     }
   });
 
-  it('the fountain and the terraza are solid; the plaza around them is open', () => {
+  it('the fountain, the terraza and the ice-cream cart are solid; the plaza around them is open', () => {
     expect(free({ x: FOUNTAIN.x, z: FOUNTAIN.z })).toBe(false);
+    expect(free({ x: CART.x, z: CART.z })).toBe(false);
     expect(free({ x: 19.2, z: 15.6 })).toBe(false);
-    for (const [x, z] of [[0, 8], [-30, 8], [24, 8], [-20, 14]] as const) expect(free({ x, z }), `${x},${z}`).toBe(true);
+    for (const [x, z] of [[0, 8], [-30, 8], [24, 8], [-20, 14], [50, 5], [60, 8], [60, -5]] as const) expect(free({ x, z }), `${x},${z}`).toBe(true);
   });
 
   it('is Madrid’s own street: no shrine, no Tokyo, Berlin or Amsterdam shop, a map of its own', () => {
     expect(city.shrine.busy()).toBe(false);
     expect(city.shrine.info()).toEqual({ meshes: 0, triangles: 0 });
     for (const id of ['konbini', 'school', 'ramen', 'station', 'bakery', 'spaeti', 'doener', 'ubahn', 'cafe', 'kaas', 'gvb']) expect(city.built.has(id), id).toBe(false);
-    for (const label of ['Bar', 'Panadería', 'Churrería', 'Metro', 'Mercado', 'Plaza']) expect(city.mapRects.some((r) => r.label === label), label).toBe(true);
+    for (const label of ['Bar', 'Panadería', 'Churrería', 'Metro', 'Mercado', 'Plaza', 'La Percha', 'Correos']) expect(city.mapRects.some((r) => r.label === label), label).toBe(true);
     expect(MADRID_DISTRICT.buildCity).toBeDefined();
   });
 

@@ -1,7 +1,7 @@
 // What the conversation screen hands the engine for the game (docs/GAME_DESIGN.md §6.2, §11.2): the economy hooks of one shop
 // conversation, the flags, the recalled pocket lines. Pure on its inputs (state, view and the commit function are passed in), so a
 // test can drive it without a screen; the Conversation screen passes the bridge's `dispatch`.
-import { CLOTHES_COLOURS, parseJaNumber, plainText, tokenize, yenToJa, type AvatarSpec, type Vars } from '@lw/content';
+import { TOWN_COLOURS, TOWN_FITTING, parseJaNumber, plainText, tokenize, yenToJa, type AvatarSpec, type Vars } from '@lw/content';
 import type { RecalledLines, SessionGameHooks } from '@lw/engine';
 import {
   fareFor,
@@ -41,11 +41,15 @@ const EXCLUSIVE_EXTRAS = ['giftItem'];
 
 /**
  * The fitting room (§6.3): the nodes of a clothes scenario in which the piece in the `itemSlot` is on the avatar (the fitting, the resize
- * and Rin's compliment), and the slot that holds the colour the learner named. A piece that is not bought stays a preview: the screen
- * puts the real outfit back as soon as the conversation is on another node.
+ * and the shopkeeper's compliment), and the slot that holds the colour the learner named. A piece that is not bought stays a preview: the
+ * screen puts the real outfit back as soon as the conversation is on another node. Every European town has such a shop (townshops.ts).
  */
 const TRY_ON: Record<string, { nodes: readonly string[]; colourSlot: string }> = {
   fuku_clothes: { nodes: ['fitting', 'resize', 'suits'], colourSlot: 'clothesColour' },
+  mad_ropa: TOWN_FITTING,
+  ams_kleding: TOWN_FITTING,
+  berlin_kleidung: TOWN_FITTING,
+  mos_odezhda: TOWN_FITTING,
 };
 
 /** The twist flag fires on a third of the plays from the second one on (§6.2: hash(dayIndex, scenarioId, playCount) % 3 === 0). */
@@ -249,7 +253,7 @@ export function createConvoGame(deps: ConvoGameDeps): ConvoGame {
   const rememberColour = (itemId: string, slots: Record<string, string>) => {
     const spec = TRY_ON[scenarioId];
     const item = pack.items.find((i) => i.id === itemId);
-    const hex = spec ? CLOTHES_COLOURS[slots[spec.colourSlot] ?? ''] : undefined;
+    const hex = spec ? TOWN_COLOURS[slots[spec.colourSlot] ?? ''] : undefined;
     if (!item || !hex || !pieceColours(item).includes(hex)) return;
     const st = deps.state();
     if (st.owned[itemId]) commit({ t: 'outfit_changed', equipped: st.outfit.equipped, colours: { ...st.outfit.colours, [itemId]: hex } });
@@ -435,7 +439,7 @@ export function createConvoGame(deps: ConvoGameDeps): ConvoGame {
       const mainSlot = shopMeta?.itemSlot;
       if (!spec || !shopMeta || !mainSlot || !spec.nodes.includes(nodeId)) return null;
       const itemId = shopMeta.itemMap[lastSlots[mainSlot] ?? ''];
-      return itemId ? tryOnSpec(pack, st, base, itemId, CLOTHES_COLOURS[lastSlots[spec.colourSlot] ?? '']) : null;
+      return itemId ? tryOnSpec(pack, st, base, itemId, TOWN_COLOURS[lastSlots[spec.colourSlot] ?? '']) : null;
     },
     purchases: log,
     derived,

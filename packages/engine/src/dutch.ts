@@ -1,7 +1,7 @@
 // Dutch as a target language (Dutch step 1): Amsterdam's dictionary, slots and reactions, compared the Dutch way. A session learns
 // Dutch with `new ConversationSession({ ..., language: NL })`, or every session does after `setTargetLanguage(NL)`.
 import { NL_LEXICON, NL_REACTIONS, NL_SLOTS, NL_WORDS, segmentWords } from '@lw/content';
-import { captureDutchCountry, captureDutchName, hasArabic, hasJapanese, nlContains, nlFoldWord, nlMatchForms, parseDutchNumbers } from '@lw/core';
+import { captureDutchCountry, captureDutchDestination, captureDutchName, hasArabic, hasJapanese, nlContains, nlFoldWord, nlMatchForms, parseDutchNumbers } from '@lw/core';
 import type { GlobalIntent, TargetLanguage } from './matching';
 
 /** The things a learner says anywhere in a conversation, in Dutch; keys are compared from the start of a word. */
@@ -48,5 +48,6 @@ export const NL: TargetLanguage = {
   segment: (text) => segmentWords(text, NL_LEXICON),
   captureName: captureDutchName,
   captureCountry: captureDutchCountry,
+  captureDestination: captureDutchDestination,
   isTarget: isDutch,
 };

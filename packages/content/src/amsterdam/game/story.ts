@@ -22,8 +22,8 @@ export const NL_CHAPTERS: ChapterDef[] = [
     rewardCulture: ['cc_gezellig'],
     // the whole street is open from the first day: only the city desk asks for an appointment (Chapter 6)
     opens: [
-      ...['ams_boot', 'ams_cafe', 'ams_snackbar', 'ams_gvb', 'ams_straat', 'ams_kaas', 'ams_markt', 'ams_taalcafe', 'ams_drogist', 'ams_kroeg'].map((id) => o('place', id)),
-      ...['cafe', 'snackbar', 'gvb', 'kaas', 'markt', 'drogist', 'bruincafe'].map((id) => o('shop', id)),
+      ...['ams_boot', 'ams_cafe', 'ams_snackbar', 'ams_gvb', 'ams_straat', 'ams_kaas', 'ams_markt', 'ams_taalcafe', 'ams_drogist', 'ams_kroeg', 'ams_kleding', 'ams_post', 'ams_bloemen'].map((id) => o('place', id)),
+      ...['cafe', 'snackbar', 'gvb', 'kaas', 'markt', 'drogist', 'bruincafe', 'kleding', 'post', 'tulpen'].map((id) => o('shop', id)),
       o('feature', 'prepare'),
       o('feature', 'culture'),
     ],
@@ -338,6 +338,16 @@ export const NL_CULTURE: CultureCard[] = [
   card('cc_inschrijven', { on: 'scenario_done', ids: ['ams_gemeente'] }, ['Ik wil me inschrijven.', 'I’d like to register.', 'أودّ التسجيل.'],
     'Everyone who comes to live in the Netherlands registers at the gemeente (the town hall) and gets a BSN, the citizen service number, needed for work, a bank account and the doctor. Book an appointment online and bring your passport and rental contract.',
     'كل من يأتي للعيش في هولندا يسجّل في البلدية ويحصل على رقم الخدمة المدنية (BSN)، وهو ضروري للعمل وفتح حساب مصرفي والطبيب. الموعد يُحجز على الإنترنت، ومعه جواز السفر وعقد الإيجار.', { say: true }),
+  // Dutch step 6: the clothes shop, the post counter, the flower stall
+  card('cc_kleding', { on: 'scenario_done', ids: ['ams_kleding'] }, ['Mag ik dit passen?', 'May I try this on?', 'هل يمكنني قياس هذا؟'],
+    'Second-hand is normal in Amsterdam. Once a year, on King’s Day (27 April), the whole country sells its old things in the street: the vrijmarkt, where everybody wears something orange. And on Thursdays the shops stay open until nine: koopavond.',
+    'شراء المستعمل أمر عادي في أمستردام. ومرةً في السنة، في يوم الملك (27 أبريل)، يبيع البلد كله أغراضه القديمة في الشارع: «فرايماركت»، والجميع يلبس شيئًا برتقاليًا. ويوم الخميس تبقى المحلات مفتوحة حتى التاسعة: «كوبآفوند».', { say: true }),
+  card('cc_post', { on: 'scenario_done', ids: ['ams_post'] }, ['Ik wil graag een kaart versturen.', 'I’d like to send a postcard, please.', 'أودّ إرسال بطاقة بريدية من فضلك.'],
+    'The letter boxes of PostNL are orange and have two slots: one for the postcodes nearby, one for everywhere else (overige bestemmingen), which includes home. Its counters are often inside another shop, such as a supermarket or a bookshop.',
+    'صناديق «بوست إن إل» برتقالية ولها فتحتان: واحدة للرموز البريدية القريبة، وأخرى لكل ما عداها («overige bestemmingen»)، ومنها رسائل الخارج. وكثيرًا ما يكون مكتب البريد داخل محل آخر، مثل سوبرماركت أو مكتبة.', { say: true }),
+  card('cc_tulpen', { on: 'scenario_done', ids: ['ams_bloemen'] }, ['Een bos tulpen, graag.', 'A bunch of tulips, please.', 'باقة توليب من فضلك.'],
+    'The tulip came to Holland from the Ottoman Empire, and its name comes from a word for turban. A bunch on the table is as normal as bread, and flowers are always right when you visit somebody. In January, on National Tulip Day, everyone may pick a bunch for free in the middle of Amsterdam.',
+    'جاء التوليب إلى هولندا من الدولة العثمانية، واسمه من كلمة تعني العمامة. باقة على الطاولة أمر عادي كالخبز، والزهور هدية مناسبة دائمًا عند زيارة أحد. وفي يناير، في يوم التوليب الوطني، يقطف الجميع باقة مجانًا في وسط أمستردام.', { say: true }),
 ];
 
 export const NL_DAILY: DailyTemplate[] = [

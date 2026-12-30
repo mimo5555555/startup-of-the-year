@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   captureRussianCountry,
+  captureRussianDestination,
   captureRussianName,
   hasCyrillic,
   latinToCyrillic,
@@ -152,5 +153,15 @@ describe('a name, a country', () => {
     expect(captureRussianCountry('ya iz Egipta')).toBe('Egipta');
     expect(captureRussianCountry('Я из Москвы.')).toBeNull();
     expect(captureRussianCountry('Я из Египта и живу здесь.')).toBe('Египта');
+  });
+
+  it('takes the country a parcel goes to: after в, на, or on its own; never 「домой」 or a person', () => {
+    expect(captureRussianDestination('Во Францию.')).toBe('Францию');
+    expect(captureRussianDestination('Это на Кипр, пожалуйста.')).toBe('Кипр');
+    expect(captureRussianDestination('в исландию')).toBe('Исландию');
+    expect(captureRussianDestination('Канада')).toBe('Канада');
+    expect(captureRussianDestination('Домой.')).toBeNull();
+    expect(captureRussianDestination('Это для друга.')).toBeNull();
+    expect(captureRussianDestination('Сколько идёт посылка?')).toBeNull();
   });
 });

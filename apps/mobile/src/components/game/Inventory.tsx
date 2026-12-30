@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CLOTHES_COLOURS, DENIM_COLOURS } from '@lw/content';
+import { DENIM_COLOURS, TOWN_COLOURS } from '@lw/content';
 import { formatHours, ownedQty, priceDisplay, type GamePack, type GameState, type ItemDef, type NameGloss } from '@lw/game';
 import { useT } from '../../hooks';
 import type { StringKey } from '../../i18n';
@@ -90,10 +90,10 @@ export function colourPick(state: GameState, itemId: string, colour: string): vo
   dispatch({ t: 'outfit_changed', equipped: state.outfit.equipped, colours: pickedColours(state, itemId, colour) });
 }
 
-/** The Wardrobe label of a colour: the six clothes colours and the denim washes (a hex outside both has no name and no swatch). */
+/** The Wardrobe label of a colour: the seven clothes colours and the denim washes (a hex outside both has no name and no swatch). */
 export function colourName(hex: string): string | null {
   const find = (table: Readonly<Record<string, string>>) => Object.entries(table).find(([, h]) => h.toLowerCase() === hex.toLowerCase())?.[0];
-  return find(CLOTHES_COLOURS) ?? find(DENIM_COLOURS) ?? null;
+  return find(TOWN_COLOURS) ?? find(DENIM_COLOURS) ?? null;
 }
 
 /** The colours of one piece as a radio group of swatches (44 px targets); nothing for a piece with one look. */

@@ -23,6 +23,7 @@ export { CLOTHES_COLOURS, DENIM_COLOURS } from './tokyo/game/items';
 export { JP_LANGUAGE, parseNumbers, parseJaNumber, setSpeechNormalizer, yenToJa } from './tokyo/game/jp-language';
 
 export * from './shifttalk';
+export { TOWN_COLOURS, TOWN_FITTING } from './townshops';
 export * from './berlin';
 export * from './amsterdam';
 export * from './madrid';

@@ -87,6 +87,9 @@ export const NL_SLOTS: Record<string, SlotOption[]> = {
     opt('kroket', 'een kroket', ['kroket'], ['a kroket', 'croquette'], ['«كروكيت»'], { en: 'a kroket', ar: '«كروكيت»' }),
     opt('frikandel', 'een frikandel', ['frikandel'], ['a frikandel'], ['«فريكاندل»'], { en: 'a frikandel', ar: '«فريكاندل»' }),
     opt('kaassouffle', 'een kaassoufflé', ['kaassoufflé', 'kaassouffle', 'souffle'], ['a kaassoufflé'], ['«كاسوفليه»'], { en: 'a kaassoufflé', ar: '«كاسوفليه»' }),
+    opt('tulpen', 'een bos tulpen', ['tulpen'], ['a bunch of tulips', 'tulips'], ['باقة توليب'], { en: 'a bunch of tulips', ar: 'باقة توليب' }),
+    opt('rozen', 'een bos rozen', ['rozen'], ['a bunch of roses', 'roses'], ['باقة ورد'], { en: 'a bunch of roses', ar: 'باقة ورد' }),
+    opt('bollen', 'een zakje bollen', ['zakje bollen', 'bollen', 'tulpenbollen'], ['a bag of bulbs', 'bulbs'], ['كيس أبصال'], { en: 'a bag of tulip bulbs', ar: 'كيس أبصال توليب' }),
   ],
   // a friend's 「Wat eet je het liefst?」: the favourite food is remembered (fact favFood) and quoted later (「Heb je deze week pizza gegeten?」)
   chatfood: [
@@ -115,6 +118,65 @@ export const NL_SLOTS: Record<string, SlotOption[]> = {
     opt('cola', 'cola', ['colaatje'], ['cola', 'coke'], ['كولا']),
   ],
   kroegSnack: [opt('bitterballen', 'bitterballen', ['bitterbal', 'bitterballetjes', 'balletjes'], ['bitterballen', 'meatballs'], ['«بِترْبالن»', 'كرات لحم'])],
+  // the clothes shop (newshops.ts): the piece, its size (a letter of its own is a size), its colour, how it fits. A key is the start of a
+  // word, so every form with another vowel is a key of its own (「rood」 / 「rode」, 「groot」 / 「grote」)
+  clothes: [
+    opt('tee', 'T-shirt', ['t shirt', 'tshirt', 'shirt'], ['t-shirt', 'tee', 'shirt'], ['قميص تي شيرت', 'تي شيرت', 'قميص']),
+    opt('jumper', 'trui', ['vest', 'hoodie'], ['jumper', 'sweater', 'pullover'], ['كنزة', 'سترة صوف']),
+    opt('trainers', 'sneakers', ['sneaker', 'gymschoen', 'schoen'], ['trainers', 'sneakers', 'shoes'], ['حذاء رياضي', 'حذاء']),
+    opt('jeans', 'spijkerbroek', ['jeans', 'broek'], ['jeans', 'trousers'], ['بنطال جينز', 'جينز', 'بنطال']),
+    opt('coat', 'jas', ['jack', 'winterjas', 'regenjas'], ['coat', 'jacket'], ['معطف', 'جاكيت']),
+    opt('cap', 'pet', ['cap', 'muts', 'hoed'], ['cap', 'hat'], ['قبعة']),
+    opt('scarf', 'sjaal', ['das'], ['scarf'], ['وشاح']),
+  ],
+  // the numbers are shoe sizes, for the trainers
+  size: [
+    opt('small', 'S', ['small', 'klein', '36', '37', '38'], ['small', 'size s'], ['صغير', 'مقاس S'], { en: 'S (small)', ar: 'S (صغير)' }),
+    opt('medium', 'M', ['medium', 'middel', 'gemiddeld', '39', '40', '41', '42'], ['medium', 'size m'], ['وسط', 'مقاس M'], { en: 'M (medium)', ar: 'M (وسط)' }),
+    opt('large', 'L', ['large', 'groot', 'grote', 'xl', '43', '44', '45', '46'], ['large', 'size l'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
+  ],
+  clothesColour: [
+    opt('black', 'zwart', [], ['black'], ['أسود']),
+    opt('white', 'wit', [], ['white'], ['أبيض']),
+    opt('red', 'rood', ['rode'], ['red'], ['أحمر']),
+    opt('blue', 'blauw', [], ['blue'], ['أزرق']),
+    opt('green', 'groen', [], ['green'], ['أخضر']),
+    opt('yellow', 'geel', ['gele'], ['yellow'], ['أصفر']),
+    opt('orange', 'oranje', [], ['orange'], ['برتقالي']),
+  ],
+  // asking for a bigger one means that this one is too small, and the other way round
+  fit: [
+    opt('just', 'goed', ['zit goed', 'zit perfect', 'zit lekker', 'past goed', 'perfect', 'precies goed', 'mijn maat'], ['fits', 'fits well', 'perfect'], ['يناسبني', 'مناسب']),
+    opt('big', 'groot', ['te groot', 'grote', 'wijd', 'lang', 'kleiner', 'maat minder'], ['too big', 'big', 'loose'], ['كبير', 'واسع']),
+    opt('small', 'klein', ['te klein', 'strak', 'krap', 'kort', 'groter', 'grotere'], ['too small', 'small', 'tight'], ['صغير', 'ضيق']),
+  ],
+  // the post counter: what is sent, what is in a parcel, and the express extra (standard is no option: nothing is added to the bill)
+  post: [
+    opt('parcel', 'pakket', ['pakje', 'pak', 'doos'], ['parcel', 'package', 'box'], ['طرد', 'صندوق']),
+    opt('postcard', 'kaart', ['briefkaart', 'ansichtkaart', 'kaartje'], ['postcard', 'card'], ['بطاقة بريدية', 'بطاقة']),
+    opt('letter', 'brief', ['brieven'], ['letter'], ['رسالة']),
+  ],
+  contents: [
+    opt('gift', 'cadeau', ['cadeautje', 'kado'], ['a present', 'present', 'gift'], ['هدية']),
+    opt('clothes', 'kleren', ['kleding', 't-shirt', 'trui', 'sjaal', 'jas'], ['clothes'], ['ملابس']),
+    opt('books', 'boeken', ['boek', 'schrift'], ['books', 'book'], ['كتب', 'كتاب']),
+    opt('food', 'eten', ['stroopwafel', 'kaas', 'chocola', 'hagelslag', 'drop'], ['food'], ['طعام']),
+    opt('photos', "foto's", ['foto'], ['photos'], ['صور']),
+  ],
+  postSpeed: [opt('urgent', 'met spoed', ['spoed', 'snel', 'express', 'haast', 'zo snel mogelijk'], ['express', 'urgent', 'fast'], ['مستعجل', 'سريع'])],
+  // the flower stall: a bunch of tulips or roses, or a bag of bulbs; the colour. No 「roze」 (pink): it is the start of 「rozen」
+  bloem: [
+    opt('bollen', 'bollen', ['bol', 'bolletjes', 'tulpenbol', 'bloembol', 'zakje'], ['bulbs', 'tulip bulbs'], ['أبصال', 'أبصال التوليب']),
+    opt('tulpen', 'tulpen', ['tulp'], ['tulips', 'tulip'], ['توليب']),
+    opt('rozen', 'rozen', ['roos', 'roosjes'], ['roses', 'rose'], ['ورد', 'وردة']),
+  ],
+  bloemKleur: [
+    opt('red', 'rood', ['rode'], ['red'], ['أحمر']),
+    opt('yellow', 'geel', ['gele'], ['yellow'], ['أصفر']),
+    opt('white', 'wit', [], ['white'], ['أبيض']),
+    opt('orange', 'oranje', [], ['orange'], ['برتقالي']),
+    opt('purple', 'paars', ['paarse', 'lila'], ['purple'], ['بنفسجي']),
+  ],
   payMethod: [
     opt('card', 'pinnen', ['pin', 'pinpas', 'met de kaart', 'kaart', 'pas', 'ik pin'], ['card', 'by card', 'debit card'], ['بطاقة', 'بالبطاقة']),
     opt('cash', 'contant', ['cash', 'met geld', 'contanten'], ['cash', 'in cash'], ['نقدًا', 'كاش']),

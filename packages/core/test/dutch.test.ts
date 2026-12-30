@@ -1,7 +1,7 @@
 // Dutch text (core/dutch.ts): matching forms with and without accents, word-start keys, numbers and prices said and written,
 // a name or a country given in a sentence.
 import { describe, expect, it } from 'vitest';
-import { captureDutchCountry, captureDutchName, dutchNumber, euroTextNl, nlContains, nlMatchForms, parseDutchNumberWord, parseDutchNumbers } from '../src';
+import { captureDutchCountry, captureDutchDestination, captureDutchName, dutchNumber, euroTextNl, nlContains, nlMatchForms, parseDutchNumberWord, parseDutchNumbers } from '../src';
 
 describe('Dutch matching forms', () => {
   it('folds case, accents, ĳ, apostrophes, punctuation and fillers; keeps a decimal comma', () => {
@@ -75,5 +75,16 @@ describe('a name, a country', () => {
     expect(captureDutchCountry('ik kom uit het Verenigd Koninkrijk')).toBe('Verenigd Koninkrijk');
     expect(captureDutchCountry('Ik wil een koffie.')).toBeNull();
     expect(captureDutchCountry('Ik kom uit Egypte en woon hier.')).toBe('Egypte');
+  });
+
+  it('takes the country a parcel goes to: after naar, or on its own; never 「naar huis」 or a person', () => {
+    expect(captureDutchDestination('Naar Frankrijk.')).toBe('Frankrijk');
+    expect(captureDutchDestination('Het gaat naar de Verenigde Staten, alstublieft.')).toBe('Verenigde Staten');
+    expect(captureDutchDestination('naar ijsland graag')).toBe('IJsland');
+    expect(captureDutchDestination('Canada')).toBe('Canada');
+    expect(captureDutchDestination('Naar mijn moeder in Canada.')).toBe('Canada');
+    expect(captureDutchDestination('Naar huis.')).toBeNull();
+    expect(captureDutchDestination('Het is voor een vriend.')).toBeNull();
+    expect(captureDutchDestination('Hoe lang duurt het?')).toBeNull();
   });
 });

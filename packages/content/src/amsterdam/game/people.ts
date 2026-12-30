@@ -2,6 +2,7 @@
 // the game's view of every conversation.
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
+import { townClothesMap } from '../../townshops';
 
 export const NL_FRIENDS: FriendDef[] = [
   {
@@ -11,7 +12,7 @@ export const NL_FRIENDS: FriendDef[] = [
     casualAt: 0,
     unlockChapter: 1,
     loves: ['appeltaart', 'markt:choco'],
-    likes: ['sweet', 'cheese'],
+    likes: ['sweet', 'cheese', 'flowers'],
     dislikes: ['snackbar:frikandel'],
     facts: ['draws_books', 'cat_stroop', 'houseboat'],
     factLines: {
@@ -45,7 +46,7 @@ export const NL_FRIENDS: FriendDef[] = [
     casualAt: 0,
     unlockChapter: 1,
     loves: ['verkeerd', 'kaas:oud'],
-    likes: ['coffee', 'cheese'],
+    likes: ['coffee', 'cheese', 'flowers'],
     dislikes: [],
     facts: ['teacher', 'grandmother', 'thursday'],
     factLines: {
@@ -93,10 +94,14 @@ export const NL_INTERACTIONS: Record<string, Interaction[]> = {
   mirjam: [scenario('mirjam_shop', 'ams_drogist', 'Get something for a cold', 'شيء لنزلة البرد')],
   joop: [scenario('joop_bar', 'ams_kroeg', 'An evening at the café', 'أمسية في المقهى')],
   ilse: [scenario('ilse_desk', 'ams_gemeente', 'Register your address', 'تسجيل عنوانك', 6)],
+  // Dutch step 6 (newshops.ts)
+  lotte: [scenario('lotte_shop', 'ams_kleding', 'Buy something to wear', 'شراء ملابس')],
+  marloes: [scenario('marloes_desk', 'ams_post', 'Send something home', 'إرسال شيء إلى البيت')],
+  willem: [scenario('willem_stall', 'ams_bloemen', 'Buy flowers', 'شراء زهور')],
 };
 
 const map = (shop: string, options: string[]): Record<string, string> => Object.fromEntries(options.map((o) => [o, `${shop}:${o}`]));
-const shopMeta = (id: string, place: string, culture: string[], shop: NonNullable<ScenarioMeta['shop']>): ScenarioMeta => ({ id, kind: 'shop', band: 'A1', register: 'polite', pay: 'full', real: true, place, culture, shop });
+const shopMeta = (id: string, place: string, culture: string[], shop: NonNullable<ScenarioMeta['shop']>, register: ScenarioMeta['register'] = 'polite'): ScenarioMeta => ({ id, kind: 'shop', band: 'A1', register, pay: 'full', real: true, place, culture, shop });
 
 export const NL_SCENARIO_META: ScenarioMeta[] = [
   shopMeta('ams_cafe', 'ams_cafe', ['cc_verkeerd', 'cc_pinnen'], { shopId: 'cafe', itemSlot: 'cafe', extraSlots: ['taart'], qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('cafe', ['koffie', 'verkeerd', 'thee', 'chocomel']), appeltaart: 'cafe:appeltaart' } }),
@@ -128,6 +133,10 @@ export const NL_SCENARIO_META: ScenarioMeta[] = [
   shopMeta('ams_drogist', 'ams_drogist', ['cc_drogist'], { shopId: 'drogist', itemSlot: 'klacht', payStep: 'pay', itemMap: map('drogist', ['keel', 'hoofd', 'verkouden', 'hoest']) }),
   shopMeta('ams_kroeg', 'ams_kroeg', ['cc_bruin_cafe'], { shopId: 'bruincafe', itemSlot: 'kroeg', extraSlots: ['kroegSnack'], qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('bruincafe', ['bier', 'spa', 'cola']), bitterballen: 'bruincafe:bitterballen' } }),
   { id: 'ams_gemeente', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'ams_gemeente', culture: ['cc_inschrijven'] },
+  // Dutch step 6 (newshops.ts): clothes to wear, something to send, flowers for a friend
+  shopMeta('ams_kleding', 'ams_kleding', ['cc_kleding'], { shopId: 'kleding', itemSlot: 'clothes', payStep: 'pay', itemMap: townClothesMap('ams') }, 'casual'),
+  shopMeta('ams_post', 'ams_post', ['cc_post'], { shopId: 'post', itemSlot: 'post', extraSlots: ['postSpeed'], payStep: 'pay', itemMap: map('post', ['parcel', 'postcard', 'letter', 'urgent']) }),
+  shopMeta('ams_bloemen', 'ams_bloemen', ['cc_tulpen'], { shopId: 'tulpen', itemSlot: 'bloem', payStep: 'pay', itemMap: map('tulpen', ['tulpen', 'rozen', 'bollen']) }, 'casual'),
   // Femke hires you (jobs.ts): a normal conversation with the boss that opens the café shift and pays once
   { id: 'jobintro_ams_cafe', kind: 'jobintro', band: 'A1', register: 'polite', pay: 'full', real: true, place: 'ams_cafe', culture: ['cc_je_u'] },
 ];

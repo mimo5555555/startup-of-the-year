@@ -24,8 +24,8 @@ export const ES_CHAPTERS: ChapterDef[] = [
     rewardCulture: ['cc_dos_besos'],
     // the whole street is open from the first day: only the citizens' office asks for an appointment (Chapter 6)
     opens: [
-      ...['mad_piso', 'mad_bar', 'mad_panaderia', 'mad_churreria', 'mad_metro', 'mad_plaza', 'mad_mercado', 'mad_intercambio', 'mad_farmacia', 'mad_taberna'].map((id) => o('place', id)),
-      ...['bar', 'panaderia', 'churreria', 'metro', 'mercado', 'farmacia', 'taberna'].map((id) => o('shop', id)),
+      ...['mad_piso', 'mad_bar', 'mad_panaderia', 'mad_churreria', 'mad_metro', 'mad_plaza', 'mad_mercado', 'mad_intercambio', 'mad_farmacia', 'mad_taberna', 'mad_ropa', 'mad_correos', 'mad_helados'].map((id) => o('place', id)),
+      ...['bar', 'panaderia', 'churreria', 'metro', 'mercado', 'farmacia', 'taberna', 'ropa', 'correos', 'helados'].map((id) => o('shop', id)),
       o('feature', 'prepare'),
       o('feature', 'culture'),
     ],
@@ -344,6 +344,16 @@ export const ES_CULTURE: CultureCard[] = [
   card('cc_padron', { on: 'scenario_done', ids: ['mad_padron'] }, ['Quiero empadronarme.', 'I’d like to register on the padrón.', 'أودّ التسجيل في سجل السكان.'],
     'Everyone who lives in Spain registers their address with the town hall: the padrón. You need it for the health card, for school and for many other papers. Book a cita previa online and bring your passport and your rental contract.',
     'كل من يسكن في إسبانيا يسجّل عنوانه لدى البلدية: «البادرون» (سجل السكان)، وهو لازم لبطاقة الصحة وللمدرسة ولكثير من الأوراق الأخرى. الموعد يُحجز مسبقًا عبر الإنترنت، ومعه جواز السفر وعقد الإيجار.', { say: true }),
+  // Spanish step 6: the clothes shop, the post office, the ice-cream cart
+  card('cc_ropa', { on: 'scenario_done', ids: ['mad_ropa'] }, ['¿Puedo probarme esto?', 'Can I try this on?', 'هل يمكنني قياس هذا؟'],
+    'Small shops in Spain often close from about two to five and then stay open until half past eight. The big sales, las rebajas, start in January, just after the Three Kings, and again in July.',
+    'كثيرًا ما تغلق المحلات الصغيرة في إسبانيا من الثانية إلى الخامسة تقريبًا، ثم تبقى مفتوحة حتى الثامنة والنصف. والتخفيضات الكبرى، «las rebajas»، تبدأ في يناير بعد عيد الملوك مباشرة، ثم في يوليو.', { say: true }),
+  card('cc_correos', { on: 'scenario_done', ids: ['mad_correos'] }, ['Quiero enviar una postal.', 'I’d like to send a postcard.', 'أريد إرسال بطاقة بريدية.'],
+    'Correos is yellow: its letter boxes, its vans, its signs. Stamps, sellos, are also sold at the estanco, the tobacconist’s, which many people find closer than the post office.',
+    'لون «كورّيوس» هو الأصفر: صناديق البريد والشاحنات واللافتات. وتُباع الطوابع، «sellos»، أيضًا في «estanco»، محل التبغ، وهو أقرب من مكتب البريد لكثير من الناس.', { say: true }),
+  card('cc_helado', { on: 'scenario_done', ids: ['mad_helados'] }, ['Un cucurucho de turrón, por favor.', 'A nougat cone, please.', 'بسكويت بالنوغا من فضلك.'],
+    'Turrón, the almond nougat of Spanish Christmas, comes from the province of Alicante, and is an ice-cream flavour all year round. On hot evenings Madrid has its ice cream late, after dinner, when the streets cool down.',
+    '«التورون»، نوغا اللوز في أعياد الميلاد الإسبانية، من مقاطعة أليكانتي، وهو نكهة مثلجات طوال العام. وفي الأمسيات الحارّة تأكل مدريد المثلجات متأخرة، بعد العشاء، حين يبرد الشارع.', { say: true }),
 ];
 
 export const ES_DAILY: DailyTemplate[] = [

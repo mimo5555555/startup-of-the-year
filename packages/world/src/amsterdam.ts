@@ -4,7 +4,9 @@
 // canal: houseboats along the quay (Sanne's is the green one), a little tour boat going by, a bridge across to the south quay where Noor
 // waits outside the language café. At the east end the street becomes the Albert Cuyp market (Jesse's stroopwafel stall). Dutch step 4
 // adds three fronts to the north side: the gemeente's city desk at the west end (Ilse), the drogist (Mirjam) between the cheese shop
-// and the snack bar, and the brown café ’t Hoekje by the bridge (Joop). Units are metres, +x east, +z south, the north fronts face +z.
+// and the snack bar, and the brown café ’t Hoekje by the bridge (Joop). Dutch step 6: the clothes shop De Kast where the market begins
+// (Lotte), Willem's flower stall among the market's stalls, and beyond them the PostNL counter with its orange letter box (Marloes).
+// Units are metres, +x east, +z south, the north fronts face +z.
 import * as THREE from 'three';
 import { Batch, resetJitter } from './batch';
 import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
@@ -12,8 +14,9 @@ import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
 import { asphaltTexture, blobTexture, sidewalkTexture, skyMaterial } from './textures';
+import { clothesShop, letterBox, postOffice } from './townshops';
 
-/** the four open fronts of the north side, named as the Amsterdam pack names its shops */
+/** the open fronts of the north side, named as the Amsterdam pack names its shops */
 export const AMSTERDAM_SHOPS: ShopBox[] = [
   { id: 'cafe', cx: -30, w: 9, d: 9, h: 4.8 },
   { id: 'kaas', cx: -16, w: 8, d: 9, h: 4.8 },
@@ -23,6 +26,9 @@ export const AMSTERDAM_SHOPS: ShopBox[] = [
   { id: 'drogist', cx: -8, w: 8, d: 9, h: 4.6 },
   { id: 'bruincafe', cx: 7.75, w: 7.5, d: 9, h: 4.6 },
   { id: 'gemeente', cx: -40.25, w: 11.5, d: 10, h: 5.0 },
+  // Dutch step 6: the clothes shop and the post counter
+  { id: 'kleding', cx: 29, w: 9, d: 9, h: 4.6 },
+  { id: 'post', cx: 64.5, w: 9, d: 9, h: 4.8 },
 ];
 
 /** the canal's water between its two quay walls */
@@ -32,7 +38,9 @@ export const BRIDGE: Rect = { x0: 7, x1: 13, z0: CANAL.z0, z1: CANAL.z1 };
 const SOUTH_Z = 18.6; // the front plane of the south side
 /** the market: the street east of the tram's turn, car-free */
 const MARKET_X0 = 32;
-export const AMSTERDAM_BOUNDS: Rect = { x0: -46, x1: 60, z0: -8.3, z1: 18 };
+/** where Willem's flowers stand among the stalls */
+const FLOWERS_X = 54;
+export const AMSTERDAM_BOUNDS: Rect = { x0: -46, x1: 71, z0: -8.3, z1: 18 };
 
 export const AMSTERDAM_SPAWNS: NpcSpawn[] = [
   { id: 'femke', x: -30, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'cafe' },
@@ -45,6 +53,10 @@ export const AMSTERDAM_SPAWNS: NpcSpawn[] = [
   { id: 'ilse', x: -40.25, z: -12.4, face: 0, radius: 5.4, kind: 'scenario', y: 0.12, site: 'gemeente' },
   // behind the stroopwafel stall in the market street, facing the quay
   { id: 'jesse', x: 42, z: -4.3, face: 0, radius: 4.8, kind: 'scenario', site: 'markt' },
+  // Dutch step 6: at the counters of the clothes shop and the post, behind the flower stall
+  { id: 'lotte', x: 29, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'kleding' },
+  { id: 'marloes', x: 64.5, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'post' },
+  { id: 'willem', x: FLOWERS_X, z: -4.4, face: 0, radius: 4.8, kind: 'scenario', site: 'tulpen' },
   // on the quay, their backs to the canal (facing the street, -z)
   { id: 'sanne', x: -20, z: 2.3, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'woonboot' },
   { id: 'daan', x: -4.5, z: 1.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'fietsenrek' },
@@ -53,9 +65,10 @@ export const AMSTERDAM_SPAWNS: NpcSpawn[] = [
 ];
 
 const WALKERS: WalkerDef[] = [
-  { spec: 0, route: { points: [[-42, -7.4], [28, -7.4]], speed: 1.15, loop: false } },
-  { spec: 1, route: { points: [[28, 0.7], [-42, 0.7]], speed: 1.0, loop: false } },
-  { spec: 3, route: { points: [[-12, 16.4], [56, 16.4]], speed: 0.9, loop: false } },
+  { spec: 0, route: { points: [[-42, -7.4], [19, -7.4]], speed: 1.15, loop: false } },
+  { spec: 1, route: { points: [[64, 0.7], [-42, 0.7]], speed: 1.0, loop: false } },
+  { spec: 3, route: { points: [[-12, 16.4], [66, 16.4]], speed: 0.9, loop: false } },
+  { spec: 2, route: { points: [[67, -7.2], [26, -7.2]], speed: 1.05, loop: false } },
 ];
 
 /** canal-house colours: dark brick, red brick, black, bottle green, grey, cream */
@@ -206,9 +219,24 @@ function buildAmsterdamFronts(ctx: BuildCtx): void {
     for (const r of [0.785, -0.785]) glow.boxB(gem.cx + gem.w / 2 + 0.45, 3.55 + k * 0.55, FRONT_Z + 0.11, 0.42, 0.08, 0.02, '#ffffff', { rz: r });
   mapRect(shopRect(gem), '#e30613', 'Gemeente');
 
+  // De Kast, second-hand clothes: teal and old wood, racks, shirts in every colour, the fitting room at the back
+  const kle = shop('kleding');
+  shopFrame(kle, { wall: '#e7dcc8', inner: '#fbf4e6', trim: '#2f6f73', roof: '#cfc2a8', floor: '#b98d62', ceil: '#fff9ee', openH: 3.2 });
+  hangSign('kleding', kle, 'De Kast', 'tweedehands kleding', '#2f6f73', '#fff3dc', 3.2, 1.4, '#f07f23');
+  clothesShop(ctx, kle, { counter: '#8a5f3f', curtain: '#2f6f73', shelf: '#b98d62', fittingPick: 'paskamer' });
+  mapRect(shopRect(kle), '#2f6f73', 'De Kast');
+
+  // the PostNL counter: orange and dark blue, scales, parcels, and the orange letter box at the kerb
+  const pst = shop('post');
+  shopFrame(pst, { wall: '#f4f1ea', inner: '#ffffff', trim: '#f07f23', roof: '#dedacf', floor: '#c6c8cc', ceil: '#ffffff', openH: 3.3 });
+  hangSign('post', pst, 'PostNL', 'pakketten · kaarten · brieven', '#f07f23', '#ffffff', 3.3, 1.5, '#2b2f7a');
+  postOffice(ctx, pst, { counter: '#e4e7ec', accent: '#f07f23', shelf: '#b9a98c' });
+  letterBox(ctx, 'brievenbus', pst.cx - 5.4, -6.4, { shape: 'box', body: '#f07f23', band: '#2b2f7a' });
+  mapRect(shopRect(pst), '#f07f23', 'PostNL');
+
   // the canal houses over the shops, and the narrow houses between them
   AMSTERDAM_SHOPS.forEach((s, i) => pand(ctx, s.cx - s.w / 2, s.cx + s.w / 2, FRONT_Z, s.d, s.h, 15 + (i % 2) * 1.5, pick(FACADE), 1, gables[i % 3]!));
-  const northGaps: Array<[number, number]> = [[-25.5, -20], [20.5, 26], [26, 31], [31, 36], [36, 41], [41, 47], [47, 53], [53, 60]];
+  const northGaps: Array<[number, number]> = [[-25.5, -20], [20.5, 24.5], [33.5, 38], [38, 43], [43, 49], [49, 55], [55, 60], [69, 72]];
   northGaps.forEach(([x0, x1], i) => {
     const top = 13.5 + ((i * 7) % 4) * 0.9;
     pand(ctx, x0, x1, FRONT_Z, 12, 0, top, pick(FACADE), 1, gables[(i + 1) % 3]!);
@@ -237,13 +265,30 @@ function buildAmsterdamFronts(ctx: BuildCtx): void {
   };
   stall(42, '#c1121f', ['#b5753c', '#c68a4e', '#8e5326']); // the stroopwafels
   glow.cyl(43.2, 0.85, -3.1, 0.32, 0.32, 0.1, '#ffb347', { seg: 12 }); // the waffle iron, warm
-  signPlane('Verse Stroopwafels', { bg: '#c1121f', fg: '#ffffff', round: 8 }, { x: 42, y: 2.1, z: -2.0, w: 3.0, h: 0.6, pickId: 'markt' });
+  signPlane('Verse Stroopwafels', { bg: '#c1121f', fg: '#ffffff', round: 8 }, { x: 42, y: 2.62, z: -2.0, w: 3.0, h: 0.6, pickId: 'markt' }); // on the awning's edge: below it, it would hide Jesse's face
   markBuilt('markt');
-  stall(48, '#2a9d8f', ['#e63946', '#2a9d8f', '#ffd166', '#f4a261']); // fabric
-  stall(54, '#f4a261', ['#ff595e', '#8ac926', '#ffca3a', '#6a4c93']); // fruit and vegetables
+  stall(48, '#2a9d8f', ['#ff595e', '#8ac926', '#ffca3a', '#6a4c93']); // fruit and vegetables
   stall(36, '#457b9d', ['#f2b632', '#e8a33d', '#f4d03f']); // more cheese
-  signPlane('Albert Cuypmarkt', { bg: '#1d3557', fg: '#ffffff', round: 8 }, { x: MARKET_X0, y: 3.4, z: -6.2, w: 3.8, h: 0.7 });
-  for (const dx of [-1.8, 1.8]) solid.cyl(MARKET_X0 + dx, 0, -6.2, 0.06, 0.06, 3.4, '#3a3a3a', { seg: 6 });
+  // Willem's flowers: tulips and roses in buckets on the counter and on the street in front of it, boxes of bulbs between them
+  stall(FLOWERS_X, '#2f8f4e', ['#c08a5a', '#a9743f']);
+  const bunch = (x: number, y: number, z: number, colour: string, round: boolean) => {
+    solid.cyl(x, y, z, 0.17, 0.13, 0.3, '#5f6d78', { seg: 10 });
+    solid.cone(x, y + 0.26, z, 0.17, 0.34, '#3f8f4a', { rx: Math.PI, seg: 8 });
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const r = i === 6 ? 0 : 0.13;
+      solid.sphere(x + Math.cos(a) * r, y + 0.6 + (i % 2) * 0.05, z + Math.sin(a) * r, 0.068, colour, { sy: round ? 1 : 1.5, ws: 7, hs: 6, jitter: 0.04 });
+    }
+  };
+  const TULIPS = ['#e2262f', '#ffcf2e', '#fdfaf2', '#f07f23', '#8a4fc0'];
+  for (let i = 0; i < 5; i++) bunch(FLOWERS_X - 1.3 + i * 0.65, 0.99, -2.86, TULIPS[i]!, false);
+  for (let i = 0; i < 6; i++) bunch(FLOWERS_X - 1.5 + i * 0.6, 0.1, -2.2, TULIPS[(i * 2 + 1) % 5]!, i % 3 === 2);
+  collide(FLOWERS_X, -2.3, 3.5, 0.7);
+  signPlane('Willems Bloemen', { bg: '#2f8f4e', fg: '#ffffff', round: 8 }, { x: FLOWERS_X, y: 2.62, z: -2.0, w: 3.0, h: 0.6, pickId: 'tulpen' });
+  markBuilt('tulpen');
+  // the market's name stands behind the first stall, clear of the clothes shop's front
+  signPlane('Albert Cuypmarkt', { bg: '#1d3557', fg: '#ffffff', round: 8 }, { x: 36, y: 3.4, z: -6.2, w: 3.8, h: 0.7 });
+  for (const dx of [-1.8, 1.8]) solid.cyl(36 + dx, 0, -6.2, 0.06, 0.06, 3.4, '#3a3a3a', { seg: 6 });
   mapRect({ x0: MARKET_X0, x1: 60, z0: -5, z1: -1.6 }, '#e9c46a', 'Albert Cuyp');
 
   // ---------- the canal: houseboats along the quay, Sanne's the green one ----------
@@ -264,6 +309,7 @@ function buildAmsterdamFronts(ctx: BuildCtx): void {
   markBuilt('woonboot');
   boat(-44, -31, '#2b2b2b', '#c9b38a', '#3a3a3a');
   boat(22, 34, '#1d2f4a', '#e3dac6', '#2a2a2a');
+  boat(59, 70, '#5a2a22', '#c7d3cf', '#33302d'); // clear of the camera behind whoever talks to Willem
   pickAt('gracht', -6, 0.1, 9, 2.5);
 
   // the bridge: a thin brick deck (the little boats pass under it), white railings, a row of bulbs along both sides
@@ -280,11 +326,11 @@ function buildAmsterdamFronts(ctx: BuildCtx): void {
   pickAt('brug', bx, 0.8, bz, 2.2);
 
   // ---------- south side: the language café and the houses along the south quay ----------
-  const south: Array<[number, number]> = [[-46, -40], [-40, -33], [-33, -27], [-27, -20], [-20, -14], [-14, -8], [-8, -2], [-2, 4], [4, 10], [10, 15], [15, 25], [25, 31], [31, 37], [37, 44], [44, 51], [51, 60]];
+  const south: Array<[number, number]> = [[-46, -40], [-40, -33], [-33, -27], [-27, -20], [-20, -14], [-14, -8], [-8, -2], [-2, 4], [4, 10], [10, 15], [15, 25], [25, 31], [31, 37], [37, 44], [44, 51], [51, 60], [60, 66], [66, 72]];
   south.forEach(([x0, x1], i) => pand(ctx, x0, x1, SOUTH_Z, 12, 0, 13 + ((i * 5) % 4) * 0.8, pick(FACADE), -1, gables[i % 3]!));
-  collide(7, SOUTH_Z + 6, 106, 12);
-  occlude({ x0: -46, x1: 60, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
-  mapRect({ x0: -46, x1: 60, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#b48a72');
+  collide(13, SOUTH_Z + 6, 118, 12);
+  occlude({ x0: -46, x1: 72, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
+  mapRect({ x0: -46, x1: 72, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#b48a72');
   // the language café: warm windows, an awning, a table outside, its name over the door
   glow.boxB(20, 0.5, SOUTH_Z - 0.03, 8, 2.6, 0.04, '#f6d9a1');
   for (let i = 0; i < 9; i++) solid.boxB(16.4 + i * 0.9, 3.25, SOUTH_Z - 0.75, 0.9, 0.12, 1.5, i % 2 ? '#e76f51' : '#f4efe6', { rx: -0.25 });
@@ -398,8 +444,8 @@ export function buildAmsterdamCity(): City {
     for (const [dx, dy, dz, r] of [[0, 4.6, 0, 1.9], [0.9, 4.0, 0.5, 1.3], [-0.8, 4.1, -0.5, 1.35], [0.2, 5.6, -0.2, 1.2]] as const) solid.sphere(x + dx, dy, z + dz, r, '#5f9a4f', { ws: 10, hs: 8 });
     collide(x, z, 0.5, 0.5);
   };
-  for (const x of [-42, -34, -12, 4, 18, 27]) iep(x, 2.3);
-  for (const x of [-38, -24, -10, 2, 30, 40, 50]) iep(x, 15.9);
+  for (const x of [-42, -34, -12, 4, 18, 27, 48, 66]) iep(x, 2.3);
+  for (const x of [-38, -24, -10, 2, 30, 40, 50, 60]) iep(x, 15.9);
   pickAt('iep', -12, 2.4, 2.3, 1.0);
 
   // the street lamps: dark green poles with a lantern on top
@@ -410,8 +456,8 @@ export function buildAmsterdamCity(): City {
     solid.cone(x, 4.35, z, 0.3, 0.3, '#2c3f35', { seg: 6 });
     collide(x, z, 0.3, 0.3);
   };
-  for (const x of [-44, -27.5, -16, 0.5, 24, 36, 52]) lantaarn(x, 2.5);
-  for (const x of [-33, -17, -1, 16, 31, 47]) lantaarn(x, 16.6);
+  for (const x of [-44, -27.5, -16, 0.5, 24, 36, 60]) lantaarn(x, 2.5);
+  for (const x of [-33, -17, -1, 16, 31, 47, 65]) lantaarn(x, 16.6);
   lantaarn(BRIDGE.x0 - 0.4, CANAL.z0 - 0.4);
   lantaarn(BRIDGE.x1 + 0.4, CANAL.z1 + 0.4);
   pickAt('lantaarn', -16, 3.2, 2.5, 0.9);
@@ -438,14 +484,14 @@ export function buildAmsterdamCity(): City {
     collide(x, z, 1.4, 0.5);
   }
 
-  // the tram stop by the GVB: its sign, a shelter
-  solid.cyl(24, 0, -6.2, 0.06, 0.06, 3.0, '#3a3a3a', { seg: 6 });
-  glow.boxB(24, 2.5, -6.2, 0.9, 0.6, 0.06, '#1b3d8f');
-  pickAt('tram_sign', 24, 2.7, -6.2, 0.9);
-  solid.boxB(27, 0, -7.6, 3.4, 0.06, 1.2, '#3a3a3a');
-  glow.boxB(27, 0.4, -8.2, 3.4, 2.0, 0.04, '#cfe4ee');
-  solid.boxB(27, 2.4, -7.6, 3.6, 0.1, 1.4, '#3a3a3a');
-  collide(27, -7.7, 3.6, 1.4);
+  // the tram stop between the GVB and the clothes shop: its sign, a shelter
+  solid.cyl(20.8, 0, -6.2, 0.06, 0.06, 3.0, '#3a3a3a', { seg: 6 });
+  glow.boxB(20.8, 2.5, -6.2, 0.9, 0.6, 0.06, '#1b3d8f');
+  pickAt('tram_sign', 20.8, 2.7, -6.2, 0.9);
+  solid.boxB(22.5, 0, -7.6, 3.4, 0.06, 1.2, '#3a3a3a');
+  glow.boxB(22.5, 0.4, -8.2, 3.4, 2.0, 0.04, '#cfe4ee');
+  solid.boxB(22.5, 2.4, -7.6, 3.6, 0.1, 1.4, '#3a3a3a');
+  collide(22.5, -7.7, 3.6, 1.4);
 
   // a bench on the quay and a green rubbish bin
   solid.boxB(-14, 0.42, 2.45, 1.7, 0.1, 0.55, '#6b5444');

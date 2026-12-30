@@ -5,7 +5,9 @@
 // middle. On the south side, the portal of your flat (Lucía waits at the door) and the language-exchange bar with its terraza (Nadia).
 // Spanish step 4 adds three fronts to the north side: the citizens' office of the Ayuntamiento at the west end (Concha, the padrón; Madrid's
 // crimson flag with its seven stars at the kerb), and east of the market the farmacia with its green cross (Pilar) and Taberna El
-// Farolillo with its blue-and-white tiles (Manolo). Units are metres, +x east, +z south, the north fronts face +z.
+// Farolillo with its blue-and-white tiles (Manolo). Spanish step 6 carries the street on to the east: the clothes shop La Percha (Sofía) and
+// Correos with its yellow pillar box (Begoña), more plaza in front of them, and Toni's ice-cream cart by the fountain. Units are metres,
+// +x east, +z south, the north fronts face +z.
 import * as THREE from 'three';
 import { Batch, resetJitter } from './batch';
 import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
@@ -13,8 +15,9 @@ import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
 import { asphaltTexture, blobTexture, sidewalkTexture, skyMaterial } from './textures';
+import { clothesShop, iceCreamCart, letterBox, postOffice } from './townshops';
 
-/** the five open fronts of the north side, named as the Madrid pack names its shops */
+/** the open fronts of the north side, named as the Madrid pack names its shops */
 export const MADRID_SHOPS: ShopBox[] = [
   { id: 'bar', cx: -30, w: 9, d: 9, h: 4.8 },
   { id: 'panaderia', cx: -18, w: 8, d: 9, h: 4.6 },
@@ -26,14 +29,19 @@ export const MADRID_SHOPS: ShopBox[] = [
   { id: 'farmacia', cx: 30.5, w: 7, d: 9, h: 4.6 },
   { id: 'taberna', cx: 38.5, w: 9, d: 9, h: 4.6 },
   { id: 'padron', cx: -40.25, w: 11.5, d: 10, h: 5.0 },
+  // Spanish step 6: the clothes shop and the post office
+  { id: 'ropa', cx: 50.5, w: 9, d: 9, h: 4.6 },
+  { id: 'correos', cx: 61.5, w: 9, d: 9, h: 4.8 },
 ];
 
 const SOUTH_Z = 18.6; // the front plane of the south side
 /** the plaza between the street and the south side: trees, benches, the fountain */
-export const PLAZA: Rect = { x0: -40, x1: 40, z0: 0, z1: 15 };
+export const PLAZA: Rect = { x0: -40, x1: 66, z0: 0, z1: 15 };
 /** the fountain in the middle of the plaza */
 export const FOUNTAIN = { x: 10, z: 8, r: 1.6 };
-export const MADRID_BOUNDS: Rect = { x0: -46, x1: 46, z0: -8.3, z1: 18 };
+/** Toni's ice-cream cart on the plaza */
+export const CART = { x: 26, z: 5 };
+export const MADRID_BOUNDS: Rect = { x0: -46, x1: 69, z0: -8.3, z1: 18 };
 
 export const MADRID_SPAWNS: NpcSpawn[] = [
   { id: 'lola', x: -30, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'bar' },
@@ -45,6 +53,10 @@ export const MADRID_SPAWNS: NpcSpawn[] = [
   { id: 'pilar', x: 30.5, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'farmacia' },
   { id: 'manolo', x: 38.5, z: -12.0, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'taberna' },
   { id: 'concha', x: -40.25, z: -12.4, face: 0, radius: 5.4, kind: 'scenario', y: 0.12, site: 'padron' },
+  // Spanish step 6: at the counters of the clothes shop and the post office, behind the ice-cream cart
+  { id: 'sofia', x: 50.5, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'ropa' },
+  { id: 'begona', x: 61.5, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'correos' },
+  { id: 'toni', x: CART.x, z: CART.z + 1.2, face: Math.PI, radius: 4.8, kind: 'scenario', site: 'helados' },
   // in the plaza, facing the street (-z)
   { id: 'javi', x: -4, z: 6, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'plaza' },
   // on the south side: Lucía at the portal of your building, Nadia at the language-exchange bar
@@ -53,9 +65,9 @@ export const MADRID_SPAWNS: NpcSpawn[] = [
 ];
 
 const WALKERS: WalkerDef[] = [
-  { spec: 0, route: { points: [[-42, -7.2], [40, -7.2]], speed: 1.1, loop: false } },
-  { spec: 2, route: { points: [[40, 16.2], [-42, 16.2]], speed: 0.95, loop: false } },
-  { spec: 3, route: { points: [[-36, 1.2], [36, 1.2]], speed: 1.0, loop: false } },
+  { spec: 0, route: { points: [[-42, -7.2], [65, -7.2]], speed: 1.1, loop: false } },
+  { spec: 2, route: { points: [[64, 16.2], [-42, 16.2]], speed: 0.95, loop: false } },
+  { spec: 3, route: { points: [[-36, 1.2], [60, 1.2]], speed: 1.0, loop: false } },
 ];
 
 /** Madrid's façades: ochre, terracotta, cream, salmon, pale yellow, brick */
@@ -223,9 +235,28 @@ function buildMadridFronts(ctx: BuildCtx): void {
   collide(flagX, -5.9, 0.3, 0.3);
   mapRect(shopRect(pad), '#9b1b30', 'Ayuntamiento');
 
+  // La Percha: raspberry and cream, racks, shirts in every colour, the fitting room at the back
+  const rop = shop('ropa');
+  shopFrame(rop, { wall: '#ecdcc6', inner: '#fdf6ec', trim: '#8c2f4b', roof: '#d9c5ab', floor: '#c9a27a', ceil: '#fffaf2', openH: 3.2 });
+  hangSign('ropa', rop, 'La Percha', 'ropa · complementos', '#8c2f4b', '#fff3e4', 3.2, 1.4, '#f4c95d');
+  clothesShop(ctx, rop, { counter: '#b88a5c', curtain: '#8c2f4b', shelf: '#c9a27a', fittingPick: 'probador' });
+  mapRect(shopRect(rop), '#8c2f4b', 'La Percha');
+
+  // Correos: yellow and navy, scales, parcels, and the round yellow pillar box at the kerb
+  const cor = shop('correos');
+  shopFrame(cor, { wall: '#f3f1ea', inner: '#ffffff', trim: '#ffcd00', roof: '#dedacb', floor: '#c6c8cc', ceil: '#ffffff', openH: 3.3 });
+  hangSign('correos', cor, 'Correos', 'paquetes · cartas · sellos', '#ffcd00', '#1f3d7a', 3.3, 1.5, '#1f3d7a');
+  postOffice(ctx, cor, { counter: '#e4e7ec', accent: '#ffcd00', shelf: '#b9a98c' });
+  letterBox(ctx, 'buzon', cor.cx - 5.4, -6.4, { shape: 'pillar', body: '#ffcd00', band: '#1f3d7a' });
+  mapRect(shopRect(cor), '#e0b400', 'Correos');
+
+  // Toni's cart on the plaza, its counter to the street
+  iceCreamCart(ctx, CART.x, CART.z, -1, { body: '#fdf3e3', trim: '#e76f7a', stripes: ['#e76f7a', '#ffffff'], sign: 'Helados', pick: 'helados' });
+  markBuilt('helados');
+
   // the blocks over the shops, and the blocks between them
   MADRID_SHOPS.forEach((s) => edificio(ctx, s.cx - s.w / 2, s.cx + s.w / 2, FRONT_Z, s.d, s.h, 15 + Math.floor(R() * 3) * 1.2, pick(FACADE), 1, R));
-  const northGaps: Array<[number, number]> = [[-25.5, -22], [-14, -10], [-2, 1.5], [10.5, 15], [43, 46]];
+  const northGaps: Array<[number, number]> = [[-25.5, -22], [-14, -10], [-2, 1.5], [10.5, 15], [43, 46], [55, 57], [66, 70]];
   northGaps.forEach(([x0, x1]) => {
     edificio(ctx, x0, x1, FRONT_Z, 12, 0, 14 + Math.floor(R() * 3) * 1.1, pick(FACADE), 1, R);
     // the street door of the block
@@ -240,11 +271,11 @@ function buildMadridFronts(ctx: BuildCtx): void {
   signPlane('Calle del Ave María', { bg: '#1f3d6b', fg: '#ffffff', round: 6 }, { x: -22, y: 3.2, z: FRONT_Z + 0.06, w: 2.6, h: 0.5, pickId: 'calle' });
 
   // ---------- south side: your building, the language-exchange bar, the blocks between ----------
-  const south: Array<[number, number]> = [[-46, -38], [-38, -30], [-30, -26], [-26, -18], [-18, -10], [-10, -2], [-2, 6], [6, 14], [14, 19], [19, 29], [29, 37], [37, 46]];
+  const south: Array<[number, number]> = [[-46, -38], [-38, -30], [-30, -26], [-26, -18], [-18, -10], [-10, -2], [-2, 6], [6, 14], [14, 19], [19, 29], [29, 37], [37, 46], [46, 54], [54, 62], [62, 70]];
   south.forEach(([x0, x1]) => edificio(ctx, x0, x1, SOUTH_Z, 12, 0, 13.5 + Math.floor(R() * 3) * 1.1, pick(FACADE), -1, R));
-  collide(0, SOUTH_Z + 6, 92, 12);
-  occlude({ x0: -46, x1: 46, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
-  mapRect({ x0: -46, x1: 46, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#d9a25b');
+  collide(12, SOUTH_Z + 6, 116, 12);
+  occlude({ x0: -46, x1: 70, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
+  mapRect({ x0: -46, x1: 70, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#d9a25b');
   // the portal of your building: a big wooden door, its number, the bells
   solid.boxB(-22, 0, SOUTH_Z - 0.05, 2.2, 3.2, 0.1, '#5b3a29');
   glow.boxB(-22, 3.25, SOUTH_Z - 0.08, 2.0, 0.5, 0.02, '#f5d58a');
@@ -325,7 +356,7 @@ export function buildMadridCity(): City {
   // the north pavement, the narrow cobbled street, the plaza's pale granite, the south pavement
   flat(len, 3.4, mid, -7.3, 0.015, planeMat(sidewalkTexture(), len / 4, 1, '#d8cfc0'));
   flat(len, 3.8, mid, -3.7, 0, planeMat(asphaltTexture(), len / 6, 1, '#8f8578'));
-  flat(PLAZA.x1 - PLAZA.x0, PLAZA.z1 - PLAZA.z0 + 1.8, (PLAZA.x0 + PLAZA.x1) / 2, (PLAZA.z0 + PLAZA.z1) / 2 - 0.9, 0.012, planeMat(sidewalkTexture(), 12, 4, '#e2d9c8'));
+  flat(PLAZA.x1 - PLAZA.x0, PLAZA.z1 - PLAZA.z0 + 1.8, (PLAZA.x0 + PLAZA.x1) / 2, (PLAZA.z0 + PLAZA.z1) / 2 - 0.9, 0.012, planeMat(sidewalkTexture(), 16, 4, '#e2d9c8'));
   flat(len, 3.6, mid, SOUTH_Z - 1.8, 0.015, planeMat(sidewalkTexture(), len / 4, 1, '#d8cfc0'));
   for (const z of [-5.6, -1.8]) solid.boxB(mid, 0, z, len, 0.1, 0.2, '#a9a49b'); // the kerbs
   pickAt('plaza_sign', -30, 0.2, 8, 1.2);
@@ -350,7 +381,7 @@ export function buildMadridCity(): City {
     solid.boxB(x, 0.01, z, 1.4, 0.02, 1.4, '#8a6a4a');
     collide(x, z, 0.6, 0.6);
   };
-  for (const [x, z] of [[-34, 4], [-22, 11], [-12, 3.6], [2, 12], [18, 4], [30, 11], [36, 4]] as const) arbol(x, z);
+  for (const [x, z] of [[-34, 4], [-22, 11], [-12, 3.6], [2, 12], [18, 4], [30, 11], [36, 4], [45, 10], [56, 4], [63, 11]] as const) arbol(x, z);
   pickAt('arbol', -12, 2.4, 3.6, 1.0);
 
   // benches facing the fountain
@@ -371,11 +402,12 @@ export function buildMadridCity(): City {
   banco(10, 12, Math.PI);
   banco(15, 8, Math.PI / 2);
   banco(-26, 6, 0);
+  banco(52, 9, Math.PI);
   pickAt('banco', -26, 0.6, 6, 1.0);
 
   // the street lamps along the pavements and in the plaza
-  for (const x of [-42, -24, -12, 0, 13, 30, 42]) farola(ctx, x, -5.95);
-  for (const [x, z] of [[-36, 13], [-8, 13], [6, 3], [26, 13]] as const) farola(ctx, x, z);
+  for (const x of [-42, -24, -12, 0, 13, 30, 42, 67]) farola(ctx, x, -5.95);
+  for (const [x, z] of [[-36, 13], [-8, 13], [6, 3], [33, 13], [48, 3], [58, 13]] as const) farola(ctx, x, z);
   pickAt('farola', -12, 3.6, -5.95, 0.8);
 
   // a green bin, and bikes from the city's bike share

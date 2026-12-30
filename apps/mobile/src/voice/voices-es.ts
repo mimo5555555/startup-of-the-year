@@ -30,6 +30,10 @@ export const ES_VOICES: Record<string, EsVoice> = {
   pilar: { model: 'es_ES-sharvard-medium', speaker: F, pitch: 0.94, speed: 0.96 }, // 58, the pharmacist: calm and careful
   manolo: { model: 'es_ES-sharvard-medium', speaker: M, pitch: 0.9, speed: 1.06 }, // 61, the taberna's waiter: quick and cheeky
   concha: { model: 'es_ES-sharvard-medium', speaker: F, pitch: 0.97, speed: 1.0 }, // 52, the clerk: friendly and precise
+  // Spanish step 6: the clothes shop, the post office, the ice-cream cart
+  sofia: { model: 'es_ES-sharvard-medium', speaker: F, pitch: 1.03, speed: 1.06 }, // 31, La Percha: lively, honest about what suits you
+  begona: { model: 'es_ES-sharvard-medium', speaker: F, pitch: 0.95, speed: 1.02 }, // 49, Correos: brisk and exact
+  toni: { model: 'es_ES-davefx-medium', pitch: 0.97, speed: 1.03 }, // 44, the ice-cream cart: cheerful
   // customers of a shift behind a counter (customerVoice in @lw/content picks one per customer)
   customer: { model: 'es_ES-sharvard-medium', speaker: F, pitch: 1.07, speed: 1.0 },
   customer_m: { model: 'es_ES-sharvard-medium', speaker: M, pitch: 0.96, speed: 1.02 },

@@ -1,7 +1,7 @@
 // German as a target language (German step 1): Berlin's dictionary, slots and reactions, compared the German way. A session
 // learns German with `new ConversationSession({ ..., language: DE })`, or every session does after `setTargetLanguage(DE)`.
 import { DE_LEXICON, DE_REACTIONS, DE_SLOTS, DE_WORDS, segmentWords } from '@lw/content';
-import { captureGermanCountry, captureGermanName, deContains, deFoldWord, deMatchForms, hasArabic, hasGermanLetters, hasJapanese, parseGermanNumbers } from '@lw/core';
+import { captureGermanCountry, captureGermanDestination, captureGermanName, deContains, deFoldWord, deMatchForms, hasArabic, hasGermanLetters, hasJapanese, parseGermanNumbers } from '@lw/core';
 import type { GlobalIntent, TargetLanguage } from './matching';
 
 /** The things a learner says anywhere in a conversation, in German; keys are compared from the start of a word. */
@@ -49,5 +49,6 @@ export const DE: TargetLanguage = {
   segment: (text) => segmentWords(text, DE_LEXICON),
   captureName: captureGermanName,
   captureCountry: captureGermanCountry,
+  captureDestination: captureGermanDestination,
   isTarget: isGerman,
 };

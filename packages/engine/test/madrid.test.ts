@@ -101,6 +101,10 @@ describe('the Madrid street: every chip is understood', () => {
       'mad_padron',
       // Spanish step 5 (madrid-places.test.ts): Rafa's job offer
       'jobintro_mad_churreria',
+      // Spanish step 6 (madrid-shops.test.ts): the clothes shop, the post office, the ice-cream cart
+      'mad_ropa',
+      'mad_correos',
+      'mad_helados',
     ]);
     expect(targetLanguage().id).toBe('ja');
   });
@@ -268,9 +272,9 @@ describe('Spanish or not, tú and usted', () => {
 
 describe('regulars and small talk (Spanish step 3)', () => {
   const first = (s: ConversationSession) => s.turns[0]!.line.written;
-  const TU = ['mad_bar', 'mad_churreria', 'mad_taberna'];
+  const TU = ['mad_bar', 'mad_churreria', 'mad_taberna', 'mad_ropa', 'mad_helados'];
   it('every shop has a regular’s greeting and small talk (the farmacia and the taberna of Spanish step 4 too); the friends have none', () => {
-    expect(Object.keys(MADRID_SHOP_TALK).sort()).toEqual([...SHOPS, 'mad_farmacia', 'mad_taberna'].sort());
+    expect(Object.keys(MADRID_SHOP_TALK).sort()).toEqual([...SHOPS, 'mad_farmacia', 'mad_taberna', 'mad_ropa', 'mad_correos', 'mad_helados'].sort());
   });
   for (const [id, shop] of Object.entries(MADRID_SHOP_TALK)) {
     const topics = TU.includes(id) ? MADRID_TALK_TOPICS_TU : MADRID_TALK_TOPICS;

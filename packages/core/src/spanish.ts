@@ -2,7 +2,7 @@
 // given in a sentence. Pure functions; the dictionary lives in @lw/content (madrid/), the engine's `ES` target language puts them together.
 // Spanish numbers are phrases, not one word as in German or Dutch (「treinta y cinco」, 「dos mil quinientos」), and a price is said several
 // ways (「tres euros con cincuenta」, 「tres euros cincuenta」, 「tres con cincuenta」, 「tres cincuenta」): all of them are one number here.
-import { properNoun } from './names';
+import { destinationIn, properNoun } from './names';
 
 /** sounds a learner says while thinking; never part of a request */
 const FILLERS = new Set(['eh', 'ehm', 'em', 'emm', 'mm', 'mmm', 'hm', 'hmm']);
@@ -260,3 +260,12 @@ export function captureSpanishCountry(text: string): string | null {
   if (/^(?:aqui|aquí|madrid|casa)$/i.test(v)) return null;
   return v.charAt(0).toUpperCase() + v.slice(1);
 }
+
+const SPANISH_DESTINATION = {
+  lead: new Set(['a', 'al', 'para', 'hasta', 'hacia', 'en']),
+  article: new Set(['los', 'las', 'el', 'la']),
+  polite: new Set(['por', 'favor', 'gracias']),
+  not: new Set(['casa', 'mis', 'una', 'uno', 'otro', 'otra', 'sus', 'aquí', 'allí', 'este', 'esta', 'ese', 'esa', 'qué', 'cómo', 'dónde', 'vale', 'claro', 'bien', 'nada', 'algo', 'quiero', 'enviar', 'paquete', 'postal', 'carta', 'madrid']),
+};
+/** Pulls the country something is sent to out of 「A Francia」, 「Lo mando a los Países Bajos」 or a bare 「Islandia」. */
+export const captureSpanishDestination = (text: string): string | null => destinationIn(text, SPANISH_DESTINATION);

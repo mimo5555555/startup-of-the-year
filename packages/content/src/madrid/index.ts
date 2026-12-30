@@ -9,6 +9,7 @@ export { ES_GIVE_GIFT, ES_SMALLTALK, ES_SMALLTALK_CALLBACKS, ES_SMALLTALK_FRIEND
 export { ES_HANGOUTS, HANG_JAVI, HANG_LUCIA, HANG_NADIA } from './hangouts';
 export { CONCHA, ES_PLACES, ES_PLACE_PEOPLE, MAD_FARMACIA, MAD_PADRON, MAD_TABERNA, MANOLO, PILAR, PLACES_PRICES } from './places';
 export { JOBINTRO_MAD_CHURRERIA } from './jobs';
+export { BEGONA, ES_CLOTHES, ES_NEWSHOPS, ES_NEWSHOP_PEOPLE, MAD_CORREOS, MAD_HELADOS, MAD_ROPA, NEWSHOP_PRICES_ES, SOFIA, TONI } from './newshops';
 
 import type { Character, Scenario, SignDef } from '../types';
 import { ANDRES, CARMEN, LOLA, MAD_BAR, MAD_CHURRERIA, MAD_MERCADO, MAD_METRO, MAD_PANADERIA, MARISA, RAFA } from './shops';
@@ -18,6 +19,7 @@ import { ES_GIVE_GIFT, ES_SMALLTALK } from './social';
 import { ES_HANGOUTS } from './hangouts';
 import { CONCHA, MAD_FARMACIA, MAD_PADRON, MAD_TABERNA, MANOLO, PILAR } from './places';
 import { JOBINTRO_MAD_CHURRERIA } from './jobs';
+import { ES_NEWSHOPS, ES_NEWSHOP_PEOPLE } from './newshops';
 
 /** things on the Madrid street to tap and read (the world's pick id -> the dictionary word), like Tokyo's signs */
 export const MADRID_SIGNS: SignDef[] = [
@@ -44,11 +46,17 @@ export const MADRID_SIGNS: SignDef[] = [
   { id: 'taberna', lex: 'taberna' },
   { id: 'padron', lex: 'ayuntamiento' },
   { id: 'bandera', lex: 'bandera' },
+  // Spanish step 6: the clothes shop, the post office with its yellow letter box, the ice-cream cart
+  { id: 'ropa', lex: 'ropa' },
+  { id: 'probador', lex: 'probador' },
+  { id: 'correos', lex: 'correos' },
+  { id: 'buzon', lex: 'buzón' },
+  { id: 'helados', lex: 'helados' },
 ];
 
 /** the street's shops (with their regulars' greetings and small talk, `smalltalk.ts`), the friends' first meetings, then their chats and
- * the hand-over of a present (`social.ts`), the hang-outs (`hangouts.ts`), the places of Chapters 4-6 (`places.ts`) and Rafa's job offer
- * (`jobs.ts`) */
+ * the hand-over of a present (`social.ts`), the hang-outs (`hangouts.ts`), the places of Chapters 4-6 (`places.ts`), Rafa's job offer
+ * (`jobs.ts`), and the clothes shop, the post office and the ice-cream cart (`newshops.ts`) */
 export const MADRID_SCENARIOS: Scenario[] = [
   ...[MAD_BAR, MAD_PANADERIA, MAD_MERCADO, MAD_CHURRERIA, MAD_METRO].map(withMadridTalk),
   LUCIA_MEET,
@@ -60,8 +68,9 @@ export const MADRID_SCENARIOS: Scenario[] = [
   ...[MAD_FARMACIA, MAD_TABERNA].map(withMadridTalk),
   MAD_PADRON,
   JOBINTRO_MAD_CHURRERIA,
+  ...ES_NEWSHOPS.map(withMadridTalk),
 ];
-export const MADRID_CHARACTERS: Character[] = [LOLA, CARMEN, ANDRES, RAFA, MARISA, LUCIA, JAVI, NADIA, PILAR, MANOLO, CONCHA];
+export const MADRID_CHARACTERS: Character[] = [LOLA, CARMEN, ANDRES, RAFA, MARISA, LUCIA, JAVI, NADIA, PILAR, MANOLO, CONCHA, ...ES_NEWSHOP_PEOPLE];
 export const madridScenarioById = (id: string): Scenario | undefined => MADRID_SCENARIOS.find((s) => s.id === id);
 export const madridCharacterById = (id: string): Character | undefined => MADRID_CHARACTERS.find((c) => c.id === id);
 export { ES_LANGUAGE, EUR_ES, MADRID_PACK } from './game';

@@ -1,7 +1,7 @@
 // German text (core/german.ts): matching forms with and without umlauts, word-start keys, numbers and prices said and written,
 // a name or a country given in a sentence.
 import { describe, expect, it } from 'vitest';
-import { captureGermanCountry, captureGermanName, deContains, deMatchForms, euroText, germanNumber, parseGermanNumberWord, parseGermanNumbers } from '../src';
+import { captureGermanCountry, captureGermanDestination, captureGermanName, deContains, deMatchForms, euroText, germanNumber, parseGermanNumberWord, parseGermanNumbers } from '../src';
 
 describe('German matching forms', () => {
   it('folds case, umlauts, ae/oe/ue, punctuation, apostrophes and fillers; keeps a decimal comma', () => {
@@ -80,5 +80,16 @@ describe('a name, a country', () => {
     expect(captureGermanCountry('ich bin aus der Schweiz')).toBe('Schweiz');
     expect(captureGermanCountry('Ich möchte eine Brezel.')).toBeNull();
     expect(captureGermanCountry('Ich komme aus Ägypten und wohne hier.')).toBe('Ägypten');
+  });
+
+  it('takes the country a parcel goes to: after nach, in die, or on its own; never 「nach Hause」 or a person', () => {
+    expect(captureGermanDestination('Nach Frankreich.')).toBe('Frankreich');
+    expect(captureGermanDestination('In die Schweiz, bitte.')).toBe('Schweiz');
+    expect(captureGermanDestination('nach island')).toBe('Island');
+    expect(captureGermanDestination('Kanada')).toBe('Kanada');
+    expect(captureGermanDestination('Nach Kanada, zu meiner Tante.')).toBe('Kanada');
+    expect(captureGermanDestination('Nach Hause.')).toBeNull();
+    expect(captureGermanDestination('Es ist für einen Freund.')).toBeNull();
+    expect(captureGermanDestination('Wie lange dauert das?')).toBeNull();
   });
 });

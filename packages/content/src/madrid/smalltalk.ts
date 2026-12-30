@@ -44,10 +44,26 @@ export const MADRID_SHOP_TALK: Record<string, ShopTalk> = {
     hello: L('¡Buenas!', 'Evening!', 'أهلًا!'),
     ask: L('Bueno, ¿qué va a ser?', 'So, what’ll it be?', 'إذن، ماذا ستطلب؟'),
   },
+  // Spanish step 6: the clothes shop and the ice-cream cart (tú), the post office (usted)
+  mad_ropa: {
+    regular: L('¡Hola otra vez! ¿Qué buscas hoy?', 'Hello again! What are you looking for today?', 'أهلًا مجددًا! عمّ تبحث اليوم؟'),
+    hello: L('¡Hola!', 'Hi!', 'أهلًا!'),
+    ask: L('Bueno, ¿buscas algo en especial?', 'So, are you looking for anything special?', 'إذن، هل تبحث عن شيء معيّن؟'),
+  },
+  mad_correos: {
+    regular: L('Buenos días. Me alegro de verle otra vez. ¿Qué desea enviar hoy?', 'Good morning. Nice to see you again. What would you like to send today?', 'صباح الخير. يسعدني أن أراك مجددًا. ماذا تريد أن ترسل اليوم؟'),
+    hello: L('Buenos días.', 'Good morning.', 'صباح الخير.'),
+    ask: L('Bueno, ¿qué desea enviar?', 'So, what would you like to send?', 'إذن، ماذا تريد أن ترسل؟'),
+  },
+  mad_helados: {
+    regular: L('¡Vaya, tú otra vez! ¿Cucurucho o tarrina hoy?', 'Well, you again! A cone or a tub today?', 'أهلًا، أنت مجددًا! بسكويت أم كوب اليوم؟'),
+    hello: L('¡Hola!', 'Hi!', 'أهلًا!'),
+    ask: L('Bueno, ¿cucurucho o tarrina?', 'So, a cone or a tub?', 'إذن، بسكويت أم كوب؟'),
+  },
 };
 
 /** the shops that say tú; the others say usted */
-const TU = new Set(['mad_bar', 'mad_churreria', 'mad_taberna']);
+const TU = new Set(['mad_bar', 'mad_churreria', 'mad_taberna', 'mad_ropa', 'mad_helados']);
 
 const LIKE_YES = ['si', 'me encanta', 'me gusta', 'encanta', 'claro', 'por supuesto', 'mucho', 'muchisimo', 'precioso', 'bonito', 'genial'];
 const LIKE_NO = ['no', 'no mucho', 'no me gusta', 'no tanto', 'demasiado', 'mucho calor', 'mucho frio', 'tengo frio', 'tengo calor', 'odio'];

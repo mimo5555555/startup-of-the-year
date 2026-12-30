@@ -1,7 +1,7 @@
 // Russian as a target language (Russian step 1): Moscow's dictionary, slots and reactions, compared the Russian way. A session learns
 // Russian with `new ConversationSession({ ..., language: RU })`, or every session does after `setTargetLanguage(RU)`.
 import { RU_LEXICON, RU_REACTIONS, RU_SLOTS, RU_WORDS, segmentWords } from '@lw/content';
-import { captureRussianCountry, captureRussianName, hasArabic, hasCyrillic, hasJapanese, parseRussianNumbers, ruContains, ruFoldWord, ruMatchForms } from '@lw/core';
+import { captureRussianCountry, captureRussianDestination, captureRussianName, hasArabic, hasCyrillic, hasJapanese, parseRussianNumbers, ruContains, ruFoldWord, ruMatchForms } from '@lw/core';
 import type { GlobalIntent, TargetLanguage } from './matching';
 
 /** The things a learner says anywhere in a conversation, in Russian (or typed in Latin letters); keys are compared from the start of a word. */
@@ -50,5 +50,6 @@ export const RU: TargetLanguage = {
   segment: (text) => segmentWords(text, RU_LEXICON),
   captureName: captureRussianName,
   captureCountry: captureRussianCountry,
+  captureDestination: captureRussianDestination,
   isTarget: isRussian,
 };
