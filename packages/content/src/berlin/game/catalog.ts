@@ -1,5 +1,6 @@
-// What Berlin's street sells (German step 2): the menus of the five shops (by their conversations' slots), the one owned thing (a
-// second-hand bike from the flea market) and the shops themselves, all open from the first day. Prices in cents, VAT included.
+// What Berlin's street sells (German step 2): the menus of the shops (by their conversations' slots), the owned things (a second-hand bike
+// from the flea market; from German step 7 the clothes of Lieblingsstück) and the shops themselves, all open from the first day. Prices in
+// cents, VAT included.
 import type { ItemDef, MenuItem, ShopDef } from '@lw/game';
 import { BAKERY_PRICES } from '../bakery';
 import { DOENER_PRICES } from '../doener';
@@ -7,6 +8,7 @@ import { FLOHMARKT_PRICES } from '../flohmarkt';
 import { SPAETI_PRICES } from '../spaeti';
 import { TICKET_PRICES } from '../ubahn';
 import { APOTHEKE_PRICES, KNEIPE_PRICES } from '../places';
+import { DE_CLOTHES, NEWSHOP_PRICES_DE } from '../newshops';
 
 const menu = (shop: string, slot: string, option: string, de: string, en: string, ar: string, price: number, taxClass: string, tags: string[], giftable?: boolean): MenuItem => ({
   id: `${shop}:${option}`,
@@ -52,6 +54,14 @@ export const DE_MENU: MenuItem[] = [
   menu('kneipe', 'kneipe', 'schorle', 'Apfelschorle', 'Apple spritzer', 'عصير تفاح بالصودا', KNEIPE_PRICES.schorle!, 'food', ['drink'], false),
   menu('kneipe', 'kneipe', 'cola', 'Cola', 'Cola', 'كولا', KNEIPE_PRICES.cola!, 'food', ['drink'], false),
   menu('kneipe', 'kneipeSnack', 'bulette', 'Bulette', 'Bulette (meatball)', 'بوليته (كرة لحم)', KNEIPE_PRICES.bulette!, 'food', ['food', 'meal'], false),
+  // German step 7: what goes by post (and the express extra); the ice cream: the cone or the cup with its first scoop, then the second
+  menu('post', 'post', 'parcel', 'Paket', 'Parcel abroad', 'طرد إلى الخارج', NEWSHOP_PRICES_DE.parcel!, 'standard', ['service'], false),
+  menu('post', 'post', 'postcard', 'Postkarte', 'Postcard abroad', 'بطاقة بريدية إلى الخارج', NEWSHOP_PRICES_DE.postcard!, 'standard', ['service'], false),
+  menu('post', 'post', 'letter', 'Brief', 'Letter abroad', 'رسالة إلى الخارج', NEWSHOP_PRICES_DE.letter!, 'standard', ['service'], false),
+  menu('post', 'postSpeed', 'urgent', 'Express', 'Express delivery', 'توصيل مستعجل', NEWSHOP_PRICES_DE.urgent!, 'standard', ['service'], false),
+  menu('eis', 'eis', 'waffel', 'Eis in der Waffel', 'Ice cream in a cone', 'مثلجات في بسكويت', NEWSHOP_PRICES_DE.waffel!, 'food', ['food', 'sweet'], false),
+  menu('eis', 'eis', 'becher', 'Eis im Becher', 'Ice cream in a cup', 'مثلجات في كوب', NEWSHOP_PRICES_DE.becher!, 'food', ['food', 'sweet'], false),
+  menu('eis', 'kugeln', 'two', 'zweite Kugel', 'Second scoop', 'كرة ثانية', NEWSHOP_PRICES_DE.two!, 'food', ['food', 'sweet'], false),
 ];
 
 /** the bike Kofi told you about: second-hand from Greta's stall, faster through the streets */
@@ -67,15 +77,17 @@ export const DE_ITEMS: ItemDef[] = [
     tags: ['bicycle'],
     once: true,
   },
+  ...DE_CLOTHES,
 ];
 
-const shop = (id: string, placeId: string, de: string, en: string, ar: string, openChapter: number, pay: ShopDef['pay'], sells: string[]): ShopDef => ({
+/** staff say Sie; the clothes shop and the ice-cream cart say du */
+const shop = (id: string, placeId: string, de: string, en: string, ar: string, openChapter: number, pay: ShopDef['pay'], sells: string[], register: ShopDef['register'] = 'polite'): ShopDef => ({
   id,
   placeId,
   name: { en: `${de} (${en})`, ar },
   openChapter,
   surface: 'world',
-  register: 'polite',
+  register,
   pay,
   sells,
 });
@@ -91,4 +103,8 @@ export const DE_SHOPS: ShopDef[] = [
   shop('apotheke', 'berlin_apotheke', 'Apotheke am Kiez', 'pharmacy', 'صيدلية الحيّ', 1, ['cash', 'card'], sellsOf('apotheke')),
   // the corner Kneipe takes cash only, like many in Berlin
   shop('kneipe', 'berlin_kneipe', 'Zum Eck', 'corner pub', 'حانة الناصية', 1, ['cash'], sellsOf('kneipe')),
+  // German step 7
+  shop('kleidung', 'berlin_kleidung', 'Lieblingsstück', 'clothes', 'متجر الملابس «ليبلينغسشتوك»', 1, ['cash', 'card'], DE_CLOTHES.map((i) => i.id), 'casual'),
+  shop('post', 'berlin_post', 'Post', 'post office', 'مكتب البريد', 1, ['cash', 'card'], sellsOf('post')),
+  shop('eis', 'berlin_eis', 'Enzos Eis', 'ice cream', 'مثلجات إنتسو', 1, ['cash', 'card'], sellsOf('eis'), 'casual'),
 ];

@@ -24,6 +24,10 @@ export const DE_VOICES: Record<string, DeVoice> = {
   anke: { model: 'kerstin-low', pitch: 0.99, speed: 0.97 }, // 48, calm pharmacist
   uwe: { model: 'thorsten-high', pitch: 0.86, speed: 0.97 }, // 58, gruff Kneipe landlord
   krause: { model: 'thorsten-high', pitch: 0.97, speed: 0.92 }, // 55, formal clerk at the Bürgeramt
+  // German step 7
+  pauline: { model: 'kerstin-low', pitch: 1.04, speed: 1.04 }, // 31, dry and warm, the second-hand shop
+  thomas: { model: 'thorsten-high', pitch: 0.95, speed: 0.95 }, // 52, correct, the post office
+  enzo: { model: 'thorsten-high', pitch: 1.03, speed: 1.05 }, // 44, sings while he scoops ice cream
   // the Späti's customers on a shift behind the till (customerVoice in @lw/content picks one per customer)
   customer: { model: 'kerstin-low', pitch: 1.03, speed: 1.0 },
   customer_m: { model: 'thorsten-high', pitch: 0.98, speed: 1.04 },

@@ -8,12 +8,17 @@ import { DE_LEXICON } from './lexicon';
  * A slot option whose German is dictionary words (a noun, or a noun with its article: 「die Lampe」); the gloss is the noun's (its last
  * word); its own spelling is always a key, and the noun alone too.
  */
-const opt = (id: string, de: string, keys: string[], en: string[], ar: string[]): SlotOption => {
+const opt = (id: string, de: string, keys: string[], en: string[], ar: string[], gloss?: SlotOption['gloss']): SlotOption => {
   const noun = de.split(' ').at(-1)!;
   const e = DE_LEXICON.get(noun);
   if (!e) throw new Error(`Slot option ${id}: ${noun} is not in the German dictionary`);
   const own = noun === de ? [de] : [de, noun];
-  return { id, ja: de, gloss: { en: e.en.replace(/ \(.*\)$/, ''), ar: e.ar.replace(/ \(.*\)$/, '') }, keys: { ja: [...own, ...keys], en, ar } };
+  return { id, ja: de, gloss: gloss ?? { en: e.en.replace(/ \(.*\)$/, ''), ar: e.ar.replace(/ \(.*\)$/, '') }, keys: { ja: [...own, ...keys], en, ar } };
+};
+/** the same for words that only count together: 「zu groß」 without 「groß」, which would also be found in 「Größe」 */
+const phrase = (...a: Parameters<typeof opt>): SlotOption => {
+  const o = opt(...a);
+  return { ...o, keys: { ...o.keys, ja: o.keys.ja.filter((k) => k !== o.ja.split(' ').at(-1)) } };
 };
 
 export const DE_SLOTS: Record<string, SlotOption[]> = {
@@ -143,4 +148,62 @@ export const DE_SLOTS: Record<string, SlotOption[]> = {
     opt('four', 'vier', ['4', 'viermal'], ['four', '4'], ['أربعة', '4']),
     opt('one', 'eins', ['ein', '1', 'einmal'], ['one', 'a', '1'], ['واحد', 'واحدة', '1']),
   ],
+  // German step 7 (newshops.ts). Lieblingsstück: what you look for, your size (the numbers are shoe sizes, for the trainers), the colour.
+  // A key with a `$` is a whole word: 「groß$」 is not in 「Größe」
+  clothes: [
+    opt('tee', 'T-Shirt', ['t shirt', 'tshirt', 'shirt'], ['t-shirt', 'tee', 'shirt'], ['قميص تي شيرت', 'تي شيرت', 'قميص']),
+    opt('jumper', 'Pullover', ['pulli', 'sweatshirt', 'strickjacke'], ['jumper', 'sweater', 'pullover'], ['كنزة', 'سترة صوف']),
+    opt('trainers', 'Turnschuhe', ['turnschuh', 'sneaker', 'schuhe', 'sportschuhe'], ['trainers', 'sneakers', 'shoes'], ['حذاء رياضي', 'حذاء']),
+    opt('jeans', 'Jeans', ['hose', 'jeanshose'], ['jeans', 'trousers'], ['بنطال جينز', 'جينز', 'بنطال']),
+    opt('coat', 'Mantel', ['jacke', 'wintermantel', 'winterjacke', 'regenjacke', 'lederjacke', 'jeansjacke'], ['coat', 'jacket'], ['معطف', 'جاكيت']),
+    opt('cap', 'Mütze', ['kappe', 'cap', 'basecap', 'hut'], ['cap', 'hat'], ['قبعة']),
+    opt('scarf', 'Schal', ['halstuch', 'tuch'], ['scarf'], ['وشاح']),
+  ],
+  size: [
+    opt('small', 'S', ['small', 'klein', '36', '37', '38'], ['small', 'size s'], ['صغير', 'مقاس S'], { en: 'S (small)', ar: 'S (صغير)' }),
+    opt('medium', 'M', ['medium', 'mittel', '39', '40', '41', '42'], ['medium', 'size m'], ['وسط', 'مقاس M'], { en: 'M (medium)', ar: 'M (وسط)' }),
+    opt('large', 'L', ['large', 'gross$', 'xl', '43', '44', '45', '46'], ['large', 'size l'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
+  ],
+  clothesColour: [
+    opt('black', 'schwarz', [], ['black'], ['أسود']),
+    opt('white', 'weiß', [], ['white'], ['أبيض']),
+    opt('red', 'rot', [], ['red'], ['أحمر']),
+    opt('blue', 'blau', [], ['blue'], ['أزرق']),
+    opt('green', 'grün', [], ['green'], ['أخضر']),
+    opt('yellow', 'gelb', [], ['yellow'], ['أصفر']),
+    opt('orange', 'orange', [], ['orange'], ['برتقالي']),
+  ],
+  // asking for a bigger one means that this one is too small, and the other way round
+  fit: [
+    opt('just', 'passt', ['passt gut', 'passt perfekt', 'passt genau', 'passt super', 'passen', 'passen gut', 'sitzt', 'sitzt gut', 'sitzt perfekt', 'perfekt', 'genau richtig', 'meine grosse', 'grosse ist gut', 'gut'], ['fits', 'fits well', 'perfect'], ['يناسبني', 'مناسب']),
+    phrase('big', 'zu groß', ['gross$', 'zu weit', 'weit$', 'zu lang', 'kleiner', 'nummer kleiner'], ['too big', 'big', 'loose'], ['كبير', 'واسع']),
+    phrase('small', 'zu klein', ['klein$', 'zu eng', 'eng$', 'zu kurz', 'grosser', 'nummer grosser'], ['too small', 'small', 'tight'], ['صغير', 'ضيق']),
+  ],
+  // the post office: what is sent, what is in a parcel, and the express extra (standard is no option: nothing is added to the bill)
+  post: [
+    opt('parcel', 'Paket', ['pakete', 'packchen', 'karton'], ['parcel', 'package', 'box'], ['طرد', 'صندوق']),
+    opt('postcard', 'Postkarte', ['karte', 'ansichtskarte'], ['postcard', 'card'], ['بطاقة بريدية', 'بطاقة']),
+    opt('letter', 'Brief', ['briefe'], ['letter'], ['رسالة']),
+  ],
+  contents: [
+    opt('gift', 'Geschenk', ['geschenke', 'mitbringsel'], ['a present', 'present', 'gift'], ['هدية']),
+    opt('clothes', 'Kleidung', ['klamotten', 'kleider', 'pullover', 'schal', 't-shirt', 'jacke'], ['clothes'], ['ملابس']),
+    opt('books', 'Bücher', ['buch'], ['books', 'book'], ['كتب', 'كتاب']),
+    opt('food', 'Süßigkeiten', ['essen', 'schokolade', 'lebkuchen', 'gummibarchen', 'kekse'], ['sweets', 'food'], ['حلويات', 'طعام']),
+    opt('photos', 'Fotos', ['foto', 'bilder'], ['photos'], ['صور']),
+  ],
+  postSpeed: [opt('urgent', 'Express', ['per express', 'schnell', 'eilig', 'so schnell wie moglich'], ['express', 'urgent', 'fast'], ['مستعجل', 'سريع'])],
+  // Enzo's cart: a cone or a cup, the flavour, and the second scoop
+  eis: [
+    opt('waffel', 'Waffel', ['waffeln', 'eiswaffel', 'hornchen', 'tute'], ['cone', 'ice cream cone'], ['بسكويت', 'قمع']),
+    opt('becher', 'Becher', ['eisbecher', 'schale'], ['cup', 'tub'], ['كوب']),
+  ],
+  eissorte: [
+    opt('schokolade', 'Schokolade', ['schoko'], ['chocolate'], ['شوكولاتة']),
+    opt('vanille', 'Vanille', [], ['vanilla'], ['فانيليا']),
+    opt('erdbeere', 'Erdbeere', ['erdbeer'], ['strawberry'], ['فراولة']),
+    opt('zitrone', 'Zitrone', [], ['lemon'], ['ليمون']),
+    opt('haselnuss', 'Haselnuss', ['nuss'], ['hazelnut'], ['بندق']),
+  ],
+  kugeln: [opt('two', 'zwei', ['2', 'zwei kugeln', 'beides'], ['two', 'two scoops', 'double'], ['اثنتان', 'كرتان'])],
 };

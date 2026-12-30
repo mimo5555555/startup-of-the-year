@@ -181,7 +181,8 @@ export function createBuildCtx(): { ctx: BuildCtx; out: BuildOutput } {
     solid.boxB(cx, 0, FRONT_Z - d + T / 2, w, h, T, o.wall); // back
     solid.boxB(cx, 0.12, FRONT_Z - d + T + 0.02, w - 0.6, o.openH - 0.12, 0.05, o.inner, { jitter: 0 });
     for (const sgn of [-1, 1]) {
-      solid.boxB(cx + sgn * (w / 2 - T / 2), 0, zc, T, h, d, o.wall);
+      // a little behind the header band and inside its ends: in one plane with it, the two colours flicker
+      solid.boxB(cx + sgn * (w / 2 - T / 2 - 0.01), 0, zc - 0.01, T - 0.02, h, d - 0.02, o.wall);
       solid.boxB(cx + sgn * (w / 2 - T - 0.03), 0.12, zc, 0.05, o.openH - 0.12, d - 0.6, o.inner, { jitter: 0 });
     }
     solid.boxB(cx, h, zc + 0.3, w + 0.9, 0.42, d + 1.1, o.roof); // roof with overhang

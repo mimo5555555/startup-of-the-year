@@ -2,6 +2,7 @@
 // with each character, and the game's view of every conversation (kind, register, what it sells and for which menu ids).
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
+import { townClothesMap } from '../../townshops';
 
 export const DE_FRIENDS: FriendDef[] = [
   {
@@ -90,6 +91,10 @@ export const DE_INTERACTIONS: Record<string, Interaction[]> = {
   // Chapters 4-6 (places.ts)
   anke: [scenario('anke_shop', 'berlin_apotheke', 'Get something for a cold', 'شيء لنزلة البرد')],
   uwe: [scenario('uwe_bar', 'berlin_kneipe', 'An evening at the bar', 'أمسية في الحانة')],
+  // German step 7 (newshops.ts)
+  pauline: [scenario('pauline_shop', 'berlin_kleidung', 'Buy something to wear', 'شراء ملابس')],
+  thomas: [scenario('thomas_desk', 'berlin_post', 'Send something home', 'إرسال شيء إلى البيت')],
+  enzo: [scenario('enzo_cart', 'berlin_eis', 'Buy an ice cream', 'شراء مثلجات')],
   krause: [scenario('krause_desk', 'berlin_buergeramt', 'Register your address', 'تسجيل عنوانك', 6)],
   lena: [talk('lena', 'berlin_lena'), scenario('lena_meet', 'berlin_lena', 'Our first chat', 'حديثنا الأول'), gift('lena'), hang('lena', 'hang_lena_backen')],
   kofi: [talk('kofi', 'berlin_kofi'), scenario('kofi_meet', 'berlin_kofi', 'Our first chat', 'حديثنا الأول'), gift('kofi'), hang('kofi', 'hang_kofi_rad')],
@@ -205,6 +210,40 @@ export const DE_SCENARIO_META: ScenarioMeta[] = [
       payStep: 'pay',
       itemMap: { ...itemMap('kneipe', ['bier', 'spezi', 'schorle', 'cola'], 'kneipe'), ...itemMap('kneipeSnack', ['bulette'], 'kneipe') },
     },
+  },
+  // German step 7 (newshops.ts): clothes to wear, something to send, an ice cream in the park
+  {
+    id: 'berlin_kleidung',
+    kind: 'shop',
+    band: 'A1',
+    register: 'casual',
+    pay: 'full',
+    real: true,
+    place: 'berlin_kleidung',
+    culture: ['cc_kleidung'],
+    shop: { shopId: 'kleidung', itemSlot: 'clothes', payStep: 'pay', itemMap: townClothesMap('berlin') },
+  },
+  {
+    id: 'berlin_post',
+    kind: 'shop',
+    band: 'A1',
+    register: 'polite',
+    pay: 'full',
+    real: true,
+    place: 'berlin_post',
+    culture: ['cc_paket'],
+    shop: { shopId: 'post', itemSlot: 'post', extraSlots: ['postSpeed'], payStep: 'pay', itemMap: itemMap('post', ['parcel', 'postcard', 'letter', 'urgent'], 'post') },
+  },
+  {
+    id: 'berlin_eis',
+    kind: 'shop',
+    band: 'A1',
+    register: 'casual',
+    pay: 'full',
+    real: true,
+    place: 'berlin_eis',
+    culture: ['cc_eis'],
+    shop: { shopId: 'eis', itemSlot: 'eis', extraSlots: ['kugeln'], payStep: 'pay', itemMap: itemMap('eis', ['waffel', 'becher', 'two'], 'eis') },
   },
   { id: 'berlin_buergeramt', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'berlin_buergeramt', culture: ['cc_anmeldung'] },
   // the hang-outs at three hearts (hangouts.ts): hearts, one every few days

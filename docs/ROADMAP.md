@@ -723,19 +723,20 @@ game, a bigger city with better conversations, and the same game for German, Dut
   * Still to try: a real iPhone. Its way of turning a voice down is covered by the browser test, on a browser made to behave like one.
 - **Reply options on a PC** (done): in a conversation, a call and the coaching, the options wrap so all of them are in sight. Where they
   stay in one row (a phone, a small window), the mouse wheel moves the row.
-- **Three new places in every town** (done for Madrid and Amsterdam, GAME_DESIGN §11.7): open from the first day, with their own people,
-  goods, culture cards and voices.
+- **Three new places in every town** (done for Madrid, Amsterdam and Berlin, GAME_DESIGN §11.7): open from the first day, with their own
+  people, goods, culture cards and voices.
   * A clothes shop with a fitting room: say what you look for, your size and a colour, try it on (the piece shows on your avatar), say how
     it fits (too big, too small), take it or think about it. What is bought is worn at once and stays in the Wardrobe. Madrid: La Percha
-    (Sofía, tú). Amsterdam: De Kast, second-hand (Lotte, je).
+    (Sofía, tú). Amsterdam: De Kast, second-hand (Lotte, je). Berlin: Lieblingsstück, second-hand (Pauline, du).
   * A post office: what to send, to which country (any country, also one that is not on the list), what is inside, standard or express.
-    Madrid: Correos (Begoña, usted). Amsterdam: PostNL (Marloes, u).
-  * A stand in the street, where every order needs a second choice: Toni's ice cream in Madrid (one scoop or two), Willem's flowers in
-    Amsterdam (which colour, and is it a present). Flowers make a good present for Sanne and Noor.
+    Madrid: Correos (Begoña, usted). Amsterdam: PostNL (Marloes, u). Berlin: the yellow Post (Herr Lehmann, Sie).
+  * A stand in the street, where every order needs a second choice: Toni's ice cream in Madrid and Enzo's in Berlin's Mauerpark (one
+    scoop or two), Willem's flowers in Amsterdam (which colour, and is it a present). Flowers make a good present for Sanne and Noor.
   * One shape for all towns (`packages/content/src/townshops.ts`, `packages/world/src/townshops.ts`); the lines, prices and people are
     each town's. Every yes/no question a shopkeeper asks understands a plain yes and a plain no.
-  * Tests: `packages/engine/test/{madrid,amsterdam}-shops.test.ts` (every chip in English and Arabic with and without the game's hooks, typed
-    routes with their exact charges), and the towns' own suites.
+  * The side walls of every shop front stand a little behind the header band now: in one plane, the two colours flickered as stripes.
+  * Tests: `packages/engine/test/{madrid,amsterdam,berlin}-shops.test.ts` (every chip in English and Arabic with and without the game's
+    hooks, typed routes with their exact charges), and the towns' own suites.
 
 ## Next
 

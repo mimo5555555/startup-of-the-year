@@ -2,7 +2,8 @@
 // BVG ticket counter, each under four floors of Altbau; from German step 5 also the Bürgeramt at the west end (the Anmeldung, Herr
 // Krause) and the Apotheke with its red A east of the BVG (Frau Weber). South side: the WG's front door (Lena), the courtyard gate
 // (Kofi), the café (Jonas) and, at the corner by the park, the Kneipe 「Zum Eck」 (Uwe); at the east end, Mauerpark with the Sunday flea
-// market (Greta's stall). Linden trees, a Litfaß column, the blue U sign, bike stands, old street lamps; no overhead wires, no vending
+// market (Greta's stall). From German step 7: the second-hand shop Lieblingsstück and the post office east of the Apotheke, Enzo's
+// ice-cream cart in the park. Linden trees, a Litfaß column, the blue U sign, bike stands, old street lamps; no overhead wires, no vending
 // machines. Units are metres, +x east, +z south, the north fronts face +z.
 import * as THREE from 'three';
 import { Batch, resetJitter } from './batch';
@@ -11,6 +12,7 @@ import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
 import { asphaltTexture, blobTexture, grassTexture, sidewalkTexture, skyMaterial } from './textures';
+import { clothesShop, iceCreamCart, letterBox, postOffice } from './townshops';
 
 /** the four open fronts of the north side (their staff stand behind the counter, on the raised floor) */
 export const BERLIN_SHOPS: ShopBox[] = [
@@ -21,11 +23,16 @@ export const BERLIN_SHOPS: ShopBox[] = [
   // German step 5: the Apotheke (Chapter 4) and the Bürgeramt (Chapter 6; no shop of the pack, so it never closes)
   { id: 'apotheke', cx: 34, w: 10, d: 9, h: 5.0 },
   { id: 'buergeramt', cx: -40, w: 12, d: 10, h: 5.4 },
+  // German step 7: Lieblingsstück (Pauline) and the post office (Herr Lehmann)
+  { id: 'kleidung', cx: 44, w: 9, d: 9, h: 5.0 },
+  { id: 'post', cx: 56, w: 9, d: 9, h: 5.0 },
 ];
 
 const SOUTH_Z = 9.7; // the front plane of the south side
 const PARK: Rect = { x0: 30, x1: 60, z0: SOUTH_Z, z1: 30 };
-export const BERLIN_BOUNDS: Rect = { x0: -46, x1: 60, z0: -8.3, z1: 29 };
+/** Enzo's ice-cream cart, its counter towards the street */
+const CART = { x: 57.2, z: 12.4 };
+export const BERLIN_BOUNDS: Rect = { x0: -46, x1: 64, z0: -8.3, z1: 29 };
 
 export const BERLIN_SPAWNS: NpcSpawn[] = [
   { id: 'jana', x: -28, z: -12.4, face: 0, radius: 5.4, kind: 'scenario', y: 0.28, site: 'bakery' },
@@ -42,12 +49,17 @@ export const BERLIN_SPAWNS: NpcSpawn[] = [
   { id: 'anke', x: 34, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.28, site: 'apotheke' },
   { id: 'krause', x: -40, z: -12.4, face: 0, radius: 5.4, kind: 'scenario', y: 0.28, site: 'buergeramt' },
   { id: 'uwe', x: 24.6, z: 9.0, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'kneipe' },
+  // German step 7: behind the counters of the clothes shop and the post office, behind the ice-cream cart in the park
+  { id: 'pauline', x: 44, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'kleidung' },
+  { id: 'thomas', x: 56, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'post' },
+  { id: 'enzo', x: CART.x, z: CART.z + 1.2, face: Math.PI, radius: 4.8, kind: 'scenario', site: 'eis' },
 ];
 
 const WALKERS: WalkerDef[] = [
   { spec: 0, route: { points: [[-40, -7.4], [26, -7.4]], speed: 1.2, loop: false } },
   { spec: 1, route: { points: [[26, 7.6], [-40, 7.6]], speed: 1.0, loop: false } },
   { spec: 3, route: { points: [[34, 18], [54, 18], [54, 24], [34, 24]], speed: 0.9, loop: true } },
+  { spec: 2, route: { points: [[60, -7.4], [31, -7.4]], speed: 1.1, loop: false } },
 ];
 
 /** pastel Altbau plaster, Berlin's colours: cream, ochre, grey-blue, old pink, sand, pale green */
@@ -163,9 +175,24 @@ function buildBerlinFronts(ctx: BuildCtx): void {
   for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) solid.boxB(amt.cx + 0.5 + i * 1.0, 0.12, FRONT_Z - 6.2 - r * 1.6, 0.7, 0.45, 0.6, '#4a6fa5');
   mapRect(shopRect(amt), '#5a6b7a', 'Bürgeramt');
 
+  // Lieblingsstück: plum and mustard, second-hand clothes on racks, the fitting room at the back
+  const kl = shop('kleidung');
+  shopFrame(kl, { wall: '#4b2e5a', inner: '#f3e9dc', trim: '#f2c14e', roof: '#cdbfae', floor: '#b98f63', ceil: '#faf4ea', openH: 3.3 });
+  hangSign('kleidung', kl, 'Lieblingsstück', 'Kleidung aus zweiter Hand', '#4b2e5a', '#ffe9b8', 3.3, 1.5, '#f2c14e');
+  clothesShop(ctx, kl, { counter: '#8a5a32', curtain: '#b5482f', shelf: '#a9744f', fittingPick: 'umkleide' });
+  mapRect(shopRect(kl), '#4b2e5a', 'Kleidung');
+
+  // the post office: light walls, everything else yellow, its letter box at the kerb
+  const pst = shop('post');
+  shopFrame(pst, { wall: '#e9e7de', inner: '#f7f5ec', trim: '#ffcc00', roof: '#d2d0c6', floor: '#bdbdb5', ceil: '#fbfaf2', openH: 3.3 });
+  hangSign('post', pst, 'Post', 'Pakete · Briefe · Postkarten', '#ffcc00', '#1a1a1a', 3.3, 1.5, '#d40511');
+  postOffice(ctx, pst, { counter: '#ffcc00', accent: '#d40511', shelf: '#cfc9b8' });
+  letterBox(ctx, 'briefkasten', 51, -6.3, { shape: 'box', body: '#ffcc00', band: '#1a1a1a' });
+  mapRect(shopRect(pst), '#ffcc00', 'Post');
+
   // the Altbau over the shops, and the houses between them
   for (const s of BERLIN_SHOPS) altbau(ctx, s.cx - s.w / 2, s.cx + s.w / 2, FRONT_Z, s.d, s.h, 17, pick(PLASTER), 1);
-  const northGaps: Array<[number, number]> = [[-22, -18], [-8, -4], [6, 11], [23, 29], [39, 60]];
+  const northGaps: Array<[number, number]> = [[-22, -18], [-8, -4], [6, 11], [23, 29], [39, 39.5], [48.5, 51.5], [60.5, 76]];
   for (const [x0, x1] of northGaps) {
     altbau(ctx, x0, x1, FRONT_Z, 12, 0, 17, pick(PLASTER), 1);
     for (let x = x0 + 1.5; x + 1 < x1; x += 4) {
@@ -182,6 +209,11 @@ function buildBerlinFronts(ctx: BuildCtx): void {
   collide(-9, SOUTH_Z + 6, 74, 12);
   occlude({ x0: -46, x1: 28, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
   mapRect({ x0: -46, x1: 28, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#d8cbb3');
+  // the house on the other side of the park
+  altbau(ctx, 60.6, 76, SOUTH_Z, 12, 0, 16.5, pick(PLASTER), -1);
+  collide(68.3, SOUTH_Z + 6, 15.4, 12);
+  occlude({ x0: 60.6, x1: 76, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
+  mapRect({ x0: 60.6, x1: 76, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#d8cbb3');
   // the WG: a green front door, its number, the bell panel
   solid.boxB(-21, 0, SOUTH_Z - 0.04, 1.6, 2.9, 0.1, '#2f5d46');
   solid.boxB(-21, 2.9, SOUTH_Z - 0.04, 1.9, 0.5, 0.1, '#e8e0cf');
@@ -229,7 +261,10 @@ function buildBerlinFronts(ctx: BuildCtx): void {
   for (let i = 0; i < 6; i++) solid.boxB(40.2 + i * 0.12, 0.8, 12.5, 0.04, 0.32, 0.32, pick(['#1a1a1a', '#c0392b', '#2e76b6', '#f2c14e'])); // records
   bike(ctx, 42.4, 12.2, 0.2); // the second-hand bike
   stall(47, 13.2, '#81b29a');
-  stall(53, 14, '#f2cc8f');
+  stall(52, 14, '#f2cc8f');
+  // Enzo's ice cream, in the colours of his flag
+  iceCreamCart(ctx, CART.x, CART.z, -1, { body: '#f7f3ea', trim: '#2f8f5b', stripes: ['#d8433f', '#f7f3ea'], sign: 'Enzos Eis', pick: 'eis' });
+  markBuilt('eis');
   // the graffiti wall at the back of the park (a piece of the old Wall)
   solid.boxB(45, 0, 27.6, 30, 3.6, 0.5, '#bdb6aa');
   for (let i = 0; i < 18; i++) glow.boxB(31.5 + i * 1.6 + R() * 0.6, 0.4 + R() * 2.2, 27.33, 1 + R() * 1.4, 0.6 + R() * 1.2, 0.01, pick(['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ff924c']));
@@ -240,6 +275,7 @@ function buildBerlinFronts(ctx: BuildCtx): void {
   collide(60.2, 19.5, 0.6, 21);
   markBuilt('flohmarkt');
   mapRect(PARK, '#8fd081', 'Mauerpark');
+  mapRect({ x0: CART.x - 1.2, x1: CART.x + 2.1, z0: CART.z - 0.7, z1: CART.z + 0.7 }, '#d8433f', 'Eis');
 }
 
 /** a city bike, leaning on its stand */
@@ -325,8 +361,8 @@ export function buildBerlinCity(): City {
     solid.cyl(x, 0.01, z, 0.75, 0.75, 0.04, '#7a6a55', { seg: 12 });
     collide(x, z, 0.5, 0.5);
   };
-  // in the gaps between the fronts, so no tree hides a shop (the Bürgeramt at -46..-34, the Apotheke at 29..39)
-  for (const x of [-45.5, -33, -20.5, -6, 13.5, 24, 40.5]) linden(x, -6.4);
+  // in the gaps between the fronts, so no tree hides a shop (the Bürgeramt at -46..-34, the shops from the Apotheke on at 29..60.5)
+  for (const x of [-45.5, -33, -20.5, -6, 13.5, 24, 62]) linden(x, -6.4);
   for (const x of [-38, -30, -11, 5, 22]) linden(x, 6.5);
   pickAt('linde', -11, 2.2, 6.5, 1.0);
 
@@ -337,8 +373,8 @@ export function buildBerlinCity(): City {
     glow.cyl(x, 4.2, z, 0.22, 0.18, 0.42, '#ffe9b0', { seg: 6 });
     collide(x, z, 0.3, 0.3);
   };
-  for (const x of [-44, -26, -8, 12, 30, 48]) lamp(x, -5.9);
-  for (const x of [-35, -17, 1, 19, 37, 55]) lamp(x, 5.9);
+  for (const x of [-44, -26, -8, 12, 30, 49.6]) lamp(x, -5.9);
+  for (const x of [-35, -17, 1, 19, 36, 50, 63]) lamp(x, 5.9);
   pickAt('laterne', -17, 3.4, 5.9, 0.9);
 
   // the Litfaß column with its posters

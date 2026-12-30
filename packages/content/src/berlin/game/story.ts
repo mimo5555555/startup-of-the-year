@@ -22,8 +22,8 @@ export const DE_CHAPTERS: ChapterDef[] = [
     rewardCulture: ['cc_sie_du'],
     // the whole Kiez is open from the first day: only the Bürgeramt asks for an appointment (Chapter 6)
     opens: [
-      ...['berlin_wg', 'berlin_bakery', 'berlin_spaeti', 'berlin_doener', 'berlin_ubahn', 'berlin_hof', 'berlin_flohmarkt', 'berlin_cafe', 'berlin_apotheke', 'berlin_kneipe'].map((id) => o('place', id)),
-      ...['bakery', 'spaeti', 'doener', 'ubahn', 'flohmarkt', 'apotheke', 'kneipe'].map((id) => o('shop', id)),
+      ...['berlin_wg', 'berlin_bakery', 'berlin_spaeti', 'berlin_doener', 'berlin_ubahn', 'berlin_hof', 'berlin_flohmarkt', 'berlin_cafe', 'berlin_apotheke', 'berlin_kneipe', 'berlin_kleidung', 'berlin_post', 'berlin_eis'].map((id) => o('place', id)),
+      ...['bakery', 'spaeti', 'doener', 'ubahn', 'flohmarkt', 'apotheke', 'kneipe', 'kleidung', 'post', 'eis'].map((id) => o('shop', id)),
       o('feature', 'prepare'),
       o('feature', 'culture'),
     ],
@@ -551,6 +551,31 @@ export const DE_CULTURE: CultureCard[] = [
     ['Ich möchte mich anmelden.', 'I’d like to register my address.', 'أودّ تسجيل عنواني.'],
     'Everyone who moves into a flat in Germany registers the address at the Bürgeramt within two weeks (the Anmeldung). In Berlin appointments are booked online, often weeks ahead; bring your passport and the form from your landlord. The certificate you get is needed for a bank account, a phone contract and much more.',
     'كل من يسكن في شقة في ألمانيا يسجّل عنوانه في مكتب شؤون المواطنين خلال أسبوعين («الأنميلدونغ»). في برلين تُحجز المواعيد على الإنترنت، وغالبًا قبل أسابيع، والمطلوب جواز السفر والاستمارة من المؤجّر. والشهادة الناتجة ضرورية لفتح حساب مصرفي وعقد هاتف وأمور كثيرة.',
+    { say: true },
+  ),
+  // German step 7: the second-hand shop, the post office, the ice-cream cart
+  card(
+    'cc_kleidung',
+    { on: 'scenario_done', ids: ['berlin_kleidung'] },
+    ['Kann ich das anprobieren?', 'Can I try this on?', 'هل يمكنني قياس هذا؟'],
+    'Some second-hand shops in Berlin sell by the kilo: the clothes are weighed, not priced. And what nobody needs any more often stands in a box by the front door with a note, zu verschenken: free to take.',
+    'بعض محلات الملابس المستعملة في برلين تبيع بالكيلو: الملابس توزن ولا تُسعَّر قطعة قطعة. وما لا يحتاج إليه أحد يوضع كثيرًا في صندوق عند باب البيت مع ورقة «zu verschenken»: مجانًا لمن يريد.',
+    { say: true },
+  ),
+  card(
+    'cc_paket',
+    { on: 'scenario_done', ids: ['berlin_post'] },
+    ['Ich möchte eine Postkarte verschicken.', 'I’d like to send a postcard.', 'أودّ إرسال بطاقة بريدية.'],
+    'When nobody is at home, a parcel often goes to a neighbour, and a card in the letter box says to whom. Neighbours take in each other’s parcels, even when they hardly know each other. The post’s own letter boxes are yellow, with a post horn.',
+    'حين لا يكون أحد في البيت يذهب الطرد كثيرًا إلى أحد الجيران، وفي صندوق الرسائل بطاقة تقول إلى مَن. الجيران يستلمون طرود بعضهم، حتى لو كانت المعرفة بينهم قليلة. وصناديق البريد العامة صفراء وعليها بوق البريد.',
+    { say: true },
+  ),
+  card(
+    'cc_eis',
+    { on: 'scenario_done', ids: ['berlin_eis'] },
+    ['Ein Eis in der Waffel, bitte.', 'An ice cream in a cone, please.', 'مثلجات في بسكويت من فضلك.'],
+    'Ice cream is counted in Kugeln, scoops. Many ice-cream parlours in Germany are run by Italian families, and one of them, in Mannheim, invented Spaghettieis in 1969: vanilla ice cream pressed into noodles, with strawberry sauce for the tomato.',
+    'تُعدّ المثلجات في ألمانيا بالكرات، «Kugeln». وكثير من محلاتها تديره عائلات إيطالية، ومن إحداها في مانهايم جاءت «سباغيتي آيس» عام 1969: مثلجات فانيليا على شكل معكرونة، وصلصة فراولة بدل الطماطم.',
     { say: true },
   ),
 ];

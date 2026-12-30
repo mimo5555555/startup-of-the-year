@@ -24,11 +24,12 @@ describe('the Berlin street', () => {
   });
 
   it('names its open fronts as the Berlin pack names its shops; the flea market is a site of its own', () => {
-    expect(BERLIN_SHOPS.map((s) => s.id)).toEqual(['bakery', 'spaeti', 'doener', 'ubahn', 'apotheke', 'buergeramt']);
-    // every shop of the pack has its place on the street: an open front, or a site of its own (the flea market, the Kneipe)
+    expect(BERLIN_SHOPS.map((s) => s.id)).toEqual(['bakery', 'spaeti', 'doener', 'ubahn', 'apotheke', 'buergeramt', 'kleidung', 'post']);
+    // every shop of the pack has its place on the street: an open front, or a site of its own (the flea market, the Kneipe, the ice-cream cart)
     for (const s of BERLIN_PACK.shops) expect(BERLIN_SHOPS.some((b) => b.id === s.id) || BERLIN_SPAWNS.some((x) => x.site === s.id), s.id).toBe(true);
     expect(BERLIN_SPAWNS.find((s) => s.id === 'uwe')?.site).toBe('kneipe');
     expect(BERLIN_SPAWNS.find((s) => s.id === 'greta')?.site).toBe('flohmarkt');
+    expect(BERLIN_SPAWNS.find((s) => s.id === 'enzo')?.site).toBe('eis');
   });
 
   it('puts the player on open ground, and every character where the player can walk up and talk', () => {

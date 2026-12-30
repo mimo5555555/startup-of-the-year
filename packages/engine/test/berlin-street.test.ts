@@ -8,6 +8,7 @@ import {
   BERLIN_SCENARIOS,
   BERLIN_SHOP_TALK,
   BERLIN_TALK_TOPICS,
+  BERLIN_TALK_TOPICS_DU,
   DOENER_PRICES,
   FLOHMARKT_PRICES,
   SPAETI_PRICES,
@@ -288,13 +289,24 @@ describe('the friends', () => {
 describe('regulars and small talk', () => {
   const first = (s: ConversationSession) => s.turns[0]!.line.written;
   const plain = (ja: string) => ja;
+  /** the shops that say du (newshops.ts); the others say Sie */
+  const DU = ['berlin_kleidung', 'berlin_eis'];
+  const topicsOf = (id: string) => (DU.includes(id) ? BERLIN_TALK_TOPICS_DU : BERLIN_TALK_TOPICS);
+  it('each shop keeps its register: du or Sie, never both', () => {
+    const du = /\b(du|dir|dich|dein|deine|magst|hast)\b/i;
+    const sie = /\b(Sie|Ihnen|Ihr|Ihre)\b/;
+    for (const [id, shop] of Object.entries(BERLIN_SHOP_TALK)) {
+      const said = [shop.regular, shop.hello, shop.ask, ...Object.values(topicsOf(id)).flatMap((tp) => [tp.remark, tp.yes, tp.no, tp.yesReply, tp.noReply]), ...Object.values(berlinScenarioById(id)!.nodes).flatMap((n) => n.say.map((v) => v.line))];
+      for (const line of said) expect((DU.includes(id) ? sie : du).test(line.ja), `${id}: ${line.ja}`).toBe(false);
+    }
+  });
   for (const [id, shop] of Object.entries(BERLIN_SHOP_TALK)) {
     it(`${id}: a regular is greeted as one`, () => {
       expect(first(open(id, 'en', { flags: { regular: true } }))).toBe(plain(shop.regular.ja));
       // a first visit: the plain opening
       expect(first(open(id))).toBe(berlinScenarioById(id)!.nodes[berlinScenarioById(id)!.start]!.say.at(-1)!.line.ja);
     });
-    for (const [topic, tp] of Object.entries(BERLIN_TALK_TOPICS)) {
+    for (const [topic, tp] of Object.entries(topicsOf(id))) {
       it(`${id}, ${topic}: the remark, yes and no in chips or own words, back to the shop`, () => {
         const s = open(id, topic === 'winter' ? 'ar' : 'en', { flags: { regular: true, [`talk_${topic}`]: true } });
         expect(first(s)).toBe(`${shop.hello.ja} ${tp.remark.ja}`);
