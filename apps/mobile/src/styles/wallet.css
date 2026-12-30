@@ -462,6 +462,28 @@
     display: none;
   }
 }
+/* a wide screen: the conversation is a panel of 440px at the end side, so the mirror hangs beside it, larger, over the shop */
+@media (min-width: 860px) {
+  .fit-mirror {
+    inset-inline-end: 460px;
+    top: calc(var(--safe-top, 0px) + 100px);
+    width: 104px;
+  }
+  .fit-figure {
+    width: 76px;
+  }
+  .fit-mirror figcaption {
+    font-size: 12px;
+  }
+}
+@media (min-width: 860px) and (max-height: 520px) {
+  .fit-mirror {
+    width: 60px;
+  }
+  .fit-figure {
+    width: 44px;
+  }
+}
 @keyframes fit-in {
   from {
     opacity: 0;

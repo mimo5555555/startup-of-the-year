@@ -739,8 +739,10 @@ game, a bigger city with better conversations, and the same game for German, Dut
     each town's. Every yes/no question a shopkeeper asks understands a plain yes and a plain no.
   * The side walls of every shop front stand a little behind the header band now: in one plane, the two colours flickered as stripes. A
     low sign has a thinner border, so that its second line stands clear of it.
-  * Tests: `packages/engine/test/{madrid,amsterdam,berlin,moscow}-shops.test.ts` (every chip in English and Arabic with and without the game's
-    hooks, typed routes with their exact charges), and the towns' own suites.
+  * Tests: `packages/engine/test/{madrid,amsterdam,berlin,moscow}-shops.test.ts` (every chip in English and Arabic with and without the
+    game's hooks, typed routes with their exact charges), and the towns' own suites. In the browser: `tools/e2e/game/newshops.mjs`
+    (tried on, paid once, worn, the Wardrobe, a postcard, the stand; `--ar`, `--phone`).
+  * On a wide screen the fitting-room mirror hangs beside the conversation; it used to cover the last lines.
 
 ## Next
 

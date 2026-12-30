@@ -16,5 +16,7 @@ export default defineConfig({
   test: {
     include: ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts'],
     environment: 'node',
+    // the first test of a file loads a whole town, or all of them: a second alone, several on a busy machine
+    testTimeout: 20_000,
   },
 });
