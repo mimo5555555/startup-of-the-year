@@ -1574,6 +1574,26 @@ html[lang='ar'] .done-card strong {
 }
 
 /* ---------- panels (feedback, words, lesson, stats, settings) ---------- */
+/* a screen that failed (CrashGuard) */
+.crash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--bg);
+  text-align: center;
+}
+.crash h1 {
+  font-size: 22px;
+}
+.crash .btn {
+  margin-top: 8px;
+}
 .panel {
   position: fixed;
   inset: 0;

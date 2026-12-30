@@ -10,6 +10,11 @@ export const en = {
   'app.tagline.ru': 'Walk around Moscow. Talk to people. Learn Russian by using it.',
   'app.sample': 'Interactive sample',
 
+  // a screen that failed (components/CrashGuard.tsx)
+  'crash.title': 'Something went wrong here',
+  'crash.saved': 'Your progress is saved.',
+  'crash.back': 'Back to the street',
+  'crash.reload': 'Open the game again',
   'common.next': 'Next',
   'common.back': 'Back',
   'common.close': 'Close',
@@ -248,6 +253,10 @@ export const ar: Record<keyof typeof en, string> = {
   'app.tagline.ru': 'موسكو للتجوال، وناسها للحديث، والروسية للتعلّم بالتحدّث بها.',
   'app.sample': 'نسخة تجريبية تفاعلية',
 
+  'crash.title': 'حدث خطأ هنا',
+  'crash.saved': 'تقدمك محفوظ.',
+  'crash.back': 'العودة إلى الشارع',
+  'crash.reload': 'فتح اللعبة من جديد',
   'common.next': 'التالي',
   'common.back': 'رجوع',
   'common.close': 'إغلاق',

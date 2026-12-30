@@ -234,5 +234,15 @@ if (await page.locator('.hud-dream').count()) {
 
 await assertNoHScroll(page, 'final');
 assertNoConsoleErrors(t.logs);
+
+t.step('a screen that fails leaves a card, not a blank page, and the street is one tap away');
+await page.evaluate(() => window.__lw.useUi.setState({ word: { broken: true } }));
+await page.waitForSelector('[data-crash]', { timeout: 5000 });
+await t.shot('07-crash');
+await assertTargets('.crash .btn', 'crash card');
+await page.locator('.crash .btn').click();
+await t.sleep(400);
+assert.equal(await page.locator('[data-crash]').count(), 0, 'the card is gone');
+assert.ok(await page.locator('.hud .hud-track').count(), 'back on the street');
 await t.browser.close();
 console.log('hud e2e ok');

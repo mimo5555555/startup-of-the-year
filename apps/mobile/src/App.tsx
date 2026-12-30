@@ -23,6 +23,7 @@ import { Ears } from './screens/Ears';
 import { Crane } from './screens/Crane';
 import { Theatre } from './screens/Theatre';
 import { Calls } from './screens/Calls';
+import { CrashGuard } from './components/CrashGuard';
 import { WordSheet } from './components/WordSheet';
 import { Toasts } from './components/Toasts';
 import { dirOf } from './i18n';
@@ -78,33 +79,35 @@ export default function App() {
   return (
     <div className="app">
       {profile && <WorldScreen />}
-      {screen === 'onboarding' && <Onboarding />}
-      {screen === 'feedback' && <Feedback />}
-      {screen === 'vocab' && <Vocab />}
-      {screen === 'stats' && <Stats />}
-      {screen === 'settings' && <Settings />}
-      {screen === 'lesson' && <Lesson />}
-      {screen === 'quests' && <Quests />}
-      {screen === 'friends' && <Friends />}
-      {screen === 'phone' && <Phone />}
-      {screen === 'shift' && <Shift />}
-      {screen === 'prepare' && <Prepare />}
-      {screen === 'wallet' && <Wallet />}
-      {screen === 'letter' && <Letter />}
-      {screen === 'culture' && <Culture />}
-      {screen === 'beat' && <StoryBeat />}
-      {screen === 'shrine' && <Shrine />}
-      {screen === 'season' && <Season />}
-      {screen === 'ears' && <Ears />}
-      {screen === 'crane' && <Crane />}
-      {screen === 'theatre' && <Theatre />}
-      {screen === 'calls' && <Calls />}
-      <ConversationHost />
-      <BeatGate />
-      <CultureCardHost />
-      <WordSheet />
-      <Toasts />
-      <InvitePrompt />
+      <CrashGuard screen={screen}>
+        {screen === 'onboarding' && <Onboarding />}
+        {screen === 'feedback' && <Feedback />}
+        {screen === 'vocab' && <Vocab />}
+        {screen === 'stats' && <Stats />}
+        {screen === 'settings' && <Settings />}
+        {screen === 'lesson' && <Lesson />}
+        {screen === 'quests' && <Quests />}
+        {screen === 'friends' && <Friends />}
+        {screen === 'phone' && <Phone />}
+        {screen === 'shift' && <Shift />}
+        {screen === 'prepare' && <Prepare />}
+        {screen === 'wallet' && <Wallet />}
+        {screen === 'letter' && <Letter />}
+        {screen === 'culture' && <Culture />}
+        {screen === 'beat' && <StoryBeat />}
+        {screen === 'shrine' && <Shrine />}
+        {screen === 'season' && <Season />}
+        {screen === 'ears' && <Ears />}
+        {screen === 'crane' && <Crane />}
+        {screen === 'theatre' && <Theatre />}
+        {screen === 'calls' && <Calls />}
+        <ConversationHost />
+        <BeatGate />
+        <CultureCardHost />
+        <WordSheet />
+        <Toasts />
+        <InvitePrompt />
+      </CrashGuard>
     </div>
   );
 }

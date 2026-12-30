@@ -32,9 +32,10 @@ export function Friends() {
   const [open, setOpen] = useState<string | null>(() => (args?.friendId && rows.some((r) => r.def.id === args.friendId) ? args.friendId : (rows[0]?.def.id ?? null)));
   const [giftFor, setGiftFor] = useState<string | null>(() => (args?.gift && args.friendId && rows.some((r) => r.def.id === args.friendId) ? args.friendId : null));
 
-  // the request is used up: coming back to the screen later opens it plain
+  // the request is used up: coming back to the screen later opens it plain. Only a request that names somebody: the empty one this writes
+  // is a new object, and answering it with another one would never end (React then takes the whole page down)
   useEffect(() => {
-    if (args) useUi.getState().setArgs('friends', {});
+    if (args?.friendId) useUi.getState().setArgs('friends', {});
   }, [args]);
 
   const messageOpen = canMessage(PACK, game);

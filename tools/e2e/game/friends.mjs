@@ -173,6 +173,17 @@ assert.ok(g.stats.purchases >= 1 && g.ledger.some((e) => e.kind === 'purchase' &
 await go('world');
 
 // ---- 5. the gift sheet, the hand-over --------------------------------------------------------------------------------------------
+t.step('on the street: Talk with Mio, then "Give a present" opens the same sheet');
+await page.evaluate(() => window.__world.teleportNear('mio'));
+await page.locator('.talk-btn').click({ timeout: 15000 });
+await page.locator('.hud-sheet [data-opt$=_gift]').click({ timeout: 15000 });
+await page.waitForSelector('[data-gift-sheet] [data-item=g_manga]', { timeout: 15000 });
+assert.equal(await page.locator('[data-friend=mio] [data-card=mio], [data-card=mio]').count() > 0, true, 'on the card of the friend being talked to');
+await page.keyboard.press('Escape');
+await page.waitForSelector('[data-gift-sheet]', { state: 'detached' });
+await go('world');
+await t.sleep(300);
+
 t.step('Gift: pick the manga from the sheet, hand it over by conversation');
 await openFriends();
 await page.locator('[data-friend=mio] [data-act=gift]').click();
