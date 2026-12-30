@@ -100,6 +100,10 @@ describe('the Moscow street: every chip is understood', () => {
       'mos_mfc',
       // Russian step 5 (moscow-places.test.ts): Dasha's job offer
       'jobintro_mos_kofeinya',
+      // Russian step 6 (moscow-shops.test.ts): the clothes shop, the post office, the ice-cream cart
+      'mos_odezhda',
+      'mos_pochta',
+      'mos_morozhenoe',
     ]);
     expect(targetLanguage().id).toBe('ja');
   });
@@ -287,7 +291,7 @@ describe('Russian or not, ты and вы', () => {
 describe('regulars and small talk (Russian step 3)', () => {
   const first = (s: ConversationSession) => s.turns[0]!.line.written;
   it('every shop has a regular’s greeting and small talk (the apteka and the café-bar of Russian step 4 too); the friends and the MFC have none', () => {
-    expect(Object.keys(MOSCOW_SHOP_TALK).sort()).toEqual([...SHOPS, 'mos_apteka', 'mos_kafebar'].sort());
+    expect(Object.keys(MOSCOW_SHOP_TALK).sort()).toEqual([...SHOPS, 'mos_apteka', 'mos_kafebar', 'mos_odezhda', 'mos_pochta', 'mos_morozhenoe'].sort());
   });
   for (const [id, shop] of Object.entries(MOSCOW_SHOP_TALK)) {
     it(`${id}: a regular is greeted as one`, () => {

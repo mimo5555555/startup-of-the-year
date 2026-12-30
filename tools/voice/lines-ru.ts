@@ -2,7 +2,7 @@
 // ru records them). Built from the content's own data, the way lines-es.ts builds Madrid's: the street's conversations (with the hand-over
 // of a present in each friend's voice), the reactions, the story beats, the friends' facts, the culture phrases, the shift at «Зерно»
 // (the guests' orders, the totals, the change and the thanks), the notebook's starters and every dictionary word. Only the narrator,
-// Misha, Rustam, Boris, Kostya and the men among the guests have recorded voices (voices-ru.ts): the women's lines are left to the
+// Misha, Rustam, Boris, Kostya, Timofey, Gosha and the men among the guests have recorded voices (voices-ru.ts): the women's lines are left to the
 // device's Russian voice, never given to a man's. A line with slot variables is recorded once per option; a sentence with any other
 // runtime variable ({name}, a price) is left to the device voice, its other sentences recorded.
 import { MOSCOW_PACK, MOSCOW_SCENARIOS, RU_GIVE_GIFT, RU_LEXICON, RU_REACTIONS, RU_SHIFT_TALK, RU_SLOTS, customerVoice, resolveLine, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
@@ -23,9 +23,11 @@ export interface VoiceLineRu {
 const out: VoiceLineRu[] = [];
 const seen = new Set<string>();
 
-/** Piper's reading of a line: prices said as Moscow says them */
+/** the letters of the sizes, as Moscow says them */
+const SIZES: Record<string, string> = { S: 'эс', M: 'эм', L: 'эль' };
+/** Piper's reading of a line: prices and sizes said as Moscow says them */
 export function readingRu(text: string): string {
-  return text.replace(/(\d{1,3}(?:[  ]\d{3})*)(?:,(\d\d))?\s*₽/g, (_, r: string, k: string | undefined) => rubleText(Number(r.replace(/\D/g, '')) * 100 + Number(k ?? 0)).words);
+  return text.replace(/(?<![\p{L}\d])[SML](?![\p{L}\d])/gu, (c) => SIZES[c]!).replace(/(\d{1,3}(?:[  ]\d{3})*)(?:,(\d\d))?\s*₽/g, (_, r: string, k: string | undefined) => rubleText(Number(r.replace(/\D/g, '')) * 100 + Number(k ?? 0)).words);
 }
 
 function add(voice: string, text: string) {

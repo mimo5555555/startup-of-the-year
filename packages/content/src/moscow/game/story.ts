@@ -25,8 +25,8 @@ export const RU_CHAPTERS: ChapterDef[] = [
     rewardCulture: ['cc_tapochki'],
     // the whole boulevard is open from the first day: only the MFC asks for papers first (Chapter 6)
     opens: [
-      ...['mos_kvartira', 'mos_kofeinya', 'mos_bulochnaya', 'mos_stolovaya', 'mos_metro', 'mos_dvor', 'mos_tsvety', 'mos_klub', 'mos_apteka', 'mos_kafebar'].map((id) => o('place', id)),
-      ...['kofeinya', 'bulochnaya', 'stolovaya', 'metro', 'tsvety', 'apteka', 'kafebar'].map((id) => o('shop', id)),
+      ...['mos_kvartira', 'mos_kofeinya', 'mos_bulochnaya', 'mos_stolovaya', 'mos_metro', 'mos_dvor', 'mos_tsvety', 'mos_klub', 'mos_apteka', 'mos_kafebar', 'mos_odezhda', 'mos_pochta', 'mos_morozhenoe'].map((id) => o('place', id)),
+      ...['kofeinya', 'bulochnaya', 'stolovaya', 'metro', 'tsvety', 'apteka', 'kafebar', 'odezhda', 'pochta', 'morozhenoe'].map((id) => o('shop', id)),
       o('feature', 'prepare'),
       o('feature', 'culture'),
     ],
@@ -354,6 +354,16 @@ export const RU_CULTURE: CultureCard[] = [
   card('cc_rabota', { on: 'scenario_done', ids: ['jobintro_mos_kofeinya'] }, ['Мы тут все на «ты».', 'We all say ты here.', 'كلنا هنا نقول «ты».'],
     'In many Moscow cafés the young staff say ты to each other from the first day, the manager included, but every guest is вы, whatever their age. A small tip, about ten percent, is welcome and never asked for; many guests leave it with the QR code printed on the bill.',
     'في كثير من مقاهي موسكو يتخاطب الموظفون الشباب بـ «ты» من اليوم الأول، حتى مع المدير، أما كل ضيف فيُخاطَب بـ «вы» مهما كان عمره. والبقشيش الصغير، نحو عشرة في المئة، مرحَّب به ولا يُطلب أبدًا؛ ويتركه كثير من الضيوف عبر رمز QR المطبوع على الفاتورة.', { say: true }),
+  // Russian step 6: the clothes shop, the post office, the ice-cream cart
+  card('cc_veshalka', { on: 'scenario_done', ids: ['mos_odezhda'] }, ['Можно примерить?', 'Can I try it on?', 'هل يمكنني القياس؟'],
+    'In Moscow the coat stays at the door: theatres, museums and many restaurants have a гардероб that keeps it, and sitting in the stalls with a coat on your lap is bad manners. «Театр начинается с вешалки», a theatre begins with the coat rack, people say.',
+    'في موسكو يبقى المعطف عند الباب: للمسارح والمتاحف وكثير من المطاعم غرفة معاطف اسمها «гардероб»، والجلوس في القاعة والمعطف على الركبتين من قلة الذوق. ومن الأقوال الشائعة: «Театр начинается с вешалки»، المسرح يبدأ من علّاقة المعاطف.', { say: true }),
+  card('cc_pochta', { on: 'scenario_done', ids: ['mos_pochta'] }, ['Я хочу отправить открытку.', 'I’d like to send a postcard.', 'أريد إرسال بطاقة بريدية.'],
+    'A Russian envelope has a row of dotted boxes at the lower left: the six digits of the postcode are drawn along the dots, in the angular shape that the sorting machines learned to read. Ordinary letter boxes are blue; the few red ones take only letters within the city.',
+    'على المغلّف الروسي، في أسفله يسارًا، صف من المربعات المنقّطة: تُرسم أرقام الرمز البريدي الستة على النقاط، بالشكل المضلّع الذي تقرؤه آلات الفرز. وصناديق البريد العادية زرقاء، أما الحمراء القليلة فللرسائل داخل المدينة فقط.', { say: true }),
+  card('cc_plombir', { on: 'scenario_done', ids: ['mos_morozhenoe'] }, ['Пломбир, пожалуйста.', 'Plombir, please.', '«بلومبير» من فضلك.'],
+    'Пломбир is rich ice cream made with real cream, and its name came from French. GUM, the department store on Red Square, has sold ice cream in waffle cups since the 1950s, and Muscovites eat it out in the street in the middle of winter too.',
+    '«البلومبير» مثلجات غنية بالكريمة، واسمها جاء من الفرنسية. ومتجر «غوم» في الساحة الحمراء يبيع المثلجات في أكواب من البسكويت منذ الخمسينيات، وأهل موسكو يأكلونها في الشارع في عز الشتاء أيضًا.', { say: true }),
 ];
 
 export const RU_DAILY: DailyTemplate[] = [

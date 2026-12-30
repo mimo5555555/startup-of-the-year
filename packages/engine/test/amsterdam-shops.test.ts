@@ -107,4 +107,9 @@ describe('Amsterdam: De Kast, PostNL and Willem’s flowers', () => {
     to('Een maat kleiner, graag.', 'één maat kleiner');
     expect(to('Het zit goed.', 'jouw stijl').charges).toEqual([]);
   });
+
+  it('「Zonder spoed」 is the standard way, not the express one', () => {
+    for (const line of ['Zonder spoed, graag.', 'Het heeft geen haast.', 'Niet met spoed.', 'Gewoon.'])
+      expect(route(town, 'ams_post', 9000, [['Een kaart, alstublieft.', 'Naar welk land?'], ['Naar Marokko.', 'met spoed?'], [line, 'Pinnen of contant'], ['Pinnen.', '']]).charges, line).toEqual([165]);
+  });
 });

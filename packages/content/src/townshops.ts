@@ -345,7 +345,8 @@ export function buildPostOffice(c: PostLines): Scenario {
         suggestions: c.howChips,
         intents: [
           { id: 'how_long', any: c.howLongKeys, stay: true, boost: 4, reply: c.howLong },
-          { id: 'urgent', slot: 'postSpeed', slotRequired: true, next: 'pay', step: 'how', request: true },
+          // 「No es urgente」 has 「urgente」 in it: the standard way's own words come first
+          { id: 'urgent', slot: 'postSpeed', slotRequired: true, none: c.normalKeys, next: 'pay', step: 'how', request: true },
           { id: 'normal', any: c.normalKeys, next: 'pay', step: 'how', request: true, ideal: c.normalIdeal },
         ],
       }),
@@ -399,6 +400,15 @@ export interface StandLines {
 }
 
 export function buildStand(c: StandLines): Scenario {
+  const order: IntentDef = { id: 'order', slot: c.itemSlot, slotRequired: true, next: 'kind', step: 'order', request: true, ideal: c.orderIdeal };
+  const items = c.helloChips.slice(0, 2);
+  const orders: IntentDef[] = [
+    order,
+    { ...order, id: 'order_kind', all: [c.kindKeys], alsoSlots: [c.kindSlot], next: 'more' },
+    // the kind said first (「Chocolate!」, after hearing the flavours) is kept, and only the item is asked
+    { id: 'kind_first', slot: c.kindSlot, slotRequired: true, next: 'which' },
+  ];
+  const vague: IntentDef = { id: 'order_vague', any: c.vagueKeys, stay: true, reply: c.vague };
   return {
     id: c.id,
     locationId: c.locationId,
@@ -419,13 +429,15 @@ export function buildStand(c: StandLines): Scenario {
         emotion: 'happy',
         say: [say(c.hello)],
         suggestions: c.helloChips,
-        intents: [
-          { id: 'order', slot: c.itemSlot, slotRequired: true, next: 'kind', step: 'order', request: true, ideal: c.orderIdeal },
-          { id: 'order_kind', slot: c.itemSlot, slotRequired: true, all: [c.kindKeys], alsoSlots: [c.kindSlot], next: 'more', step: 'order', request: true, ideal: c.orderIdeal },
-          { id: 'ask_kinds', any: c.kindsKeys, stay: true, boost: 6, reply: c.kinds },
-          { id: 'order_vague', any: c.vagueKeys, stay: true, reply: c.vague },
-        ],
+        intents: [...orders, { id: 'ask_kinds', any: c.kindsKeys, next: 'kinds', boost: 6 }, vague],
       }),
+      node({
+        id: 'kinds',
+        say: [say(c.kinds)],
+        suggestions: [...items, c.kindChips[0]!],
+        intents: [...orders, { id: 'ask_kinds', any: c.kindsKeys, stay: true, boost: 6, reply: c.kinds }, vague],
+      }),
+      node({ id: 'which', emotion: 'happy', say: [say(c.vague)], suggestions: items, intents: [{ ...order, next: 'more' }] }),
       node({
         id: 'kind',
         say: [say(c.kind)],

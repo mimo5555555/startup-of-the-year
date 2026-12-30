@@ -6,8 +6,9 @@
 // archway into the courtyard (Misha) and the conversation club (Leila).
 // Russian step 4 adds three fronts to the north side: the MFC «Мои документы» at the west end (Svetlana at the desk, the ticket machine
 // of the queue, the number display), and east of the flower shop the apteka with its green cross (Boris) and the café-bar «Огонёк» with
-// its string of little lights and the hockey on the screen over the bar (Kostya). Units are metres, +x east, +z south, the north fronts
-// face +z.
+// its string of little lights and the hockey on the screen over the bar (Kostya). Russian step 6: the clothes shop «Вешалка» (Vika) and the
+// post office (Timofey Ilyich) at the east end, and Uncle Gosha's ice-cream cart beside the pond. Units are metres, +x east, +z south, the
+// north fronts face +z.
 import * as THREE from 'three';
 import { Batch, resetJitter } from './batch';
 import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
@@ -15,6 +16,7 @@ import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
 import { asphaltTexture, blobTexture, sidewalkTexture, skyMaterial } from './textures';
+import { clothesShop, iceCreamCart, letterBox, postOffice } from './townshops';
 
 /** the open fronts of the north side, named as the Moscow pack names its shops */
 export const MOSCOW_SHOPS: ShopBox[] = [
@@ -27,14 +29,19 @@ export const MOSCOW_SHOPS: ShopBox[] = [
   { id: 'apteka', cx: 28, w: 7, d: 9, h: 4.6 },
   { id: 'kafebar', cx: 36, w: 9, d: 9, h: 4.6 },
   { id: 'mfc', cx: -40.25, w: 11.5, d: 10, h: 5.0 },
+  // Russian step 6: «Вешалка» and the post office
+  { id: 'odezhda', cx: 47.5, w: 9, d: 9, h: 4.8 },
+  { id: 'pochta', cx: 59, w: 9, d: 9, h: 4.8 },
 ];
 
 const SOUTH_Z = 18.6; // the front plane of the south side
 /** the boulevard between the street and the south side: trees, benches, the pond */
-export const BULVAR: Rect = { x0: -40, x1: 40, z0: 0, z1: 15 };
+export const BULVAR: Rect = { x0: -40, x1: 64, z0: 0, z1: 15 };
 /** the pond of Chistye Prudy, in the middle of the boulevard */
 export const POND: Rect = { x0: 4, x1: 20, z0: 4.5, z1: 10.5 };
-export const MOSCOW_BOUNDS: Rect = { x0: -46, x1: 46, z0: -8.3, z1: 18 };
+/** Uncle Gosha's ice-cream cart, between the pond and the lawn, its counter towards the street */
+const CART = { x: 22.3, z: 4.6 };
+export const MOSCOW_BOUNDS: Rect = { x0: -46, x1: 66, z0: -8.3, z1: 18 };
 
 export const MOSCOW_SPAWNS: NpcSpawn[] = [
   { id: 'dasha', x: -30, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'kofeinya' },
@@ -46,6 +53,10 @@ export const MOSCOW_SPAWNS: NpcSpawn[] = [
   { id: 'boris', x: 28, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'apteka' },
   { id: 'kostya', x: 36, z: -12.0, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'kafebar' },
   { id: 'svetlana', x: -40.25, z: -12.4, face: 0, radius: 5.4, kind: 'scenario', y: 0.12, site: 'mfc' },
+  // Russian step 6: behind the counters of the clothes shop and the post office, behind the ice-cream cart
+  { id: 'vika', x: 47.5, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'odezhda' },
+  { id: 'timofey', x: 59, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'pochta' },
+  { id: 'gosha', x: CART.x, z: CART.z + 1.2, face: Math.PI, radius: 4.8, kind: 'scenario', site: 'morozhenoe' },
   // on the south side, facing the boulevard (-z): Anya at the entrance of your block, Misha at the archway, Leila at the club
   { id: 'anya', x: -22, z: 17.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'kvartira' },
   { id: 'misha', x: -2, z: 17.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'dvor' },
@@ -53,8 +64,8 @@ export const MOSCOW_SPAWNS: NpcSpawn[] = [
 ];
 
 const WALKERS: WalkerDef[] = [
-  { spec: 1, route: { points: [[-42, -7.2], [40, -7.2]], speed: 1.15, loop: false } },
-  { spec: 3, route: { points: [[40, 16.2], [-42, 16.2]], speed: 0.95, loop: false } },
+  { spec: 1, route: { points: [[-42, -7.2], [62, -7.2]], speed: 1.15, loop: false } },
+  { spec: 3, route: { points: [[62, 16.2], [-42, 16.2]], speed: 0.95, loop: false } },
   { spec: 0, route: { points: [[-36, 1.4], [36, 1.4]], speed: 1.0, loop: false } },
 ];
 
@@ -242,9 +253,24 @@ function buildMoscowFronts(ctx: BuildCtx): void {
   pickAt('talon', talonX, 1.2, FRONT_Z - 1.2, 0.7);
   mapRect(shopRect(mfc), '#1f6f8b', 'МФЦ');
 
+  // «Вешалка»: raspberry and brass, coats and shirts on the racks, the fitting room at the back
+  const ode = shop('odezhda');
+  shopFrame(ode, { wall: '#8c3b4a', inner: '#f6ece4', trim: '#5e2733', roof: '#6d2f3b', floor: '#b08a63', ceil: '#fff8ef', openH: 3.3 });
+  hangSign('odezhda', ode, 'Вешалка', 'одежда · обувь', '#5e2733', '#ffe9c4', 3.3, 1.4, '#e8c872');
+  clothesShop(ctx, ode, { counter: '#7a5236', curtain: '#2f5d73', shelf: '#9a7048', fittingPick: 'primerochnaya' });
+  mapRect(shopRect(ode), '#8c3b4a', 'Одежда');
+
+  // the post office: white and blue, its blue letter box at the kerb
+  const poc = shop('pochta');
+  shopFrame(poc, { wall: '#eef1f5', inner: '#f7f9fb', trim: '#1f4e9a', roof: '#d6dce3', floor: '#c2c6ca', ceil: '#fbfcfd', openH: 3.3 });
+  hangSign('pochta', poc, 'Почта', 'посылки · письма · открытки', '#1f4e9a', '#ffffff', 3.3, 1.4, '#ffffff');
+  postOffice(ctx, poc, { counter: '#dfe5ec', accent: '#1f4e9a', shelf: '#c9d1da' });
+  letterBox(ctx, 'yashchik', 53.2, -6.3, { shape: 'box', body: '#1f4e9a', band: '#ffffff' });
+  mapRect(shopRect(poc), '#1f4e9a', 'Почта');
+
   // the blocks over the shops, and the blocks between them
   MOSCOW_SHOPS.forEach((s) => dom(ctx, s.cx - s.w / 2, s.cx + s.w / 2, FRONT_Z, s.d, s.h, 15 + Math.floor(R() * 3) * 1.2, pick(FACADE), 1, R));
-  const northGaps: Array<[number, number]> = [[-25.5, -22], [-14, -10], [0, 3.5], [12.5, 17.5], [40.5, 46]];
+  const northGaps: Array<[number, number]> = [[-25.5, -22], [-14, -10], [0, 3.5], [12.5, 17.5], [40.5, 43], [52, 54.5], [63.5, 76]];
   northGaps.forEach(([x0, x1]) => {
     dom(ctx, x0, x1, FRONT_Z, 12, 0, 14 + Math.floor(R() * 3) * 1.1, pick(FACADE), 1, R);
     if (x1 - x0 > 3) {
@@ -257,7 +283,7 @@ function buildMoscowFronts(ctx: BuildCtx): void {
   signPlane('Мясницкая улица', { bg: '#1f3d6b', fg: '#ffffff', round: 6 }, { x: -22, y: 3.2, z: FRONT_Z + 0.06, w: 2.8, h: 0.5, pickId: 'ulitsa' });
 
   // ---------- south side: your block, the archway into the courtyard, the conversation club ----------
-  const south: Array<[number, number]> = [[-46, -38], [-38, -30], [-30, -26], [-26, -18], [-18, -10], [-10, -5], [1, 6], [6, 14], [14, 22], [22, 32], [32, 39], [39, 46]];
+  const south: Array<[number, number]> = [[-46, -38], [-38, -30], [-30, -26], [-26, -18], [-18, -10], [-10, -5], [1, 6], [6, 14], [14, 22], [22, 32], [32, 39], [39, 46], [46, 55], [55, 63], [63, 76]];
   south.forEach(([x0, x1]) => dom(ctx, x0, x1, SOUTH_Z, 12, 0, 13.5 + Math.floor(R() * 3) * 1.1, pick(FACADE), -1, R));
   // the archway: the building goes over it, the courtyard is seen through it
   dom(ctx, -5, 1, SOUTH_Z, 12, 3.6, 15.2, pick(FACADE), -1, R);
@@ -267,9 +293,9 @@ function buildMoscowFronts(ctx: BuildCtx): void {
   for (let i = 0; i < 3; i++) solid.sphere(-3 + i * 1.0, 0.9, SOUTH_Z + 4, 0.7, '#5f8f4a', { ws: 8, hs: 6 }); // bushes in the courtyard
   pickAt('dvor', -2, 1.8, SOUTH_Z - 0.3, 1.4);
   markBuilt('dvor');
-  collide(0, SOUTH_Z + 6, 92, 12);
-  occlude({ x0: -46, x1: 46, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
-  mapRect({ x0: -46, x1: 46, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#e8c872');
+  collide(15, SOUTH_Z + 6, 122, 12);
+  occlude({ x0: -46, x1: 76, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
+  mapRect({ x0: -46, x1: 76, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#e8c872');
   // the entrance of your block: a metal door, its canopy, the intercom, the number of the entrance
   solid.boxB(-22, 0, SOUTH_Z - 0.05, 1.6, 2.5, 0.1, '#4a5560');
   solid.boxB(-22, 2.7, SOUTH_Z - 0.6, 2.4, 0.1, 1.2, '#5a5f63');
@@ -343,7 +369,7 @@ export function buildMoscowCity(): City {
   flat(len, 3.8, mid, -3.7, 0, planeMat(asphaltTexture(), len / 6, 1, '#7d7b78'));
   for (const z of [-4.5, -3.0]) for (const dz of [-0.36, 0.36]) solid.boxB(mid, 0, z + dz, len, 0.03, 0.08, '#4a4a4a'); // the tram rails
   flat(BULVAR.x1 - BULVAR.x0, BULVAR.z1 - BULVAR.z0 + 1.8, (BULVAR.x0 + BULVAR.x1) / 2, (BULVAR.z0 + BULVAR.z1) / 2 - 0.9, 0.012, planeMat(sidewalkTexture(), 12, 4, '#d8cdb4'));
-  for (const [x0, x1, z0, z1] of [[-38, -14, 3.5, 12.5], [24, 38, 3.5, 12.5]] as const) flat(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, 0.02, groundMat); // lawns
+  for (const [x0, x1, z0, z1] of [[-38, -14, 3.5, 12.5], [25, 62, 3.5, 12.5]] as const) flat(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, 0.02, groundMat); // lawns
   flat(len, 3.6, mid, SOUTH_Z - 1.8, 0.015, planeMat(sidewalkTexture(), len / 4, 1, '#cfccc4'));
   for (const z of [-5.6, -1.8]) solid.boxB(mid, 0, z, len, 0.1, 0.2, '#a9a49b'); // the kerbs
   pickAt('bulvar', -30, 0.2, 2.2, 1.2);
@@ -364,6 +390,10 @@ export function buildMoscowCity(): City {
   collide(pcx, pcz, pw, pd);
   pickAt('prud', pcx, 0.8, pcz, 2.0);
 
+  // Uncle Gosha's ice cream, in the blue and white of a summer sky
+  iceCreamCart(ctx, CART.x, CART.z, -1, { body: '#f7f3ea', trim: '#2f7fb8', stripes: ['#4f9bd9', '#f7f3ea'], sign: 'Мороженое', pick: 'morozhenoe' });
+  ctx.markBuilt('morozhenoe');
+
   // lime trees and birches along the boulevard
   const lipa = (x: number, z: number) => {
     solid.cyl(x, 0, z, 0.18, 0.26, 3.4, '#5a4a3c', { seg: 8 });
@@ -376,8 +406,8 @@ export function buildMoscowCity(): City {
     for (const [dx, dy, dz, r] of [[0, 5.0, 0, 1.3], [0.6, 4.3, 0.3, 1.0], [-0.6, 4.4, -0.3, 1.0]] as const) solid.sphere(x + dx, dy, z + dz, r, '#8fb85a', { ws: 10, hs: 8 });
     collide(x, z, 0.5, 0.5);
   };
-  for (const [x, z] of [[-34, 4], [-26, 11], [-16, 4], [26, 11], [36, 4]] as const) lipa(x, z);
-  for (const [x, z] of [[-30, 8], [-20, 12.6], [0, 4], [30, 7]] as const) bereza(x, z);
+  for (const [x, z] of [[-34, 4], [-26, 11], [-16, 4], [27, 11], [36, 6], [44, 11], [56, 5]] as const) lipa(x, z);
+  for (const [x, z] of [[-30, 8], [-20, 12.6], [0, 4], [31, 8], [41, 5.5], [50, 7.5], [61, 10]] as const) bereza(x, z);
   pickAt('derevo', -16, 2.4, 4, 1.0);
 
   // benches along the paths, facing the pond
@@ -398,11 +428,12 @@ export function buildMoscowCity(): City {
   skameyka(8, 12.6, Math.PI);
   skameyka(16, 12.6, Math.PI);
   skameyka(-8, 7.5, Math.PI / 2);
+  skameyka(48, 13.6, Math.PI);
   pickAt('skameyka', -8, 0.6, 7.5, 1.0);
 
   // the street lamps along the pavements and on the boulevard
-  for (const x of [-42, -24, -12, 1, 14, 30, 42]) fonar(ctx, x, -5.95);
-  for (const [x, z] of [[-36, 13], [-10, 13], [2, 9], [24, 13]] as const) fonar(ctx, x, z);
+  for (const x of [-42, -24, -12, 1, 14, 32, 41.8, 65]) fonar(ctx, x, -5.95);
+  for (const [x, z] of [[-36, 13], [-10, 13], [2, 9], [24, 13], [40, 13], [58, 13]] as const) fonar(ctx, x, z);
   pickAt('fonar', -12, 3.9, -5.95, 0.8);
 
   // a bin at the kerb
@@ -417,6 +448,7 @@ export function buildMoscowCity(): City {
   out.mapRects.push({ x0: X0, x1: X1, z0: -5.6, z1: -1.8, color: '#7d7b78' });
   out.mapRects.push({ ...BULVAR, color: '#d8cdb4', label: 'Бульвар' });
   out.mapRects.push({ ...POND, color: '#6f9fb8', label: 'Пруд' });
+  out.mapRects.push({ x0: CART.x - 1.2, x1: CART.x + 2.1, z0: CART.z - 0.7, z1: CART.z + 0.7, color: '#4f9bd9', label: 'Мороженое' });
 
   // Moscow has no shrine: the ritual hooks are inert
   const shrine: City['shrine'] = { group: new THREE.Group(), play: () => undefined, busy: () => false, info: () => ({ meshes: 0, triangles: 0 }) };

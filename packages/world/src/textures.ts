@@ -71,9 +71,11 @@ export function signTexture(text: string, style: SignStyle, w = 512, h = 160) {
     roundRect(ctx, 4, 4, w - 8, h - 8, style.round ?? 26);
     ctx.fill();
     if (style.border) {
-      ctx.lineWidth = 8;
+      // thinner and nearer the edge on a low sign, so that its second line stands clear of it
+      const k = Math.min(1, h / 160);
+      ctx.lineWidth = 8 * k;
       ctx.strokeStyle = style.border;
-      roundRect(ctx, 12, 12, w - 24, h - 24, Math.max(10, (style.round ?? 26) - 8));
+      roundRect(ctx, 12 * k, 12 * k, w - 24 * k, h - 24 * k, Math.max(10, (style.round ?? 26) - 8));
       ctx.stroke();
     }
     ctx.fillStyle = style.fg;

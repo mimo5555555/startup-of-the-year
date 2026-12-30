@@ -101,4 +101,9 @@ describe('Madrid: La Percha, Correos and Toni’s cart', () => {
     to('¿Tienes una talla menos?', 'una talla menos.');
     expect(to('Me quedan bien.', '¡Me encanta!').charges).toEqual([]);
   });
+
+  it('「No es urgente」 is the standard way, not the express one', () => {
+    for (const line of ['No es urgente.', 'Sin prisa.', 'No tengo prisa, gracias.', 'Normal.'])
+      expect(route(town, 'mad_correos', 9000, [['Una postal, por favor.', 'A qué país'], ['A Marruecos.', 'urgente?'], [line, 'Son 1.75'], ['Con tarjeta.', 'unos diez días']]).charges, line).toEqual([175]);
+  });
 });

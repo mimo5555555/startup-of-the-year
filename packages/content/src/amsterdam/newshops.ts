@@ -177,7 +177,7 @@ export const AMS_POST: Scenario = buildPostOffice({
   insideIdeal: L('Een cadeau voor mijn familie.', 'A present for my family.', 'هدية لعائلتي.'),
   how: L('Oké. Gewoon of met spoed?', 'All right. Standard or express?', 'حسنًا. عادي أم مستعجل؟'),
   howChips: [S('Gewoon, graag.', 'Standard, please.', 'عادي من فضلك.'), S('Met spoed, graag.', 'Express, please.', 'مستعجل من فضلك.'), S('Hoe lang duurt het?', 'How long does it take?', 'كم يستغرق ذلك؟')],
-  normalKeys: ['gewoon', 'normaal', 'standaard', 'goedkoopste', 'geen haast', 'geen spoed'],
+  normalKeys: ['gewoon', 'normaal', 'standaard', 'goedkoopste', 'geen haast', 'geen spoed', 'zonder spoed', 'niet met spoed', 'niet zo snel', 'niet dringend', 'geen express'],
   normalIdeal: L('Gewoon, graag.', 'Standard, please.', 'عادي من فضلك.'),
   howLongKeys: ['hoe lang', 'hoelang', 'hoeveel dagen', 'wanneer', 'duurt'],
   howLong: L('Gewoon ongeveer tien dagen. Met spoed drie dagen.', 'Standard, about ten days. Express, three days.', 'العادي حوالي عشرة أيام. والمستعجل ثلاثة أيام.'),

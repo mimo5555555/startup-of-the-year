@@ -105,4 +105,8 @@ describe('Berlin: Lieblingsstück, the post office and Enzo’s cart', () => {
     expect(notes('berlin_kleidung', 'Hast du T-Shirts?', 'casual')).toEqual([]);
     expect(notes('berlin_post', 'Kannst du mir ein Paket verschicken?', 'polite')[0]).toMatchObject({ better: 'Können Sie mir ein Paket verschicken?' });
   });
+  it('「Nicht per Express」 is the standard way, not the express one', () => {
+    for (const line of ['Nicht per Express, bitte.', 'Es ist nicht so eilig.', 'Keine Eile.', 'Normal.'])
+      expect(route(town, 'berlin_post', 9000, [['Eine Postkarte, bitte.', 'In welches Land?'], ['Nach Marokko.', 'per Express?'], [line, 'Bar oder mit Karte'], ['Bar.', 'zehn Tagen']]).charges, line).toEqual([125]);
+  });
 });

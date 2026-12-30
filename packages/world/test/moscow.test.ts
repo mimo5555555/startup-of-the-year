@@ -34,9 +34,10 @@ describe('the Moscow street', () => {
   });
 
   it('names its open fronts as the Moscow pack names its shops, every one of them', () => {
-    expect(MOSCOW_SHOPS.map((s) => s.id)).toEqual(['kofeinya', 'bulochnaya', 'stolovaya', 'metro', 'tsvety', 'apteka', 'kafebar', 'mfc']);
-    // the MFC is an office, not a shop of the pack: it never closes
-    expect(MOSCOW_PACK.shops.map((s) => s.id).sort()).toEqual(MOSCOW_SHOPS.map((s) => s.id).filter((id) => id !== 'mfc').sort());
+    expect(MOSCOW_SHOPS.map((s) => s.id)).toEqual(['kofeinya', 'bulochnaya', 'stolovaya', 'metro', 'tsvety', 'apteka', 'kafebar', 'mfc', 'odezhda', 'pochta']);
+    // the MFC is an office, not a shop of the pack: it never closes; the ice-cream cart is a shop without a front
+    expect(MOSCOW_PACK.shops.map((s) => s.id).sort()).toEqual([...MOSCOW_SHOPS.map((s) => s.id).filter((id) => id !== 'mfc'), 'morozhenoe'].sort());
+    expect(MOSCOW_SPAWNS.find((s) => s.id === 'gosha')?.site).toBe('morozhenoe');
     const spans = MOSCOW_SHOPS.map((s) => [s.cx - s.w / 2, s.cx + s.w / 2] as const).sort((a, b) => a[0] - b[0]);
     for (let i = 1; i < spans.length; i++) expect(spans[i]![0], `${i}`).toBeGreaterThanOrEqual(spans[i - 1]![1]);
   });
@@ -63,7 +64,7 @@ describe('the Moscow street', () => {
     expect(city.shrine.busy()).toBe(false);
     expect(city.shrine.info()).toEqual({ meshes: 0, triangles: 0 });
     for (const id of ['konbini', 'school', 'ramen', 'station', 'bakery', 'spaeti', 'doener', 'ubahn', 'cafe', 'kaas', 'gvb', 'bar', 'panaderia', 'churreria', 'mercado', 'farmacia', 'taberna', 'padron', 'apotheke', 'kneipe', 'buergeramt']) expect(city.built.has(id), id).toBe(false);
-    for (const label of ['Кофейня', 'Булочная', 'Столовая', 'Метро', 'Цветы', 'Аптека', 'Кафе-бар', 'МФЦ', 'Бульвар', 'Пруд']) expect(city.mapRects.some((r) => r.label === label), label).toBe(true);
+    for (const label of ['Кофейня', 'Булочная', 'Столовая', 'Метро', 'Цветы', 'Аптека', 'Кафе-бар', 'МФЦ', 'Одежда', 'Почта', 'Мороженое', 'Бульвар', 'Пруд']) expect(city.mapRects.some((r) => r.label === label), label).toBe(true);
     expect(MOSCOW_DISTRICT.buildCity).toBeDefined();
   });
 

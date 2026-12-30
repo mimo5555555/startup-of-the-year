@@ -186,7 +186,7 @@ export const MAD_CORREOS: Scenario = buildPostOffice({
   insideIdeal: L('Un regalo para mi familia.', 'A present for my family.', 'هدية لعائلتي.'),
   how: L('De acuerdo. ¿Normal o urgente?', 'All right. Standard or express?', 'حسنًا. عادي أم مستعجل؟'),
   howChips: [S('Normal, por favor.', 'Standard, please.', 'عادي من فضلك.'), S('Urgente, por favor.', 'Express, please.', 'مستعجل من فضلك.'), S('¿Cuánto tarda?', 'How long does it take?', 'كم يستغرق؟')],
-  normalKeys: ['normal', 'ordinario', 'el mas barato', 'barato', 'sin prisa'],
+  normalKeys: ['normal', 'ordinario', 'el mas barato', 'barato', 'sin prisa', 'no urgente', 'no es urgente', 'no hay prisa', 'no tengo prisa', 'no corre prisa'],
   normalIdeal: L('Normal, por favor.', 'Standard, please.', 'عادي من فضلك.'),
   howLongKeys: ['cuanto tarda', 'cuanto tiempo', 'cuantos dias', 'cuando llega', 'tarda mucho'],
   howLong: L('Normal, unos diez días. Urgente, tres días.', 'Standard, about ten days. Express, three days.', 'العادي حوالي عشرة أيام. والمستعجل ثلاثة أيام.'),

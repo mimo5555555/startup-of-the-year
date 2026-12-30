@@ -177,7 +177,7 @@ export const BERLIN_POST: Scenario = buildPostOffice({
   insideIdeal: L('Ein Geschenk für meine Familie.', 'A present for my family.', 'هدية لعائلتي.'),
   how: L('In Ordnung. Normal oder per Express?', 'All right. Standard or express?', 'حسنًا. عادي أم مستعجل؟'),
   howChips: [S('Normal, bitte.', 'Standard, please.', 'عادي من فضلك.'), S('Per Express, bitte.', 'Express, please.', 'مستعجل من فضلك.'), S('Wie lange dauert das?', 'How long does it take?', 'كم يستغرق ذلك؟')],
-  normalKeys: ['normal', 'standard', 'gunstigste', 'billigste', 'keine eile', 'nicht eilig', 'ohne express'],
+  normalKeys: ['normal', 'standard', 'gunstigste', 'billigste', 'keine eile', 'nicht eilig', 'nicht so eilig', 'nicht dringend', 'nicht per express', 'kein express', 'ohne express'],
   normalIdeal: L('Normal, bitte.', 'Standard, please.', 'عادي من فضلك.'),
   howLongKeys: ['wie lange', 'wie viele tage', 'wann', 'dauert'],
   howLong: L('Normal ungefähr zehn Tage, per Express drei Tage.', 'Standard, about ten days; express, three days.', 'العادي حوالي عشرة أيام، والمستعجل ثلاثة أيام.'),

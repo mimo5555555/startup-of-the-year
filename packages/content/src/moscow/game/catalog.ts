@@ -1,11 +1,12 @@
-// What Moscow's street sells (Russian step 2): the menus of the five shops (by their conversations' slots), one owned thing (a Tula
-// gingerbread from Galina's bulochnaya, the present to take home), the apteka and the café-bar «Огонёк» (Russian step 4), and the shops
-// themselves, all open from the first day. Prices in kopecks, НДС included.
+// What Moscow's street sells (Russian step 2): the menus of the shops (by their conversations' slots), the owned things (a Tula gingerbread
+// from Galina's bulochnaya, the present to take home; from Russian step 6 the clothes of «Вешалка»), the apteka and the café-bar «Огонёк»
+// (Russian step 4), and the shops themselves, all open from the first day. Prices in kopecks, НДС included.
 import type { ItemDef, MenuItem, ShopDef } from '@lw/game';
+import { NEWSHOP_PRICES_RU, RU_CLOTHES } from '../newshops';
 import { RU_PLACES_PRICES } from '../places';
 import { MOSCOW_PRICES } from '../shops';
 
-const P: Record<string, number> = { ...MOSCOW_PRICES, ...RU_PLACES_PRICES };
+const P: Record<string, number> = { ...MOSCOW_PRICES, ...RU_PLACES_PRICES, ...NEWSHOP_PRICES_RU };
 
 const menu = (shop: string, slot: string, option: string, ru: string, en: string, ar: string, taxClass: string, tags: string[], giftable?: boolean): MenuItem => ({
   id: `${shop}:${option}`,
@@ -52,6 +53,14 @@ export const RU_MENU: MenuItem[] = [
   menu('kafebar', 'barDrink', 'tarkhun', 'тархун', 'Tarkhun (tarragon lemonade)', '«ترخون» (عصير ليمون بالطرخون)', 'standard', ['drink', 'sweet'], false),
   menu('kafebar', 'zakuska', 'grenki', 'гренки', 'Garlic croutons', 'خبز محمّص بالثوم', 'standard', ['food'], false),
   menu('kafebar', 'zakuska', 'draniki', 'драники', 'Draniki (potato pancakes)', '«درانيكي» (فطائر البطاطا)', 'standard', ['food', 'meal'], false),
+  // Russian step 6: the post office (by what is sent, and the express extra) and Uncle Gosha's ice cream (eaten on the spot)
+  menu('pochta', 'post', 'parcel', 'посылка', 'Parcel', 'طرد', 'standard', ['post'], false),
+  menu('pochta', 'post', 'postcard', 'открытка', 'Postcard', 'بطاقة بريدية', 'standard', ['post'], false),
+  menu('pochta', 'post', 'letter', 'письмо', 'Letter', 'رسالة', 'standard', ['post'], false),
+  menu('pochta', 'postSpeed', 'urgent', 'срочно', 'Express', 'مستعجل', 'standard', ['post'], false),
+  menu('morozhenoe', 'morozhenoe', 'rozhok', 'рожок', 'Ice cream in a cone', 'مثلجات في مخروط', 'standard', ['food', 'sweet'], false),
+  menu('morozhenoe', 'morozhenoe', 'stakanchik', 'стаканчик', 'Ice cream in a waffle cup', 'مثلجات في كوب من البسكويت', 'standard', ['food', 'sweet'], false),
+  menu('morozhenoe', 'shariki', 'two', 'второй шарик', 'Second scoop', 'كرة ثانية', 'standard', ['food', 'sweet'], false),
 ];
 
 /** a Tula gingerbread from Galina's bulochnaya: the present to take home (the dream 「Подарок из Москвы」) */
@@ -66,6 +75,7 @@ export const RU_ITEMS: ItemDef[] = [
     fx: [{ t: 'gift', tags: ['food', 'gift', 'sweet'] }],
     tags: ['gift', 'food', 'sweet'],
   },
+  ...RU_CLOTHES,
 ];
 
 const shop = (id: string, placeId: string, ru: string, en: string, ar: string, openChapter: number, pay: ShopDef['pay'], extra: string[] = [], more: Partial<ShopDef> = {}): ShopDef => ({
@@ -90,4 +100,8 @@ export const RU_SHOPS: ShopDef[] = [
   shop('tsvety', 'mos_tsvety', 'Цветы', 'flowers', 'كشك الزهور', 1, ['cash', 'card'], [], { maxQty: 7 }),
   shop('apteka', 'mos_apteka', 'Аптека', 'pharmacy', 'الصيدلية', 1, ['cash', 'card']),
   shop('kafebar', 'mos_kafebar', 'Кафе-бар «Огонёк»', 'café-bar', 'المقهى «أوغونيوك»', 1, ['cash', 'card']),
+  // Russian step 6
+  shop('odezhda', 'mos_odezhda', '«Вешалка»', 'clothes', 'متجر الملابس «فيشالكا»', 1, ['cash', 'card'], RU_CLOTHES.map((i) => i.id)),
+  shop('pochta', 'mos_pochta', 'Почта', 'post office', 'مكتب البريد', 1, ['cash', 'card']),
+  shop('morozhenoe', 'mos_morozhenoe', 'Мороженое у дяди Гоши', 'ice cream', 'مثلجات العم غوشا', 1, ['cash', 'card']),
 ];

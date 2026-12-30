@@ -43,6 +43,22 @@ export const MOSCOW_SHOP_TALK: Record<string, ShopTalk> = {
     hello: L('Добрый вечер!', 'Good evening!', 'مساء الخير!'),
     ask: L('Итак, что будете пить?', 'So, what will you have to drink?', 'إذن، ماذا ستشرب؟'),
   },
+  // Russian step 6 (newshops.ts)
+  mos_odezhda: {
+    regular: L('Здравствуйте! Рада вас снова видеть! Что вы ищете сегодня?', 'Hello! Nice to see you again! What are you looking for today?', 'مرحبًا! يسعدني أن أراك مجددًا! عمّ تبحث اليوم؟'),
+    hello: L('Здравствуйте!', 'Hello!', 'مرحبًا!'),
+    ask: L('Итак, вам что-нибудь подсказать?', 'So, can I help you find something?', 'إذن، هل أساعدك في شيء؟'),
+  },
+  mos_pochta: {
+    regular: L('Здравствуйте. Снова к нам? Что вы хотите отправить сегодня?', 'Hello. Back again? What would you like to send today?', 'مرحبًا. عدت إلينا مجددًا؟ ماذا تريد أن ترسل اليوم؟'),
+    hello: L('Здравствуйте.', 'Hello.', 'مرحبًا.'),
+    ask: L('Итак, что вы хотите отправить?', 'So, what would you like to send?', 'إذن، ماذا تريد أن ترسل؟'),
+  },
+  mos_morozhenoe: {
+    regular: L('Здравствуйте! Рад вас снова видеть! Рожок или стаканчик?', 'Hello! Nice to see you again! A cone or a waffle cup?', 'مرحبًا! يسعدني أن أراك مجددًا! مخروط أم كوب من البسكويت؟'),
+    hello: L('Здравствуйте!', 'Hello!', 'مرحبًا!'),
+    ask: L('Итак, рожок или стаканчик?', 'So, a cone or a waffle cup?', 'إذن، مخروط أم كوب من البسكويت؟'),
+  },
 };
 
 const LIKE_YES = ['да', 'нравится', 'люблю', 'обожаю', 'конечно', 'очень', 'красив', 'прекрасн', 'здорово', 'отлично'];

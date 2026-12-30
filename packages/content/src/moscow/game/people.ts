@@ -3,6 +3,7 @@
 // chat of the day once the first meeting is done. Russian step 4: the hang-outs at three hearts and the places of Chapters 4-6.
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
+import { townClothesMap } from '../../townshops';
 
 export const RU_FRIENDS: FriendDef[] = [
   {
@@ -95,6 +96,10 @@ export const RU_INTERACTIONS: Record<string, Interaction[]> = {
   // Chapters 4-6 (places.ts)
   boris: [scenario('boris_shop', 'mos_apteka', 'Get something for a cold', 'شيء لنزلة البرد')],
   kostya: [scenario('kostya_bar', 'mos_kafebar', 'An evening at «Ogonyok»', 'أمسية في «أوغونيوك»')],
+  // Russian step 6 (newshops.ts)
+  vika: [scenario('vika_shop', 'mos_odezhda', 'Buy something to wear', 'شراء ملابس')],
+  timofey: [scenario('timofey_desk', 'mos_pochta', 'Send something home', 'إرسال شيء إلى البيت')],
+  gosha: [scenario('gosha_cart', 'mos_morozhenoe', 'Buy an ice cream', 'شراء مثلجات')],
   svetlana: [scenario('svetlana_desk', 'mos_mfc', 'Get your registration', 'الحصول على تسجيلك', 6)],
 };
 
@@ -130,6 +135,10 @@ export const RU_SCENARIO_META: ScenarioMeta[] = [
   // Chapters 4-6 (places.ts): the apteka and the café-bar sell; the registration at the MFC costs nothing
   shopMeta('mos_apteka', ['cc_apteka'], { shopId: 'apteka', itemSlot: 'simptom', payStep: 'pay', itemMap: map('apteka', ['gorlo', 'golova', 'kashel', 'nasmork']) }),
   shopMeta('mos_kafebar', ['cc_tost'], { shopId: 'kafebar', itemSlot: 'barDrink', extraSlots: ['zakuska'], qtySlot: 'qty', payStep: 'pay', itemMap: map('kafebar', ['pivo', 'mors', 'tarkhun', 'grenki', 'draniki']) }),
+  // Russian step 6 (newshops.ts): clothes to wear, something to send, an ice cream by the pond
+  shopMeta('mos_odezhda', ['cc_veshalka'], { shopId: 'odezhda', itemSlot: 'clothes', payStep: 'pay', itemMap: townClothesMap('mos') }),
+  shopMeta('mos_pochta', ['cc_pochta'], { shopId: 'pochta', itemSlot: 'post', extraSlots: ['postSpeed'], payStep: 'pay', itemMap: map('pochta', ['parcel', 'postcard', 'letter', 'urgent']) }),
+  shopMeta('mos_morozhenoe', ['cc_plombir'], { shopId: 'morozhenoe', itemSlot: 'morozhenoe', extraSlots: ['shariki'], payStep: 'pay', itemMap: map('morozhenoe', ['rozhok', 'stakanchik', 'two']) }),
   { id: 'mos_mfc', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'mos_mfc', culture: ['cc_registratsiya'] },
   // Dasha hires you (jobs.ts): a normal conversation with the boss that opens the coffee-shop shift and pays once. Polite: she says вы until
   // you say yes, and then every line you say goes to a guest
