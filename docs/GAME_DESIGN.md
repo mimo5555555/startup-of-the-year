@@ -811,6 +811,8 @@ The park turns into a festival (stalls, lanterns); friends at ≥ ♥2 come. Ope
 
 `matsuri_speech` is the **capstone**: 5 prompted slots (name, country, hobby, what you like about Sakura-chō, thanks) assembled in order, **Real mode** (chips hidden); assists allowed but do not count toward `minIndependent`. Target speech: 「はじめまして。{name}です。{country}から来(き)ました。{hobby}が好(す)きです。桜町(さくらちょう)はとてもいい町(まち)です。ありがとうございました。」*Nice to meet you. I'm {name}. I came from {country}. I like {hobby}. Sakura-chō is a very nice town. Thank you.* «تشرفنا. أنا {name}. جئت من {country}. أحب {hobby}. ساكورا-تشو مدينة جميلة جدًا. شكرًا لكم.»
 **No cliff:** in Chapter 6 Hanako offers a *try it without chips* beat (`b_real_try`: 「ヒントなしで、やってみましょう。」 *Let's try without hints.* «لنجرّب دون تلميحات.») that runs one shop scenario in Real mode (paid ×1.25 as usual), and the Prepare screen for `matsuri_speech` is a dedicated five-line speech rehearsal. A player who has never used Real mode may play the capstone **once in Guided mode** (chips visible, class-S lines count at half toward `minIndependent`, title unchanged).
+The beat is Tokyo's alone: the app holds a conversation back for it only when the pack has it (`realTryDue`), so in the other towns every shop
+conversation starts at once.
 Reward: ¥8,000, title `t_resident` 桜町(さくらちょう)の住人(じゅうにん) Resident of Sakura-chō / ساكن ساكورا-تشو, culture `cc_matsuri` (the Letter opens with Chapter 8). Closing (park at night, fireworks under the dusk preset): hanako 「みなさん、ありがとうございました。」*Thank you, everyone.* «شكرًا لكم جميعًا.»
 
 #### Chapter 8 — 手紙 · Letter Home · رسالة إلى الأهل (A2, epilogue)

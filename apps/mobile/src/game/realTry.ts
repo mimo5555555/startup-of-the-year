@@ -25,10 +25,14 @@ export function isRealShop(pack: GamePack, scenarioId: string): boolean {
 /** Whether this scenario opens in Real mode now because the try is pending. */
 export const realTryFor = (pack: GamePack, state: GameState, scenarioId: string): boolean => realTryPending(state) && isRealShop(pack, scenarioId);
 
-/** Whether Hanako should offer the try before this shop conversation: Chapter 6 (the last played chapter before Free Walk), not offered before, a shop that offers Real mode. */
+/**
+ * Whether Hanako should offer the try before this shop conversation: Chapter 6 (the last played chapter before Free Walk), not offered before, a shop that
+ * offers Real mode. Only where her scene exists, which is Tokyo: elsewhere the held conversation would wait for a scene that never plays.
+ */
 export function realTryDue(pack: GamePack, state: GameState, scenarioId: string): boolean {
   const n = state.chapter.n;
   const flags = state.chapter.flags;
+  if (!pack.beats[REAL_TRY_BEAT]) return false;
   return n >= REAL_TRY.fromChapter && n <= 8 && !flags.includes(REAL_TRY_FLAG) && !flags.includes(REAL_TRY_DONE) && isRealShop(pack, scenarioId);
 }
 

@@ -349,10 +349,12 @@ export function createConvoGame(deps: ConvoGameDeps): ConvoGame {
         const line = b?.find((l) => negotiable(l.itemId));
         if (!b || !shopMeta || !line || triedHaggle) return { ok: false };
         triedHaggle = true;
-        const item = pack.items.find((i) => i.id === line.itemId);
-        const limit = haggleLimit(pack, shopMeta.shopId, (item?.body ?? item?.price ?? 0) * line.qty, ctx.assisted);
         const plain = quoteAll(b, methodOf(ctx.slotIds), 0);
         if (!priced(plain)) return { ok: false };
+        // what the thing itself costs, without fees: a car's body price, else its line on the bill (a flea market's lamp is on the menu, not among the items)
+        const body = pack.items.find((i) => i.id === line.itemId)?.body;
+        const price = body !== undefined ? body * line.qty : (plain[b.indexOf(line)].lines.find((l) => l.kind === 'item')?.amount ?? 0);
+        const limit = haggleLimit(pack, shopMeta.shopId, price, ctx.assisted);
         const asked = ctx.number !== undefined ? Math.min(limit, Math.max(0, plain.reduce((a, q) => a + q.total, 0) - ctx.number)) : limit;
         const offered = quoteAll(b, methodOf(ctx.slotIds), asked);
         const got = plain.reduce((a, q) => a + q.total, 0) - offered.reduce((a, q) => a + q.total, 0);

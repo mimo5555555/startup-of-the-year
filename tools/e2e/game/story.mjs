@@ -3,7 +3,7 @@
 // to the end of the chapter asked for (`--to`, 2 by default, 6 = the ending and Free Walk), all on one day. On a PC (1366x768, a mouse and no touch) or on a phone
 // (--phone: 390x844, touch), in English or Arabic (--ar). On the way: every shop open from the first day, every reply option in sight and
 // clickable with the mouse, the card always a story goal (never "Practise again"), the bonus goals in the Quests screen, the wallet = its
-// ledger, no horizontal scroll, no console error. The first two goals are walked to, the others jumped to; a shift is played by its result
+// ledger, no horizontal scroll, no console error; after the ending a shop still sells. The first two goals are walked to, the others jumped to; a shift is played by its result
 // (tools/e2e/game/jobs-eu.mjs plays the real one).
 // Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/story.mjs [es|nl|de|ru ...] [--ar] [--phone] [--to=2]   (without a language: es, nl, de)
 import assert from 'node:assert/strict';
@@ -205,6 +205,8 @@ async function story(L) {
       await settle();
       const now = await game();
       assert.notEqual(JSON.stringify([now.chapter, now.stats, now.owned]), before, `${what} moved the game on`);
+      // a goal that asks for a conversation, a shift or a present is met by having it once
+      if (!card.buy && ['scenario', 'shift', 'gift'].includes(p.k) && (p.n ?? 1) === 1) assert.ok(now.chapter.done[def.id], `${what} is done after one go`);
       story.push(what);
     }
     const end = await game();
@@ -222,6 +224,25 @@ async function story(L) {
     else assert.equal(await page.locator('[data-freewalk]').count(), 1, 'Free Walk after the ending');
     await shot('quests');
     await check('the Quests screen');
+    if (TO >= 6) {
+      // ---- after the ending the town goes on: a shop still sells ----
+      const [keeper, rows] = Object.entries(pack.interactions).find(([, list]) => list.some((r) => pack.scenarioMeta.find((m) => m.id === r.scenarioId)?.shop));
+      const row = rows.find((r) => pack.scenarioMeta.find((m) => m.id === r.scenarioId)?.shop);
+      await page.evaluate((id) => {
+        window.__lw.useStore.getState().go('world');
+        window.__world.teleportNear(id);
+      }, keeper);
+      await page.waitForFunction((id) => window.__world.nearby === id, keeper, { timeout: 15000 });
+      await page.locator('.talk-btn').click();
+      await page.waitForSelector(`[data-opt="${row.id}"], .prep, .convo`, { timeout: 15000 });
+      if (await page.locator(`[data-opt="${row.id}"]`).count()) await page.locator(`[data-opt="${row.id}"]`).click();
+      const had = (await game()).stats.purchases;
+      await converse();
+      await settle();
+      assert.ok((await game()).stats.purchases > had, `${keeper} sells after the ending`);
+      await check('shopping in Free Walk');
+      step(`Free Walk: ${keeper} still sells`);
+    }
     step(`the story led on to ${TO < 6 ? `chapter ${TO + 1}` : 'Free Walk'} by the goal card alone; the bonus goals wait in Quests`);
   } catch (e) {
     await shot('failed').catch(() => {});

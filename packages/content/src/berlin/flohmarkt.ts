@@ -94,8 +94,10 @@ export const FLOHMARKT: Scenario = {
       suggestions: [S('Super, danke! Hier, bitte.', 'Great, thanks! Here you are.', 'رائع، شكرًا! تفضّلي.'), S('Ich überlege noch.', 'I’m still thinking.', 'ما زلت أفكّر.')],
       intents: [{ ...later, boost: 5 }, { ...handOver, step: 'haggle' }],
     }),
+    // (asked and refused is haggled too: a second time the same day the price stays)
     node({
       id: 'no_deal',
+      step: 'haggle',
       emotion: 'neutral',
       say: [say(L('Nein, tut mir leid. Das ist schon ein guter Preis.', "No, I'm sorry. That's already a good price.", 'لا، آسفة. هذا سعر جيد أصلًا.'))],
       suggestions: [S('Gut, das nehme ich.', 'Good, I’ll take it.', 'حسنًا، سآخذه.'), S('Ich überlege noch.', 'I’m still thinking.', 'ما زلت أفكّر.')],

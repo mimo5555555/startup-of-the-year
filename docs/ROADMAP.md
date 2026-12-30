@@ -707,6 +707,9 @@ game, a bigger city with better conversations, and the same game for German, Dut
   * Now the story leads on from the first hello to the ending with the goal card, Talk and the reply options, on one day if the player
     likes. Words saved, lines typed, stars and hearts are bonus goals in Quests: they pay on their own and nothing waits for them.
   * Every shop is open from the first day; only the town office keeps its appointment for Chapter 6.
+  * The story played to its ending in the browser found three more dead ends, all fixed: "Give a present" from the Talk list blanked the
+    page (every language), shop conversations did not open from Chapter 6 on (they waited for a scene only Tokyo has), and Greta's flea
+    market in Berlin refused every haggle but the bike's, so Chapter 3 could not be finished.
   * The goal card walks to the right person in every town, says whom, and for a present says what to buy first and where.
   * Every shop of the towns has its goods list: the words, the prices, and the prices said in the language being learned.
   * A save that was stuck moves on by itself the next time the game is opened.
