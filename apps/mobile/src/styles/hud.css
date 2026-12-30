@@ -275,6 +275,62 @@ html[dir='rtl'] .chip.glass.hud-dream {
   gap: 4px;
 }
 
+/* ---------- the jump button: right side in every language (the stick is on the left), above the Talk button ---------- */
+.hud > .hud-jump {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--safe-bottom) + 90px);
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--glass-line);
+  border-radius: 50%;
+  background: var(--glass);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hud-jump:active {
+  transform: scale(0.92);
+}
+.hud-jump-word {
+  margin-top: 1px;
+}
+.hud-jump-key {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hud > .hud-jump {
+    width: auto;
+    height: 44px;
+    flex-direction: row;
+    gap: 8px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 14px;
+  }
+  .hud-jump-key {
+    display: inline;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    font: inherit;
+    font-size: 12px;
+  }
+}
+
 /* ---------- talk button with the goods shortcut ---------- */
 .hud-talk {
   margin-inline-start: auto;
@@ -499,8 +555,22 @@ html[dir='rtl'] .hud-good-price {
   }
 }
 
-/* landscape phones (about 360 px tall): the tracker's consequence lines would run under the joystick, so only the goal itself shows */
+/* landscape phones (about 360 px tall): the money stands beside the level, and the goal card moves up beside the map, so it stays clear
+   of the joystick; its consequence lines would still run under it, so only the goal itself shows */
 @media (max-height: 430px) {
+  .hud-top {
+    padding-inline-end: 114px;
+  }
+  .hud-left {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .hud-top > .hud-right {
+    position: absolute;
+    top: calc(var(--safe-top) + 10px);
+    inset-inline-end: 12px;
+  }
   .hud-track .hud-cons {
     display: none;
   }

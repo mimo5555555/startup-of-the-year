@@ -3,7 +3,8 @@
 // (positions go straight to the world, ten times a second, without React) and to voice (voice.ts). Solo play never touches any of it:
 // nothing connects until `host()` or `join()`.
 import { create } from 'zustand';
-import { CHAT_MAX, cleanName, cleanRoomCode, newPlayerId, newRoomCode, type ChatLine, type ErrorCode, type MemberInfo, type Pose } from '../../../../api/_lib/worldproto';
+import { CHAT_MAX, cleanName, cleanRoomCode, newPlayerId, newRoomCode, poseOf, type ChatLine, type ErrorCode, type MemberInfo, type Pose } from '../../../../api/_lib/worldproto';
+import { apart, hearing, hearOf, towards, type Hear } from './hearing';
 import { SharedSession, type SharedStatus, type WsLike } from './sharedSession';
 import { VoiceMesh, type MicState, type PeerVoice } from './voice';
 
@@ -29,6 +30,8 @@ export interface SharedMember {
   away: boolean;
   /** the voice connection with them (when both have voice on) */
   call: PeerVoice | null;
+  /** how well their voice is heard from here, by distance (while this player's voice is on) */
+  hear: Hear;
 }
 
 export interface SharedState {
@@ -38,6 +41,8 @@ export interface SharedState {
   members: SharedMember[];
   chat: ChatLine[];
   unread: number;
+  /** the newest line that came in while connected (what the relay remembered from before is not news) */
+  news: ChatLine | null;
   mic: MicState;
   level: number;
   error: ErrorCode | 'unreachable' | null;
@@ -47,7 +52,10 @@ export interface SharedState {
   invite: { room: string; from: string } | null;
   /** the shared-world sheet is open */
   sheet: boolean;
+  /** the chat over the street is open */
+  chatOpen: boolean;
   openSheet(on: boolean): void;
+  openChat(on: boolean): void;
   host(): void;
   join(room: string): void;
   leave(): void;
@@ -162,13 +170,15 @@ export const useShared = create<SharedState>()((set, get) => {
   const members = new Map<string, SharedMember>();
   /** missing since the last welcome, and until when they are waited for */
   const missing = new Map<string, number>();
+  /** how loud each player's voice is here right now, on its way to where their distance puts it */
+  const loud = new Map<string, number>();
   const publish = () => set({ members: [...members.values()].sort((a, b) => a.name.localeCompare(b.name)) });
   const upsert = (m: MemberInfo) => {
     const had = members.get(m.pid);
     missing.delete(m.pid);
-    members.set(m.pid, { pid: m.pid, name: m.name, place: m.place, voice: m.voice, away: m.away, call: had?.call ?? null });
+    members.set(m.pid, { pid: m.pid, name: m.name, place: m.place, voice: m.voice, away: m.away, call: had?.call ?? null, hear: had?.hear ?? 'none' });
     looks.set(m.pid, m.look);
-    poses.set(m.pid, { x: m.x, z: m.z, h: m.h, m: m.m, place: m.place });
+    poses.set(m.pid, poseOf(m));
     world?.setRemote(m.pid, m.name, m.look);
     world?.poseRemote(m.pid, m);
     world?.awayRemote(m.pid, m.away);
@@ -181,14 +191,17 @@ export const useShared = create<SharedState>()((set, get) => {
     members.delete(pid);
     looks.delete(pid);
     poses.delete(pid);
+    loud.delete(pid);
     world?.removeRemote(pid);
     live?.voice.setRemote(pid, false);
   };
   const addChat = (line: ChatLine) => {
     const chat = get().chat;
     if (chat.some((l) => l.id === line.id)) return;
-    set({ chat: [...chat, line].slice(-CHAT_SHOWN), unread: line.pid === get().you ? get().unread : get().unread + 1 });
+    set({ chat: [...chat, line].slice(-CHAT_SHOWN), unread: line.pid === get().you ? get().unread : get().unread + 1, news: line });
     if (line.pid !== get().you) world?.sayRemote(line.pid, line.text);
+    // "too many at once" is over as soon as a line of this player's gets through again
+    else if (get().error === 'rate') set({ error: null });
   };
 
   function stop(status: 'off' | SharedStatus = 'off') {
@@ -203,6 +216,7 @@ export const useShared = create<SharedState>()((set, get) => {
     missing.clear();
     looks.clear();
     poses.clear();
+    loud.clear();
     pending = null;
     world?.clearRemotes();
     set({ status, members: [], mic: 'off', level: 0 });
@@ -212,12 +226,13 @@ export const useShared = create<SharedState>()((set, get) => {
     stop();
     const you = playerId();
     ss()?.setItem(ROOM_KEY, room);
-    set({ status: 'connecting', room, you, chat: [], unread: 0, error: null, linked: false });
+    set({ status: 'connecting', room, you, chat: [], unread: 0, news: null, error: null, linked: false });
     // the others see this player's name, look and place from the first message: it waits for the street to be drawn
     if (!world) {
       pending = room;
       return;
     }
+    let joined = false;
     const session: SharedSession = new SharedSession({
       url: relayUrl(),
       room,
@@ -246,7 +261,12 @@ export const useShared = create<SharedState>()((set, get) => {
           }
           for (const m of list) upsert(m);
           const seen = new Set(get().chat.map((l) => l.id));
-          set({ chat: [...get().chat, ...chat.filter((l) => !seen.has(l.id))].slice(-CHAT_SHOWN), error: null, linked });
+          const missed = chat.filter((l) => !seen.has(l.id));
+          // coming in, the lines from before are there to read; after a dropped connection, what was written meanwhile is news
+          if (joined) for (const l of missed) addChat(l);
+          else set({ chat: [...get().chat, ...missed].slice(-CHAT_SHOWN) });
+          joined = true;
+          set({ error: null, linked });
           publish();
         },
         join: (m) => {
@@ -306,8 +326,26 @@ export const useShared = create<SharedState>()((set, get) => {
       },
       onLevel: (level) => set({ level }),
     });
+    /** voices by distance: ten times a second, each friend as loud as they are near */
+    const listen = () => {
+      const me = voice.on ? world?.playerPose() : null;
+      if (!me) return;
+      let changed = false;
+      for (const m of members.values()) {
+        const at = poses.get(m.pid);
+        const goal = at ? hearing(apart(me, at)) : 0;
+        const now = towards(loud.get(m.pid) ?? goal, goal);
+        loud.set(m.pid, now);
+        voice.setVolume(m.pid, now);
+        const hear = hearOf(goal);
+        changed ||= m.hear !== hear;
+        m.hear = hear;
+      }
+      if (changed) publish();
+    };
     const tick = () => {
       session.tick();
+      listen();
       // (someone this player is still talking with has not left, whatever the relay knows)
       const gone = [...missing].filter(([pid, until]) => Date.now() > until && !voice.alive(pid));
       if (!gone.length) return;
@@ -330,14 +368,21 @@ export const useShared = create<SharedState>()((set, get) => {
     members: [],
     chat: [],
     unread: 0,
+    news: null,
     mic: 'off',
     level: 0,
     error: null,
     linked: false,
     invite: null,
     sheet: false,
+    chatOpen: false,
+    // (one of the two at a time: the sheet covers the street, the chat sits on it)
     openSheet(on) {
-      set(on ? { sheet: true, unread: 0 } : { sheet: false });
+      set(on ? { sheet: true, chatOpen: false } : { sheet: false });
+    },
+    openChat(on) {
+      if (on && get().status !== 'off') set({ chatOpen: true, sheet: false, unread: 0 });
+      else set({ chatOpen: false });
     },
     host() {
       connect(newRoomCode(random));
@@ -352,7 +397,7 @@ export const useShared = create<SharedState>()((set, get) => {
       pending = null;
       ss()?.removeItem(ROOM_KEY);
       stop('off');
-      set({ room: null, chat: [], unread: 0, error: null });
+      set({ room: null, chat: [], unread: 0, news: null, error: null, chatOpen: false });
     },
     retry() {
       const room = get().room;
@@ -425,7 +470,7 @@ export function bootShared() {
   }
 }
 
-/** The voice calls' audio so far (bytes sent and received per player): for the e2e test, which must see sound arrive. */
+/** The voice calls' audio so far (bytes sent and received per player, and how loud each plays here): for the e2e test, which must see sound arrive. */
 export const voiceStats = () => live?.voice.stats() ?? Promise.resolve({});
 
 /** for the tests: replace the WebSocket (a fake relay) */

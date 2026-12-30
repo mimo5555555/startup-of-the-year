@@ -1,10 +1,12 @@
 // The shared world, end to end (docs/SHARED_WORLD.md), with real people's stand-ins that share nothing: each player is a separate Chromium
 // process with its own profile, as two phones would be. "Ali" starts a shared world and copies the invitation; "Ibrahim", who has never
 // played, opens the link, makes a character and only then joins, by pressing Join. They meet at the school; each must see the other's
-// name tag and avatar, and the other's deliberate left and right movement (Ali with the keys, Ibrahim with the touch stick). They write to
-// each other both ways and talk (fake microphones: the call must connect and carry audio both ways). Then: leaving and joining again by
-// code, a dropped network that comes back, staying past the time limit of a connection with voice on (nobody may notice it), the relay itself
-// restarting in the middle of a call, a third player in another room who sees neither, and solo play, which must open no connection at all.
+// name tag and avatar, the other's deliberate left and right movement (Ali with the keys, Ibrahim with the touch stick), and the other's
+// jump. They write to each other both ways in the chat over the street, and talk (fake microphones: the call must connect and carry audio
+// both ways); as Ali walks away, both hear each other fade to nothing, and come back as Ali does. Ibrahim's browser behaves like an iPhone's
+// there: a page cannot set the volume of a sound. Then: leaving and joining again by code, a dropped network that comes back, staying past
+// the time limit of a connection with voice on (nobody may notice it), the relay itself restarting in the middle of a call, a third player in
+// another room who sees neither, and solo play, which must open no connection at all.
 // Nothing here is an NPC or an AI call standing in for a person.
 //
 //   node tools/e2e/game/shared-world.mjs              one relay (tools/world-relay.mjs on :8787, the dev server proxies /api/world to it),
@@ -79,8 +81,55 @@ async function killRelay(port) {
 
 // ---------------- the people ----------------
 
+/**
+ * In the page, before anything else: keeps every audio element and every gain the page makes, so the test can read how loud a friend's voice
+ * really plays. `fixed`: the volume of an audio element cannot be set, as on iPhones and iPads.
+ */
+function listenIn(fixed) {
+  const kept = (window.__sounds = { els: [], gains: [] });
+  /** (the game's own sounds use gains too: a voice's is the one in a context that a call's stream goes into) */
+  const calls = new WeakSet();
+  const source = AudioContext.prototype.createMediaStreamSource;
+  AudioContext.prototype.createMediaStreamSource = function (stream) {
+    calls.add(this);
+    return source.call(this, stream);
+  };
+  const RealAudio = window.Audio;
+  window.Audio = function (...a) {
+    const el = new RealAudio(...a);
+    kept.els.push(el);
+    return el;
+  };
+  window.Audio.prototype = RealAudio.prototype;
+  if (fixed) Object.defineProperty(HTMLMediaElement.prototype, 'volume', { configurable: true, get: () => 1, set: () => undefined });
+  const make = AudioContext.prototype.createGain;
+  AudioContext.prototype.createGain = function () {
+    const g = make.call(this);
+    if (!calls.has(this)) return g;
+    const out = this.createAnalyser();
+    g.connect(out);
+    kept.gains.push({ ctx: this, g, out });
+    return g;
+  };
+}
+/** how loud the friend's voice plays on `p`'s device right now: what the element or the gain is set to, and what comes out of the gain */
+const plays = (p) => p.page.evaluate(async () => {
+  const el = window.__sounds.els.filter((a) => a.srcObject).at(-1);
+  if (!el) return null;
+  const g = window.__sounds.gains.filter((x) => x.ctx.state !== 'closed').at(-1);
+  if (!g) return { by: 'element', loud: el.muted ? 0 : el.volume, paused: el.paused };
+  // the fake microphone beeps once a second
+  let top = 0;
+  const buf = new Float32Array(g.out.fftSize);
+  for (const t0 = performance.now(); performance.now() - t0 < 1300; await new Promise((r) => setTimeout(r, 20))) {
+    g.out.getFloatTimeDomainData(buf);
+    for (const v of buf) top = Math.max(top, Math.abs(v));
+  }
+  return { by: 'gain', loud: g.g.gain.value, elementMuted: el.muted, out: Math.round(top * 1000) / 1000 };
+});
+
 const people = [];
-async function person(name) {
+async function person(name, { iphone = false } = {}) {
   const browser = await chromium.launch({
     executablePath: chromiumPath(),
     args: [
@@ -99,6 +148,7 @@ async function person(name) {
     ...(PROXY ? { proxy: { server: PROXY } } : {}),
   });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'en-US', permissions: ['microphone'] });
+  await context.addInitScript(listenIn, iphone);
   const page = await context.newPage();
   const p = { name, browser, context, page, logs: [], sockets: [], calls: [] };
   page.on('console', (m) => p.logs.push(`[${m.type()}] ${m.text()}`));
@@ -139,7 +189,7 @@ const useRelay = (p, port) => p.page.evaluate((u) => localStorage.setItem('lw.wo
 
 const shared = (p) => p.page.evaluate(() => {
   const s = window.__lw.useShared.getState();
-  return { status: s.status, room: s.room, you: s.you, members: s.members.map((m) => ({ ...m })), chat: s.chat.map((l) => ({ ...l })), mic: s.mic, error: s.error, unread: s.unread };
+  return { status: s.status, room: s.room, you: s.you, members: s.members.map((m) => ({ ...m })), chat: s.chat.map((l) => ({ ...l })), mic: s.mic, error: s.error, unread: s.unread, chatOpen: s.chatOpen };
 });
 /** the other players as this player's 3D world draws them */
 const seen = (p) => p.page.evaluate(() => window.__world.snapshot().players);
@@ -156,6 +206,15 @@ const openSheet = async (p) => {
 };
 const closeSheet = async (p) => {
   if (await p.page.locator('.sw-sheet').count()) await p.page.locator('.sw-sheet .word-close').click();
+};
+/** the chat over the street, from its button on the HUD */
+const openChat = async (p) => {
+  await closeSheet(p);
+  if (!(await p.page.locator('[data-sw-chat-panel]').count())) await p.page.locator('[data-sw-chat]').click();
+  await p.page.waitForSelector('[data-sw-chat-panel]');
+};
+const closeChat = async (p) => {
+  if (await p.page.locator('[data-sw-chat-panel]').count()) await p.page.locator('[data-sw-chat-close]').click();
 };
 const sees = async (p, name, { visible = true } = {}) => (await seen(p)).find((r) => r.name === name && (!visible || r.visible));
 /** this player's position once they have come to a stop (a slow software-rendered frame can still be moving them after the key is up) */
@@ -229,6 +288,22 @@ async function moveAndWatch(who, watcher, how, label) {
   return { lag, before, after };
 }
 
+/** `who` jumps (the space bar, or a tap on the button); how high they went on their own screen and on `watcher`'s */
+async function jumpAndWatch(who, watcher, how) {
+  const top = { own: 0, seen: 0 };
+  if (how === 'key') await who.page.keyboard.press('Space');
+  else await who.page.locator('.hud-jump').tap();
+  for (const t0 = Date.now(); Date.now() - t0 < 2500 && (top.seen < 0.3 || top.own < 0.3); await sleep(30)) {
+    const [a, b] = await Promise.all([me(who), sees(watcher, who.name)]);
+    top.own = Math.max(top.own, a.air);
+    top.seen = Math.max(top.seen, b?.air ?? 0);
+  }
+  assert.ok(top.own >= 0.3, `${who.name} jumped (${how}): ${top.own} m`);
+  assert.ok(top.seen >= 0.3, `${watcher.name} saw ${who.name} jump: ${top.seen} m`);
+  await until(async () => (await sees(watcher, who.name)).air === 0 && (await me(who)).air === 0, `${who.name} is back on the ground on both screens`, 5000);
+  return top;
+}
+
 const report = [];
 let failed = null;
 try {
@@ -245,8 +320,13 @@ try {
   await sleep(1500);
   assert.equal(ali.sockets.length, 0, 'solo play opens no WebSocket to the relay');
   assert.equal(ali.calls.length, 0, 'solo play sends no request to the relay');
-  assert.equal(await ali.page.locator('[data-sw-chip]').count(), 0, 'no shared-world chip in solo play');
+  assert.equal(await ali.page.locator('[data-sw-chip], [data-sw-chat], [data-sw-mic-btn]').count(), 0, 'no shared-world chip, chat or microphone in solo play');
   assert.equal((await shared(ali)).status, 'off');
+  // the street's own button to invite a friend opens the sheet, and that connects nothing
+  await ali.page.locator('[data-sw-invite]').tap();
+  await ali.page.waitForSelector('.sw-sheet');
+  await closeSheet(ali);
+  assert.equal(ali.sockets.length, 0, 'the invitation button connects nothing');
 
   // ---------------- the calls list: AI characters, said in words ----------------
   await ali.page.evaluate(() => window.__lw.useStore.getState().go('calls'));
@@ -274,10 +354,11 @@ try {
   await assertNoHScroll(ali.page, 'the shared-world sheet');
   await ali.shot('sheet-hosting');
   await closeSheet(ali);
+  assert.equal(await ali.page.locator('[data-sw-invite]').count(), 0, 'the invitation button made room for the shared-world row');
   report.push(`invitation: ${link}`);
 
   // ---------------- Ibrahim, who never played, opens the link ----------------
-  const ibrahim = await person('Ibrahim');
+  const ibrahim = await person('Ibrahim', { iphone: true });
   step('Ibrahim opens the invitation link in another browser, makes a character, and is asked before anything connects');
   if (TWO) {
     await ibrahim.page.goto(BASE, { waitUntil: 'load' });
@@ -349,10 +430,15 @@ try {
   await ali.shot('ali-sees-ibrahim-left');
   report.push(`movement: 4 moves, the other screen matched each within ${Math.max(...lags)} ms of the mover coming to a stop (${lags.join(', ')} ms)`);
 
-  // ---------------- messages, both ways ----------------
+  // ---------------- jumping, seen by the other ----------------
+  step('Ali jumps (the space bar), then Ibrahim (the button); each sees the other');
+  const jumps = [await jumpAndWatch(ali, ibrahim, 'key'), await jumpAndWatch(ibrahim, ali, 'button')];
+  report.push(`jumps: Ali ${jumps[0].own.toFixed(2)} m (Ibrahim saw ${jumps[0].seen.toFixed(2)} m), Ibrahim ${jumps[1].own.toFixed(2)} m (Ali saw ${jumps[1].seen.toFixed(2)} m)`);
+
+  // ---------------- messages, both ways, in the chat over the street ----------------
   step('Ibrahim writes to Ali, Ali answers');
   const say = async (p, text) => {
-    await openSheet(p);
+    await openChat(p);
     await p.page.locator('[data-sw-chat-input]').fill(text);
     await p.page.locator('[data-sw-chat-input]').press('Enter');
     await p.page.locator('.sw-log li', { hasText: text }).waitFor();
@@ -360,24 +446,47 @@ try {
   const hi = 'こんにちは、アリさん！ Hi Ali';
   await say(ibrahim, hi);
   await until(async () => (await shared(ali)).chat.some((l) => l.name === 'Ibrahim' && l.text === hi), 'Ali received the message', 8000);
-  assert.ok((await shared(ali)).unread >= 1, "Ali's chip counts the unread message");
+  assert.equal((await shared(ali)).unread, 1, "Ali's chat button counts the unread message");
+  assert.equal(await ali.page.locator('[data-sw-chat] .dot-badge').innerText(), '1');
   assert.equal((await sees(ali, 'Ibrahim')).saying, hi, "the message floats over Ibrahim's avatar on Ali's screen");
+  // the street also shows it as a line; a tap on it opens the chat, which reads it
+  const news = ali.page.locator('.sw-news-line', { hasText: hi });
+  await news.waitFor({ timeout: 3000 });
+  assert.match(await news.innerText(), /^Ibrahim/);
   await ali.shot('ali-sees-message');
+  await news.tap();
+  await ali.page.waitForSelector('[data-sw-chat-panel]');
+  assert.equal((await shared(ali)).unread, 0, 'the open chat has been read');
+  assert.equal(await ali.page.locator('.sw-news-line').count(), 0, 'no line on the street while the chat is open');
   const back = 'Hi Ibrahim! げんき？';
   await say(ali, back);
   await until(async () => (await shared(ibrahim)).chat.some((l) => l.name === 'Ali' && l.text === back), 'Ibrahim received the answer', 8000);
   await ibrahim.page.locator('.sw-log li', { hasText: back }).waitFor();
+  assert.equal((await shared(ibrahim)).unread, 0, 'what arrives in the open chat is read');
   assert.equal(await ali.page.locator('.sw-log li', { hasText: hi }).count(), 1, 'the first message is in Ali’s log');
+  // a ready-made line in the language being learned, with its meaning on both sides
+  await ali.page.locator('[data-sw-quick=where]').tap();
+  const asked = ibrahim.page.locator('.sw-log li', { hasText: 'いまどこ？' });
+  await asked.waitFor({ timeout: 8000 });
+  assert.match(await asked.innerText(), /Where are you\?/);
+  await assertNoHScroll(ibrahim.page, 'the chat');
   await ibrahim.shot('ibrahim-chat');
-  report.push('messages: Ibrahim → Ali and Ali → Ibrahim, in the logs and over the avatars');
+  for (const p of [ali, ibrahim]) await closeChat(p);
+  report.push('messages: Ibrahim → Ali and Ali → Ibrahim, in the logs, over the avatars and as a line on the street; a ready-made line with its meaning');
 
   // ---------------- voice ----------------
   step('both turn voice on (fake microphones); the call must connect and carry audio both ways');
-  const talk = async () => {
+  const talk = async (from) => {
     for (const p of [ali, ibrahim]) {
-      await openSheet(p);
-      await p.page.locator('[data-sw-voice=on]').click();
-      await p.page.waitForSelector('[data-sw-mic=on]', { timeout: 10000 });
+      if (from === 'sheet') {
+        await openSheet(p);
+        await p.page.locator('[data-sw-voice=on]').click();
+        await p.page.waitForSelector('[data-sw-mic=on]', { timeout: 10000 });
+      } else {
+        await closeSheet(p);
+        await p.page.locator('[data-sw-mic-btn=off]').tap();
+        await p.page.waitForSelector('[data-sw-mic-btn=on]', { timeout: 10000 });
+      }
     }
     for (const [p, other] of [
       [ali, 'Ibrahim'],
@@ -386,16 +495,60 @@ try {
       await until(async () => (await shared(p)).members.find((m) => m.name === other)?.call === 'connected', `${p.name}'s call with ${other} connected`, 20000, 250);
   };
   const stats = async (p) => Object.values(await p.page.evaluate(() => window.__lw.voiceStats()));
-  await talk();
+  await talk('sheet');
   await sleep(2500);
   const [sa, sb] = [await stats(ali), await stats(ibrahim)];
   assert.equal(sa.length, 1);
   assert.equal(sb.length, 1);
   assert.ok(sa[0].received > 2000 && sb[0].received > 2000, `audio arrived both ways (Ali got ${sa[0].received} B, Ibrahim got ${sb[0].received} B)`);
-  assert.match(await ali.page.locator('.sw-person:not(.me)', { hasText: 'Ibrahim' }).innerText(), /Voice: connected/);
+  assert.match(await ali.page.locator('.sw-person:not(.me)', { hasText: 'Ibrahim' }).innerText(), /Voice: close and clear/);
   await ali.shot('ali-voice');
   report.push(`voice: connected both ways; audio received Ali ${sa[0].received} B, Ibrahim ${sb[0].received} B in ~2.5 s`);
+
+  // ---------------- voice by distance ----------------
+  step('Ali walks 36 m down the street and back: both hear each other fade away and return');
+  for (const p of [ali, ibrahim]) await closeSheet(p);
+  const nearBy = [await plays(ali), await plays(ibrahim)];
+  assert.deepEqual([nearBy[0].by, nearBy[0].loud, nearBy[0].paused], ['element', 1, false], "Ali hears Ibrahim's voice in full, from an audio element");
+  assert.deepEqual([nearBy[1].by, nearBy[1].loud, nearBy[1].elementMuted], ['gain', 1, true], "Ibrahim's device hears Ali's in full, through a gain");
+  assert.ok(nearBy[1].out > 0.02, `sound comes out of it (${nearBy[1].out})`);
+  const start = await me(ali);
+  /** walks Ali to (x, z) and keeps, all the way, how far apart the two are and how loud each hears the other */
+  const walkTo = async (x, z) => {
+    await ali.page.evaluate(([x, z]) => window.__world.walkTo(x, z), [x, z]);
+    const way = [];
+    for (const t0 = Date.now(); Date.now() - t0 < 45000; await sleep(150)) {
+      const [a, b, la, lb, going] = [await me(ali), await me(ibrahim), (await stats(ali))[0]?.loud, (await stats(ibrahim))[0]?.loud, await ali.page.evaluate(() => window.__world.walking)];
+      way.push({ m: Math.hypot(a.x - b.x, a.z - b.z), la, lb });
+      if (!going) break;
+    }
+    await sleep(2500); // (the last steps reach the other screen, and the voice gets there)
+    return way;
+  };
+  const out = await walkTo(40, -6);
+  const far = { m: Math.hypot((await me(ali)).x - (await me(ibrahim)).x, (await me(ali)).z - (await me(ibrahim)).z), a: await plays(ali), b: await plays(ibrahim) };
+  assert.ok(far.m > 31, `Ali is out of earshot (${far.m.toFixed(1)} m)`);
+  assert.equal(far.a.loud, 0, 'Ali hears nothing any more');
+  assert.deepEqual([far.b.loud, far.b.out], [0, 0], "nothing comes out of Ibrahim's device any more");
+  for (const who of ['la', 'lb']) {
+    const heard = out.map((x) => x[who]);
+    for (let i = 1; i < heard.length; i++) assert.ok(heard[i] <= heard[i - 1] + 0.001, `it only gets quieter on the way out (${who}: ${heard.map((v) => v.toFixed(2)).join(' ')})`);
+    assert.ok(heard.filter((v) => v > 0.05 && v < 0.95).length >= 5, `and it fades, in steps (${who}: ${heard.map((v) => v.toFixed(2)).join(' ')})`);
+  }
+  await openSheet(ibrahim);
+  assert.match(await ibrahim.page.locator('.sw-person:not(.me)', { hasText: 'Ali' }).innerText(), /Voice: too far away/);
+  await ibrahim.shot('ibrahim-ali-far');
+  await closeSheet(ibrahim);
+  assert.ok((await stats(ibrahim))[0].state === 'connected', 'the call itself goes on');
+  await walkTo(start.x, start.z);
+  const again = [await plays(ali), await plays(ibrahim)];
+  assert.deepEqual([again[0].loud, again[1].loud], [1, 1], 'close together again, both hear each other in full');
+  assert.ok(again[1].out > 0.02, `and sound comes out of Ibrahim's device again (${again[1].out})`);
+  const some = [2, 8, 12, 16, 20, 25, 30].map((m) => out.reduce((a, b) => (Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a))).map((x) => `${x.m.toFixed(0)} m ${Math.round(x.lb * 100)}%`);
+  report.push(`voice by distance, as Ibrahim heard Ali walk away: ${some.join(', ')}; silent at ${far.m.toFixed(0)} m; in full again on return (an audio element for Ali, a Web Audio gain for Ibrahim)`);
+
   // muting stops the level; voice off ends the call on both sides
+  for (const p of [ali, ibrahim]) await openSheet(p);
   await ibrahim.page.locator('.sw-sheet button[aria-pressed]').click();
   await ibrahim.page.waitForSelector('[data-sw-mic=muted]');
   await ibrahim.page.locator('[data-sw-voice=off]').click();
@@ -451,8 +604,7 @@ try {
   };
   const heard = async () => [(await stats(ali))[0]?.received ?? 0, (await stats(ibrahim))[0]?.received ?? 0];
   step(`both turn voice on again and stay for ${LIMIT_S + 10} s: every connection open now is ended by then (time limit ${LIMIT_S} s)`);
-  await talk();
-  for (const p of [ali, ibrahim]) await closeSheet(p);
+  await talk('street'); // (the microphone button on the HUD this time)
   const socketsBefore = [ali.sockets.length, ibrahim.sockets.length];
   const quiet = { status: 'connected', mic: 'on', call: 'connected', friend: 'here' };
   assert.deepEqual(await watch((LIMIT_S + 10) * 1000), quiet, 'nobody noticed the time limit: connected, voice on, the call up and the friend there all the time');

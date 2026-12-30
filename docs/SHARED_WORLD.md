@@ -2,21 +2,25 @@
 
 Language World is played alone by default, and stays that way: nothing connects anywhere until a learner starts a shared world or
 accepts an invitation. A shared world is a private copy of the street for up to six real people who were invited by link or code.
-They see each other's name and look, watch each other walk in real time, write to each other and, if each of them turns it on, talk.
+They see each other's name and look, watch each other walk and jump in real time, write to each other and, if each of them turns it on, talk:
+a voice is clear close by and fades as they walk apart.
 
 Before this existed, the app had no multiplayer code at all. The AI video calls and the NPCs are characters of the game; two people who
 opened the site at the same time were each in their own world, and could not see each other.
 
 ## Playing together
 
-1. **Menu > Play with a friend > Start a shared world.** The sheet shows an invitation link (Copy, Share) and a ten-letter code.
+1. The button with a small person and a plus under the map (or **Menu > Play with a friend**), then **Start a shared world**. The sheet
+   shows an invitation link (Copy, Share) and a ten-letter code.
 2. The friend opens the link. The app asks first: **Join** or **Not now**. A new player makes a character first, then gets the same question.
    A code can also be typed or pasted in the same sheet ("Joining with a code").
-3. Both are now in the same world. A chip on the HUD (Together · 2) shows the connection and opens the sheet. It says "Together", not "Friends", so it is never mistaken for the AI characters' friendship hearts.
+3. Both are now in the same world. A row appears at the top of the street, and in the homes: **Together · 2** (the connection; opens the
+   sheet), **Chat** (with a count of unread lines) and **Voice** (the microphone). It says "Together", not "Friends", so it is never
+   mistaken for the AI characters' friendship hearts. On a phone held upright the row has icons only.
 
 The sheet lists everyone in the world: the learner (You) and each other person, tagged **Real person**, with where they are (Here, Inside a
-building, Somewhere else), whether their connection dropped (Reconnecting…) and their voice state. Below that: voice, messages, and
-**Leave the shared world**.
+building, Somewhere else), whether their connection dropped (Reconnecting…) and how their voice is heard here (close and clear, quiet, too
+far away to hear). Below that: the way to the chat, voice, and **Leave the shared world**.
 
 ### Telling people from characters
 
@@ -28,14 +32,31 @@ building, Somewhere else), whether their connection dropped (Reconnecting…) an
 
 ### Messages and voice
 
-- **Messages**: to everyone in the world, at most 280 characters each and five every five seconds. A message also floats over the
+- **The chat** opens over the street from its button, from the T key on a computer, or from a new line. The street stays in sight: a phone
+  shows the chat along the bottom edge (above the keyboard while writing), a phone held sideways on the left, a computer in the lower left
+  corner, where the walking keys go on working outside the box to write in. Escape or the X closes it; what was being written is kept.
+  While it is closed, a friend's new line shows on the street for seven seconds, and a tap on it opens the chat.
+- **Ready-made lines** in the language being learned stand over the box: hello, how are you, where are you, let's go, one moment, thanks,
+  see you later. A tap sends one. Their meaning shows under them, also for the friend who receives one (`net/quickPhrases.ts`).
+- **Messages** go to everyone in the world, at most 280 characters each and five every five seconds. A message also floats over the
   writer's avatar for a few seconds. Messages are not saved anywhere: a newcomer sees the last 30 that the relay holds in memory while
   the room is open. A message that was on its way when the connection died is sent again on the next one.
-- **Voice** is off until each person turns it on (the browser asks for the microphone first). Two people hear each other when both have
-  voice on. The sheet shows the microphone (on, muted, blocked, no microphone, unsupported), a level meter, and the call state with each
-  person (connecting, connected, no connection). Voice goes directly between the two browsers (WebRTC, encrypted), not through the relay,
-  so a call goes on while a connection to the relay drops and comes back. If the app gives up reconnecting (after two minutes), voice is
-  turned off and the microphone released.
+- **Voice** is off until each person turns it on (the browser asks for the microphone first): the microphone button on the street does that
+  and then mutes and unmutes; the sheet has the same, and turns it off. Two people hear each other when both have voice on. The sheet shows
+  the microphone (on, muted, blocked, no microphone, unsupported), a level meter, and the call state with each person (connecting, how it is
+  heard, no connection). Voice goes directly between the two browsers (WebRTC, encrypted), not through the relay, so a call goes on while a
+  connection to the relay drops and comes back. If the app gives up reconnecting (after two minutes), voice is turned off and the
+  microphone released.
+- **Voice by distance** (`net/hearing.ts`): full up to 4 m, then quieter with every step, silent from 30 m on (about a third of a street,
+  seven seconds of walking) and between two different places, such as the street and a home. It follows within a second or so, without
+  jumps. The call itself goes on, so a friend who comes back is heard at once. iPhones and iPads do not let a page set the volume of a
+  sound, so there the voice goes through a Web Audio gain (`net/voicePlayer.ts`).
+
+### Jumping
+
+The button with the arrow above Talk, or the space bar. A jump is about 0.8 m high and 0.7 s long, works while walking, and goes over
+nothing: walls, people and counters stay where they are. Friends see it: the position they get counts the jumps (`j`), so a jump that
+starts and lands between two positions is still seen once.
 
 ## How it works
 
@@ -54,9 +75,12 @@ building, Somewhere else), whether their connection dropped (Reconnecting…) an
 | The daily job that keeps a free Redis database in use | `api/daily.ts` (`crons` in `vercel.json`) |
 | The client connection (reconnects, sends the position ten times a second) | `apps/mobile/src/net/sharedSession.ts` |
 | Voice mesh (WebRTC, microphone states, level) | `apps/mobile/src/net/voice.ts` |
+| How loud a friend is by distance; playing the voices | `apps/mobile/src/net/hearing.ts`, `voicePlayer.ts` |
+| Ready-made lines and their meaning | `apps/mobile/src/net/quickPhrases.ts` |
 | App state, invitation links, wiring to the 3D world | `apps/mobile/src/net/shared.ts` |
-| Screens: HUD chip, sheet, invitation prompt | `apps/mobile/src/components/SharedWorld.tsx` |
-| Other players in the 3D world | `packages/world/src/remote.ts` |
+| Screens: sheet, invitation prompt, notices | `apps/mobile/src/components/SharedWorld.tsx` |
+| Screens: the row on the street, the chat, new lines, the invitation button | `apps/mobile/src/components/SharedChat.tsx` |
+| Other players in the 3D world; the jump | `packages/world/src/remote.ts`, `jump.ts` |
 
 - A **room** is a random ten-letter code (about 50 bits), so it cannot be guessed; anyone with the link can join while it is open.
 - Each tab has a **player id** kept for the tab's life. A dropped connection comes back as the same player within 30 seconds (the
@@ -166,12 +190,14 @@ node tools/world-relay.mjs        # the relay on ws://127.0.0.1:8787/api/world (
 node tools/world-relay.mjs --limit 40   # the same, ending every connection after 40 s, as Vercel does after 300 s
 npx vitest run apps/mobile/test/shared-world.test.ts apps/mobile/test/daily-job.test.ts packages/world/test/remote.test.ts
 node tools/e2e/game/world-redis.mjs    # the link between instances over a real Redis, no browser (needs redis-server and openssl)
-node tools/e2e/game/shared-world.mjs   # two separate browsers: invite, join, meet, move, chat, voice, reconnect, isolation, solo
+node tools/e2e/game/shared-world.mjs   # two separate browsers: invite, join, meet, move, jump, chat, voice by distance, reconnect, solo
 node tools/e2e/game/shared-world.mjs --relays 2   # Ali and Ibrahim on two relays linked through a local Redis
 BASE=https://language-world-mu.vercel.app/ node tools/e2e/game/shared-world.mjs --live   # the deployed site and its own relay
 ```
 
 The browser test runs two independent Chromium instances (separate profiles) with one relay, or two relays linked through a local Redis.
+One of them behaves like an iPhone (the volume of a sound cannot be set), so both ways of turning a voice down are tried, and the test
+measures what comes out. A real iPhone has not been tried.
 Both players stay in a voice call past the time limit of a connection, and neither screen may show a reconnect or a break in the call; then
 the relay is restarted in the middle of the call. With `--live` it plays the same steps on the deployed site (300 s limit, no restart). On
 the site without Redis, a live pass shows that everyone reached the same instance that time, not that they always will (see Backend

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TokyoWorld } from '@lw/world';
+import { TokyoWorld, keyOf } from '@lw/world';
 import { levelProgress } from '@lw/core';
 import { WorldCtx, useT } from '../hooks';
 import { useStore } from '../store';
 import { Icon } from '../components/Icon';
 import { Joystick } from '../components/Joystick';
+import { JumpButton } from '../components/JumpButton';
 import { MiniMap } from '../components/MiniMap';
 import { mapPins } from '../game/phoneLogic';
 import { Portrait } from '../components/Portrait';
@@ -63,7 +64,8 @@ import { GuideTour } from '../guide/GuideTour';
 import { GuideButton } from '../guide/GuideButton';
 import { GuideSheet } from '../guide/GuideSheet';
 import { useGuide } from '../guide/guideStore';
-import { SharedChip, SharedSheet, useSharedNotices } from '../components/SharedWorld';
+import { InviteButton, SharedBar, SharedChat, SharedNews } from '../components/SharedChat';
+import { SharedSheet, useSharedNotices } from '../components/SharedWorld';
 import { attachSharedWorld, useShared } from '../net/shared';
 
 /** What the player is looking at over the world: the NPC's options, a shop front, or Hanako's lesson list. */
@@ -250,8 +252,16 @@ export function WorldScreen() {
     attachSharedWorld(world, myName);
     return () => attachSharedWorld(null, myName);
   }, [world, myName]);
-  useSharedNotices();
+  // the street with its HUD is in sight; a friend's home and the player's own room have the chat too, but not the HUD's news
+  const inHome = !!visit || !!own;
+  const streetView = screen === 'world' && !inConvo && !ritual && !kyoto;
+  useSharedNotices(streetView && !inHome);
   const sharedOpen = useShared((s) => s.sheet);
+  const chatOpen = useShared((s) => s.chatOpen);
+  // the chat closes when the street goes out of sight: it would be in the way when the player comes back from a conversation
+  useEffect(() => {
+    if (!streetView) useShared.getState().openChat(false);
+  }, [streetView]);
 
   // keep the 3D scene in step with app state
   useEffect(() => {
@@ -317,15 +327,27 @@ export function WorldScreen() {
   const tourOn = !settings.seenTutorial;
   const guideOpen = useGuide((s) => s.sheet);
   const busy = inConvo || !!sheet || !!goods || !!panel || !!visit || !!own || !!ritual || kyoto || tourOn || guideOpen || sharedOpen;
+  // the keys walk and jump on the street and in a room; behind an open sheet they scroll the sheet instead
+  const reading = inConvo || !!sheet || !!goods || !!panel || !!ritual || kyoto || guideOpen || sharedOpen;
+  useEffect(() => {
+    world?.setKeys(!reading);
+  }, [world, reading]);
   // E or Enter talks to whoever is closest: not with the menu or a sheet open, not while typing, and not over a focused button or link
-  // (Enter is that control's own there)
+  // (Enter is that control's own there). T opens the chat of a shared world.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       const tag = el?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return;
       if (e.key === 'Enter' && (tag === 'BUTTON' || tag === 'A')) return;
-      if ((e.key.toLowerCase() === 'e' || e.key === 'Enter') && nearby && !busy && !menu && screen === 'world') talk(nearby);
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = keyOf(e);
+      if ((key === 'e' || key === 'enter') && nearby && !busy && !menu && screen === 'world') talk(nearby);
+      else if (key === 't' && streetView && !reading && useShared.getState().status !== 'off') {
+        e.preventDefault(); // (the letter would land in the box that opens)
+        setMenu(false);
+        useShared.getState().openChat(true);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -392,7 +414,13 @@ export function WorldScreen() {
         )}
 
         {world && !inConvo && screen === 'world' && !visit && !own && !ritual && !kyoto && (
-          <div className="hud">
+          <div
+            className="hud"
+            // a button clicked with the mouse lets the keyboard go again, or the space bar would press it once more instead of jumping
+            onClick={(e) => {
+              if (e.detail > 0) (e.target as HTMLElement).closest('button')?.blur();
+            }}
+          >
             <div className="hud-top">
               <div className="hud-left">
                 <div className="hud-row">
@@ -423,7 +451,7 @@ export function WorldScreen() {
                 </div>
                 <WalletPill />
                 {elements.includes('dream') && <DreamChip />}
-                <SharedChip />
+                <SharedBar />
               </div>
               <div className="hud-right">
                 <MiniMap world={world} pin={pinOf(goal)} plans={planPins} />
@@ -433,6 +461,7 @@ export function WorldScreen() {
                     <Icon name="sparkle" size={14} /> {found}/{TOTAL_SIGNS}
                   </div>
                 )}
+                <InviteButton />
               </div>
             </div>
 
@@ -478,8 +507,11 @@ export function WorldScreen() {
               )}
             </div>
 
+            <JumpButton world={world} />
+            <SharedNews />
+
             {/* Koko, the guide: its button (and the nudge bubble) on the HUD, and its tour of the HUD until it is seen or skipped */}
-            <GuideButton goal={goalText} busy={busy || menu} />
+            <GuideButton goal={goalText} busy={busy || menu || chatOpen} />
             {tourOn && <GuideTour env={tourEnv} goal={goalText} />}
           </div>
         )}
@@ -514,6 +546,7 @@ export function WorldScreen() {
           />
         )}
         {world && screen === 'world' && !inConvo && <SharedSheet placeOf={() => world.place()} />}
+        {world && streetView && <SharedChat />}
         {goods && screen === 'world' && <GoodsSheet shopId={goods.shopId} window={goods.window} onClose={() => setGoods(null)} />}
         {screen === 'world' && <KaraokeInvite />}
         {screen === 'world' && <SentoBath />}

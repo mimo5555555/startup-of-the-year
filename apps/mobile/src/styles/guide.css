@@ -183,13 +183,21 @@
 .hud > .guide-dock {
   position: absolute;
   right: 12px;
-  bottom: calc(var(--safe-bottom) + 92px);
+  /* above the jump button (hud.css) */
+  bottom: calc(var(--safe-bottom) + 164px);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
   /* (over the HUD's own rule for its children: only the button and the bubble take a tap) */
   pointer-events: none;
+}
+/* a phone held sideways: beside the jump button, or it would cover what is under the map */
+@media (max-height: 430px) {
+  .hud > .guide-dock {
+    right: 84px;
+    bottom: calc(var(--safe-bottom) + 93px);
+  }
 }
 .guide-dock > * {
   pointer-events: auto;

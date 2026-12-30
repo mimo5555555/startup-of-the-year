@@ -20,9 +20,12 @@ import {
   renewAfterMs,
   type ServerMsg,
 } from '../../../api/_lib/worldproto';
-import { attachSharedWorld, setSocketFactory, useShared, type SharedWorldView } from '../src/net/shared';
+import { HEAR_FULL_M, HEAR_NONE_M, apart, hearOf, hearing, towards } from '../src/net/hearing';
+import { MEANING, SAID, meaningOf, quickPhrases } from '../src/net/quickPhrases';
+import { attachSharedWorld, setSocketFactory, useShared, voiceStats, type SharedWorldView } from '../src/net/shared';
 import { SharedSession, type WsLike } from '../src/net/sharedSession';
 import { VoiceMesh } from '../src/net/voice';
+import { VoicePlayer } from '../src/net/voicePlayer';
 
 const pose = (x = 0, z = 0, place = 'tokyo') => ({ x, z, h: 0, m: 0, place });
 const ROOM = 'abcdefghjk';
@@ -169,6 +172,21 @@ describe('the relay', () => {
     expect(b.sock.of('s')).toEqual([]);
     a.send({ t: 'chat', text: 'こんにちは！' });
     for (const s of [a.sock, b.sock]) expect(s.of('chat')[0].line).toMatchObject({ pid: 'playeraaaa', name: 'Ali', text: 'こんにちは！' });
+  });
+
+  it('passes on how many jumps a player has made, and nothing at all for an app that cannot jump yet', () => {
+    expect(cleanPose({ ...pose(), j: 3.7 })).toMatchObject({ j: 3 });
+    expect(cleanPose({ ...pose(), j: 'x' })).toEqual(pose());
+    expect(cleanPose({ ...pose(), j: -1 })).toEqual(pose());
+    const { join } = setup();
+    const a = join('playeraaaa', ROOM, 'Ali', { ...pose(1, 2), j: 4 } as ReturnType<typeof pose>);
+    const b = join('playerbbbb', ROOM, 'Ibrahim', pose(3, 4));
+    expect(b.sock.of('welcome')[0].members[0]).toMatchObject({ pid: 'playeraaaa', j: 4 });
+    expect(a.sock.of('join')[0].m).not.toHaveProperty('j');
+    a.send({ t: 's', ...pose(1, 2), j: 5 });
+    b.send({ t: 's', ...pose(3, 4) });
+    expect(b.sock.of('s')).toEqual([{ t: 's', pid: 'playeraaaa', ...pose(1, 2), j: 5 }]);
+    expect(a.sock.of('s')).toEqual([{ t: 's', pid: 'playerbbbb', ...pose(3, 4) }]);
   });
 
   it('keeps rooms apart: nothing crosses from one room to another', () => {
@@ -602,6 +620,32 @@ describe('the app connection', () => {
     expect(ws().sent.filter((m) => m.t === 's').length).toBe(n + 1);
   });
 
+  it('tells of a jump on the spot at once, and hears of a friend’s', () => {
+    let p: ReturnType<typeof pose> & { j: number } = { ...pose(), j: 0 };
+    const seen: unknown[] = [];
+    const { s, ws, run } = session({ pose: () => p, events: { pose: (pid, at) => seen.push([pid, at]) } });
+    s.start();
+    ws().open();
+    expect(ws().sent[0]).toMatchObject({ t: 'hello', pose: { j: 0 } });
+    ws().recv({ t: 'welcome', you: 'playeraaaa', room: ROOM, members: [], chat: [], shared: false });
+    run(150);
+    s.tick();
+    const n = ws().sent.length;
+    run(150);
+    s.tick();
+    expect(ws().sent).toHaveLength(n); // standing still: nothing new to say
+    p = { ...p, j: 1 };
+    run(150);
+    s.tick();
+    expect(ws().sent.slice(n)).toEqual([{ t: 's', ...pose(), j: 1 }]);
+    ws().recv({ t: 's', pid: 'playerbbbb', ...pose(1, 1), j: 2 });
+    ws().recv({ t: 's', pid: 'playerbbbb', ...pose(1, 1) });
+    expect(seen).toEqual([
+      ['playerbbbb', { ...pose(1, 1), j: 2 }],
+      ['playerbbbb', pose(1, 1)],
+    ]);
+  });
+
   it('reconnects as the same player after a dropped connection', () => {
     const { s, ws, statuses, run } = session();
     s.start();
@@ -991,11 +1035,24 @@ describe('voice and the relay connection', () => {
       onMic: () => undefined,
       media: fakeMedia().media,
       RTC: FakePc as unknown as typeof RTCPeerConnection,
-      play: () => () => undefined,
+      player: {
+        unlock: () => void sounds.push('unlock'),
+        play: (_stream, loud) => {
+          sounds.push(`play ${loud}`);
+          return { volume: (x) => void sounds.push(`volume ${x}`), stop: () => void sounds.push('stop') };
+        },
+        close: () => void sounds.push('close'),
+      },
     });
     await v.enable();
     return { v, sent };
   };
+  /** what the player of the voices was told, in order */
+  let sounds: string[] = [];
+  beforeEach(() => {
+    sounds = [];
+  });
+  const speaks = (pc: FakePc) => (pc.ontrack as (e: object) => void)({ streams: [{}] });
 
   it('a call that got through goes on when either side comes back; one that did not starts again', async () => {
     const { v, sent } = await mesh('playeraaaa');
@@ -1029,9 +1086,182 @@ describe('voice and the relay connection', () => {
     other.v.revive('playerbbbb');
     expect(FakePc.all).toHaveLength(0);
   });
+
+  it('each voice plays as loud as it is said, also when that was said before the call', async () => {
+    const { v } = await mesh('playeraaaa');
+    expect(sounds).toEqual(['unlock']); // (inside the tap that turned voice on)
+    v.setRemote('playerbbbb', true);
+    v.setVolume('playerbbbb', 0.25);
+    speaks(FakePc.all[0]);
+    v.setVolume('playerbbbb', 0.25);
+    v.setVolume('playerbbbb', 0.1);
+    v.setVolume('playercccc', 0.7); // (nobody is called that)
+    expect(sounds.slice(1)).toEqual(['play 0.25', 'volume 0.1']);
+    // the call starts again (a lost connection): just as loud
+    FakePc.all[0].becomes('failed');
+    v.revive('playerbbbb');
+    speaks(FakePc.all[1]);
+    expect(sounds.slice(3)).toEqual(['stop', 'play 0.1']);
+    // someone who turned voice off and on again starts afresh
+    v.setRemote('playerbbbb', false);
+    v.setRemote('playerbbbb', true);
+    speaks(FakePc.all[2]);
+    expect(sounds.slice(5)).toEqual(['stop', 'play 1']);
+    v.disable();
+    expect(sounds.slice(7)).toEqual(['stop', 'close']);
+  });
 });
 
-describe('the shared world in the app: a dropped connection', () => {
+describe('how loud a friend is, by distance', () => {
+  it('a normal conversation close by, then quieter with every step, and nothing from a third of the street on', () => {
+    expect([0, 1, HEAR_FULL_M].map(hearing)).toEqual([1, 1, 1]);
+    const steps = Array.from({ length: 60 }, (_, i) => hearing(HEAR_FULL_M + (i * (HEAR_NONE_M - HEAR_FULL_M)) / 60));
+    for (let i = 1; i < steps.length; i++) expect(steps[i]).toBeLessThan(steps[i - 1]);
+    // no step that would be heard as a jump: walking a metre changes it by less than a tenth
+    for (let m = 0; m < 40; m++) expect(hearing(m) - hearing(m + 1)).toBeLessThan(0.1);
+    expect([HEAR_NONE_M, 31, 500, Infinity, NaN].map(hearing)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it('in another place (a home, another town) nobody is heard, however close the numbers are', () => {
+    expect(apart(pose(3, 4), pose(0, 0))).toBe(5);
+    expect(hearing(apart(pose(0, 0), pose(0, 0, 'tokyo/yuki')))).toBe(0);
+    expect(hearing(apart(pose(0, 0, 'tokyo/yuki'), pose(1, 0, 'tokyo/yuki')))).toBe(1);
+  });
+
+  it('gets there within a second and a half, without going past it', () => {
+    for (const [from, to] of [
+      [0, 1],
+      [1, 0],
+      [0.2, 0.7],
+    ]) {
+      let now = from;
+      const way: number[] = [];
+      for (let i = 0; i < 15; i++) way.push((now = towards(now, to)));
+      expect(way.at(-1)).toBe(to);
+      for (const x of way) expect(Math.abs(x - to)).toBeLessThanOrEqual(Math.abs(from - to));
+    }
+    expect([1, 0.5, 0.49, 0.001, 0].map(hearOf)).toEqual(['near', 'near', 'low', 'low', 'none']);
+  });
+});
+
+describe('playing the voices', () => {
+  /** the browser's audio element; `ios`: a page cannot set its volume (it goes back to 1, at once or a moment later) */
+  const browser = (ios: false | 'at once' | 'later') => {
+    const els: { volume: number; muted: boolean; srcObject: unknown; paused: boolean }[] = [];
+    const contexts: { gains: { gain: { value: number } }[]; state: string; closed: boolean }[] = [];
+    class FakeAudio {
+      v = 1;
+      muted = false;
+      paused = true;
+      srcObject: unknown = null;
+      autoplay = false;
+      constructor() {
+        els.push(this as unknown as (typeof els)[number]);
+      }
+      get volume() {
+        return this.v;
+      }
+      set volume(x: number) {
+        if (ios === 'at once') return;
+        this.v = x;
+        if (ios === 'later') queueMicrotask(() => (this.v = 1));
+      }
+      setAttribute() {}
+      async play() {
+        this.paused = false;
+      }
+      pause() {
+        this.paused = true;
+      }
+    }
+    class FakeContext {
+      state = 'suspended';
+      closed = false;
+      gains: { gain: { value: number } }[] = [];
+      destination = {};
+      constructor() {
+        contexts.push(this);
+      }
+      async resume() {
+        this.state = 'running';
+      }
+      async close() {
+        this.closed = true;
+      }
+      createMediaStreamSource() {
+        return { connect: (n: object) => n, disconnect: () => undefined };
+      }
+      createGain() {
+        const g = { gain: { value: 1 }, connect: (n: object) => n, disconnect: () => undefined };
+        this.gains.push(g);
+        return g;
+      }
+    }
+    vi.stubGlobal('Audio', FakeAudio);
+    vi.stubGlobal('AudioContext', FakeContext);
+    return { els, contexts };
+  };
+  afterEach(() => vi.unstubAllGlobals());
+  const later = () => new Promise((r) => setTimeout(r, 0));
+
+  it('through the audio element where a page may turn it down', async () => {
+    const { els, contexts } = browser(false);
+    const p = new VoicePlayer();
+    await later();
+    p.unlock();
+    const s = p.play({} as MediaStream, 0.6);
+    const el = els.at(-1)!;
+    expect([el.volume, el.muted, el.paused]).toEqual([0.6, false, false]);
+    s.volume(0);
+    expect(el.muted).toBe(true);
+    s.volume(0.2);
+    expect([el.volume, el.muted]).toEqual([0.2, false]);
+    s.stop();
+    expect([el.paused, el.srcObject]).toEqual([true, null]);
+    expect(contexts).toHaveLength(0);
+  });
+
+  it.each(['at once', 'later'] as const)('through a gain where it may not (iPhone, iPad; the volume goes back %s)', async (how) => {
+    const { els, contexts } = browser(how);
+    const p = new VoicePlayer();
+    await later();
+    p.unlock();
+    p.unlock();
+    expect(contexts).toHaveLength(1);
+    const s = p.play({} as MediaStream, 0.6);
+    const gain = contexts[0].gains[0].gain;
+    expect([gain.value, els.at(-1)!.muted]).toEqual([0.6, true]);
+    s.volume(0.1);
+    expect(gain.value).toBe(0.1);
+    // a phone call stopped the sound: it goes on with the next change
+    contexts[0].state = 'interrupted';
+    s.volume(0.2);
+    expect([gain.value, contexts[0].state]).toEqual([0.2, 'running']);
+    p.close();
+    expect(contexts[0].closed).toBe(true);
+    p.unlock();
+    expect(contexts).toHaveLength(2);
+  });
+});
+
+describe('ready-made lines for the chat', () => {
+  it('every language has all of them, each different, and their meaning is known in English and Arabic', () => {
+    const ids = Object.keys(MEANING);
+    for (const [target, lines] of Object.entries(SAID)) {
+      expect(Object.keys(lines)).toEqual(ids);
+      expect(new Set(Object.values(lines)).size).toBe(ids.length);
+      for (const [id, text] of Object.entries(lines)) {
+        expect(meaningOf(` ${text} `, 'en'), `${target} ${id}`).toBe(MEANING[id as keyof typeof MEANING].en);
+        expect(meaningOf(text, 'ar')).toBe(MEANING[id as keyof typeof MEANING].ar);
+      }
+    }
+    expect(quickPhrases('es', 'en')[0]).toEqual({ id: 'hello', text: '¡Hola!', meaning: 'Hello!' });
+    expect(meaningOf('¡Hola! Soy Ali', 'en')).toBeNull();
+    expect(meaningOf('constructor', 'en')).toBeNull();
+  });
+});
+
+describe('the shared world in the app', () => {
   const b = { pid: 'playerbbbb', name: 'Ibrahim', look: null, x: 1, z: 1, h: 0, m: 0, place: 'tokyo', voice: true, away: false };
   const calls: string[] = [];
   const view: SharedWorldView = {
@@ -1040,7 +1270,7 @@ describe('the shared world in the app: a dropped connection', () => {
     setRemote: (pid) => void calls.push(`set ${pid}`),
     poseRemote: () => undefined,
     awayRemote: (pid, away) => void calls.push(`away ${pid} ${away}`),
-    sayRemote: () => undefined,
+    sayRemote: (pid, text) => void calls.push(`say ${pid} ${text}`),
     sayOwn: () => undefined,
     removeRemote: (pid) => void calls.push(`remove ${pid}`),
     clearRemotes: () => undefined,
@@ -1156,6 +1386,74 @@ describe('the shared world in the app: a dropped connection', () => {
     expect(calls).toContain('remove playerbbbb');
     expect(FakePc.all[0].connectionState).toBe('closed');
     expect(state().mic).toBe('on'); // still this player's own choice
+  });
+
+  it('a friend gets quieter as they walk away, falls silent out of earshot or indoors, and is back when they are', async () => {
+    const at = async (x: number, place = 'tokyo') => {
+      last().recv({ t: 's', pid: b.pid, ...pose(x, 0, place) });
+      vi.advanceTimersByTime(2000);
+      return [(await voiceStats())[b.pid].loud, state().members[0].hear];
+    };
+    expect(await at(1)).toEqual([1, 'near']);
+    const [mid] = await at(12);
+    expect(mid).toBeGreaterThan(0.3);
+    expect(mid).toBeLessThan(0.6);
+    const [far, how] = await at(22);
+    expect([far > 0 && far < 0.15, how]).toEqual([true, 'low']);
+    expect(await at(35)).toEqual([0, 'none']);
+    expect(await at(1)).toEqual([1, 'near']);
+    expect(await at(1, 'tokyo/yuki')).toEqual([0, 'none']);
+    // it fades: a friend who steps indoors is not cut off in the middle of a word
+    await at(1);
+    last().recv({ t: 's', pid: b.pid, ...pose(1, 0, 'tokyo/yuki') });
+    vi.advanceTimersByTime(200);
+    const soon = (await voiceStats())[b.pid].loud;
+    expect(soon > 0.2 && soon < 0.8).toBe(true);
+  });
+
+  it('the chat: what friends write is counted until it is read, and opening the chat reads it', () => {
+    const line = (id: string, text: string, pid = b.pid) => ({ id, pid, name: 'Ibrahim', text, at: 1 });
+    last().recv({ t: 'chat', line: line('l1', 'hi') });
+    last().recv({ t: 'chat', line: line('l2', 'mine', state().you) });
+    last().recv({ t: 'chat', line: line('l3', 'where are you?') });
+    expect([state().unread, state().chat.length, state().news?.text]).toEqual([2, 3, 'where are you?']);
+    expect(calls).toEqual(['say playerbbbb hi', 'say playerbbbb where are you?']);
+    state().openSheet(true);
+    expect(state().unread).toBe(2); // (the sheet does not show them)
+    state().openChat(true);
+    expect([state().chatOpen, state().sheet, state().unread]).toEqual([true, false, 0]);
+    state().openSheet(true);
+    expect([state().chatOpen, state().sheet]).toEqual([false, true]);
+    state().openChat(true);
+    state().leave();
+    expect([state().chatOpen, state().chat.length, state().news]).toEqual([false, 0, null]);
+    state().openChat(true); // nobody to chat with in solo play
+    expect(state().chatOpen).toBe(false);
+  });
+
+  it('the chat: what was written while the connection was down is news; what was there before one came in is not', () => {
+    const line = (id: string, text: string) => ({ id, pid: b.pid, name: 'Ibrahim', text, at: 1 });
+    last().recv({ t: 'chat', line: line('l1', 'one') });
+    expect(state().unread).toBe(1);
+    last().drop(1006);
+    vi.advanceTimersByTime(500);
+    last().open();
+    last().recv(welcome({ members: [b], chat: [line('l1', 'one'), line('l2', 'two')] }));
+    expect([state().unread, state().news?.text, state().chat.map((l) => l.text)]).toEqual([2, 'two', ['one', 'two']]);
+    // into a room again (a reload does the same): the lines are there to read, none of them new
+    state().join(ROOM);
+    last().open();
+    last().recv(welcome({ members: [b], chat: [line('l1', 'one'), line('l2', 'two')] }));
+    expect([state().unread, state().news, state().chat.length]).toEqual([0, null, 2]);
+  });
+
+  it('the chat: "too many at once" goes away with the next line that gets through', () => {
+    last().recv({ t: 'error', code: 'rate' });
+    expect(state().error).toBe('rate');
+    last().recv({ t: 'chat', line: { id: 'l1', pid: b.pid, name: 'Ibrahim', text: 'hi', at: 1 } });
+    expect(state().error).toBe('rate');
+    last().recv({ t: 'chat', line: { id: 'l2', pid: state().you, name: 'Ali', text: 'hi', at: 1 } });
+    expect(state().error).toBeNull();
   });
 
   it('when the connection is given up, the microphone is released', () => {

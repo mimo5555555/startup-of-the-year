@@ -24,6 +24,7 @@ import { PACK } from '../../game/pack';
 import { Icon } from '../Icon';
 import { Joystick } from '../Joystick';
 import { FurniturePlacer } from './FurniturePlacer';
+import { SharedBar } from '../SharedChat';
 import { GenkanButtons, type GenkanStep } from './GenkanButtons';
 import { OwnPanel } from './HomeSlots';
 
@@ -302,6 +303,7 @@ export function HomeOwn({ world }: { world: TokyoWorld | null }) {
               <span>{t('ho.comfort', { n: c.value, max: c.max })}</span>
             </div>
           </div>
+          <SharedBar />
 
           {confirm && (
             <div className="home-confirm glass-card" role="alertdialog" data-home="confirm" aria-label={t('home.leave.ask')}>

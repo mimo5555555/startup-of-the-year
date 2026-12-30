@@ -131,6 +131,13 @@ const P: Record<string, ReactNode> = {
       <circle cx="12" cy="12" r="4" />
     </>
   ),
+  // an arrow off the ground
+  jump: (
+    <>
+      <path d="M12 15.5V4M6.5 9.5 12 4l5.5 5.5" />
+      <path d="M5 20.5h14" />
+    </>
+  ),
   // --- game icons (docs/GAME_DESIGN.md §15.2; all added at once so no later agent edits this file) ---
   // a yen coin, a ruble coin when the pack's money is the ruble, or a euro coin when it is the euro
   coin: IS_RUSSIAN ? (
@@ -278,6 +285,22 @@ const P: Record<string, ReactNode> = {
     <>
       <path d="M2 5c4 1 16 1 20 0M4 9h16M7 5v16M17 5v16" />
       <path d="M12 6v3" />
+    </>
+  ),
+  micOff: (
+    <>
+      <path d="M9 9.5V11a3 3 0 0 0 4.8 2.4M15 11.2V5a3 3 0 0 0-5.9-.8" />
+      <path d="M19 10v1a7 7 0 0 1-.8 3.2M15.4 17A7 7 0 0 1 5 11v-1" />
+      <path d="M12 18v4M8 22h8" />
+      <path d="m3 3 18 18" />
+    </>
+  ),
+  // a person and a plus: inviting a friend
+  addPerson: (
+    <>
+      <circle cx="9.5" cy="8" r="3.6" />
+      <path d="M3 20.5v-1.3A5.2 5.2 0 0 1 8.2 14h2.6a5.2 5.2 0 0 1 5.2 5.2v1.3" />
+      <path d="M19 7v6M16 10h6" />
     </>
   ),
   // two people: the shared world (real friends, never the NPCs)

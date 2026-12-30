@@ -58,10 +58,10 @@ export const hintLine = (n: number): StringKey => (['guide.hint.0', 'guide.hint.
 // The questions Koko answers by heart
 // ---------------------------------------------------------------------------------------------------------------
 
-export type FaqTopic = 'money' | 'talk' | 'level' | 'words' | 'calls' | 'goen' | 'stuck' | 'quests' | 'settings' | 'mic';
+export type FaqTopic = 'money' | 'talk' | 'friends' | 'move' | 'level' | 'words' | 'calls' | 'goen' | 'stuck' | 'quests' | 'settings' | 'mic';
 
 /** The questions offered as chips, in this order (Goen only where the pack has a shrine). */
-export const ASK_CHIPS: readonly FaqTopic[] = ['stuck', 'money', 'talk', 'level', 'words', 'calls', 'goen'];
+export const ASK_CHIPS: readonly FaqTopic[] = ['stuck', 'money', 'talk', 'friends', 'level', 'words', 'calls', 'goen'];
 
 export const faqQuestion = (topic: FaqTopic): StringKey => `guide.q.${topic as 'money'}`;
 export const faqAnswer = (topic: FaqTopic): StringKey => `guide.a.${topic as 'money'}`;
@@ -75,6 +75,8 @@ const FAQ_WORDS: Record<FaqTopic, string[]> = {
   stuck: ['stuck', 'lost', 'confus', 'what do i do', 'what should i do', 'what now', 'what next', 'where do i go', 'no idea', 'help', 'محتار', 'حائر', 'حيره', 'تايه', 'ضايع', 'ماذا افعل', 'ماذا علي', 'ايه اعمل', 'اعمل ايه', 'مساعده', 'ساعدني'],
   money: ['money', 'yen', 'euro', 'ruble', 'cash', 'earn', 'job', 'work', 'wallet', 'afford', 'buy', 'pay', 'price', 'rich', 'poor', 'broke', 'مال', 'فلوس', 'نقود', 'يورو', 'روبل', 'عمل', 'شغل', 'وظيف', 'محفظ', 'اشتري', 'شراء', 'سعر', 'اسعار', 'اكسب', 'كسب', 'ادفع', 'دفع'],
   talk: ['talk', 'speak', 'chat', 'convers', 'say', 'bubble', 'person', 'people', 'npc', 'character', 'اتحدث', 'تحدث', 'اتكلم', 'كلام', 'محادث', 'حديث', 'فقاع', 'شخص', 'ناس', 'شخصي'],
+  friends: ['friend', 'together', 'invit', 'join', 'multiplayer', 'co op', 'real person', 'real people', 'play with', 'صديق', 'اصدقا', 'صاحب', 'اصحاب', 'دعوه', 'ادعو', 'دردش', 'نلعب', 'العب مع', 'اللعب مع', 'جماعي', 'سويا'],
+  move: ['walk', 'move', 'jump', 'run', 'stick', 'joystick', 'keyboard', 'keys', 'space bar', 'امشي', 'مشي', 'اتحرك', 'حركه', 'اقفز', 'قفز', 'اجري', 'عصا', 'مسافه'],
   level: ['level', 'xp', 'streak', 'flame', 'experience', 'progress', 'مستوى', 'مستوي', 'خبره', 'شعله', 'سلسله', 'تقدم', 'نقاط'],
   words: ['word', 'vocab', 'review', 'flashcard', 'card', 'memor', 'remember', 'due', 'كلمه', 'كلمات', 'مفردات', 'مراجع', 'احفظ', 'حفظ', 'اتذكر', 'بطاق'],
   calls: ['call', 'video', 'camera', 'face', 'interview', 'ai', 'مكالم', 'فيديو', 'اتصال', 'مقابل', 'كاميرا'],

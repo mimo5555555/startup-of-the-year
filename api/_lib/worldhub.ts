@@ -15,6 +15,7 @@ import {
   ROOM_MAX,
   WORLD_PROTO,
   parseClientMsg,
+  poseOf,
   type ChatLine,
   type ErrorCode,
   type MemberInfo,
@@ -142,7 +143,7 @@ export function createHub(opts: HubOptions = {}) {
     send(sock, { t: 'error', code });
     sock.close(code === 'version' ? 4002 : code === 'full' ? 4003 : code === 'replaced' ? 4001 : 4000, code);
   };
-  const info = (m: Member): MemberInfo => ({ pid: m.pid, name: m.name, look: m.look, x: m.x, z: m.z, h: m.h, m: m.m, place: m.place, voice: m.voice, away: m.away });
+  const info = (m: Member): MemberInfo => ({ pid: m.pid, name: m.name, look: m.look, ...poseOf(m), voice: m.voice, away: m.away });
   const vouch = (m: Member): BusMember => ({ ...info(m), since: m.since });
   /** to every player of the room connected here, but `except` */
   const local = (room: Room, msg: ServerMsg, except?: string) => {
@@ -373,7 +374,7 @@ export function createHub(opts: HubOptions = {}) {
         switch (msg.t) {
           case 's': {
             if (!within(stateTimes, 1000, STATE_BURST)) return;
-            const pose: Pose = { x: msg.x, z: msg.z, h: msg.h, m: msg.m, place: msg.place };
+            const pose = poseOf(msg);
             Object.assign(m, pose);
             local(room, { t: 's', pid: m.pid, ...pose }, m.pid);
             // positions cross instances only for a room that really is split (the usual case is one instance: no Redis traffic)

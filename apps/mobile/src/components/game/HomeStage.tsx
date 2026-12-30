@@ -23,6 +23,7 @@ import { Icon } from '../Icon';
 import { JaText } from '../JaText';
 import { Joystick } from '../Joystick';
 import { Portrait } from '../Portrait';
+import { SharedBar } from '../SharedChat';
 import { GenkanButtons, type GenkanStep } from './GenkanButtons';
 import { PanelBackdrop, PropChips } from './PanelFallback';
 import { LEXICON } from '../../target';
@@ -249,6 +250,7 @@ export function HomeStage({ world }: { world: TokyoWorld | null }) {
               </div>
             )}
           </div>
+          <SharedBar />
 
           {said && (
             <div className="home-say glass-card" role="status" key={said.key} aria-label={t('home.host.says', { name: displayName(host, lang) })} data-home="say">

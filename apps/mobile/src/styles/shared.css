@@ -4,18 +4,82 @@
   --person: #0f766e;
   --person-bright: #14b8a6;
   --person-soft: #d5f5ef;
+  /* their names in the chat, on its paper */
+  --person-name: #0f766e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --person-name: #5eead4;
+  }
+}
+:root[data-theme='dark'] {
+  --person-name: #5eead4;
 }
 
-/* the HUD chip: the connection (a dot that is never the only sign: the label says it), who is in, unread messages */
-.chip.glass.sw-chip {
+/* the row on the HUD: who is in (with the connection: a dot that is never the only sign, the label says it), the chat, the microphone.
+   On a phone the icons and the number, so it fits beside the map; with more room, in words. */
+.sw-bar {
+  display: flex;
+  gap: 8px;
+}
+.home-ui > .sw-bar {
+  align-self: flex-start;
+}
+.chip.glass.sw-chip,
+.chip.glass.sw-act,
+.chip.glass.sw-invite-btn {
   position: relative;
-  min-height: 40px;
-  padding: 6px 12px;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 11px;
   font: inherit;
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
   border-color: rgba(20, 184, 166, 0.75);
+}
+.chip.glass.sw-act:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.chip.glass.sw-act.on {
+  background: var(--person);
+}
+/* the microphone's ring grows with the voice */
+.sw-mic-btn.on {
+  box-shadow: 0 0 0 calc(var(--lv, 0) * 6px) rgba(45, 212, 191, 0.55);
+}
+.sw-word,
+.sw-key {
+  display: none;
+}
+.sw-key {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  font: inherit;
+  font-size: 12px;
+}
+@media (min-width: 700px) {
+  .sw-word {
+    display: inline;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .sw-key {
+    display: inline;
+  }
+}
+/* inviting a friend, under the map: beside the goal card, which keeps its place */
+.hud-right {
+  position: relative;
+}
+.hud-right > .sw-invite-btn {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  white-space: nowrap;
 }
 .sw-dot {
   display: inline-block;
@@ -103,6 +167,25 @@
 .sw-row .btn {
   flex: none;
   min-height: 46px;
+}
+.sw-can {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sw-can li {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.sw-can svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--person-name);
 }
 .sw-code {
   display: flex;
@@ -226,24 +309,257 @@
   transition: width 0.1s linear;
 }
 
-.sw-log {
-  list-style: none;
-  margin: 0;
-  padding: 8px 10px;
-  max-height: 180px;
-  overflow-y: auto;
-  border-radius: 14px;
-  background: var(--bg);
+/* ---------- the chat over the street ---------- */
+/* a phone: along the bottom edge, above the keyboard, with the top half of the street in sight */
+.sw-chat {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  bottom: var(--kb, 0px);
+  height: min(56%, 430px, calc(100% - var(--kb, 0px) - var(--safe-top) - 60px));
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  padding: 8px 12px calc(var(--safe-bottom) + 10px);
+  border-radius: 22px 22px 0 0;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 -10px 34px rgba(24, 19, 46, 0.3);
+  animation: sw-up 0.18s ease-out;
+}
+.sw-chat.typing {
+  padding-bottom: 10px;
+}
+@keyframes sw-up {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+.sw-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sw-chat-head > svg {
+  flex: none;
+  color: var(--person-name);
+}
+.sw-chat-head div {
+  flex: 1;
+  min-width: 0;
+}
+.sw-chat-head h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.sw-chat-head p {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sw-log {
+  list-style: none;
+  flex: 1;
+  min-height: 44px;
+  margin: 0;
+  padding: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   overflow-wrap: anywhere;
 }
-.sw-log li b {
-  color: var(--person);
+.sw-log li {
+  flex: none;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 86%;
 }
-.sw-log li.mine b {
+.sw-log li.mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+/* (the newest line at the bottom, also while there are only a few) */
+.sw-log li:first-child {
+  margin-top: auto;
+}
+.sw-log .sw-hint {
+  align-self: center;
+}
+.sw-log b {
+  margin: 4px 4px 1px;
+  font-size: 12.5px;
+  color: var(--person-name);
+}
+.sw-log .mine b {
+  color: var(--fg-2);
+}
+.sw-line {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  border-end-start-radius: 5px;
+  background: var(--card);
+  line-height: 1.35;
+}
+.mine .sw-line {
+  border-color: transparent;
+  border-radius: 16px;
+  border-end-end-radius: 5px;
+  background: var(--person);
+  color: #fff;
+}
+.sw-log small {
+  margin: 1px 6px 0;
+  color: var(--fg-2);
+  font-size: 12.5px;
+}
+.sw-quick {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sw-quick::-webkit-scrollbar {
+  display: none;
+}
+.sw-quick button {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 44px;
+  justify-content: center;
+  padding: 4px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
   color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.sw-quick small {
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sw-quick button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.sw-send {
+  flex: none;
+}
+/* a computer: in the lower left corner of the street, every phrase in sight */
+@media (hover: hover) and (pointer: fine), (min-width: 860px) and (min-height: 600px) {
+  .sw-chat {
+    left: 12px;
+    right: auto;
+    bottom: calc(var(--kb, 0px) + 14px);
+    width: min(372px, calc(100% - 24px));
+    height: min(460px, calc(100% - var(--kb, 0px) - 28px), max(62%, 330px));
+    padding-bottom: 12px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow), 0 10px 34px rgba(24, 19, 46, 0.3);
+  }
+  .sw-quick {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+/* a phone held sideways: a column at the left, the whole height; while typing only the lines and the box */
+@media (max-height: 430px) and (pointer: coarse) {
+  .sw-chat {
+    right: auto;
+    width: min(420px, 60%);
+    height: calc(100% - var(--kb, 0px) - var(--safe-top) - 6px);
+    border-radius: 0 22px 0 0;
+  }
+  .sw-chat.typing {
+    width: 100%;
+    border-radius: 0;
+  }
+  .sw-chat.typing .sw-chat-head,
+  .sw-chat.typing .sw-quick {
+    display: none;
+  }
+}
+
+/* the newest lines while the chat is closed: above the stick, on the left in every language as the stick is */
+.hud > .sw-news {
+  position: absolute;
+  left: 12px;
+  bottom: calc(var(--safe-bottom) + 152px);
+  width: min(66vw, 330px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+.sw-news-line {
+  pointer-events: auto;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border-color: rgba(20, 184, 166, 0.75);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  animation: sw-up 0.2s ease-out;
+}
+.sw-news-line b {
+  margin-inline-end: 6px;
+  color: #5eead4;
+}
+.sw-news-line small {
+  display: block;
+  opacity: 0.85;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hud > .sw-news {
+    bottom: calc(var(--safe-bottom) + 16px);
+  }
+}
+@media (max-height: 430px) and (pointer: coarse) {
+  /* beside the stick, under the goal card: the last two, two rows each */
+  .hud > .sw-news {
+    left: 150px;
+    bottom: calc(var(--safe-bottom) + 16px);
+    width: min(40vw, 300px);
+  }
+  .sw-news-line:nth-last-child(n + 3) {
+    display: none;
+  }
+  .sw-news-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-chat,
+  .sw-news-line {
+    animation: none;
+  }
 }
 .sw-leave {
   margin-top: 4px;

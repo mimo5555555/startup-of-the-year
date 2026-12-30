@@ -2,6 +2,8 @@
 // Nobody hears anybody until both of them turned voice on, and turning it off ends every call at once and releases the microphone.
 // The sound goes straight from one player to the other: a call goes on while the relay's connection drops, comes back or is renewed.
 // Both sides use the "perfect negotiation" pattern (the one with the larger id is polite), so offers crossing each other settle by themselves.
+// How loud each voice plays here is set from outside (`setVolume`: shared.ts sets it by how far away the other player stands).
+import { VoicePlayer, type VoiceSound } from './voicePlayer';
 
 export type PeerVoice = 'connecting' | 'connected' | 'failed';
 export type MicState = 'off' | 'asking' | 'on' | 'muted' | 'denied' | 'nomic' | 'unsupported' | 'error';
@@ -15,7 +17,7 @@ interface Peer {
   makingOffer: boolean;
   ignoreOffer: boolean;
   restarts: number;
-  stopAudio: (() => void) | null;
+  sound: VoiceSound | null;
 }
 
 export interface VoiceOptions {
@@ -29,20 +31,8 @@ export interface VoiceOptions {
   onLevel?(level: number): void;
   media?: Pick<MediaDevices, 'getUserMedia'> | null;
   RTC?: typeof RTCPeerConnection;
-  /** plays a remote voice; returns how to stop it */
-  play?(stream: MediaStream, pid: string): () => void;
-}
-
-function defaultPlay(stream: MediaStream): () => void {
-  const a = new Audio();
-  a.autoplay = true;
-  a.setAttribute('playsinline', '');
-  a.srcObject = stream;
-  void a.play().catch(() => undefined);
-  return () => {
-    a.pause();
-    a.srcObject = null;
-  };
+  /** plays the remote voices */
+  player?: Pick<VoicePlayer, 'unlock' | 'play' | 'close'>;
 }
 
 export class VoiceMesh {
@@ -52,9 +42,14 @@ export class VoiceMesh {
   private peers = new Map<string, Peer>();
   /** the other players with voice on */
   private others = new Set<string>();
+  /** how loud each of them plays here (1 until it is said) */
+  private volumes = new Map<string, number>();
+  private player: Pick<VoicePlayer, 'unlock' | 'play' | 'close'>;
   private meter: { ctx: AudioContext; timer: ReturnType<typeof setInterval> } | null = null;
 
-  constructor(private o: VoiceOptions) {}
+  constructor(private o: VoiceOptions) {
+    this.player = o.player ?? new VoicePlayer();
+  }
 
   get on() {
     return this.mic === 'on' || this.mic === 'muted';
@@ -68,6 +63,8 @@ export class VoiceMesh {
   /** Asks for the microphone (the browser's own prompt) and calls everyone else whose voice is on. */
   async enable(): Promise<MicState> {
     if (this.on || this.mic === 'asking') return this.mic;
+    // (still inside the tap: nothing has been waited for yet)
+    this.player.unlock();
     const media = this.o.media === undefined ? (typeof navigator !== 'undefined' ? navigator.mediaDevices : null) : this.o.media;
     const RTC = this.o.RTC ?? (typeof RTCPeerConnection !== 'undefined' ? RTCPeerConnection : undefined);
     if (!media?.getUserMedia || !RTC) {
@@ -95,7 +92,15 @@ export class VoiceMesh {
     this.stopMeter();
     for (const t of this.stream?.getTracks() ?? []) t.stop();
     this.stream = null;
+    this.player.close();
     if (this.mic !== 'off') this.setMic('off');
+  }
+
+  /** How loud `pid` plays here, 0 to 1. Kept for a call that starts later. */
+  setVolume(pid: string, loud: number) {
+    if (this.volumes.get(pid) === loud) return;
+    this.volumes.set(pid, loud);
+    this.peers.get(pid)?.sound?.volume(loud);
   }
 
   setMuted(muted: boolean) {
@@ -112,6 +117,7 @@ export class VoiceMesh {
       if (this.on) this.ensure(pid);
     } else {
       this.others.delete(pid);
+      this.volumes.delete(pid);
       this.drop(pid, false);
     }
   }
@@ -135,8 +141,8 @@ export class VoiceMesh {
   }
 
   /** The audio each call has sent and received so far (bytes), and its state: what proves a call carries sound (the e2e test reads it). */
-  async stats(): Promise<Record<string, { state: PeerVoice; sent: number; received: number }>> {
-    const out: Record<string, { state: PeerVoice; sent: number; received: number }> = {};
+  async stats(): Promise<Record<string, { state: PeerVoice; sent: number; received: number; loud: number }>> {
+    const out: Record<string, { state: PeerVoice; sent: number; received: number; loud: number }> = {};
     for (const [pid, p] of this.peers) {
       let sent = 0;
       let received = 0;
@@ -148,7 +154,7 @@ export class VoiceMesh {
       } catch {
         // the call ended meanwhile
       }
-      out[pid] = { state: p.state, sent, received };
+      out[pid] = { state: p.state, sent, received, loud: this.volumes.get(pid) ?? 1 };
     }
     return out;
   }
@@ -164,7 +170,7 @@ export class VoiceMesh {
   private create(pid: string): Peer {
     const RTC = (this.o.RTC ?? RTCPeerConnection) as typeof RTCPeerConnection;
     const pc = new RTC({ iceServers: this.servers ?? [] });
-    const peer: Peer = { pc, state: 'connecting', polite: this.o.self > pid, makingOffer: false, ignoreOffer: false, restarts: 0, stopAudio: null };
+    const peer: Peer = { pc, state: 'connecting', polite: this.o.self > pid, makingOffer: false, ignoreOffer: false, restarts: 0, sound: null };
     this.peers.set(pid, peer);
     this.o.onPeer(pid, 'connecting');
     for (const t of this.stream?.getAudioTracks() ?? []) pc.addTrack(t, this.stream!);
@@ -182,8 +188,8 @@ export class VoiceMesh {
     };
     pc.ontrack = (e) => {
       const stream = e.streams[0] ?? new MediaStream([e.track]);
-      peer.stopAudio?.();
-      peer.stopAudio = (this.o.play ?? defaultPlay)(stream, pid);
+      peer.sound?.stop();
+      peer.sound = this.player.play(stream, this.volumes.get(pid) ?? 1);
     };
     pc.onconnectionstatechange = () => {
       const s = pc.connectionState;
@@ -209,7 +215,7 @@ export class VoiceMesh {
     const peer = this.peers.get(pid);
     if (!peer) return;
     this.peers.delete(pid);
-    peer.stopAudio?.();
+    peer.sound?.stop();
     try {
       peer.pc.close();
     } catch {

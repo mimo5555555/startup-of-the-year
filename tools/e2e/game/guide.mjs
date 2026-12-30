@@ -143,7 +143,7 @@ t.step("Koko's button: on the HUD, 44 px, clear of the other controls");
 const btn = await rectOf('.hud .guide-btn');
 assert.ok(btn && btn.w >= 43.5 && btn.h >= 43.5, `Koko's button is at least 44 px (${btn?.w}x${btn?.h})`);
 assert.ok(inside(btn), "Koko's button is on screen");
-for (const s of ['.hud .stick', '.hud .minimap', '.hud .hud-wallet', '.hud .hud-track', '.hud [data-guide=menu]', '.hud .lvl', '.hud .found', '.hud .talk-btn'])
+for (const s of ['.hud .stick', '.hud .minimap', '.hud .hud-wallet', '.hud .hud-track', '.hud [data-guide=menu]', '.hud .lvl', '.hud .found', '.hud .talk-btn', '.hud .hud-jump', '.hud .sw-invite-btn'])
   assert.ok(!overlap(btn, await rectOf(s)), `Koko's button is clear of ${s}`);
 
 t.step('the sheet: the next goal (the one the tour named) and Take me there');
@@ -172,7 +172,7 @@ await page.waitForSelector('.guide-sheet');
 await page.locator('.guide-sheet .guide-ask').click();
 await page.waitForSelector('.guide-chips .guide-chip');
 const chips = await page.locator('.guide-chip').evaluateAll((els) => els.map((e) => e.getAttribute('data-topic')));
-assert.deepEqual(chips, ['stuck', 'money', 'talk', 'level', 'words', 'calls', 'goen'], 'the chips (Tokyo has the shrine)');
+assert.deepEqual(chips, ['stuck', 'money', 'talk', 'friends', 'level', 'words', 'calls', 'goen'], 'the chips (Tokyo has the shrine)');
 for (const r of await page.locator('.guide-chip').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(r >= 43.5, 'chips are 44 px');
 await page.locator('.guide-chip[data-topic=money]').click();
 await t.sleep(300);

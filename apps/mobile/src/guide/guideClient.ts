@@ -61,7 +61,7 @@ export interface AskContext {
 
 /** The questions Koko answers by heart here (Goen only where the pack has the shrine). */
 export const topicsFor = (goen: boolean): FaqTopic[] => (Object.keys(TOPIC_ORDER) as FaqTopic[]).filter((t) => goen || t !== 'goen');
-const TOPIC_ORDER: Record<FaqTopic, true> = { stuck: true, money: true, talk: true, level: true, words: true, calls: true, goen: true, quests: true, settings: true, mic: true };
+const TOPIC_ORDER: Record<FaqTopic, true> = { stuck: true, money: true, talk: true, friends: true, move: true, level: true, words: true, calls: true, goen: true, quests: true, settings: true, mic: true };
 
 /** The chips offered under the sheet. */
 export const chipsFor = (goen: boolean): FaqTopic[] => ASK_CHIPS.filter((t) => goen || t !== 'goen');

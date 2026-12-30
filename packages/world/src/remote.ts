@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import type { Accessory, AvatarSpec, HairStyle } from '@lw/content';
 import { Avatar } from './avatar';
+import { Jumper } from './jump';
 import { FONT_STACK, finish, makeCanvas, roundRect } from './textures';
 
 export interface RemotePose {
@@ -12,6 +13,8 @@ export interface RemotePose {
   h: number;
   m: number;
   place: string;
+  /** how many jumps they have made (one more: they just jumped); missing from an app that cannot jump yet */
+  j?: number;
 }
 
 export interface RemoteInfo {
@@ -20,6 +23,8 @@ export interface RemoteInfo {
   x: number;
   z: number;
   place: string;
+  /** how high their feet are: over 0 while they jump */
+  air: number;
   /** drawn now: in the same place as this player */
   visible: boolean;
   away: boolean;
@@ -94,6 +99,9 @@ export function playerLabelTexture(name: string, w = 448, h = 104) {
   });
 }
 
+/** What a player says is drawn over every name tag and badge of the street, for the seconds it is there. */
+export const SAY_ORDER = 22;
+
 /** A chat line over a player's head: up to two lines, then an ellipsis. */
 export function sayTexture(text: string, w = 512, h = 168) {
   const canvas = makeCanvas(w, h);
@@ -121,15 +129,18 @@ export function sayTexture(text: string, w = 512, h = 168) {
     else if (lines.length === 2 && line) lines[1] = lines[1].replace(/.$/u, '…');
     const boxH = 28 + lines.length * 44;
     const top = h - boxH - 22;
+    // as wide as its words: two people side by side do not cover each other's
+    const boxW = Math.min(w - 16, Math.max(96, ...lines.map((l) => ctx.measureText(l).width + 52)));
+    const left = (w - boxW) / 2;
     ctx.fillStyle = 'rgba(20,40,50,0.22)';
-    roundRect(ctx, 8, top + 5, w - 16, boxH, 26);
+    roundRect(ctx, left + 2, top + 5, boxW, boxH, 26);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    roundRect(ctx, 6, top, w - 16, boxH, 26);
+    roundRect(ctx, left, top, boxW, boxH, 26);
     ctx.fill();
     ctx.strokeStyle = PLAYER_TEAL;
     ctx.lineWidth = 5;
-    roundRect(ctx, 6, top, w - 16, boxH, 26);
+    roundRect(ctx, left, top, boxW, boxH, 26);
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
@@ -141,7 +152,7 @@ export function sayTexture(text: string, w = 512, h = 168) {
     ctx.fillStyle = '#1e2a38';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    lines.forEach((l, i) => ctx.fillText(l, w / 2 - 5, top + 14 + 22 + i * 44));
+    lines.forEach((l, i) => ctx.fillText(l, w / 2, top + 14 + 22 + i * 44));
   });
 }
 
@@ -169,6 +180,11 @@ interface Remote {
   x: number;
   z: number;
   h: number;
+  jumper: Jumper;
+  /** the last count of their jumps that arrived, and when the newest one is to be drawn (as far behind as their steps) */
+  jumps: number | null;
+  jumpAt: number | null;
+  air: number;
 }
 
 const angleLerp = (a: number, b: number, k: number) => {
@@ -223,7 +239,27 @@ export class RemotePlayers {
       avatar.root.add(label, ring);
       avatar.root.visible = false;
       this.scene.add(avatar.root);
-      r = { pid, name, specJson, avatar, label, ring, say: null, sayText: null, sayUntil: 0, samples: [], place: '', away: false, x: 0, z: 0, h: 0 };
+      r = {
+        pid,
+        name,
+        specJson,
+        avatar,
+        label,
+        ring,
+        say: null,
+        sayText: null,
+        sayUntil: 0,
+        samples: [],
+        place: '',
+        away: false,
+        x: 0,
+        z: 0,
+        h: 0,
+        jumper: new Jumper(),
+        jumps: null,
+        jumpAt: null,
+        air: 0,
+      };
       this.list.set(pid, r);
     } else if (r.name !== name) {
       const m = r.label.material as THREE.SpriteMaterial;
@@ -249,6 +285,11 @@ export class RemotePlayers {
     r.place = p.place;
     r.samples.push({ t: at, x: p.x, z: p.z, h: p.h, m: p.m });
     if (r.samples.length > 4) r.samples.shift();
+    if (p.j !== undefined && p.j !== r.jumps) {
+      // (the first count is only where they are; a lower one is a page loaded again)
+      if (r.jumps !== null && p.j > r.jumps) r.jumpAt = at + DELAY_MS;
+      r.jumps = p.j;
+    }
   }
 
   setAway(pid: string, away: boolean) {
@@ -264,7 +305,7 @@ export class RemotePlayers {
       r.say = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, fog: false }));
       r.say.scale.set(2.6, 0.85, 1);
       r.say.position.y = 3.05;
-      r.say.renderOrder = 11;
+      r.say.renderOrder = SAY_ORDER;
       r.avatar.root.add(r.say);
     } else {
       const m = r.say.material as THREE.SpriteMaterial;
@@ -302,7 +343,12 @@ export class RemotePlayers {
       const s = r.samples;
       const visible = s.length > 0 && r.place === place;
       r.avatar.root.visible = visible;
-      if (!visible) continue;
+      if (!visible) {
+        r.jumper.land();
+        r.jumpAt = null;
+        r.air = 0;
+        continue;
+      }
       const at = now - DELAY_MS;
       let x = s[s.length - 1].x;
       let z = s[s.length - 1].z;
@@ -330,8 +376,16 @@ export class RemotePlayers {
       r.x = x;
       r.z = z;
       r.h = angleLerp(r.h, h, 1 - Math.exp(-14 * dt));
-      r.avatar.root.position.set(x, 0, z);
+      if (r.jumpAt !== null && now >= r.jumpAt) {
+        r.jumpAt = null;
+        r.jumper.start();
+      }
+      r.air = r.jumper.step(dt);
+      r.avatar.root.position.set(x, r.air, z);
+      // (the ring marks where they stand: it stays on the ground)
+      r.ring.position.y = 0.03 - r.air / r.avatar.root.scale.y;
       r.avatar.root.rotation.y = r.h;
+      r.avatar.setAir(r.air);
       r.avatar.setWalking(m);
       r.avatar.update(dt, time);
       // a reconnecting player fades a little
@@ -352,6 +406,7 @@ export class RemotePlayers {
       x: Math.round(r.x * 100) / 100,
       z: Math.round(r.z * 100) / 100,
       place: r.place,
+      air: Math.round(r.air * 100) / 100,
       visible: r.samples.length > 0 && r.place === place,
       away: r.away,
       saying: r.sayText,

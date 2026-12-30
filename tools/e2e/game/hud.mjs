@@ -1,7 +1,8 @@
 // The world HUD (docs/GAME_DESIGN.md §2.5, §6.1, §6.5, §7.5; agent 2B). Fresh profile at 360 px, English or Arabic (--ar):
 // wallet pill with ¥3,000 and the tracker card, no dream chip and no daily goals before Chapter 1's closing beat, at most 4 HUD elements,
 // the old controls untouched, a character with one option still starts the conversation directly, the Interaction sheet when there are
-// several, panel picks, the menu, no horizontal scroll, 44 px targets, no console errors. Screenshots in tools/e2e/shots/game/.
+// several, jumping, the invitation button, panel picks, the menu, no horizontal scroll, 44 px targets, no console errors. Screenshots in
+// tools/e2e/shots/game/.
 // Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/hud.mjs [--ar]
 import assert from 'node:assert/strict';
 import { assertNoConsoleErrors, assertNoHScroll, liveGame, onboard, skipBeats, start } from './_common.mjs';
@@ -76,6 +77,33 @@ t.step('layout: inside the screen, no horizontal scroll, 44 px targets');
 await assertNoHScroll(page, 'hud');
 await assertInside('hud');
 await assertTargets('.hud-wallet, .hud-track, .hud-dream, .hud .icon-btn', 'hud');
+
+t.step('jump: the button and the space bar; a key typed under a sheet does not');
+/** how high the player's feet get within `ms`, or until they are well off the ground */
+const leap = (ms = 3000) =>
+  page.evaluate(async (ms) => {
+    let top = 0;
+    for (const t0 = performance.now(); performance.now() - t0 < ms && top < 0.35; await new Promise((r) => setTimeout(r, 16))) top = Math.max(top, window.__world.snapshot().player.air);
+    return top;
+  }, ms);
+const landed = () => page.waitForFunction(() => window.__world.snapshot().player.air === 0, null, { timeout: 5000 });
+await assertTargets('.hud .hud-jump, .hud .sw-invite-btn', 'hud');
+assert.equal((await page.locator('.hud-jump').getAttribute('aria-label'))?.trim().length > 0, true, 'the jump button has a name');
+const [byTap] = await Promise.all([leap(), page.locator('.hud-jump').tap()]);
+assert.ok(byTap > 0.3, `the button jumps (${byTap} m)`);
+await landed();
+const [byKey] = await Promise.all([leap(), page.keyboard.press('Space')]);
+assert.ok(byKey > 0.3, `the space bar jumps (${byKey} m)`);
+await landed();
+await page.locator('[data-sw-invite]').tap();
+await page.waitForSelector('.sw-sheet');
+await assertNoHScroll(page, 'the invitation sheet');
+await page.evaluate(() => document.activeElement?.blur?.());
+await page.keyboard.press('Space');
+const under = await leap(700);
+assert.equal(under, 0, 'no jump under a sheet');
+await page.locator('.sw-sheet .word-close').click();
+await t.sleep(300);
 
 t.step('one option: Talk starts the conversation (through Prepare, which Skip leaves in one tap)');
 await page.evaluate(() => window.__world.teleportNear('tanaka'));

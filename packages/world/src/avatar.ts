@@ -19,6 +19,8 @@ const LEAF = new THREE.ConeGeometry(1, 1, 5);
 const MOUTH = '#8a3b45';
 /** with the sun's shadows on, the blob shrinks to this: a contact shadow right under the feet, where the sun's own falls aside */
 const CONTACT_BLOB = 0.6;
+/** the bend of the knees when a jump lands, in seconds */
+const LAND_S = 0.2;
 const TABI = '#f7f4ec';
 
 const shade = (hex: string, k: number) => {
@@ -94,6 +96,11 @@ export class Avatar {
   private hands: 'clap' | 'rope' | 'toss' = 'clap';
   /** a robe allows only small steps */
   private stride = 1;
+  /** a jump: how high the feet are (the caller moves `root` up), the pose in the air, and the bend of the landing (time left) */
+  private air = 0;
+  private airBlend = 0;
+  private landT = 0;
+  private blobSize = 1;
   private blinkAt = 1 + Math.random() * 3;
   private blinkT = 0;
   private lookYaw = 0;
@@ -109,6 +116,7 @@ export class Avatar {
     this.blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), blobMaterial ?? new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }));
     this.blob.rotation.x = -Math.PI / 2;
     this.blob.position.y = 0.02;
+    this.blobSize = stocky;
     this.blob.scale.set(stocky, stocky, 1);
     this.root.add(this.blob);
   }
@@ -454,8 +462,13 @@ export class Avatar {
    */
   setBlob(full: boolean) {
     this.blob.visible = true;
-    const k = this.girth * (full ? 1 : CONTACT_BLOB);
-    this.blob.scale.set(k, k, 1);
+    this.blobSize = this.girth * (full ? 1 : CONTACT_BLOB);
+    this.blob.scale.set(this.blobSize, this.blobSize, 1);
+  }
+  /** The feet are `h` metres over the ground (0: standing). The caller moves `root` up by as much; the shadow stays on the ground. */
+  setAir(h: number) {
+    if (this.air > 0 && h <= 0) this.landT = LAND_S;
+    this.air = Math.max(0, h);
   }
 
   update(dt: number, time: number) {
@@ -470,9 +483,18 @@ export class Avatar {
     this.armL.rotation.x = sw * 0.85;
     this.armR.rotation.x = -sw * 0.85;
 
-    const bob = Math.abs(Math.sin(this.phase)) * 0.045 * this.walkBlend;
+    // a jump: off the ground at once (no crouch first: the figure answers the button), a short bend of the knees on landing
+    this.airBlend = damp(this.airBlend, this.air > 0 ? 1 : 0, 20, dt);
+    this.landT = Math.max(0, this.landT - dt);
+    const bend = this.landT > 0 ? Math.sin((Math.PI * this.landT) / LAND_S) * 0.07 : 0;
+    const up = this.air / this.root.scale.y;
+    this.blob.position.y = 0.02 - up;
+    const far = this.blobSize * (1 - 0.35 * Math.min(1, up));
+    this.blob.scale.set(far, far, 1);
+
+    const bob = Math.abs(Math.sin(this.phase)) * 0.045 * this.walkBlend * (1 - this.airBlend);
     const breathe = Math.sin(t * 2.1) * 0.012;
-    this.upper.position.y = 0.56 + bob;
+    this.upper.position.y = 0.56 + bob - bend;
     this.upper.scale.set(1, 1 + breathe, 1);
 
     // bow
@@ -501,6 +523,19 @@ export class Avatar {
       this.armL.rotation.z = -(0.07 + k * (2.4 + Math.sin(t * 13) * 0.25));
     } else {
       this.armL.rotation.z = -0.07;
+    }
+    // in the air: one knee up, the other leg behind, the arms out for balance
+    if (this.airBlend > 0.001) {
+      const k = this.airBlend;
+      const to = (from: number, v: number) => from + (v - from) * k;
+      this.legL.rotation.x = to(this.legL.rotation.x, -0.8 * this.stride);
+      this.legR.rotation.x = to(this.legR.rotation.x, 0.45 * this.stride);
+      this.armR.rotation.x = to(this.armR.rotation.x, -0.35);
+      this.armR.rotation.z = to(this.armR.rotation.z, 1.15);
+      if (this.waveT <= 0) {
+        this.armL.rotation.x = to(this.armL.rotation.x, -0.35);
+        this.armL.rotation.z = to(this.armL.rotation.z, -1.15);
+      }
     }
     // a two-handed gesture overrides both arms: up before the chest, the hands meet (a clap) or hold the rope and shake it
     if (this.handsT > 0) {

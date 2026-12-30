@@ -43,7 +43,12 @@ export interface Pose {
   m: number;
   /** where the player is: `<district>` on the street, `<district>/<stage>` inside; players only see each other in the same place */
   place: string;
+  /** how many jumps this player has made: one more than before means they just jumped (missing from an app that cannot jump yet) */
+  j?: number;
 }
+
+/** The position alone, out of a message or a member (`j` only when it is there). */
+export const poseOf = (p: Pose): Pose => ({ x: p.x, z: p.z, h: p.h, m: p.m, place: p.place, ...(p.j === undefined ? {} : { j: p.j }) });
 
 export interface MemberInfo extends Pose {
   pid: string;
@@ -142,7 +147,8 @@ export function cleanPose(v: unknown): Pose | null {
   if (x === null || z === null || h === null || m === null || place === null) return null;
   // two decimals are enough (1 cm, under a hundredth of a radian) and keep the frames small
   const r = (n: number) => Math.round(n * 100) / 100;
-  return { x: r(x), z: r(z), h: r(h), m: r(m), place };
+  const j = num(o.j, 0, 1e9);
+  return { x: r(x), z: r(z), h: r(h), m: r(m), place, ...(j === null ? {} : { j: Math.floor(j) }) };
 }
 
 /** The avatar look as sent: a small plain object (the app checks its fields again before drawing it), or null. */

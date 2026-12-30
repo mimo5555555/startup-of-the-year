@@ -20,12 +20,14 @@ import {
   newLighting,
   type FestivalPark,
 } from './festival';
+import { Jumper } from './jump';
+import { keyOf } from './keys';
 import { DOOR_RETURN, KARAOKE, PLAYER_START, SHRINE, SHRINE_PICKS, shopRect, spotsAt, type NpcSpawn, type Rect, type ShopBox, type SpotId } from './layout';
 import { planRoute } from './nav';
 import { COLORS } from './palette';
 import type { Stage, StageHandle, StageId, StagePick, StageState } from './stage';
 import { STAGES } from './stages';
-import { RemotePlayers, sayTexture, type RemoteInfo, type RemotePose } from './remote';
+import { RemotePlayers, SAY_ORDER, sayTexture, type RemoteInfo, type RemotePose } from './remote';
 import { bubbleTexture, labelTexture, sparkleTexture, watchFonts, blobTexture } from './textures';
 
 export type Badge = 'none' | 'new' | 'lesson' | 'done' | 'locked';
@@ -65,7 +67,8 @@ export interface WorldOptions {
 }
 
 export interface WorldSnapshot {
-  player: { x: number; z: number; heading: number };
+  /** `air`: how high the feet are, over 0 during a jump */
+  player: { x: number; z: number; heading: number; air: number };
   camYaw: number;
   nearby: string | null;
   npcs: Array<{ id: string; x: number; z: number }>;
@@ -199,6 +202,10 @@ export class TokyoWorld {
   private playerPos = new THREE.Vector3(PLAYER_START.x, 0, PLAYER_START.z);
   private playerHeading = PLAYER_START.heading;
   private vel = new THREE.Vector3();
+  /** the jump: `air` is how high the feet are. Only the figure (and the ride) goes up: `playerPos` stays on the ground, and with it the
+   * collisions, the camera and the map */
+  private jumper = new Jumper();
+  private air = 0;
   private npcs: Npc[] = [];
   private walkers: Walker[] = [];
   private sparkles: Array<{ id: string; sprite: THREE.Sprite; base: number }> = [];
@@ -250,6 +257,7 @@ export class TokyoWorld {
 
   // input
   private keys = new Set<string>();
+  private keysOn = true;
   private stick = new THREE.Vector2();
   /** which way the last nudge round an obstacle went (collision.ts `moveCircle`) */
   private slide: SlideState = { side: 0 };
@@ -502,6 +510,12 @@ export class TokyoWorld {
   }
   setFpsCap(fps: number) {
     this.fpsCap = clamp(fps, 15, 120);
+  }
+
+  /** Whether the keyboard moves the player (WASD, the arrows, the space bar): off while a sheet is open, where the keys scroll and press. */
+  setKeys(on: boolean) {
+    this.keysOn = on;
+    if (!on) this.keys.clear();
   }
 
   setMove(x: number, y: number) {
@@ -860,6 +874,7 @@ export class TokyoWorld {
     this.stage = { def, handle, npcs, sparkles, state, colliders: [], saved, inExit: false };
     this.applyStageState();
 
+    this.land();
     this.playerPos.set(def.spawn.x, stageFloorY(def, def.spawn.x, def.spawn.z), def.spawn.z);
     this.playerHeading = def.spawn.heading;
     this.player.root.position.copy(this.playerPos);
@@ -908,6 +923,7 @@ export class TokyoWorld {
 
     const door = opts.toPrevious ? undefined : DOOR_RETURN[st.def.returnDoor];
     const at = door ?? { x: st.saved.x, z: st.saved.z, heading: st.saved.heading };
+    this.land();
     this.playerPos.set(at.x, 0, at.z);
     this.resolveCollisions(this.playerPos);
     this.playerHeading = at.heading;
@@ -1075,6 +1091,7 @@ export class TokyoWorld {
   teleportNear(id: string) {
     const n = this.actors().find((x) => x.id === id);
     if (!n) return;
+    this.land();
     const fx = Math.sin(n.face);
     const fz = Math.cos(n.face);
     if (this.stage && n.talk) {
@@ -1152,6 +1169,22 @@ export class TokyoWorld {
     this.emit({ type: 'walk', phase: replaced ? 'stop' : (w.end ?? 'stop'), auto: w.auto });
   }
 
+  /**
+   * The player jumps, standing or walking (the space bar, the HUD's button); friends in a shared world see it. A press just before the
+   * landing starts the next jump. Returns whether a jump began; none while the world is paused, in a conversation or at the shrine's wish.
+   */
+  jump(): boolean {
+    if (this.paused || this.conv || this.ritualHold > 0) return false;
+    return this.jumper.start();
+  }
+
+  /** Feet on the ground at once: the player is about to stand somewhere else. */
+  private land() {
+    this.jumper.land();
+    this.air = 0;
+    this.player.setAir(0);
+  }
+
   npcPosition(id: string) {
     const n = this.actors().find((x) => x.id === id);
     return n ? { x: n.home.x, z: n.home.z } : null;
@@ -1203,7 +1236,7 @@ export class TokyoWorld {
 
   snapshot(): WorldSnapshot {
     return {
-      player: { x: this.playerPos.x, z: this.playerPos.z, heading: this.playerHeading },
+      player: { x: this.playerPos.x, z: this.playerPos.z, heading: this.playerHeading, air: this.air },
       camYaw: this.yaw,
       nearby: this.nearbyId,
       npcs: this.stage ? [] : this.npcs.filter((n) => !n.hidden).map((n) => ({ id: n.id, x: n.home.x, z: n.home.z })),
@@ -1223,7 +1256,14 @@ export class TokyoWorld {
   /** this player's position for the others: where, which way, how fast */
   playerPose(): RemotePose {
     const r = (v: number, k: number) => Math.round(v * k) / k;
-    return { x: r(this.playerPos.x, 100), z: r(this.playerPos.z, 100), h: r(this.playerHeading, 1000), m: r(Math.hypot(this.vel.x, this.vel.z), 100), place: this.place() };
+    return {
+      x: r(this.playerPos.x, 100),
+      z: r(this.playerPos.z, 100),
+      h: r(this.playerHeading, 1000),
+      m: r(Math.hypot(this.vel.x, this.vel.z), 100),
+      place: this.place(),
+      j: this.jumper.count,
+    };
   }
 
   /** this player's look, as the others draw it */
@@ -1261,7 +1301,7 @@ export class TokyoWorld {
     if (!this.ownSay) {
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, fog: false }));
       sprite.scale.set(2.6, 0.85, 1);
-      sprite.renderOrder = 11;
+      sprite.renderOrder = SAY_ORDER;
       this.scene.add(sprite);
       this.ownSay = { sprite, until: 0 };
     } else {
@@ -1279,7 +1319,7 @@ export class TokyoWorld {
     const s = this.ownSay;
     if (!s?.sprite.visible) return;
     if (performance.now() > s.until) s.sprite.visible = false;
-    else s.sprite.position.set(this.playerPos.x, this.playerPos.y + 3.05, this.playerPos.z);
+    else s.sprite.position.set(this.playerPos.x, this.playerPos.y + this.air + 3.05, this.playerPos.z);
   }
 
   mapRects() {
@@ -1396,13 +1436,19 @@ export class TokyoWorld {
   private bindInput(canvas: HTMLCanvasElement) {
     canvas.style.touchAction = 'none';
     this.on_(window, 'keydown', ((e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      this.keys.add(e.key.toLowerCase());
-      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault();
+      // the keys belong to the street only while the player walks on it: another screen or a sheet scrolls with them
+      if (!this.active || this.paused || this.conv || !this.keysOn) return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      const key = keyOf(e);
+      // on a button or a link the space bar is that control's own press
+      if (key === ' ' && el?.closest?.('button, a, summary, [role="button"]')) return;
+      this.keys.add(key);
+      if (key === ' ' && !e.repeat) this.jump();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) e.preventDefault();
     }) as EventListener);
     this.on_(window, 'keyup', ((e: KeyboardEvent) => {
-      this.keys.delete(e.key.toLowerCase());
+      this.keys.delete(keyOf(e));
     }) as EventListener);
     this.on_(window, 'blur', (() => this.keys.clear()) as EventListener);
 
@@ -1655,12 +1701,14 @@ export class TokyoWorld {
     }
 
     if (this.stage) this.playerPos.y = damp(this.playerPos.y, stageFloorY(this.stage.def, this.playerPos.x, this.playerPos.z), 20, dt);
-    this.player.root.position.copy(this.playerPos);
+    this.air = this.jumper.step(dt);
+    this.player.root.position.copy(this.playerPos).y += this.air;
     this.player.root.rotation.y = this.playerHeading;
     if (this.rideMesh) {
-      this.rideMesh.position.copy(this.playerPos);
+      this.rideMesh.position.copy(this.playerPos).y += this.air;
       this.rideMesh.rotation.y = this.playerHeading;
     }
+    this.player.setAir(this.air);
     this.player.setWalking(conv ? 0 : moved);
     this.player.update(dt, this.time);
 

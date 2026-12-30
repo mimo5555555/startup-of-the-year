@@ -880,6 +880,13 @@ Counters are kept per day for the last two days. A goal stays open for **two day
 ### 7.5 HUD and Quests screen
 
 - **HUD** (extends `WorldScreen`, not the conversation screen; shown progressively, §2.5): wallet pill; a **tracker card** (replaces today's "Next up" card, same look: portrait + title + walk-to button) showing the next best goal (§11.7) with a minimap pin; a **Dream chip** (ring + next step) after Chapter 1; a phone icon with unread badge after the phone is owned; at most 4 elements on a 360 px screen.
+- **Jump** (`components/JumpButton.tsx`, `@lw/world` `jump.ts`): a round button at the right, above Talk; the space bar on a computer. It is a
+  control like the stick, so it is not counted in the HUD budget. Walking and jumping keys work with any keyboard layout (`keys.ts`): on an
+  Arabic or Russian layout the keys in the places of W A S D walk.
+- **Playing with friends** (docs/SHARED_WORLD.md): in solo play one button under the map invites a friend. In a shared world it gives way to a
+  row under the wallet: who is here, the chat, the microphone.
+- **A phone held sideways** (height up to 430 px): the money stands beside the level, the goal card beside the map and Koko beside the jump
+  button, so nothing lies over the stick.
 - **Koko, the guide** (`src/guide/`, strings `strings/guide.ts`, server `api/guide.ts`): the tour of the HUD on the first visit to the street (one card per part of the HUD that is on screen, a spotlight on it; Skip, Back, Next; again from Koko's sheet or Settings); Koko's button on the HUD (bottom right, above Talk) and its sheet: the next goal with *Take me there* (the tracker's walk), questions (chips answered by heart; typed ones by the AI when the server has a key, else matched to the answers by heart), the tour again; the nudge (45 s without a touch, a key or a step; at most 3 a sitting, 3 minutes apart); a first-visit note at the top of each menu screen, in the flow. *Koko's tips* in Settings turn the nudge and the notes off. Not counted in the HUD budget (§2.5): it is a control, like the menu button.
 - **Quests screen** (`screen:'quests'`): tabs **Dream · Story · Today · Friends · Culture**. Story lists the current chapter's objectives with progress ("2/4 lines"), the *Make it easier* row when offered, the *Done! … more days* message when only `minDays` is left, and locked chapters teased by name; Today shows the 3 daily goals plus *From yesterday*; Friends shows hearts and the next unlock; Culture is the stamp book (a card's key phrase has a hidden-line **Say it**). Completion UX: tick + toast; chapter completion = reward card + beat; dream step = ring animation. Strings: `strings/quests.ts`, `strings/social.ts`, `strings/culture.ts` (EN + AR).
 

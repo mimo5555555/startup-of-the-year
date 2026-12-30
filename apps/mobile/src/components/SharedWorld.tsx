@@ -1,24 +1,26 @@
-// The shared world on screen (docs/SHARED_WORLD.md): the HUD chip, the sheet (start or join, the invitation, who is in, voice, messages,
-// leave), the invitation prompt and the arrival / departure notices. Everything reads the `useShared` store (net/shared.ts); nothing here
-// connects by itself, and in solo play none of it shows but the menu's "Play with a friend".
+// The shared world on screen (docs/SHARED_WORLD.md): the HUD chip, the sheet (start or join, the invitation, who is in, voice, leave), the
+// invitation prompt and the notices (who came, who left, what a friend wrote while the street was out of sight). The chat itself is
+// SharedChat.tsx. Everything reads the `useShared` store (net/shared.ts); nothing here connects by itself, and in solo play none of it
+// shows but the ways in: the menu's "Play with a friend" and the HUD's invitation.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CHAT_MAX, cleanRoomCode, type ErrorCode } from '../../../../api/_lib/worldproto';
+import { cleanRoomCode, type ErrorCode } from '../../../../api/_lib/worldproto';
 import { useT } from '../hooks';
 import type { StringKey } from '../i18n';
+import type { Hear } from '../net/hearing';
 import { inviteFromUrl, inviteLink, useShared, type SharedMember } from '../net/shared';
 import type { SharedStatus } from '../net/sharedSession';
 import type { MicState, PeerVoice } from '../net/voice';
 import { useStore } from '../store';
 import { Icon } from './Icon';
 
-const STATUS: Record<SharedStatus, StringKey> = {
+export const STATUS: Record<SharedStatus, StringKey> = {
   connecting: 'sw.status.connecting',
   connected: 'sw.status.connected',
   reconnecting: 'sw.status.reconnecting',
   failed: 'sw.status.failed',
   closed: 'sw.status.closed',
 };
-const ERROR: Record<ErrorCode | 'unreachable', StringKey> = {
+export const ERROR: Record<ErrorCode | 'unreachable', StringKey> = {
   full: 'sw.err.full',
   version: 'sw.err.version',
   replaced: 'sw.err.replaced',
@@ -26,7 +28,7 @@ const ERROR: Record<ErrorCode | 'unreachable', StringKey> = {
   rate: 'sw.err.rate',
   bad: 'sw.err.bad',
 };
-const MIC: Record<MicState, StringKey> = {
+export const MIC: Record<MicState, StringKey> = {
   off: 'sw.mic.off',
   asking: 'sw.mic.asking',
   on: 'sw.mic.on',
@@ -36,7 +38,9 @@ const MIC: Record<MicState, StringKey> = {
   unsupported: 'sw.mic.unsupported',
   error: 'sw.mic.error',
 };
-const CALL: Record<PeerVoice, StringKey> = { connecting: 'sw.call.connecting', connected: 'sw.call.connected', failed: 'sw.call.failed' };
+const CALL: Record<Exclude<PeerVoice, 'connected'>, StringKey> = { connecting: 'sw.call.connecting', failed: 'sw.call.failed' };
+/** a call that is up: how well it is heard from here */
+const HEAR: Record<Hear, StringKey> = { near: 'sw.hear.near', low: 'sw.hear.low', none: 'sw.hear.none' };
 
 const tone = (s: SharedStatus) => (s === 'connected' ? 'ok' : s === 'failed' || s === 'closed' ? 'bad' : 'wait');
 const initial = (name: string) => [...name.trim()][0]?.toUpperCase() ?? '?';
@@ -48,20 +52,19 @@ export function roomFromInput(v: string): string | null {
   return cleanRoomCode(s.toLowerCase());
 }
 
-/** On the HUD while in a shared world: who is in (counting this player), the connection, unread messages. Opens the sheet. */
+/** On the HUD while in a shared world: how many are in (counting this player) and the connection. Opens the sheet. */
 export function SharedChip() {
   const { t } = useT();
   const status = useShared((s) => s.status);
   const n = useShared((s) => s.members.length) + 1;
-  const unread = useShared((s) => s.unread);
   const openSheet = useShared((s) => s.openSheet);
   if (status === 'off') return null;
   return (
     <button className={`chip glass sw-chip ${tone(status)}`} data-sw-chip onClick={() => openSheet(true)} aria-label={t('sw.chipLabel', { status: t(STATUS[status]), n })}>
       <i className="sw-dot" aria-hidden="true" />
-      <Icon name="people" size={16} />
-      <span>{t('sw.chip', { n })}</span>
-      {unread > 0 && <span className="dot-badge">{unread}</span>}
+      <Icon name="people" size={18} />
+      <span className="sw-word">{t('sw.together')}</span>
+      <span>{n}</span>
     </button>
   );
 }
@@ -119,6 +122,13 @@ function StartPane() {
   return (
     <>
       <p className="sw-intro">{t('sw.intro')}</p>
+      <ul className="sw-can">
+        {(['people', 'message', 'mic'] as const).map((icon) => (
+          <li key={icon}>
+            <Icon name={icon} size={20} /> <span>{t(`sw.can.${icon}`)}</span>
+          </li>
+        ))}
+      </ul>
       {error && (
         <p className="sw-error" role="alert">
           {t(ERROR[error])}
@@ -160,6 +170,8 @@ function RoomPane({ placeOf }: { placeOf: () => string }) {
   const mic = useShared((s) => s.mic);
   const retry = useShared((s) => s.retry);
   const leave = useShared((s) => s.leave);
+  const unread = useShared((s) => s.unread);
+  const openChat = useShared((s) => s.openChat);
   const name = useStore((s) => s.profile?.name ?? '');
   const link = room ? inviteLink(room, name) : '';
   const [copied, setCopied] = useState(false);
@@ -238,10 +250,13 @@ function RoomPane({ placeOf }: { placeOf: () => string }) {
           ))}
         </ul>
         {members.length === 0 && status === 'connected' && <p className="sw-hint">{t('sw.alone')}</p>}
+        <button className="btn soft block sw-open-chat" onClick={() => openChat(true)} data-sw-open-chat>
+          <Icon name="message" size={18} /> {t('sw.chatOpen')}
+          {unread > 0 && <span className="pill alert">{unread}</span>}
+        </button>
       </section>
 
       <VoicePane />
-      <ChatPane />
 
       <button className="btn danger-text block sw-leave" onClick={leave} data-sw-leave>
         {t('sw.leave')}
@@ -253,7 +268,7 @@ function RoomPane({ placeOf }: { placeOf: () => string }) {
 function PersonRow({ m, here }: { m: SharedMember; here: string }) {
   const { t } = useT();
   const place = m.away ? t('sw.away') : m.place === here ? t('sw.place.same') : m.place.includes('/') ? t('sw.place.inside') : t('sw.place.other');
-  const voice = !m.voice ? t('sw.call.voiceOffThem') : m.call ? t(CALL[m.call]) : t('sw.call.voiceOn');
+  const voice = !m.voice ? t('sw.call.voiceOffThem') : m.call === 'connected' ? t(HEAR[m.hear]) : m.call ? t(CALL[m.call]) : t('sw.call.voiceOn');
   return (
     <li className={`sw-person ${m.away ? 'away' : ''}`} data-pid={m.pid}>
       <span className="sw-avatar" aria-hidden="true">
@@ -316,57 +331,6 @@ function VoicePane() {
   );
 }
 
-function ChatPane() {
-  const { t } = useT();
-  const chat = useShared((s) => s.chat);
-  const you = useShared((s) => s.you);
-  const status = useShared((s) => s.status);
-  const say = useShared((s) => s.say);
-  const readChat = useShared((s) => s.readChat);
-  const [text, setText] = useState('');
-  const logRef = useRef<HTMLOListElement>(null);
-  // the sheet is open: what arrives is read, and the log keeps its newest line in view
-  useEffect(() => {
-    readChat();
-    const el = logRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [chat.length, readChat]);
-  const send = (e: FormEvent) => {
-    e.preventDefault();
-    if (say(text)) setText('');
-  };
-  const live = status === 'connected';
-  return (
-    <section className="sw-section" aria-labelledby="sw-h-chat">
-      <h3 id="sw-h-chat">{t('sw.chat')}</h3>
-      <ol className="sw-log" ref={logRef} role="log" aria-live="polite" aria-labelledby="sw-h-chat">
-        {chat.length === 0 && <li className="sw-hint">{t('sw.chatEmpty')}</li>}
-        {chat.map((l) => (
-          <li key={l.id} className={l.pid === you ? 'mine' : ''}>
-            <b dir="auto">{l.pid === you ? t('sw.you') : l.name}</b> <span dir="auto">{l.text}</span>
-          </li>
-        ))}
-      </ol>
-      <form className="sw-row sw-send" onSubmit={send}>
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          maxLength={CHAT_MAX}
-          placeholder={t('sw.chatPh')}
-          aria-label={t('sw.chatLabel')}
-          dir="auto"
-          enterKeyHint="send"
-          disabled={!live}
-          data-sw-chat-input
-        />
-        <button className="btn primary" type="submit" disabled={!live || !text.trim()} aria-label={t('sw.send')}>
-          <Icon name="send" size={18} />
-        </button>
-      </form>
-    </section>
-  );
-}
-
 /** An invitation link was opened: an explicit Join (nothing connects before it), once the learner has a name and a look. */
 export function InvitePrompt() {
   const { t, dir } = useT();
@@ -405,13 +369,26 @@ export function InvitePrompt() {
   );
 }
 
-/** A short notice when someone comes into the shared world or leaves it (not when this player leaves). */
-export function useSharedNotices() {
+/** a notice is one short line */
+const NOTICE_MAX = 90;
+
+/**
+ * Short notices: someone came into the shared world or left it (not when this player leaves), and what a friend wrote while the street, with
+ * its chat, is out of sight (`street` false: in a conversation, on another screen).
+ */
+export function useSharedNotices(street: boolean) {
   const { t } = useT();
   const say = useStore((s) => s.say);
+  const onStreet = useRef(street);
+  onStreet.current = street;
   useEffect(
     () =>
       useShared.subscribe((now, before) => {
+        const line = now.news;
+        if (line && line !== before.news && line.pid !== now.you && !onStreet.current) {
+          const text = `${line.name}: ${line.text}`;
+          say(text.length > NOTICE_MAX ? `${text.slice(0, NOTICE_MAX - 1)}…` : text);
+        }
         if (now.members === before.members || now.status === 'off') return;
         const was = new Map(before.members.map((m) => [m.pid, m.name]));
         const is = new Map(now.members.map((m) => [m.pid, m.name]));

@@ -17,8 +17,8 @@ export const en = {
   'guide.tour.back': 'Back',
   'guide.tour.done': "Let's go!",
   'guide.tour.step': '{n} of {total}',
-  'guide.tour.stick': 'This is your stick: drag it to walk. I walk by bobbing my head, you get a stick. Life is not fair.',
-  'guide.tour.keys': 'Walk with W A S D or the arrow keys. I walk by bobbing my head, you get a whole keyboard. Life is not fair.',
+  'guide.tour.stick': 'This is your stick: drag it to walk. The arrow button on the right makes you jump. I walk by bobbing my head, you get a stick. Life is not fair.',
+  'guide.tour.keys': 'Walk with W A S D or the arrow keys, and jump with the space bar. I walk by bobbing my head, you get a whole keyboard. Life is not fair.',
   'guide.tour.look': 'Drag anywhere else on the screen to look around. Spin as much as you like. Pigeons see almost all the way round, so I win this one.',
   'guide.tour.goal': "This card is your next goal. Lost? Look here. Tap it and your feet walk you there on their own. I'm impressed, and I can fly.",
   'guide.tour.talk':
@@ -52,6 +52,7 @@ export const en = {
   'guide.you': 'You',
   'guide.q.money': 'How do I get money?',
   'guide.q.talk': 'How do I talk to someone?',
+  'guide.q.friends': 'How do I play with a friend?',
   'guide.q.level': 'How do I level up?',
   'guide.q.words': 'How do I review my words?',
   'guide.q.calls': 'What are video calls?',
@@ -61,6 +62,10 @@ export const en = {
     'Your wallet starts with a little money. Earn more at your part-time job (it opens as the story goes on), and spend it in shops, on trains and on food. Menu › Wallet shows where it all went. Mostly snacks, I bet.',
   'guide.a.talk':
     "Walk up to anyone with a speech bubble and press the pink Talk button. Answer out loud with the microphone, or type. The suggestions under the chat help when the words won't come. Mistakes are fine: I mispronounce “coo” every day.",
+  'guide.a.move':
+    'On a phone: drag the stick to walk, and press the arrow button on the right to jump. On a computer: W A S D or the arrow keys, and the space bar. Me? I just fly.',
+  'guide.a.friends':
+    'The button with a little person under the map makes an invitation (so does Menu › Play with a friend). Send the link, and you walk the same street. The chat and the microphone are at the top; a voice fades as you walk apart.',
   'guide.a.level': 'Lessons, chats and word reviews all give XP, and XP fills the level bar at the top. A little practice every day keeps your flame (your streak) burning.',
   'guide.a.words':
     "New words go to Menu › Words. When some are due for a review, the menu shows a red number: review them there. A few minutes a day and they stick. Like gum on a pigeon's foot.",
@@ -112,8 +117,8 @@ export const ar: Record<keyof typeof en, string> = {
   'guide.tour.back': 'السابق',
   'guide.tour.done': 'هيا بنا!',
   'guide.tour.step': '{n} من {total}',
-  'guide.tour.stick': 'هذه عصا المشي: يكفي سحبها للمشي. أنا أمشي بهزّ رأسي، أما أنت فلك عصا. الحياة ليست عادلة.',
-  'guide.tour.keys': 'المشي بالأزرار W A S D أو بالأسهم. أنا أمشي بهزّ رأسي، أما أنت فلك لوحة مفاتيح كاملة. الحياة ليست عادلة.',
+  'guide.tour.stick': 'هذه عصا المشي: يكفي سحبها للمشي. وزر السهم على اليمين للقفز. أنا أمشي بهزّ رأسي، أما أنت فلك عصا. الحياة ليست عادلة.',
+  'guide.tour.keys': 'المشي بالأزرار W A S D أو بالأسهم، والقفز بزر المسافة. أنا أمشي بهزّ رأسي، أما أنت فلك لوحة مفاتيح كاملة. الحياة ليست عادلة.',
   'guide.tour.look': 'وللنظر حولك: السحب في أي مكان آخر من الشاشة. والدوران مسموح بلا حدود. نحن الحمام نرى من حولنا كل شيء تقريبًا، لذلك الفوز لي هنا.',
   'guide.tour.goal': 'هذه البطاقة هي هدفك التالي. عند الحيرة، الجواب هنا. ولمسة واحدة عليها تكفي لتأخذك قدماك إليه وحدهما. شيء مبهر، حتى لمن يطير مثلي.',
   'guide.tour.talk': 'فقاعة كلام فوق رأس أحدهم؟ يكفي الاقتراب منه ليظهر زر «حديث مع…» الوردي الكبير. من هنا يبدأ كل درس وكل حديث. لا داعي للخجل: أنا تحدثت مرة مع تمثال ساعة كاملة.',
@@ -143,6 +148,7 @@ export const ar: Record<keyof typeof en, string> = {
   'guide.you': 'أنت',
   'guide.q.money': 'كيف أحصل على المال؟',
   'guide.q.talk': 'كيف أتحدث مع الناس؟',
+  'guide.q.friends': 'كيف ألعب مع صديق؟',
   'guide.q.level': 'كيف يرتفع مستواي؟',
   'guide.q.words': 'كيف أراجع كلماتي؟',
   'guide.q.calls': 'ما مكالمات الفيديو؟',
@@ -152,6 +158,9 @@ export const ar: Record<keyof typeof en, string> = {
     'محفظتك تبدأ بقليل من المال. والمزيد يأتي من عملك بدوام جزئي (يُفتح مع تقدم القصة)، ويُنفق في المتاجر والقطارات والطعام. والقائمة › المحفظة تكشف أين ذهب كل شيء. على الوجبات الخفيفة غالبًا، أراهن.',
   'guide.a.talk':
     'الاقتراب من أي شخص فوقه فقاعة كلام، ثم الضغط على زر «حديث مع…» الوردي. الإجابة تكون بصوتك عبر الميكروفون، أو بالكتابة. والاقتراحات تحت المحادثة تساعد عندما تهرب الكلمات. والأخطاء مسموحة: أنا أخطئ في نطق «كو» كل يوم.',
+  'guide.a.move': 'على الهاتف: سحب العصا للمشي، وزر السهم على اليمين للقفز. وعلى الكمبيوتر: الأزرار W A S D أو الأسهم، وزر المسافة للقفز. أما أنا فأطير.',
+  'guide.a.friends':
+    'الزر الذي عليه شخص صغير تحت الخريطة يصنع دعوة (وكذلك القائمة › اللعب مع صديق). ومع وصول الرابط إلى الصديق، يجمعكما الشارع نفسه. وزر الدردشة والميكروفون في الأعلى، والصوت يخفت كلما زادت المسافة.',
   'guide.a.level': 'الدروس والمحادثات ومراجعة الكلمات كلها تمنح نقاط خبرة (XP)، والنقاط تملأ شريط المستوى في الأعلى. وقليل من التدريب كل يوم يبقي شعلتك (سلسلة أيامك) مشتعلة.',
   'guide.a.words':
     'الكلمات الجديدة تُحفظ في القائمة › الكلمات. وعندما يحين وقت مراجعة بعضها، يظهر رقم أحمر على القائمة: المراجعة من هناك. دقائق قليلة كل يوم، وتلتصق الكلمات بالذاكرة. مثل العلكة في قدم حمامة.',

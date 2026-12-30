@@ -9,6 +9,7 @@ import {
   WORLD_PROTO,
   cleanText,
   parseServerMsg,
+  poseOf,
   type ChatLine,
   type ClientMsg,
   type ErrorCode,
@@ -256,7 +257,7 @@ export class SharedSession {
         ev.away?.(msg.pid, msg.away);
         break;
       case 's':
-        ev.pose?.(msg.pid, { x: msg.x, z: msg.z, h: msg.h, m: msg.m, place: msg.place });
+        ev.pose?.(msg.pid, poseOf(msg));
         break;
       case 'chat':
         this.hear(msg.line);
@@ -389,7 +390,7 @@ export class SharedSession {
     if (this.status !== 'connected' || t - this.lastSentAt < 1000 / STATE_HZ - 5) return;
     const p = this.o.pose();
     const a = this.lastSent;
-    const changed = !a || a.place !== p.place || Math.abs(a.x - p.x) > 0.02 || Math.abs(a.z - p.z) > 0.02 || Math.abs(a.h - p.h) > 0.03 || Math.abs(a.m - p.m) > 0.2;
+    const changed = !a || a.place !== p.place || a.j !== p.j || Math.abs(a.x - p.x) > 0.02 || Math.abs(a.z - p.z) > 0.02 || Math.abs(a.h - p.h) > 0.03 || Math.abs(a.m - p.m) > 0.2;
     if (!changed && t - this.lastSentAt < IDLE_STATE_MS) return;
     if (this.raw({ t: 's', ...p })) {
       this.lastSent = p;

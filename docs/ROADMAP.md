@@ -708,11 +708,19 @@ game, a bigger city with better conversations, and the same game for German, Dut
     likes. Words saved, lines typed, stars and hearts are bonus goals in Quests: they pay on their own and nothing waits for them.
   * Every shop is open from the first day; only the town office keeps its appointment for Chapter 6.
   * The story played to its ending in the browser found three more dead ends, all fixed: "Give a present" from the Talk list blanked the
-    page (every language), shop conversations did not open from Chapter 6 on (they waited for a scene only Tokyo has), and Greta's flea
-    market in Berlin refused every haggle but the bike's, so Chapter 3 could not be finished.
+    page (every language), no shop conversation opened in Chapter 6 (they waited for a scene only Tokyo has), and Greta's flea market in
+    Berlin refused every haggle but the bike's, so Chapter 3 could not be finished.
   * The goal card walks to the right person in every town, says whom, and for a present says what to buy first and where.
   * Every shop of the towns has its goods list: the words, the prices, and the prices said in the language being learned.
   * A save that was stuck moves on by itself the next time the game is opened.
+- **Jumping, a real chat with friends, and voices that fade with distance** (done, docs/SHARED_WORLD.md):
+  * A jump button (the space bar on a computer), which friends see too. The space bar and the arrow keys no longer get lost on other screens,
+    and the walking keys work with an Arabic or a Russian keyboard layout.
+  * The chat was three taps deep in the "Play with a friend" sheet. It now has its own button on the street (T on a computer), opens over the
+    street, shows a friend's new line there while it is closed, and has ready-made lines in the language being learned, with their meaning.
+  * A button under the map invites a friend; one with a microphone turns voice on.
+  * A friend's voice is full close by, fades as they walk away and is silent from 30 m on, or when they are in another place.
+  * Still to try: a real iPhone. Its way of turning a voice down is covered by the browser test, on a browser made to behave like one.
 - **Reply options on a PC** (done): in a conversation, a call and the coaching, the options wrap so all of them are in sight. Where they
   stay in one row (a phone, a small window), the mouse wheel moves the row.
 
