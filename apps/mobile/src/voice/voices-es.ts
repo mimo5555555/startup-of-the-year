@@ -34,6 +34,8 @@ export const ES_VOICES: Record<string, EsVoice> = {
   sofia: { model: 'es_ES-sharvard-medium', speaker: F, pitch: 1.03, speed: 1.06 }, // 31, La Percha: lively, honest about what suits you
   begona: { model: 'es_ES-sharvard-medium', speaker: F, pitch: 0.95, speed: 1.02 }, // 49, Correos: brisk and exact
   toni: { model: 'es_ES-davefx-medium', pitch: 0.97, speed: 1.03 }, // 44, the ice-cream cart: cheerful
+  // the story's Chapter 8
+  giulia: { model: 'es_ES-sharvard-medium', speaker: F, pitch: 1.07, speed: 0.95 }, // 22, new in town: curious, careful with her Spanish
   // customers of a shift behind a counter (customerVoice in @lw/content picks one per customer)
   customer: { model: 'es_ES-sharvard-medium', speaker: F, pitch: 1.07, speed: 1.0 },
   customer_m: { model: 'es_ES-sharvard-medium', speaker: M, pitch: 0.96, speed: 1.02 },

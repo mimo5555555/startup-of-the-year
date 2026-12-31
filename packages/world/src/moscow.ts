@@ -411,7 +411,7 @@ export function buildMoscowCity(): City {
     for (const [dx, dy, dz, r] of [[0, 5.0, 0, 1.3], [0.6, 4.3, 0.3, 1.0], [-0.6, 4.4, -0.3, 1.0]] as const) solid.sphere(x + dx, dy, z + dz, r, '#8fb85a', { ws: 10, hs: 8 });
     collide(x, z, 0.5, 0.5);
   };
-  for (const [x, z] of [[-34, 4], [-26, 11], [-16, 4], [27, 11], [36, 6], [44, 11], [56, 5]] as const) lipa(x, z);
+  for (const [x, z] of [[-34, 4], [-26, 11], [-16, 4], [33, 12], [36, 6], [44, 11], [56, 5]] as const) lipa(x, z);
   for (const [x, z] of [[-30, 8], [-20, 12.6], [0, 4], [31, 8], [41, 5.5], [50, 7.5], [61, 10]] as const) bereza(x, z);
   pickAt('derevo', -16, 2.4, 4, 1.0);
 

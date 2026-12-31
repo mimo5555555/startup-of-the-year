@@ -9,6 +9,7 @@ export * from './ledger';
 export * from './pricing';
 export * from './payout';
 export * from './objectives';
+export * from './party';
 export * from './daily';
 export * from './dreams';
 export * from './friends';

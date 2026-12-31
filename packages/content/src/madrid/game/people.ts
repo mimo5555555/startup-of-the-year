@@ -105,7 +105,7 @@ export const ES_INTERACTIONS: Record<string, Interaction[]> = {
     scenario('nadia_meet', 'mad_nadia', 'Our first chat', 'حديثنا الأول'),
     gift('nadia'),
     hang('nadia', 'hang_nadia_retiro'),
-    { ...story('nadia_fiesta', 'mad_fiesta', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'scenario', id: 'mad_invitar', complete: true } },
+    { ...story('nadia_fiesta', 'mad_fiesta', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'party' }, lockNote: { en: 'After the invitation and the shopping', ar: 'بعد الدعوة والتسوّق' } },
   ],
   // Chapters 4-6 (places.ts)
   pilar: [scenario('pilar_shop', 'mad_farmacia', 'Get something for a cold', 'شيء لنزلة البرد')],

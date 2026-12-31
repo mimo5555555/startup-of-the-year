@@ -23,6 +23,7 @@ export const en = {
   'letter.diaryTyped': 'Your own line',
   'letter.wordByWord': 'Word by word: {words}',
   'quests.storyDone': 'The story is complete: all 8 chapters. Sakura-chō is yours to walk.',
+  'quests.storyDoneTown': 'The story is complete: all 8 chapters. The whole town is yours to walk.',
   'quests.readLetter': 'Read your Letter',
 } as const;
 
@@ -47,5 +48,6 @@ export const ar: Record<keyof typeof en, string> = {
   'letter.diaryTyped': 'سطرك أنت',
   'letter.wordByWord': 'كلمة بكلمة: {words}',
   'quests.storyDone': 'اكتملت القصة: الفصول الثمانية كلها. ساكورا-تشو كلها لك، للتجوال كما يحلو لك.',
+  'quests.storyDoneTown': 'اكتملت القصة: الفصول الثمانية كلها. المدينة كلها لك، للتجوال كما يحلو لك.',
   'quests.readLetter': 'قراءة رسالتك',
 };

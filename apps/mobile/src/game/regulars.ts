@@ -6,9 +6,10 @@
 // the 4th, 7th… the regular's greeting: a shopkeeper who does not know your name yet asks it once (flag `ask_name`), and greets you by it
 // from then on (flag `named`; the game keeps who knows it in `GameState.named`). The last purchase is found in the ledger: the newest
 // purchase of anything this conversation sells.
-import { FESTIVAL, NEWS_TALK, SHOP_TALK, festivalOpen, seasonAt, topicsOf, weekendAt, type Vars } from '@lw/content';
+import { FESTIVAL, NEWS_TALK, SHOP_TALK, seasonAt, weekendAt, type Vars } from '@lw/content';
 import { evalPred, type GamePack, type GameState, type GameView, type ScenarioMeta } from '@lw/game';
 import { SLOTS, scenarioById } from '../target';
+import { festivalOn } from './festivalSync';
 
 export interface LastBought {
   itemId: string;
@@ -50,20 +51,28 @@ function placeOpen(pack: GamePack, state: GameState, place: { shop: string; scen
   return !it.gate || (view !== undefined && evalPred(it.gate, state, { pack, view }));
 }
 
+/** The topics a conversation has a line for (`talk_<topic>` on its opening node): a town's shops know the weekend and the seasons, not Sakura-chō's news. */
+function topicsKnown(scenarioId: string): Set<string> {
+  const sc = scenarioById(scenarioId);
+  const flags = (sc?.nodes[sc.start]?.say ?? []).map((v) => (v.when && 'flag' in v.when ? v.when.flag : ''));
+  return new Set(flags.filter((f) => f.startsWith('talk_')).map((f) => f.slice(5)));
+}
+
 /**
  * What a shopkeeper could make small talk about now, the most newsworthy first: a place open to the player that they have not tried yet
- * (never the shop's own), the park's festival (on today, or coming up from Chapter 7), the weekend (Friday to Monday in Tokyo), the season.
+ * (never the shop's own), the park's festival (on today, or coming up from Chapter 7), the weekend (Friday to Monday in Tokyo), the season;
+ * only what the conversation has a line for.
  */
 export function talkTopics(pack: GamePack, state: GameState, meta: ScenarioMeta, nowMs: number, view?: GameView): string[] {
-  const allowed = new Set(topicsOf(meta.id));
+  const allowed = topicsKnown(meta.id);
   const out: string[] = [];
   const news = Object.entries(NEWS_TALK).find(([id, n]) => allowed.has(id) && (state.runs[n.scenario]?.count ?? 0) === 0 && placeOpen(pack, state, n, view));
   if (news) out.push(news[0]);
-  if (state.chapter.n >= FESTIVAL.chapter) out.push(festivalOpen(state) ? 'festival_today' : 'festival_soon');
+  if (state.chapter.n >= FESTIVAL.chapter) out.push(festivalOn(pack, state) ? 'festival_today' : 'festival_soon');
   const weekend = weekendAt(nowMs);
   if (weekend) out.push(weekend);
   out.push(seasonAt(nowMs));
-  return out;
+  return out.filter((id) => allowed.has(id));
 }
 
 /**
@@ -81,7 +90,7 @@ export function regularFlags(pack: GamePack, state: GameState, meta: ScenarioMet
   if (turn === 1 && canRemember) flags.remembers = true;
   else if (turn === 1 || turn === 2) {
     const topics = talkTopics(pack, state, meta, nowMs, view);
-    flags[`talk_${topics[Math.floor(plays / 3) % topics.length]}`] = true;
+    if (topics.length > 0) flags[`talk_${topics[Math.floor(plays / 3) % topics.length]}`] = true;
   } else if (SHOP_TALK[meta.id]) {
     // nothing else to say this visit: the name, asked once and used ever after
     const who = scenarioById(meta.id)?.characterId;

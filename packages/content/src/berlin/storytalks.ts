@@ -159,7 +159,7 @@ export const BERLIN_WEG: Scenario = buildDirections({
   title: { en: 'Show Camila the way', ar: 'وصف الطريق لكاميلا' },
   setup: {
     en: 'A newcomer is looking for the post office. You know the way: straight on along the street (geradeaus), then on the left (links), next to Pauline’s shop, Lieblingsstück.',
-    ar: 'وافدة جديدة تبحث عن مكتب البريد، وأنت تعرف الطريق: إلى الأمام على طول الشارع (geradeaus)، ثم على اليسار (links)، بجانب متجر باولينه «ليبلينغسشتوك».',
+    ar: 'وافدة جديدة تبحث عن مكتب البريد، والطريق معروف لديك: إلى الأمام على طول الشارع (geradeaus)، ثم على اليسار (links)، بجانب متجر باولينه «ليبلينغسشتوك».',
   },
   hello: L('Entschuldigung! Ich bin neu in Berlin und kenne den Kiez noch nicht. Kannst du mir helfen?', 'Excuse me! I’m new in Berlin and I don’t know the neighbourhood yet. Can you help me?', 'عفوًا! أنا جديدة في برلين ولا أعرف الحيّ بعد. هل يمكنك مساعدتي؟'),
   helloChips: [

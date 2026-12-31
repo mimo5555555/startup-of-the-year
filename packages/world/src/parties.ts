@@ -1,6 +1,6 @@
 // Where the European towns hold their party (Chapter 7 of each story) and what it looks like there: Madrid's neighbourhood party on the
 // plaza, King's Day on the bridge in Amsterdam, the Kiezfest in Berlin's park, the party on the boulevard in Moscow. The builder is
-// `buildings/town-party.ts`; the story says when it is on (`PartyDef` of @lw/game).
+// `buildings/town-party.ts`; the story says when it is on (`PartyDef` of the game package).
 //
 // Everything faces the street (north, -z), where the player comes from. The camera follows from 5 to 9 m behind the player, about 4 m up:
 // nothing taller than a table stands north of a friend except the poles, and no garland hangs across there.

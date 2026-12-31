@@ -1,9 +1,10 @@
 // The story by the goal card alone, in the REAL UI: a new player picks Spanish, Dutch, German or Russian and then only ever presses the goal
 // card, "Talk" and the first reply option. Never a word saved, never a line typed: the story must lead on from the first hello, past breakfast,
-// to the end of the chapter asked for (`--to`, 2 by default, 6 = the ending and Free Walk), all on one day. On a PC (1366x768, a mouse and no touch) or on a phone
+// to the end of the chapter asked for (`--to`, 2 by default, 8 = the ending and Free Walk), all on one day. On a PC (1366x768, a mouse and no touch) or on a phone
 // (--phone: 390x844, touch), in English or Arabic (--ar). On the way: every shop open from the first day, every reply option in sight and
 // clickable with the mouse, the card always a story goal (never "Practise again"), the bonus goals in the Quests screen, the wallet = its
-// ledger, no horizontal scroll, no console error; after the ending a shop still sells. The first two goals are walked to, the others jumped to; a shift is played by its result
+// ledger, no horizontal scroll, no console error; Chapter 7's party begins when everything is ready, with its people on the spot, and is over
+// after its closing scene; Chapter 8's newcomer is not in town before it; after the ending a shop still sells. The first two goals are walked to, the others jumped to; a shift is played by its result
 // (tools/e2e/game/jobs-eu.mjs plays the real one).
 // Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/story.mjs [es|nl|de|ru ...] [--ar] [--phone] [--to=2]   (without a language: es, nl, de)
 import assert from 'node:assert/strict';
@@ -28,6 +29,7 @@ const PACKS = { es: content.MADRID_PACK, nl: content.AMSTERDAM_PACK, de: content
 
 async function story(L) {
   const pack = PACKS[L];
+  const LAST = Math.max(...pack.chapters.map((c) => c.n));
   const T0 = Date.now();
   const step = (m) => console.log(`• [${L}${AR ? ' ar' : ''} ${Math.round((Date.now() - T0) / 1000)}s] ${m}`);
   const { browser, context, page, logs } = await launch({ width: PHONE ? 390 : 1366, height: PHONE ? 844 : 768, dpr: 1, mobile: PHONE, locale: AR ? 'ar-EG' : 'en-US' });
@@ -46,7 +48,7 @@ async function story(L) {
   async function settle() {
     for (let i = 0, calm = 0; i < 160; i++) {
       if (await page.locator('.cul-scrim').count()) await page.locator('.cul-scrim .btn.primary').click();
-      else if ((await screen()) === 'beat') await page.locator('.panel .btn.primary:not(:disabled), .panel [data-step=diary] [data-skip]').last().click({ timeout: 600 }).catch(() => {});
+      else if ((await screen()) === 'beat') await page.locator('.panel .btn.primary:not(:disabled), .panel [data-step=diary] [data-skip]').last().click({ timeout: 4000 }).catch(() => {});
       else if (++calm >= 4) return;
       else {
         await sleep(100);
@@ -116,16 +118,39 @@ async function story(L) {
     await settle();
     const closed = await page.evaluate((ids) => ids.filter((id) => !window.__world.isShopOpen(id)), pack.shops.map((s) => s.id));
     assert.deepEqual(closed, [], 'every shop is open on the first day');
-    step('a new player on the street, every shop open');
+    const party = pack.party;
+    const people = await page.evaluate((ids) => ids.filter((id) => !window.__world.approachPoint(id)), Object.keys(pack.interactions));
+    assert.equal(people.length, 1, `one person is not in town yet, Chapter 8's newcomer (${people.join(', ')})`);
+    step(`a new player on the street, every shop open, ${people[0]} not in town yet`);
 
     // ---- goal after goal ----
     const day = (await game()).clock.dayIndex;
     let walks = 0;
     let chapter = 1;
     const story = [];
-    for (let k = 0; k < 60; k++) {
+    let partied = false;
+    for (let k = 0; k < 100; k++) {
       await settle();
       const g = await game();
+      // the street turns to the party when the host's row opens, and back when the chapter's closing scene is over
+      const fest = await page.evaluate(() => window.__world.isFestival());
+      if (fest !== partied) {
+        if (fest) {
+          assert.equal(g.chapter.n, party.chapter, 'the party begins in its chapter');
+          const far = await page.evaluate(({ who, to }) => {
+            const at = Object.fromEntries(window.__world.actors().map((a) => [a.id, a.home]));
+            return who.filter((id) => Math.hypot(at[id].x - at[to].x, at[id].z - at[to].z) > 20);
+          }, { who: party.guests, to: party.host });
+          assert.deepEqual(far, [], 'the friends are at the party');
+          await shot('party');
+          step(`the party has begun: ${party.host}, ${party.guests.join(', ')}`);
+        } else {
+          assert.ok(g.chapter.n > party.chapter && g.beats.includes(party.beat), 'the party is over after its closing scene');
+          assert.deepEqual(await page.evaluate((ids) => ids.filter((id) => !window.__world.approachPoint(id)), people), [], 'the newcomer has come to town');
+          step(`the party is over; ${people[0]} has come to town`);
+        }
+        partied = fest;
+      }
       if (g.chapter.n !== chapter) {
         await check(`chapter ${chapter} done`);
         step(`chapter ${chapter} done: ${story.join(', ')}; wallet ${g.wallet.cash / 100}`);
@@ -176,7 +201,7 @@ async function story(L) {
             ? rows.find((r) => r.kind === 'gift')
             : p.k === 'shift'
               ? rows.find((r) => r.kind === 'shift')
-              : rows.find((r) => r.kind === 'scenario');
+              : (['purchases', 'own'].includes(p.k) && rows.find((r) => scenario(r.scenarioId)?.shop)) || rows.find((r) => r.kind === 'scenario');
       assert.ok(row, `${who} has a row for ${def.id} (${p.k})`);
       const what = `${def.id}${card.buy ? ' (buy a present)' : ''} with ${who}`;
       await page.locator('.talk-btn').click();
@@ -220,11 +245,11 @@ async function story(L) {
     await sleep(400);
     assert.ok(Number(await page.locator('[data-bonus]').getAttribute('data-bonus')) >= 2, 'the bonus goals are listed on their own');
     assert.equal(await page.locator('[data-bonus] .qst-bonus-pay').count(), await page.locator('[data-bonus] [data-obj]').count(), 'each says what it pays');
-    if (TO < 6) assert.equal(await page.locator(`[data-chapter="${TO + 1}"]`).count(), 1, `chapter ${TO + 1} is on`);
+    if (TO < LAST) assert.equal(await page.locator(`[data-chapter="${TO + 1}"]`).count(), 1, `chapter ${TO + 1} is on`);
     else assert.equal(await page.locator('[data-freewalk]').count(), 1, 'Free Walk after the ending');
     await shot('quests');
     await check('the Quests screen');
-    if (TO >= 6) {
+    if (TO >= LAST) {
       // ---- after the ending the town goes on: a shop still sells ----
       const [keeper, rows] = Object.entries(pack.interactions).find(([, list]) => list.some((r) => pack.scenarioMeta.find((m) => m.id === r.scenarioId)?.shop));
       const row = rows.find((r) => pack.scenarioMeta.find((m) => m.id === r.scenarioId)?.shop);
@@ -243,7 +268,7 @@ async function story(L) {
       await check('shopping in Free Walk');
       step(`Free Walk: ${keeper} still sells`);
     }
-    step(`the story led on to ${TO < 6 ? `chapter ${TO + 1}` : 'Free Walk'} by the goal card alone; the bonus goals wait in Quests`);
+    step(`the story led on to ${TO < LAST ? `chapter ${TO + 1}` : 'Free Walk'} by the goal card alone; the bonus goals wait in Quests`);
   } catch (e) {
     await shot('failed').catch(() => {});
     throw e;

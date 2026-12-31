@@ -6,7 +6,7 @@ import { NL_ITEMS, NL_MENU, NL_SHOPS } from './catalog';
 import { EUR_NL, NL_ECONOMY, NL_LANGUAGE, NL_RULES, NL_TAX } from './economy';
 import { NL_FRIENDS, NL_INTERACTIONS, NL_SCENARIO_META } from './people';
 import { NL_JOBS } from './jobs';
-import { NL_BEATS, NL_CHAPTERS, NL_CULTURE, NL_DAILY, NL_DREAMS, NL_EPILOGUE, NL_TITLES, NL_WORD_TAGS } from './story';
+import { NL_BEATS, NL_CHAPTERS, NL_CULTURE, NL_DAILY, NL_DREAMS, NL_EPILOGUE, NL_PARTY, NL_TITLES, NL_WORD_TAGS } from './story';
 
 export { EUR_NL, NL_LANGUAGE } from './economy';
 
@@ -42,4 +42,5 @@ export const AMSTERDAM_PACK: GamePack = {
   release: { lastChapter: 8, epilogue: NL_EPILOGUE },
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
+  party: NL_PARTY,
 };

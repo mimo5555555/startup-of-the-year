@@ -7,6 +7,7 @@ import { giftInfo } from './inventory';
 import { applyLedger, dayKey, LEDGER_IDS } from './ledger';
 import { walletLimits } from './money';
 import { dreamProgress, effectiveDream, evaluateDream } from './dreams';
+import { partyNeeds, partyOn } from './party';
 import type {
   ChapterDef,
   ChapterStatus,
@@ -180,6 +181,8 @@ export function predProgress(pred: Pred, state: GameState, ctx: Pick<ReduceCtx, 
       return flag(state.chapter.flags.includes(pred.id));
     case 'goen':
       return flag(state.goen?.owned[pred.item] !== undefined);
+    case 'party':
+      return flag(partyOn(pack, state));
     case 'all':
       return sum(pred.of.map((p) => predProgress(p, state, ctx)));
     case 'any': {
@@ -506,6 +509,11 @@ function reqs(pred: Pred, pack: GamePack, seen: Set<string>): Requirement[] {
       if (pred.job) return [{ kind: 'job', id: pred.job, ch: firstOpen(pack, 'job', pred.job) }];
       const jobs = pack.jobs.map((j) => ({ id: j.id, ch: firstOpen(pack, 'job', j.id) })).sort((a, b) => a.ch - b.ch);
       return jobs[0] ? [{ kind: 'job', id: jobs[0].id, ch: jobs[0].ch }] : [];
+    }
+    case 'party': {
+      // the party begins once the rest of its chapter is done
+      const def = pack.party ? chapterDef(pack, pack.party.chapter) : null;
+      return pack.party && def ? partyNeeds(pack.party, def).flatMap((o) => reqs(o.pred, pack, new Set(seen))) : [];
     }
     case 'all':
       return pred.of.flatMap((p) => reqs(p, pack, new Set(seen)));

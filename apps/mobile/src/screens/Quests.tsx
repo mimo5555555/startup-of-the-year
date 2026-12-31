@@ -16,6 +16,7 @@ import { PACK } from '../game/pack';
 import { heartsOf } from '../game/selectors';
 import { useT } from '../hooks';
 import { useStore } from '../store';
+import { IS_JAPANESE } from '../target';
 import { useUi, type ScreenArgs } from '../ui';
 import { GuideNote } from '../guide/GuideNote';
 
@@ -187,7 +188,7 @@ function StoryTab() {
         {/* the whole story released (wave C2): Chapter 8 done is the ending, never a "to be continued" */}
         {storyDone && (
           <strong className="qst-story-done" dir="auto">
-            {t('quests.storyDone')}
+            {t(IS_JAPANESE ? 'quests.storyDone' : 'quests.storyDoneTown')}
           </strong>
         )}
         <p>{t('quests.freeWalk')}</p>
@@ -245,8 +246,8 @@ function StoryTab() {
             )}
           </div>
         )}
-        {/* Chapter 6's reward line: the Letter preview (the Letter Home itself opens with Chapter 8) */}
-        {def.n === 6 && (
+        {/* Chapter 6's reward line: the Letter preview (the Letter Home itself opens with Chapter 8; it is Sakura-chō's alone) */}
+        {IS_JAPANESE && def.n === 6 && (
           <p className="muted small" data-letter-preview="1" dir="auto">
             <Icon name="mail" size={14} /> {t('story.letterPreview')}
           </p>

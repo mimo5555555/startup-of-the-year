@@ -159,7 +159,7 @@ export const AMS_WEG: Scenario = buildDirections({
   title: { en: 'Show Tiago the way', ar: 'وصف الطريق لتياغو' },
   setup: {
     en: 'A newcomer is looking for the post office. You know the way: straight on along the canal (rechtdoor), then on the left (links), next to the market.',
-    ar: 'وافد جديد يبحث عن مكتب البريد، وأنت تعرف الطريق: إلى الأمام على طول القناة (rechtdoor)، ثم على اليسار (links)، بجانب السوق.',
+    ar: 'وافد جديد يبحث عن مكتب البريد، والطريق معروف لديك: إلى الأمام على طول القناة (rechtdoor)، ثم على اليسار (links)، بجانب السوق.',
   },
   hello: L('Sorry! Ik ben nieuw in Amsterdam en ik ken de buurt nog niet. Kun je me helpen?', 'Excuse me! I’m new in Amsterdam and I don’t know the neighbourhood yet. Can you help me?', 'عفوًا! أنا جديد في أمستردام ولا أعرف الحيّ بعد. هل يمكنك مساعدتي؟'),
   helloChips: [

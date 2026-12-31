@@ -160,7 +160,7 @@ export const MOS_DOROGA: Scenario = buildDirections({
   title: { en: 'Show Arman the way', ar: 'وصف الطريق لأرمان' },
   setup: {
     en: 'A newcomer is looking for the post office. You know the way: straight on along the boulevard (прямо), then on the left (слева), next to «Вешалка». Strangers say вы to each other.',
-    ar: 'وافد جديد يبحث عن مكتب البريد، وأنت تعرف الطريق: إلى الأمام على طول الجادّة (прямо)، ثم على اليسار (слева)، بجانب «Вешалка». والغرباء يتخاطبون بـ«вы».',
+    ar: 'وافد جديد يبحث عن مكتب البريد، والطريق معروف لديك: إلى الأمام على طول الجادّة (прямо)، ثم على اليسار (слева)، بجانب «Вешалка». والغرباء يتخاطبون بـ«вы».',
   },
   hello: L('Извините! Я недавно в Москве и ещё плохо знаю район. Вы мне поможете?', 'Excuse me! I’m new in Moscow and don’t know the district well yet. Will you help me?', 'عفوًا! أنا جديد في موسكو ولا أعرف الحيّ جيدًا بعد. هل تساعدني؟'),
   helloChips: [

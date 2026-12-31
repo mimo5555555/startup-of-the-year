@@ -386,7 +386,7 @@ export function buildMadridCity(): City {
     solid.boxB(x, 0.01, z, 1.4, 0.02, 1.4, '#8a6a4a');
     collide(x, z, 0.6, 0.6);
   };
-  for (const [x, z] of [[-34, 4], [-22, 11], [-12, 3.6], [2, 12], [18, 4], [30, 11], [36, 4], [45, 10], [56, 4], [63, 11]] as const) arbol(x, z);
+  for (const [x, z] of [[-34, 4], [-27.5, 11], [-12, 3.6], [2, 12], [18, 4], [30, 11], [36, 4], [45, 10], [56, 4], [63, 11]] as const) arbol(x, z);
   pickAt('arbol', -12, 2.4, 3.6, 1.0);
 
   // benches facing the fountain

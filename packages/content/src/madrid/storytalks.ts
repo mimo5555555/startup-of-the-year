@@ -159,7 +159,7 @@ export const MAD_DIRECCION: Scenario = buildDirections({
   title: { en: 'Show Giulia the way', ar: 'وصف الطريق لجوليا' },
   setup: {
     en: 'A newcomer is looking for the post office. You know the way: straight on along the street (todo recto), then on the left (a la izquierda), next to the clothes shop.',
-    ar: 'وافدة جديدة تبحث عن مكتب البريد، وأنت تعرف الطريق: إلى الأمام على طول الشارع (todo recto)، ثم على اليسار (a la izquierda)، بجانب متجر الملابس.',
+    ar: 'وافدة جديدة تبحث عن مكتب البريد، والطريق معروف لديك: إلى الأمام على طول الشارع (todo recto)، ثم على اليسار (a la izquierda)، بجانب متجر الملابس.',
   },
   hello: L('¡Perdona! Acabo de llegar a Madrid y no conozco el barrio. ¿Me ayudas?', 'Excuse me! I’ve just arrived in Madrid and I don’t know the neighbourhood. Can you help me?', 'عفوًا! وصلت للتو إلى مدريد ولا أعرف الحيّ. هل تساعدني؟'),
   helloChips: [

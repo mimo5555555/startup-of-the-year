@@ -105,7 +105,7 @@ export const RU_INTERACTIONS: Record<string, Interaction[]> = {
     scenario('leila_meet', 'mos_leila', 'Our first chat', 'حديثنا الأول'),
     gift('leila'),
     hang('leila', 'hang_leila_chakchak'),
-    { ...story('leila_prazdnik', 'mos_prazdnik', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'scenario', id: 'mos_priglashenie', complete: true } },
+    { ...story('leila_prazdnik', 'mos_prazdnik', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'party' }, lockNote: { en: 'After the invitation and the shopping', ar: 'بعد الدعوة والتسوّق' } },
   ],
   // Chapters 4-6 (places.ts)
   boris: [scenario('boris_shop', 'mos_apteka', 'Get something for a cold', 'شيء لنزلة البرد')],

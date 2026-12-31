@@ -15,7 +15,7 @@ import {
   type SrsOp,
   type UiEffect,
 } from '@lw/game';
-import { entryToToken, festivalReturned, plainText, romajiText, tokenize } from '@lw/content';
+import { entryToToken, plainText, romajiText, tokenize } from '@lw/content';
 import { STRINGS, translate, type StringKey } from '../i18n';
 import { blip, haptic } from '../services';
 import { setLoopFactsHook, setStreakCharmHook, flushNow, useStore, type VocabItem } from '../store';
@@ -28,7 +28,7 @@ import { flushGameNow, getGame, useGame } from './gameStore';
 import { applyImplicitReview } from './srsHooks';
 import { noteRewards } from './homeLogic';
 import { REAL_TRY_BEAT, REAL_TRY_DONE, capstoneMode, holdForTry, isCapstone, realTryDue, realTryFor, takeHeld } from './realTry';
-import { FESTIVAL, isFestivalScenario } from './festivalSync';
+import { FESTIVAL, currentWorld, festivalNews, isFestivalScenario } from './festivalSync';
 import { tripOf, tripPaid, tripQuote } from './tripLogic';
 import { autoWearOutfit } from './avatarFx';
 import { gameView } from './selectors';
@@ -73,7 +73,8 @@ export function dispatch(event: InputEvent): ReduceResult {
   if (needsFlush(event)) flushGameNow();
   // Chapter 8 and Free Walk: a Saturday brings the festival back to the park; the toast says why the park turned to dusk (first: the one
   // toast slot then goes to an effect or a delivery of the same day, which say more)
-  if (festivalReturned(before, result.state)) useStore.getState().say(translate(useStore.getState().uiLang, 'story.festivalSaturday'));
+  const festival = festivalNews(PACK, before, result.state);
+  if (festival) sayOnStreet(() => (festival === 'saturday' ? translate(useStore.getState().uiLang, 'story.festivalSaturday') : festival[useStore.getState().uiLang]));
   const toastBefore = useStore.getState().toast?.id;
   routeEffects(result.effects);
   queueHeartBeats(result.derived);
@@ -101,7 +102,27 @@ function announceGoen(derived: DerivedEvent[], toastBefore: number | undefined):
   const t = (k: StringKey, v?: Record<string, string | number>) => translate(st.uiLang, k, v);
   const n = earned.reduce((sum, d) => sum + d.delta, 0);
   const reason = [...new Set(earned.map((d) => goenReason(t, d.reason, d.ref)))].join(', ');
-  const text = t('gn.earned', { n, reason });
+  sayNext(t('gn.earned', { n, reason }), toastBefore);
+}
+
+/**
+ * News of the street (its festival has begun, or is back) waits for the street: the first event of a session comes while the 3D world is still being
+ * built, and the goal that brings a party is often done in a conversation. It comes when the street is in sight, after the toasts already there.
+ */
+function sayOnStreet(text: () => string): void {
+  const inSight = () => !!currentWorld() && useStore.getState().screen === 'world' && !useUi.getState().convo && !useStore.getState().toast;
+  let calm = 0;
+  const wait = setInterval(() => {
+    calm = inSight() ? calm + 1 : 0;
+    if (calm < 3) return;
+    clearInterval(wait);
+    useStore.getState().say(text(), 'good');
+  }, 400);
+}
+
+/** One more toast for this event: at once, or after the one the event has already shown (there is one toast slot). */
+function sayNext(text: string, toastBefore: number | undefined): void {
+  const st = useStore.getState();
   if (st.toast && st.toast.id !== toastBefore) setTimeout(() => useStore.getState().say(text, 'good'), 2400);
   else st.say(text, 'good');
 }

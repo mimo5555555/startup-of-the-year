@@ -7,7 +7,7 @@ import { Portrait } from '../components/Portrait';
 import { DreamPicker } from '../components/game/DreamPicker';
 import { DiaryPrompt } from '../components/game/DiaryPrompt';
 import { LetterCard } from '../components/game/LetterCard';
-import { FESTIVAL, fireworksBeat } from '../game/festivalSync';
+import { festivalBeat, festivalBeatOf } from '../game/festivalSync';
 import { cardOf, closingChapterOf, readBackText } from '../game/letterLogic';
 import { PACK } from '../game/pack';
 import { characterById, displayName } from '../content';
@@ -74,13 +74,13 @@ export function StoryBeat() {
     filed.current = null;
   }, [id]);
 
-  // Chapter 7 closes in the park at night under the fireworks: the festival stays on while the beat plays
-  const fireworks = id === FESTIVAL.fireworksBeat;
+  // Chapter 7 closes at the festival: it stays on while the beat plays, under the fireworks where there are some
+  const festival = useMemo(() => festivalBeatOf(PACK, id), [id]);
   useEffect(() => {
-    if (!fireworks) return;
-    fireworksBeat(true);
-    return () => fireworksBeat(false);
-  }, [fireworks]);
+    if (!festival) return;
+    festivalBeat(true, PACK, festival);
+    return () => festivalBeat(false, PACK, festival);
+  }, [festival]);
 
   // the real ending (Chapter 8's closing): Hanako holds the Letter and reads it back before her lines
   const ending = id === RELEASE_ENDING && game.letter.length > 0;
@@ -153,8 +153,8 @@ export function StoryBeat() {
   return (
     <div className="panel qst-beat" dir={dir} data-beat={id} data-line={i} data-ask={asking ? beat.ask : undefined}>
       <div className={`qst-beat-stage${letterCard ? ' letter' : ''}`} aria-hidden={letterCard ? undefined : true}>
-        {/* under the fireworks the sky is the picture: no portrait in front of it (the card names the speaker) */}
-        {letterCard ? <LetterCard card={letterCard} compact /> : who && !asking && !fireworks && <Portrait spec={who.avatar} size={170} talking={!asking} className="qst-beat-portrait" />}
+        {/* the festival (its sky, its people) is the picture: no portrait in front of it (the card names the speaker) */}
+        {letterCard ? <LetterCard card={letterCard} compact /> : who && !asking && !festival && <Portrait spec={who.avatar} size={170} talking={!asking} className="qst-beat-portrait" />}
         {letterCard === null && who && asking && beat.ask !== 'diary' && <Portrait spec={who.avatar} size={120} talking={false} className="qst-beat-portrait" />}
       </div>
       {asking && beat.ask === 'nameKana' && <NameStep initial={prefillKana(profile?.name ?? '')} onDone={(kana) => (kana ? (dispatch({ t: 'profile_set', nameKana: kana }), finish()) : finish())} />}

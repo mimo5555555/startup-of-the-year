@@ -92,6 +92,8 @@ export type Pred =
   | { k: 'goen'; item: string }
   /** set by scripted beats / scenarios (`chapter.flags`) */
   | { k: 'flag'; id: string }
+  /** the street party of the story is on (`GamePack.party`, party.ts): the gate of the party's own row; never a goal */
+  | { k: 'party' }
   | { k: 'all'; of: Pred[] }
   | { k: 'any'; of: Pred[] };
 
@@ -414,6 +416,8 @@ export interface Interaction {
   /** chapter.n >= ch lists the option (D36; default 1). The tables of §6.1 name chapters (Shift C2, Gift C3, Train C5) and `Pred` has no chapter test. */
   ch?: number;
   gate?: Pred;
+  /** what the row says while its gate is shut, when "Not yet" is not enough */
+  lockNote?: Gloss;
   /** a conversation of the story: wherever it stands in the table, it is listed first until it has been played, and after the others from then on */
   story?: true;
 }
@@ -783,8 +787,29 @@ export interface GamePack {
    * pace, at most one chapter a day and none before its `minDays`.
    */
   storyPace?: 'free';
+  /** the street party one chapter of the story is about (party.ts); absent: none (Sakura-chō's festival has rules of its own) */
+  party?: PartyDef;
   /** Goen (ご縁, docs/GOEN.md): the catalog, the seasons, the Journeys and the omikuji wording; absent = a pack without Goen */
   goen?: GoenPackDef;
+}
+
+/** The street party of a story chapter (Chapter 7 of the European towns): who is there, and when it comes back. `partyOn` says when it is on. */
+export interface PartyDef {
+  chapter: number;
+  /** the conversation at the party; the row that opens it is its host's and gated by `{ k: 'party' }` */
+  scenario: string;
+  host: string;
+  /** the friends who are there besides the host */
+  guests: string[];
+  /** the chapter's closing beat: it plays at the party */
+  beat: string;
+  /** the closing beat ends under fireworks */
+  fireworks?: true;
+  /** the days it comes back once the chapter is over: every Saturday, or King's Day (27 April; the 26th when the 27th is a Sunday) */
+  returns: 'saturdays' | 'kings_day';
+  /** what the app says as it begins, and on a day it is back */
+  starts: Gloss;
+  back: Gloss;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

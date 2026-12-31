@@ -69,7 +69,7 @@ export interface WorldSnapshot {
 
 const PLAYER_RADIUS = 0.42;
 /** how far above the player's head the follow camera looks while the fireworks are on, in metres */
-const FIREWORKS_LOOK_UP = 3.8;
+const FIREWORKS_LOOK_UP = 3.1;
 /** how close the follow camera comes for the fireworks shot */
 const FIREWORKS_CAM_DIST = 5.2;
 const WALK_SPEED = 4.1;
@@ -249,6 +249,8 @@ export class TokyoWorld {
   private fireworksLift = 0;
   /** the follow distance the fireworks shot replaced, put back when they stop */
   private fireworksDist: number | null = null;
+  /** a beat of the story plays on the street (`setBeat`) */
+  private beatOn = false;
   private readonly lighting = newLighting();
   private inSpots = new Set<SpotId>();
   private doorOpen = new Set<string>();
@@ -765,6 +767,11 @@ export class TokyoWorld {
     return !!this.festivalScenery?.fireworksOn();
   }
 
+  /** A beat of the story plays on the street (a party's closing): nobody has a bubble or a name over them, the app's card says who speaks. */
+  setBeat(on: boolean) {
+    this.beatOn = on;
+  }
+
   /**
    * The friends who come to the festival (in Tokyo the app passes those at 2+ hearts, plus 'hanako'; in the other towns the three friends).
    * While it is on, somebody with a place of their own there (`FestivalDef.hosts`: 'hanako' beside the stage) takes it and the rest take
@@ -1112,7 +1119,21 @@ export class TokyoWorld {
       this.playerPos.set(n.home.x + fx * n.radius * 0.72, 0, n.home.z + fz * n.radius * 0.72);
       this.resolveBounds(this.playerPos);
     }
-    this.playerHeading = Math.atan2(n.home.x - this.playerPos.x, n.home.z - this.playerPos.z);
+    this.standStill(Math.atan2(n.home.x - this.playerPos.x, n.home.z - this.playerPos.z));
+  }
+
+  /** Puts the player on a spot of the street, looking along `heading` (the closing beat of a party: beside its host). Not from inside a room. */
+  placeAt(x: number, z: number, heading: number) {
+    if (this.stage) return;
+    this.land();
+    this.playerPos.set(x, 0, z);
+    this.resolveBounds(this.playerPos);
+    this.standStill(heading);
+  }
+
+  /** The player has just been put somewhere: they stand there looking along `heading`, the camera behind them. */
+  private standStill(heading: number) {
+    this.playerHeading = heading;
     this.player.root.position.copy(this.playerPos);
     this.player.root.rotation.y = this.playerHeading;
     this.yaw = this.playerHeading + Math.PI;
@@ -1250,6 +1271,8 @@ export class TokyoWorld {
     this.player.bow();
     this.conv = null;
     if (npc.shop) this.syncShop(npc.shop);
+    // somebody who should have gone to the festival, or home from it, while they were talking goes now
+    this.syncFestival();
   }
 
   setSpeaker(id: string, talking: boolean) {
@@ -1828,6 +1851,8 @@ export class TokyoWorld {
     if (this.shrineGuest && !want.has(this.shrineGuest)) want.set(this.shrineGuest, SHRINE.guest);
     if (this.karaokeGuest && !want.has(this.karaokeGuest)) want.set(this.karaokeGuest, KARAOKE.guest);
     for (const n of this.npcs) {
+      // nobody leaves in the middle of a conversation: `exitConversation` comes back here
+      if (this.conv?.npc === n) continue;
       const spot = want.get(n.id);
       const saved = this.festivalMoved.get(n.id);
       if (spot) {
@@ -1902,7 +1927,7 @@ export class TokyoWorld {
       if (n.hidden) {
         // a closed shop: only the padlock bubble over the door
         n.label.visible = false;
-        n.badge.visible = !this.conv && d < 45;
+        n.badge.visible = !this.conv && !this.beatOn && d < 45;
         n.badge.position.set(n.home.x, 2.62 + n.home.y, n.home.z);
         const cd = this.camera.position.distanceTo(n.badge.position);
         n.badge.scale.setScalar(clamp(0.5 + cd * 0.075, 0.7, 1.6));
@@ -1916,8 +1941,8 @@ export class TokyoWorld {
       n.avatar.lookToward(d < 9 || talking ? eye : null);
       n.avatar.update(dt, t);
       const near = d < 14;
-      n.label.visible = near && !this.conv;
-      n.badge.visible = n.badgeKind !== 'none' && !this.conv && d < 45;
+      n.label.visible = near && !this.conv && !this.beatOn;
+      n.badge.visible = n.badgeKind !== 'none' && !this.conv && !this.beatOn && d < 45;
       const bob = Math.sin(t * 2.4 + n.home.x) * 0.07;
       n.badge.position.set(n.home.x, 2.62 * n.h + n.home.y + bob, n.home.z);
       n.label.position.set(n.home.x, 2.24 * n.h + n.home.y, n.home.z);
@@ -2001,8 +2026,9 @@ export class TokyoWorld {
   // ---------------- camera ----------------
 
   private applyViewOffset() {
-    // a conversation's subject sits above the chat panel; the shrine ritual's above the app's taller ritual sheet
-    const shift = Math.max(this.convBlend * 0.2, this.ritualBlend * 0.25) * this.height;
+    // a conversation's subject sits above the chat panel; the shrine ritual's above the app's taller ritual sheet; the fireworks above the card of the
+    // beat they belong to (it covers the lower third: they burst behind it otherwise)
+    const shift = Math.max(this.convBlend * 0.2, this.ritualBlend * 0.25, this.fireworksLift * 0.2) * this.height;
     if (shift > 0.5) this.camera.setViewOffset(this.width, this.height, 0, shift, this.width, this.height);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();

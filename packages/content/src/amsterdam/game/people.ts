@@ -102,7 +102,7 @@ export const NL_INTERACTIONS: Record<string, Interaction[]> = {
     scenario('noor_meet', 'ams_noor', 'Our first chat', 'حديثنا الأول'),
     gift('noor'),
     hang('noor', 'hang_noor_verjaardag'),
-    { ...story('noor_feest', 'ams_koningsdag', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'scenario', id: 'ams_uitnodigen', complete: true } },
+    { ...story('noor_feest', 'ams_koningsdag', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'party' }, lockNote: { en: 'After the invitation and the shopping', ar: 'بعد الدعوة والتسوّق' } },
   ],
   // Chapters 4-6 (places.ts)
   mirjam: [scenario('mirjam_shop', 'ams_drogist', 'Get something for a cold', 'شيء لنزلة البرد')],

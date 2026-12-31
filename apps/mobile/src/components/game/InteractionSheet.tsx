@@ -14,7 +14,7 @@ import { beginOwn } from '../../game/ownStore';
 import { IS_JAPANESE, TARGET_HTML_LANG } from '../../target';
 
 /** the shop's 「not open yet」 in the language being learned (Japanese has its 準備中 with the reading) */
-const CLOSED_SIGN: Record<string, string> = { de: 'Noch geschlossen.', nl: 'Nog gesloten.' };
+const CLOSED_SIGN: Record<string, string> = { de: 'Noch geschlossen.', nl: 'Nog gesloten.', es: 'Todavía está cerrado.', ru: 'Ещё закрыто.' };
 
 /** Carries out a plan that starts something (the plans for a sheet, `window`, are the caller's: it shows the Goods sheet). */
 export function runPlan(plan: Plan): void {
@@ -101,6 +101,7 @@ export function InteractionSheet({ character, shopName, rows, closedUntil, hasGo
   const lockText = (row: OptionRow): string => {
     const l = row.lock!;
     if ('wait' in l) return cooldownText(t, l.wait);
+    if ('note' in l) return l.note[lang];
     // a hang-out row says what it needs in the friend's name (the other locked rows keep the short hearts line)
     if ('hearts' in l && row.it.id.endsWith('_hang') && character) return t('fv.hang.locked', { name: displayName(character, lang) });
     if ('comfort' in l) return t('ho.invite.comfort', { n: l.comfort, have: l.have });

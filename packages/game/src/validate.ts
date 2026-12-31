@@ -57,6 +57,8 @@ function predShape(out: Out, level: ValidationLevel, path: string, p: Pred): voi
     case 'goen':
       if (!p.item) add(out, level, 'pred_field', path, 'goen: item is empty');
       break;
+    case 'party':
+      break;
     case 'scenario':
       if (!p.id) add(out, level, 'pred_field', path, 'scenario: id is empty');
       if (p.minStars !== undefined && ![1, 2, 3].includes(p.minStars)) add(out, level, 'pred_range', path, 'scenario: minStars is 1, 2 or 3');
@@ -123,6 +125,12 @@ function walkPred(p: Pred, fn: (q: Pred) => void): void {
   fn(p);
   if (p.k === 'all' || p.k === 'any') for (const q of p.of) walkPred(q, fn);
 }
+
+const hasParty = (p: Pred): boolean => {
+  let found = false;
+  walkPred(p, (q) => (found ||= q.k === 'party'));
+  return found;
+};
 
 /** Every predicate of the pack with its path: objectives (and their easier alternative), start gates, dream steps, job unlocks, interaction and scenario gates. */
 function allPreds(pack: GamePack): Array<{ path: string; pred: Pred; level: ValidationLevel }> {
@@ -949,6 +957,29 @@ function arcadeChecks(pack: GamePack, out: Out): void {
   for (const id of a.prizes) if (!pack.items.some((i) => i.id === id)) add(out, 1, 'arcade', 'arcade.prizes', `${id} is not an item`);
 }
 
+/** The street party of a chapter (party.ts): its chapter asks for it, its people exist, its row waits for it, and its beat closes the chapter. */
+function partyChecks(pack: GamePack, out: Out): void {
+  const p = pack.party;
+  const gated = Object.entries(pack.interactions).flatMap(([who, list]) => list.filter((it) => it.gate?.k === 'party').map((it) => ({ who, it })));
+  const goals = pack.chapters.flatMap((c) => c.objectives).filter((o) => [o.pred, o.easier?.pred].some((q) => q && hasParty(q)));
+  for (const o of goals) add(out, 4, 'party_goal', `objectives.${o.id}`, `${o.id}: the party itself is no goal; ask for its conversation`);
+  if (!p) {
+    for (const g of gated) add(out, 4, 'party_row', `interactions.${g.who}`, `${g.it.id} waits for a party, but the pack has none`);
+    return;
+  }
+  gloss(out, 1, 'party.starts', p.starts);
+  gloss(out, 1, 'party.back', p.back);
+  const def = pack.chapters.find((c) => c.n === p.chapter);
+  if (!def) return add(out, 4, 'party_chapter', 'party.chapter', `the pack has no chapter ${p.chapter}`);
+  const friends = new Set(pack.friends.map((f) => f.id));
+  for (const id of [p.host, ...p.guests]) if (!friends.has(id)) add(out, 4, 'party_guest', 'party.guests', `${id} is not a friend of the pack`);
+  if (p.guests.includes(p.host)) add(out, 4, 'party_guest', 'party.guests', `${p.host} is the host already`);
+  if (def.beats.close !== p.beat) add(out, 4, 'party_beat', 'party.beat', `the party ends with the closing beat of chapter ${p.chapter} ("${def.beats.close}"), not "${p.beat}"`);
+  if (!def.objectives.some((o) => o.pred.k === 'scenario' && o.pred.id === p.scenario && !o.bonus)) add(out, 4, 'party_goal', 'party.scenario', `chapter ${p.chapter} does not ask for ${p.scenario}`);
+  if (gated.length !== 1 || gated[0]!.who !== p.host || gated[0]!.it.scenarioId !== p.scenario || gated[0]!.it.ch !== p.chapter)
+    add(out, 4, 'party_row', `interactions.${p.host}`, `one row of ${p.host} opens ${p.scenario} from chapter ${p.chapter} on, gated by the party`);
+}
+
 function goenChecks(pack: GamePack, out: Out, index?: ContentIndex): void {
   const g = pack.goen;
   if (!g) return;
@@ -1057,6 +1088,7 @@ export function validatePack(pack: GamePack, opts: { level: ValidationLevel; ind
   level5(pack, out, opts.index);
   goenChecks(pack, out, opts.index);
   arcadeChecks(pack, out);
+  partyChecks(pack, out);
   releaseChecks(pack, out);
   // unresolved ids and predicate requirements are only reported once their level is asked for
   return out.filter((i) => i.level <= opts.level);

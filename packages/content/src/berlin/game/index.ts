@@ -6,7 +6,7 @@ import { DE_ITEMS, DE_MENU, DE_SHOPS } from './catalog';
 import { DE_ECONOMY, DE_LANGUAGE, DE_RULES, DE_TAX, EUR } from './economy';
 import { DE_FRIENDS, DE_INTERACTIONS, DE_SCENARIO_META } from './people';
 import { DE_JOBS } from './jobs';
-import { DE_BEATS, DE_CHAPTERS, DE_CULTURE, DE_DAILY, DE_DREAMS, DE_EPILOGUE, DE_TITLES, DE_WORD_TAGS } from './story';
+import { DE_BEATS, DE_CHAPTERS, DE_CULTURE, DE_DAILY, DE_DREAMS, DE_EPILOGUE, DE_PARTY, DE_TITLES, DE_WORD_TAGS } from './story';
 
 export { DE_LANGUAGE, EUR } from './economy';
 
@@ -42,4 +42,5 @@ export const BERLIN_PACK: GamePack = {
   release: { lastChapter: 8, epilogue: DE_EPILOGUE },
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
+  party: DE_PARTY,
 };

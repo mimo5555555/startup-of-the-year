@@ -5,7 +5,7 @@
 // The pace is free (`storyPace`): a chapter can follow the last one on the same day, the whole street is open from the first day, and the
 // story's own goals are people and places anybody reaches by tapping suggestions. What needs a word saved, a line of one's own, stars or
 // hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all eight chapters so).
-import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
+import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, PartyDef, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
 /** the closing of the last chapter (8): the end of the story, then Free Walk */
@@ -228,6 +228,18 @@ export const NL_CHAPTERS: ChapterDef[] = [
     ],
   },
 ];
+
+/** King’s Day, the street party of Chapter 7, on the bridge: Noor is the host, Daan and Sanne are there, orange boats lie in the canal; it is back every 27 April. */
+export const NL_PARTY: PartyDef = {
+  chapter: 7,
+  scenario: 'ams_koningsdag',
+  host: 'noor',
+  guests: ['daan', 'sanne'],
+  beat: 'b_nc7_close',
+  returns: 'kings_day',
+  starts: { en: 'It’s King’s Day: the party on the bridge has begun!', ar: 'يوم الملك: بدأت الحفلة على الجسر!' },
+  back: { en: 'It’s King’s Day again: there’s a party on the bridge!', ar: 'يوم الملك من جديد: حفلة على الجسر!' },
+};
 
 const B = (who: string, ja: string, en: string, ar: string): BeatLine => ({ who, line: { ja, en, ar } });
 const beat = (id: string, place: string, lines: BeatLine[], more: Partial<Beat> = {}): Beat => ({ id, place, lines, ...more });

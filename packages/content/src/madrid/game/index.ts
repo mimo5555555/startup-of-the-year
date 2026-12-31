@@ -7,7 +7,7 @@ import { ES_ITEMS, ES_MENU, ES_SHOPS } from './catalog';
 import { ES_ECONOMY, ES_LANGUAGE, ES_RULES, ES_TAX, EUR_ES } from './economy';
 import { ES_FRIENDS, ES_INTERACTIONS, ES_SCENARIO_META } from './people';
 import { ES_JOBS } from './jobs';
-import { ES_BEATS, ES_CHAPTERS, ES_CULTURE, ES_DAILY, ES_DREAMS, ES_EPILOGUE, ES_TITLES, ES_WORD_TAGS } from './story';
+import { ES_BEATS, ES_CHAPTERS, ES_CULTURE, ES_DAILY, ES_DREAMS, ES_EPILOGUE, ES_PARTY, ES_TITLES, ES_WORD_TAGS } from './story';
 
 export { ES_LANGUAGE, EUR_ES } from './economy';
 
@@ -43,4 +43,5 @@ export const MADRID_PACK: GamePack = {
   release: { lastChapter: 8, epilogue: ES_EPILOGUE },
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
+  party: ES_PARTY,
 };

@@ -277,6 +277,22 @@ const nonEmpty = (o: Rec): boolean => Object.values(o).some((v) => (Array.isArra
 const KNOWN_FIELDS: ReadonlySet<string> = new Set([...Object.keys(createGameState({ id: 'x', economy: { startCash: 0 } } as unknown as GamePack, 0)), 'deliveries']);
 
 /**
+ * Where a finished save goes on when its story has grown since (the European towns had six chapters, then eight): the first of the chapters at
+ * the end of the story that were never begun, i.e. their opening beat has not played and none of their goals is recorded; null when there is none
+ * (or when the save knows of no chapter at all). Only for a pack whose pace is free: in the long story of Sakura-chō a save that went on to Free
+ * Walk had its ending and stays there.
+ */
+function resumeAt(pack: GamePack, done: Record<string, unknown>, beats: ReadonlySet<string>): number | null {
+  if (pack.storyPace !== 'free') return null;
+  let at: number | null = null;
+  for (const c of [...pack.chapters].sort((a, b) => b.n - a.n)) {
+    if (beats.has(c.beats.open) || c.objectives.some((o) => done[o.id] !== undefined)) return at;
+    at = c.n;
+  }
+  return null;
+}
+
+/**
  * Brings any persisted value to the current GameState: fills missing fields, applies `pack.idAliases`, keeps unknown ids and
  * fields under `_extra`, re-derives `chapter.completed`, repairs corrupt shapes. Never throws on bad input.
  */
@@ -318,7 +334,10 @@ export function migrate(persisted: unknown, from: number, pack: GamePack): GameS
   const doneSplit = split(doneRaw, objectiveIds);
   const easierSplit = splitList(uniq(strs(ch.easier).map(alias)), objectiveIds);
   const triesSplit = split(triesRaw, objectiveIds);
-  const began = rec(ch.began);
+  const goesOn = chapterN === BALANCE.freeWalkChapter ? resumeAt(pack, doneRaw, new Set(strs(src.beats).map(alias))) : null;
+  if (goesOn !== null) chapterN = goesOn;
+  // a chapter that is taken up now begins today
+  const began = goesOn !== null ? { dayIndex: clock.dayIndex, activeDays: clock.activeDays } : rec(ch.began);
 
   // wallet and totals: integers, never negative, inside the caps; a total that no longer reconciles is rebuilt from the wallet
   const w = rec(src.wallet);

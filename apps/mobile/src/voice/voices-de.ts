@@ -28,6 +28,8 @@ export const DE_VOICES: Record<string, DeVoice> = {
   pauline: { model: 'kerstin-low', pitch: 1.04, speed: 1.04 }, // 31, dry and warm, the second-hand shop
   thomas: { model: 'thorsten-high', pitch: 0.95, speed: 0.95 }, // 52, correct, the post office
   enzo: { model: 'thorsten-high', pitch: 1.03, speed: 1.05 }, // 44, sings while he scoops ice cream
+  // the story's Chapter 8
+  camila: { model: 'kerstin-low', pitch: 1.08, speed: 0.96 }, // 25, new in town: quick to laugh, careful with her German
   // the Späti's customers on a shift behind the till (customerVoice in @lw/content picks one per customer)
   customer: { model: 'kerstin-low', pitch: 1.03, speed: 1.0 },
   customer_m: { model: 'thorsten-high', pitch: 0.98, speed: 1.04 },

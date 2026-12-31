@@ -6,7 +6,7 @@ import { RU_ITEMS, RU_MENU, RU_SHOPS } from './catalog';
 import { RU_ECONOMY, RU_LANGUAGE, RU_RULES, RU_TAX, RUB } from './economy';
 import { RU_FRIENDS, RU_INTERACTIONS, RU_SCENARIO_META } from './people';
 import { RU_JOBS } from './jobs';
-import { RU_BEATS, RU_CHAPTERS, RU_CULTURE, RU_DAILY, RU_DREAMS, RU_EPILOGUE, RU_TITLES, RU_WORD_TAGS } from './story';
+import { RU_BEATS, RU_CHAPTERS, RU_CULTURE, RU_DAILY, RU_DREAMS, RU_EPILOGUE, RU_PARTY, RU_TITLES, RU_WORD_TAGS } from './story';
 
 export { RU_LANGUAGE, RUB } from './economy';
 export { RU_FRIENDS } from './people';
@@ -43,4 +43,5 @@ export const MOSCOW_PACK: GamePack = {
   release: { lastChapter: 8, epilogue: RU_EPILOGUE },
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
+  party: RU_PARTY,
 };

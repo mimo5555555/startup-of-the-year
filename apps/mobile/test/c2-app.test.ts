@@ -10,7 +10,7 @@ import { BALANCE, createGameState, reduce, type GameState, type InputEvent } fro
 import { ctxOf } from '../../../packages/game/test/fixtures-1e';
 import { gameView } from '../src/game/selectors';
 import { festivalPlan, interactionRows, planFor, routePick, LETTER_ROW_ID } from '../src/game/worldSync';
-import { festivalLineOf, fireworksBeat, guestsFor, resetFestivalSync, syncFestival } from '../src/game/festivalSync';
+import { festivalBeat, festivalBeatOf, festivalLineOf, guestsFor, resetFestivalSync, syncFestival } from '../src/game/festivalSync';
 import { STRINGS } from '../src/i18n';
 import { capstoneMode } from '../src/game/realTry';
 import { ownFactScore, plainOf, recallScore } from '../src/game/prepareLogic';
@@ -48,6 +48,7 @@ function fakeWorld() {
     teleportNear: (id: string) => calls.push(`near:${id}`),
     walkTo: (x: number, z: number) => calls.push(`walk:${x},${z}`),
     setActive: (x: boolean) => calls.push(`active:${x}`),
+    setBeat: () => {},
   };
   return w as typeof w & never;
 }
@@ -85,7 +86,9 @@ describe('wave C2: the festival in the world', () => {
     syncFestival(w, JP_PACK, at(8, 0));
     expect(w.isFestival()).toBe(false);
     vi.useFakeTimers();
-    fireworksBeat(true);
+    const beat = festivalBeatOf(JP_PACK, FESTIVAL.fireworksBeat)!;
+    expect(beat).toEqual({ host: 'hanako', fireworks: true });
+    festivalBeat(true, JP_PACK, beat);
     expect(w.isFestival()).toBe(true);
     // the learner steps to the speaker's spot first, then the shells go up
     expect(w.calls).toContain('near:hanako');
@@ -98,7 +101,7 @@ describe('wave C2: the festival in the world', () => {
     // a state change while the beat plays (the beat is filed) keeps it on
     syncFestival(w, JP_PACK, { ...at(8, 0), beats: ['b_ch7_close'] });
     expect(w.isFestival()).toBe(true);
-    fireworksBeat(false);
+    festivalBeat(false, JP_PACK, beat);
     expect(w.calls.slice(-2)).toEqual(['festival:false', 'fireworks:false']);
     vi.unstubAllGlobals();
     resetFestivalSync();

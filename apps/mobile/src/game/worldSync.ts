@@ -2,7 +2,7 @@
 // are testable without React or WebGL; `syncWorld` is the one function that touches the 3D world. Slice 3F extends `syncWorld` with the
 // avatar patches (avatarFx.ts); the ride and speed calls are the same kind of call as the shutters.
 import type { Badge, TokyoWorld } from '@lw/world';
-import type { Character } from '@lw/content';
+import type { Character, Gloss } from '@lw/content';
 import type { AvatarSpec } from '@lw/content';
 import { HOMES, OWN_GUEST, homeOfFriend, lessonById, type HomeDef } from '@lw/content';
 import {
@@ -27,7 +27,7 @@ import { applyAvatar, avatarSpecFor } from './avatarFx';
 import { cooldownDays, doorsOpen } from './homeLogic';
 import { furnitureOpen, inviteStatus, ownDoors } from './ownLogic';
 import { heartsOf } from './selectors';
-import { festivalOpen, festivalPickOf, festivalRowOf, isFestivalRow, syncFestival, FESTIVAL, type FestivalPick } from './festivalSync';
+import { currentWorld, festivalPickOf, festivalRowHidden, festivalRowOf, syncFestival, FESTIVAL, type FestivalPick } from './festivalSync';
 import { TOWN, shopOf, spawnOf } from './town';
 import { KYOTO, isKyotoScenario, rideSkinOf } from './goenLogic';
 import { CHARACTERS, IS_JAPANESE } from '../target';
@@ -87,7 +87,7 @@ export interface InteractionEnv {
 }
 
 /** Why a listed option cannot be used yet. */
-export type Lock = { ch: number } | { hearts: number } | { wait: number } | { comfort: number; have: number } | { other: true };
+export type Lock = { ch: number } | { hearts: number } | { wait: number } | { comfort: number; have: number } | { note: Gloss } | { other: true };
 
 export interface OptionRow {
   it: Interaction;
@@ -141,6 +141,7 @@ function lockOf(env: InteractionEnv, it: Interaction): Lock | null {
     if (job && !evalPred(job.unlock, state, { pack, view })) return { other: true };
   }
   if (it.gate && !evalPred(it.gate, state, { pack, view })) {
+    if (it.lockNote) return { note: it.lockNote };
     const h = needsHearts(it.gate);
     return h === null ? { other: true } : { hearts: h };
   }
@@ -155,7 +156,7 @@ function lockOf(env: InteractionEnv, it: Interaction): Lock | null {
 
 /**
  * Every option of a character that is listable, open ones and the locked ones worth showing (a heart or gate away, or one chapter
- * ahead), in table order. A character with no table (a registry that has not caught up) has no rows: callers fall back to Talk.
+ * ahead), in table order but for the story's own conversations. A character with no table (a registry that has not caught up) has no rows: callers fall back to Talk.
  */
 export function interactionRows(env: InteractionEnv, characterId: string): OptionRow[] {
   const rows: OptionRow[] = [];
@@ -165,14 +166,17 @@ export function interactionRows(env: InteractionEnv, characterId: string): Optio
     if (raw.gate?.k === 'goen' && env.state.goen?.owned[raw.gate.item] === undefined) continue;
     // the flat is rented once: the viewing and the contract are done with when the room is the player's (no row to a conversation that only says so)
     if (env.state.home.tier === 'ono' && (raw.scenarioId === 'aiko_viewing' || raw.scenarioId === 'aiko_contract')) continue;
-    // the festival's rows (Kenji's stall, Hanako's speech) are listed only while the park is the festival (`festivalOpen`, Chapter 7)
-    if (isFestivalRow(raw.id) && !festivalOpen(env.state)) continue;
+    // the festival's rows (Kenji's stall, Hanako's speech, a party's own) are listed only while the festival is on
+    if (festivalRowHidden(env.pack, env.state, raw)) continue;
     const it = raw.scenarioId === 'aiko_viewing' && isMinorProfile(env) ? { ...raw, label: TEA_ROOM_LABEL } : raw;
     const lock = lockOf(env, it);
     // teasers: a lock further than the next chapter is noise
     if (lock && 'ch' in lock && lock.ch > env.state.chapter.n + 1) continue;
     rows.push({ it, lock });
   }
+  // a conversation of the story comes first while it waits to be played; locked, or once it has been played, it comes after everything else
+  const place = ({ it, lock }: OptionRow): number => (!it.story ? 1 : lock || env.state.runs[it.scenarioId!]?.count ? 2 : 0);
+  rows.sort((a, b) => place(a) - place(b));
   const invite = inviteRow(env, characterId);
   if (invite) rows.push(invite);
   if (characterId === 'hanako' && letterOpen(env.state)) rows.push({ it: LETTER_ROW, lock: null });
@@ -371,6 +375,9 @@ export function worldFx(pack: GamePack, state: GameState, base: AvatarSpec): Wor
   return { ride: flags.ride.mesh, moveMultiplier: flags.speedMult, spec: avatarSpecFor(pack, state, base) };
 }
 
+/** Whether somebody has come to town yet (`Character.fromChapter`: the newcomer of the story's last chapter). */
+export const inTown = (c: Pick<Character, 'fromChapter'>, state: Pick<GameState, 'chapter'>): boolean => state.chapter.n >= (c.fromChapter ?? 1);
+
 /**
  * Puts the 3D world in line with the game: shutters, NPC badges, ride, speed and the avatar's worn pieces. Safe to call after every
  * state change (the world rebuilds the avatar only when the spec really changed). `opts.base` is the player's own avatar; it defaults to
@@ -385,6 +392,8 @@ export function syncWorld(
   for (const [id, open] of shopStates(env.pack, env.state)) world.setShopOpen(id, open);
   for (const c of CHARACTERS) {
     if (!spawnOf(c.id)) continue;
+    // a newcomer of a later chapter is not in town before it
+    if (c.fromChapter !== undefined) world.setNpcPresent(c.id, inTown(c, env.state));
     world.setNpcBadge(c.id, npcBadge(env, c, legacy.completed, legacy.lessonsDone));
   }
   for (const [who, open] of doorsOpen(env.state, env.scenarios)) world.setDoorOpen(who, open);
@@ -397,7 +406,7 @@ export function syncWorld(
   // the sakura paint of the bicycle (Goen): on while owned and switched on in the Wallet
   (world as unknown as { setRideSkin?: (s: 'sakura' | null) => void }).setRideSkin?.(rideSkinOf(env.state));
   if (base) applyAvatar(world, fx.spec, base);
-  // Chapter 7: the park is the festival on the festival day, with the friends at two hearts or more
+  // Chapter 7: the park is the festival on the festival day, with the friends at two hearts or more; a town has its story's party
   syncFestival(world, env.pack, env.state);
 }
 
@@ -448,8 +457,11 @@ export function goalTarget(goal: NextGoal | null): GoalTarget {
   }
 }
 
-/** Where to stand to talk to an NPC (the same spot "next up" always used). */
+/** Where to stand to talk to an NPC (the same spot "next up" always used): where they are now (a friend at the festival), else their usual place. */
 export function approachPoint(npcId: string): { x: number; z: number } | null {
+  const world = currentWorld();
+  // (a person the world does not have on the street has no place to walk to either: a newcomer before their chapter)
+  if (world?.approachPoint) return world.approachPoint(npcId);
   const spawn = spawnOf(npcId);
   if (!spawn) return null;
   const d = spawn.radius * 0.62;
@@ -556,7 +568,7 @@ export function doorStatus(env: InteractionEnv, friend: string | null): DoorStat
  * its rehearsal), or nothing while the row is not open (the picks exist only while the festival is on).
  */
 export function festivalPlan(env: InteractionEnv, pick: FestivalPick): Plan | null {
-  const to = festivalRowOf(pick);
+  const to = festivalRowOf(env.pack, pick);
   if (!to) return null;
   const { characterId, scenarioId } = to;
   const row = openRows(interactionRows(env, characterId)).find((r) => r.it.scenarioId === scenarioId);

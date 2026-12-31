@@ -240,7 +240,8 @@ for (const town of TOWNS) {
         resolveCircle(q, PLAYER_R, w.city.colliders, town.district.bounds);
         expect(Math.hypot(q.x - s.x, q.z - s.z)).toBeLessThan(1e-6);
         expect(Math.hypot(npc(host).home.x - s.x, npc(host).home.z - s.z)).toBeLessThan(2.4);
-        w.playerPos.set(s.x, 0, s.z);
+        world.placeAt(s.x, s.z, s.heading);
+        expect(w.playerPos.toArray()).toEqual([s.x, 0, s.z]);
         const yaw = w.yaw;
         world.fireworks(true);
         expect(world.isFireworks()).toBe(town.fireworks);
@@ -248,7 +249,51 @@ for (const town of TOWNS) {
         tick(w, 180);
         expect(w.camera.getWorldDirection(new THREE.Vector3()).y).toBeGreaterThan(0);
         for (const r of w.city.occluders) expect(inside(r, w.camera.position.x, w.camera.position.z)).toBe(false);
+        // the shells burst in the open sky of the picture: under the top of it, and above the card of the beat, which covers the lower third
+        const f = def.fireworks!;
+        w.camera.updateMatrixWorld(true);
+        const at = new THREE.Vector3((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, (f.z0 + f.z1) / 2).project(w.camera);
+        expect(Math.abs(at.x)).toBeLessThan(0.2);
+        const down = (1 - at.y) / 2;
+        expect(down).toBeGreaterThan(0.12);
+        expect(down).toBeLessThan(0.55);
       });
+    });
+
+    it('while a beat of the story plays there, nobody has a bubble or a name over them', () => {
+      party(() => {
+        world.teleportNear(host);
+        tick(w, 2);
+        const shown = () => w.npcs.filter((n) => n.badge.visible || n.label.visible).map((n) => n.id);
+        expect(shown()).toEqual(expect.arrayContaining(town.friends));
+        world.setBeat(true);
+        tick(w, 2);
+        expect(shown()).toEqual([]);
+        world.setBeat(false);
+        tick(w, 2);
+        expect(shown()).toEqual(expect.arrayContaining(town.friends));
+      });
+    });
+
+    it('a friend who is talking to the player as it begins or ends goes when the conversation is over', () => {
+      const [, asked] = town.friends;
+      const home = npc(asked!).home.clone();
+      const spot = def.hosts[asked!]!;
+      world.teleportNear(asked!);
+      world.enterConversation(asked!);
+      world.setFestivalGuests(town.friends);
+      world.setFestival(true, true);
+      expect(npc(asked!).home.toArray()).toEqual(home.toArray());
+      expect([npc(host).home.x, npc(host).home.z]).toEqual([def.hosts[host]!.x, def.hosts[host]!.z]);
+      world.exitConversation();
+      expect([npc(asked!).home.x, npc(asked!).home.z]).toEqual([spot.x, spot.z]);
+      world.teleportNear(asked!);
+      world.enterConversation(asked!);
+      world.setFestival(false, true);
+      expect([npc(asked!).home.x, npc(asked!).home.z]).toEqual([spot.x, spot.z]);
+      world.exitConversation();
+      expect(npc(asked!).home.toArray()).toEqual(home.toArray());
+      tick(w, 2);
     });
 
     it('passers-by do not walk through the dancers', () => {

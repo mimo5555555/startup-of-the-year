@@ -111,7 +111,7 @@ export const DE_INTERACTIONS: Record<string, Interaction[]> = {
     scenario('jonas_meet', 'berlin_jonas', 'Our first chat', 'حديثنا الأول'),
     gift('jonas'),
     hang('jonas', 'hang_jonas_spiel'),
-    { ...story('jonas_fest', 'berlin_kiezfest', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'scenario', id: 'berlin_einladen', complete: true } },
+    { ...story('jonas_fest', 'berlin_kiezfest', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'party' }, lockNote: { en: 'After the invitation and the shopping', ar: 'بعد الدعوة والتسوّق' } },
   ],
   // German step 8 (storytalks.ts): the newcomer of Chapter 8
   camila: [scenario('camila_weg', 'berlin_weg', 'Show the way', 'وصف الطريق', 8)],

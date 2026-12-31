@@ -23,6 +23,8 @@ export const RU_VOICES: Record<string, RuVoice> = {
   // Russian step 6
   timofey: { model: 'ru_RU-denis-medium', pitch: 0.9, speed: 0.95 }, // 59, the post office: unhurried, careful
   gosha: { model: 'ru_RU-dmitri-medium', pitch: 1.03, speed: 1.08 }, // 56, the ice-cream cart: jolly, loud
+  // the story's Chapter 8
+  arman: { model: 'ru_RU-denis-medium', pitch: 1.1, speed: 0.95 }, // 24, new in town: polite, unhurried
   // a man customer of a shift behind a counter (customerVoice in @lw/content picks one per customer)
   customer_m: { model: 'ru_RU-dmitri-medium', pitch: 0.98, speed: 1.0 },
   [NARRATOR]: { model: 'ru_RU-denis-medium', pitch: 0.97, speed: 0.95 },

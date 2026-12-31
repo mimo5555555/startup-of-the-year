@@ -27,6 +27,8 @@ export const NL_VOICES: Record<string, NlVoice> = {
   lotte: { model: 'nl_BE-nathalie-medium', pitch: 1.07, speed: 1.05 }, // 29, the clothes shop: quick and cheerful
   marloes: { model: 'nl_BE-nathalie-medium', pitch: 0.95, speed: 0.96 }, // 46, the post counter: exact and calm
   willem: { model: 'nl_NL-ronnie-medium', pitch: 0.89, speed: 0.98 }, // 58, the flower stall: loud and warm
+  // the story's Chapter 8
+  tiago: { model: 'nl_NL-pim-medium', pitch: 1.07, speed: 0.95 }, // 26, new in town: talkative, careful with his Dutch
   // the café's guests on a shift behind the counter (customerVoice in @lw/content picks one per guest)
   customer: { model: 'nl_BE-nathalie-medium', pitch: 1.04, speed: 1.0 },
   customer_m: { model: 'nl_NL-ronnie-medium', pitch: 0.97, speed: 1.03 },

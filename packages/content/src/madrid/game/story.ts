@@ -8,7 +8,7 @@
 // The pace is free (`storyPace`): a chapter can follow the last one on the same day, the whole street is open from the first day, and the
 // story's own goals are people and places anybody reaches by tapping suggestions. What needs a word saved, a line of one's own, stars or
 // hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all eight chapters so).
-import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
+import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, PartyDef, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
 export const ES_EPILOGUE = 'b_ec8_close';
@@ -231,6 +231,19 @@ export const ES_CHAPTERS: ChapterDef[] = [
     ],
   },
 ];
+
+/** The street party of Chapter 7, on the plaza: Nadia is the host, Javi plays the guitar, Lucía has made the food; it is back every Saturday. */
+export const ES_PARTY: PartyDef = {
+  chapter: 7,
+  scenario: 'mad_fiesta',
+  host: 'nadia',
+  guests: ['javi', 'lucia'],
+  beat: 'b_ec7_close',
+  fireworks: true,
+  returns: 'saturdays',
+  starts: { en: 'It’s Saturday evening: the party on the plaza has begun!', ar: 'مساء السبت: بدأت الحفلة في الساحة!' },
+  back: { en: 'It’s Saturday: there’s a party on the plaza!', ar: 'اليوم السبت: حفلة في الساحة!' },
+};
 
 const B = (who: string, ja: string, en: string, ar: string): BeatLine => ({ who, line: { ja, en, ar } });
 const beat = (id: string, place: string, lines: BeatLine[], more: Partial<Beat> = {}): Beat => ({ id, place, lines, ...more });
