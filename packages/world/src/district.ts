@@ -2,6 +2,7 @@
 import type { BuildCtx } from './buildctx';
 import { buildBuildings } from './buildings';
 import type { City } from './city';
+import { TOKYO_FESTIVAL, type FestivalDef } from './festival';
 import { BOUNDS, DOORS, NPC_SPAWNS, SHOPS, SPOTS, WALKERS, type DoorDef, type NpcSpawn, type Rect, type ShopBox, type SpotDef, type WalkerDef } from './layout';
 
 export interface District {
@@ -25,6 +26,8 @@ export interface District {
   buildCity?(district: District): City;
   /** where the player stands at the start (default: Tokyo's, in front of the school) */
   playerStart?: { x: number; z: number; heading: number };
+  /** the festival of this district (`setFestival`); without one there is never any */
+  festival?: FestivalDef;
 }
 
 export const TOKYO_DISTRICT: District = {
@@ -35,6 +38,7 @@ export const TOKYO_DISTRICT: District = {
   doors: DOORS,
   spots: SPOTS,
   walkers: WALKERS,
+  festival: TOKYO_FESTIVAL,
   build(ctx) {
     buildBuildings(ctx, TOKYO_DISTRICT);
   },

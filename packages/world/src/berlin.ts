@@ -11,6 +11,7 @@ import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
 import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
+import { BERLIN_PARTY } from './parties';
 import { asphaltTexture, blobTexture, grassTexture, sidewalkTexture, skyMaterial } from './textures';
 import { clothesShop, iceCreamCart, letterBox, postOffice } from './townshops';
 
@@ -53,6 +54,8 @@ export const BERLIN_SPAWNS: NpcSpawn[] = [
   { id: 'pauline', x: 44, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'kleidung' },
   { id: 'thomas', x: 56, z: -12.2, face: 0, radius: 5.2, kind: 'scenario', y: 0.12, site: 'post' },
   { id: 'enzo', x: CART.x, z: CART.z + 1.2, face: Math.PI, radius: 4.8, kind: 'scenario', site: 'eis' },
+  // Chapter 8: Camila, new in the Kiez, at the corner of the park
+  { id: 'camila', x: 29.4, z: 8.2, face: Math.PI, radius: 4.4, kind: 'scenario', site: 'ecke' },
 ];
 
 const WALKERS: WalkerDef[] = [
@@ -74,6 +77,7 @@ export const BERLIN_DISTRICT: District = {
   spots: [],
   walkers: WALKERS,
   playerStart: { x: -24, z: 3, heading: Math.PI },
+  festival: BERLIN_PARTY,
   build(ctx) {
     buildBerlinFronts(ctx);
   },
@@ -244,6 +248,7 @@ function buildBerlinFronts(ctx: BuildCtx): void {
   signPlane('Zum Eck', { bg: '#1f3b2c', fg: '#f2d38a', round: 8 }, { x: 24.5, y: 3.6, z: SOUTH_Z - 0.6, w: 2.6, h: 0.7, ry: Math.PI, pickId: 'kneipe_sign' });
   solid.boxB(24.5, 3.95, SOUTH_Z - 0.35, 0.06, 0.06, 0.6, '#2a2a2a');
   markBuilt('kneipe');
+  markBuilt('ecke');
   mapRect({ x0: 21.2, x1: 27.8, z0: SOUTH_Z, z1: SOUTH_Z + 2 }, '#3b2a20', 'Zum Eck');
 
   // ---------- Mauerpark: the Sunday flea market ----------

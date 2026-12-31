@@ -35,6 +35,7 @@ export type { ShrineRitualStep } from './buildings/shrine';
 export {
   DAY_LIGHTING,
   DUSK_LIGHTING,
+  PARTY_LIGHTING,
   FESTIVAL_FADE_S,
   FESTIVAL_SPOTS,
   FESTIVAL_STAGE,
@@ -43,7 +44,8 @@ export {
   FESTIVAL_STALL_IDS,
   stallPickId,
 } from './festival';
-export type { LightingPreset, FestivalHandle, FestivalMaterials, FestivalSpot, FestivalStall, FestivalStallId } from './festival';
+export type { FestivalDef, LightingPreset, FestivalHandle, FestivalMaterials, FestivalSpot, FestivalStall, FestivalStallId } from './festival';
+export { AMSTERDAM_PARTY, BERLIN_PARTY, MADRID_PARTY, MOSCOW_PARTY } from './parties';
 export type { Stage, StageId, StageCamera, StageSpawn, StageActor, StageBuildCtx, StageHandle, StagePick, StageSlot, StageState } from './stage';
 export {
   STAGES,

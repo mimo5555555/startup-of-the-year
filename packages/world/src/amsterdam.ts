@@ -13,6 +13,7 @@ import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
 import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
+import { AMSTERDAM_PARTY } from './parties';
 import { asphaltTexture, blobTexture, sidewalkTexture, skyMaterial } from './textures';
 import { clothesShop, letterBox, postOffice } from './townshops';
 
@@ -62,6 +63,8 @@ export const AMSTERDAM_SPAWNS: NpcSpawn[] = [
   { id: 'daan', x: -4.5, z: 1.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'fietsenrek' },
   // across the bridge, outside the language café on the south quay
   { id: 'noor', x: 20, z: 17.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'taalcafe' },
+  // Chapter 8: Tiago, new in town, on the quay just east of the bridge (farther on, the tram stop would be between him and the camera)
+  { id: 'tiago', x: 15.4, z: 2, face: Math.PI, radius: 4.4, kind: 'scenario', site: 'kade' },
 ];
 
 const WALKERS: WalkerDef[] = [
@@ -84,6 +87,7 @@ export const AMSTERDAM_DISTRICT: District = {
   spots: [],
   walkers: WALKERS,
   playerStart: { x: -24, z: -2.6, heading: Math.PI },
+  festival: AMSTERDAM_PARTY,
   build(ctx) {
     buildAmsterdamFronts(ctx);
   },
@@ -470,6 +474,7 @@ export function buildAmsterdamCity(): City {
   ctx.collide(-3.2, 2.3, 1.4, 0.5);
   pickAt('fiets', -3.2, 0.7, 2.3, 1.0);
   ctx.markBuilt('fietsenrek');
+  ctx.markBuilt('kade');
   const leaning: Array<[number, number, number, string]> = [
     [-38.5, -8.5, 0.05, '#1f1f1f'],
     [-21, -8.5, -0.04, '#6b2d2d'],

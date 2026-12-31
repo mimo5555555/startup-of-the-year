@@ -14,6 +14,7 @@ import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
 import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
+import { MADRID_PARTY } from './parties';
 import { asphaltTexture, blobTexture, sidewalkTexture, skyMaterial } from './textures';
 import { clothesShop, iceCreamCart, letterBox, postOffice } from './townshops';
 
@@ -62,6 +63,8 @@ export const MADRID_SPAWNS: NpcSpawn[] = [
   // on the south side: Lucía at the portal of your building, Nadia at the language-exchange bar
   { id: 'lucia', x: -22, z: 17.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'piso' },
   { id: 'nadia', x: 24, z: 17.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'intercambio' },
+  // Chapter 8: Giulia, new in the neighbourhood, with the plaza in front of her and no idea where to go
+  { id: 'giulia', x: 3.4, z: 5.6, face: Math.PI, radius: 4.4, kind: 'scenario', site: 'plaza_nueva' },
 ];
 
 const WALKERS: WalkerDef[] = [
@@ -85,6 +88,7 @@ export const MADRID_DISTRICT: District = {
   spots: [],
   walkers: WALKERS,
   playerStart: { x: -24, z: -2.6, heading: Math.PI },
+  festival: MADRID_PARTY,
   build(ctx) {
     buildMadridFronts(ctx);
   },
@@ -372,6 +376,7 @@ export function buildMadridCity(): City {
   pickAt('fuente', FOUNTAIN.x, 1.2, FOUNTAIN.z, 1.6);
   // the plaza is where Javi stands
   ctx.markBuilt('plaza');
+  ctx.markBuilt('plaza_nueva');
 
   // plane trees in the plaza, their pale trunks
   const arbol = (x: number, z: number) => {

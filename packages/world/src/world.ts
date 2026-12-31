@@ -7,19 +7,7 @@ import { SHRINE_RITUAL_STEPS, type ShrineRitualStep } from './buildings/shrine';
 import { buildCity, type City } from './city';
 import { clamp, clampToBounds, clipDistance, moveCircle, resolveCircle, type SlideState } from './collision';
 import { TOKYO_DISTRICT, type District } from './district';
-import {
-  buildFestival,
-  DAY_LIGHTING,
-  DUSK_LIGHTING,
-  FESTIVAL_FADE_S,
-  FESTIVAL_SPOTS,
-  FESTIVAL_TALK_RADIUS,
-  FIREWORKS_AREA,
-  festivalExtras,
-  mixLighting,
-  newLighting,
-  type FestivalPark,
-} from './festival';
+import { DAY_LIGHTING, DUSK_LIGHTING, FESTIVAL_FADE_S, FESTIVAL_TALK_RADIUS, mixLighting, newLighting, type FestivalExtras, type FestivalPark, type FestivalSpot } from './festival';
 import { Jumper } from './jump';
 import { keyOf } from './keys';
 import { DOOR_RETURN, KARAOKE, PLAYER_START, SHRINE, SHRINE_PICKS, shopRect, spotsAt, type NpcSpawn, type Rect, type ShopBox, type SpotId } from './layout';
@@ -187,6 +175,21 @@ export function shopIdOf(spawn: Pick<NpcSpawn, 'x' | 'z' | 'site'>, shops: reado
   return null;
 }
 
+/** Whether a passer-by's way leads through a rect (looked at every half metre). */
+function routeCrosses(points: readonly THREE.Vector3[], r: Rect): boolean {
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1]!;
+    const b = points[i]!;
+    const k = Math.max(1, Math.ceil(a.distanceTo(b) / 0.5));
+    for (let j = 0; j <= k; j++) {
+      const x = a.x + ((b.x - a.x) * j) / k;
+      const z = a.z + ((b.z - a.z) * j) / k;
+      if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return true;
+    }
+  }
+  return false;
+}
+
 export class TokyoWorld {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -207,6 +210,8 @@ export class TokyoWorld {
   private jumper = new Jumper();
   private air = 0;
   private npcs: Npc[] = [];
+  /** people who are not in town yet (`setNpcPresent`): nothing of them is drawn, tapped, talked to or on the map */
+  private awayNpcs: Npc[] = [];
   private walkers: Walker[] = [];
   private sparkles: Array<{ id: string; sprite: THREE.Sprite; base: number }> = [];
   private discovered = new Set<string>();
@@ -235,7 +240,7 @@ export class TokyoWorld {
   private festivalBlend = 0;
   private festivalScenery: FestivalPark | null = null;
   /** the stall/stage colliders, picks and minimap rects, spliced into the city's lists while the festival is on */
-  private festivalAdded: ReturnType<typeof festivalExtras> | null = null;
+  private festivalAdded: FestivalExtras | null = null;
   /** friends asked to the festival (`setFestivalGuests`), placed while it is on */
   private festivalGuests: string[] = [];
   /** NPCs standing at festival spots, with what to put back */
@@ -532,7 +537,7 @@ export class TokyoWorld {
   }
 
   setNpcLabels(labels: Record<string, string>) {
-    for (const n of [...this.npcs, ...(this.stage?.npcs ?? [])]) {
+    for (const n of [...this.npcs, ...this.awayNpcs, ...(this.stage?.npcs ?? [])]) {
       const text = labels[n.id];
       if (!text) continue;
       const m = n.label.material as THREE.SpriteMaterial;
@@ -697,16 +702,19 @@ export class TokyoWorld {
   }
 
   /**
-   * Festival night: fades the sky, fog and lights to the dusk preset (and back) and shows the festival in the park
-   * (six stalls, the stage, lanterns; built on the first call). While it is on the stalls and stage block walking, their
-   * picks (`stall:<id>`, `festival:stage`) and minimap rects are live, Kenji stands at his ramen stall and the
-   * `setFestivalGuests` friends at their spots. Off takes all of that away again, stops the fireworks and sends everyone
-   * home: the day look is exactly what it was. `instant` skips the fade (tests, restoring a saved state).
+   * Festival night: fades the sky, fog and lights to the dusk preset (and back) and shows the district's festival (`District.festival`,
+   * built on the first call: in Tokyo six stalls, the stage and lanterns in the park, in the European towns the party of theirs). While it
+   * is on its stalls and stage block walking, their picks (`stall:<id>`, `festival:stage`) and minimap rects are live, its hosts and the
+   * `setFestivalGuests` friends stand at their spots (in Tokyo Kenji is at his ramen stall either way) and nobody walks through it. Off
+   * takes all of that away again, stops the fireworks and sends everyone home: the day look is exactly what it was. `instant` skips the
+   * fade (tests, restoring a saved state). A district without a festival stays as it is.
    */
   setFestival(on: boolean, instant = false) {
+    const def = this.district.festival;
+    if (!def) return;
     this.festivalTarget = on ? 1 : 0;
     if (on && !this.festivalScenery) {
-      this.festivalScenery = buildFestival(this.city.materials);
+      this.festivalScenery = def.build(this.city.materials);
       this.festivalScenery.group.visible = false;
       this.scene.add(this.festivalScenery.group);
       if (this.running) this.warmUp(this.festivalScenery.group);
@@ -726,7 +734,7 @@ export class TokyoWorld {
   }
 
   /**
-   * Fireworks over the road north of the park, above the stage (the chapter 7 closing beat). Only while the festival is on (a call
+   * Fireworks over the festival (`FestivalDef.fireworks`; the chapter 7 closing beat). Only while the festival is on (a call
    * before `setFestival(true)` is a no-op). On also turns the follow camera to them, brings it in over the player's
    * shoulder and tilts it up to the sky (the learner can still orbit); off puts the camera back and lets the shells in
    * the air finish.
@@ -740,9 +748,10 @@ export class TokyoWorld {
 
   /** the over-the-shoulder look up at the fireworks: low and close, so the park's trees stay behind the camera */
   private fireworksCamera(on: boolean) {
-    if (on) {
-      const fx = (FIREWORKS_AREA.x0 + FIREWORKS_AREA.x1) / 2 - this.playerPos.x;
-      const fz = (FIREWORKS_AREA.z0 + FIREWORKS_AREA.z1) / 2 - this.playerPos.z;
+    const area = this.district.festival?.fireworks;
+    if (on && area) {
+      const fx = (area.x0 + area.x1) / 2 - this.playerPos.x;
+      const fz = (area.z0 + area.z1) / 2 - this.playerPos.z;
       this.yaw = Math.atan2(-fx, -fz);
       this.pitch = this.pitchRange()[0];
       this.fireworksDist ??= this.dist;
@@ -757,9 +766,9 @@ export class TokyoWorld {
   }
 
   /**
-   * The friends who come to the festival (the app passes those at 2+ hearts, plus 'hanako'). While the festival is on,
-   * 'hanako' stands beside the stage, 'kenji' is at his stall either way, and the rest take `FESTIVAL_SPOTS.guests` in
-   * order (8 spots; later ids are ignored). Everyone moved goes back home on `[]` or `setFestival(false)`.
+   * The friends who come to the festival (in Tokyo the app passes those at 2+ hearts, plus 'hanako'; in the other towns the three friends).
+   * While it is on, somebody with a place of their own there (`FestivalDef.hosts`: 'hanako' beside the stage) takes it and the rest take
+   * `FestivalDef.guests` in order (later ids are ignored). Everyone moved goes back home on `[]` or `setFestival(false)`.
    */
   setFestivalGuests(ids: readonly string[]) {
     this.festivalGuests = [...ids];
@@ -856,7 +865,7 @@ export class TokyoWorld {
       n.badge.visible = false;
       n.label.visible = false;
     }
-    for (const w of this.walkers) w.avatar.root.visible = false;
+    this.showWalkers(false);
     for (const sp of this.sparkles) sp.sprite.visible = false;
     if (this.rideMesh) this.rideMesh.visible = false;
     this.hemi.visible = false;
@@ -912,7 +921,7 @@ export class TokyoWorld {
     this.teardownStage();
 
     this.city.group.visible = true;
-    for (const w of this.walkers) w.avatar.root.visible = true;
+    this.showWalkers(true);
     for (const n of this.npcs) n.avatar.root.visible = !n.hidden;
     if (this.rideMesh) this.rideMesh.visible = true;
     this.hemi.visible = true;
@@ -1050,7 +1059,7 @@ export class TokyoWorld {
     this.sun.shadow.map?.dispose();
     (this.sun.shadow as unknown as { map: unknown }).map = null;
     this.player?.setBlob(!high || !!this.stage); // no sun inside a room, so the contact shadow is always the blob
-    for (const n of this.npcs) n.avatar.setBlob(!high);
+    for (const n of [...this.npcs, ...this.awayNpcs]) n.avatar.setBlob(!high);
     for (const w of this.walkers) w.avatar.setBlob(!high);
     this.remotes?.setBlobFull(!high || !!this.stage);
     this.applyLighting();
@@ -1188,6 +1197,32 @@ export class TokyoWorld {
   npcPosition(id: string) {
     const n = this.actors().find((x) => x.id === id);
     return n ? { x: n.home.x, z: n.home.z } : null;
+  }
+
+  /** Where to stand on the street to talk to somebody, wherever they are now (home, the festival, the shrine); null when they are not in town. */
+  approachPoint(id: string): { x: number; z: number } | null {
+    const n = this.npcs.find((x) => x.id === id);
+    if (!n) return null;
+    const d = n.radius * 0.62;
+    return { x: n.home.x + Math.sin(n.face) * d, z: n.home.z + Math.cos(n.face) * d };
+  }
+
+  /**
+   * Somebody who comes to town later (the newcomer of a late chapter): `false` takes them off the street with their bubble, name and map
+   * dot, `true` puts them back. Unlike a closed shop there is no padlock: nobody is expected there yet. Everyone is present at the start.
+   */
+  setNpcPresent(id: string, present: boolean) {
+    const from = present ? this.awayNpcs : this.npcs;
+    const i = from.findIndex((n) => n.id === id);
+    if (i < 0 || this.conv?.npc === from[i]) return;
+    const n = from.splice(i, 1)[0]!;
+    (present ? this.npcs : this.awayNpcs).push(n);
+    n.avatar.root.visible = present && !n.hidden && !this.stage;
+    // `updateNpcs` shows the bubble and the name again when they are back
+    n.badge.visible = false;
+    n.label.visible = false;
+    if (present && n.shop) this.syncShop(n.shop);
+    this.syncFestival();
   }
 
   get nearby() {
@@ -1333,7 +1368,7 @@ export class TokyoWorld {
     for (const [t, type, fn, o] of this.bound) t.removeEventListener(type, fn, o);
     this.city.dispose();
     this.player.dispose();
-    this.npcs.forEach((n) => n.avatar.dispose());
+    for (const n of [...this.npcs, ...this.awayNpcs]) n.avatar.dispose();
     this.walkers.forEach((w) => w.avatar.dispose());
     this.labelCache.forEach((t) => t.dispose());
     this.badgeCache.forEach((t) => t.dispose());
@@ -1400,7 +1435,7 @@ export class TokyoWorld {
 
   /** sky, fog, lights and sun direction for the current day/dusk blend and quality */
   private applyLighting() {
-    const L = mixLighting(this.lighting, DAY_LIGHTING, DUSK_LIGHTING, this.festivalBlend);
+    const L = mixLighting(this.lighting, DAY_LIGHTING, this.district.festival?.light ?? DUSK_LIGHTING, this.festivalBlend);
     const sky = (this.city.sky.material as THREE.ShaderMaterial).uniforms;
     sky.top.value.copy(L.skyTop);
     sky.mid.value.copy(L.skyMid);
@@ -1618,7 +1653,7 @@ export class TokyoWorld {
     const sx = Math.round(this.playerPos.x / snap) * snap;
     const sz = Math.round(this.playerPos.z / snap) * snap;
     this.sun.target.position.set(sx, 0, sz);
-    this.sun.position.set(sx, 0, sz).addScaledVector(this.city.sunDir, 70);
+    this.sun.position.set(sx, 0, sz).addScaledVector(this.lighting.lightDir, 70);
     this.sun.target.updateMatrixWorld();
 
     if (this.stage) this.stage.handle.update?.(this.paused ? 0 : dt, t);
@@ -1752,10 +1787,11 @@ export class TokyoWorld {
    * keeps a reference to `mapRects()`, so it sees them appear), and the festival people at their spots.
    */
   private syncFestival() {
-    const on = this.festivalTarget === 1 && !!this.festivalScenery;
+    const def = this.district.festival;
+    const on = this.festivalTarget === 1 && !!this.festivalScenery && !!def;
     const c = this.city;
     if (on && !this.festivalAdded) {
-      this.festivalAdded = festivalExtras();
+      this.festivalAdded = def.extras();
       c.colliders.push(...this.festivalAdded.colliders);
       c.occluders.push(...this.festivalAdded.occluders);
       c.pickables.push(...this.festivalAdded.picks);
@@ -1775,17 +1811,19 @@ export class TokyoWorld {
       this.festivalAdded = null;
     }
 
-    // who stands where: Kenji at his stall, Hanako by the stage, the other guests in order
-    const want = new Map<string, { x: number; z: number; face: number }>();
+    // who stands where: the hosts at their own places (Tokyo: Kenji at his stall, Hanako by the stage), the other guests in order
+    const want = new Map<string, FestivalSpot>();
     if (on) {
-      want.set('kenji', FESTIVAL_SPOTS.kenji);
+      for (const id of def.always ?? []) want.set(id, def.hosts[id]!);
       let i = 0;
       for (const id of this.festivalGuests) {
         if (want.has(id)) continue;
-        if (id === 'hanako') want.set(id, FESTIVAL_SPOTS.mc);
-        else if (i < FESTIVAL_SPOTS.guests.length) want.set(id, FESTIVAL_SPOTS.guests[i++]);
+        const own = def.hosts[id];
+        if (own) want.set(id, own);
+        else if (i < def.guests.length) want.set(id, def.guests[i++]!);
       }
     }
+    this.showWalkers(!this.stage);
     // the friend who walks the player through the shrine's wish stands by the shrine (festival or not)
     if (this.shrineGuest && !want.has(this.shrineGuest)) want.set(this.shrineGuest, SHRINE.guest);
     if (this.karaokeGuest && !want.has(this.karaokeGuest)) want.set(this.karaokeGuest, KARAOKE.guest);
@@ -1794,7 +1832,7 @@ export class TokyoWorld {
       const saved = this.festivalMoved.get(n.id);
       if (spot) {
         if (!saved) this.festivalMoved.set(n.id, { home: n.home.clone(), face: n.face, radius: n.radius, shop: n.shop });
-        n.home.set(spot.x, 0, spot.z);
+        n.home.set(spot.x, spot.y ?? 0, spot.z);
         n.face = n.facing = spot.face;
         n.radius = FESTIVAL_TALK_RADIUS;
         // at the festival nobody is behind a shutter
@@ -1816,6 +1854,12 @@ export class TokyoWorld {
       if (!spot && n.shop) this.syncShop(n.shop);
     }
     this.updateNearby();
+  }
+
+  /** the passers-by, without those whose way leads through the festival while it is on */
+  private showWalkers(out: boolean) {
+    const clear = this.festivalTarget === 1 ? this.district.festival?.clear : undefined;
+    for (const w of this.walkers) w.avatar.root.visible = out && !(clear && routeCrosses(w.points, clear));
   }
 
   private updateFestival(dt: number, t: number) {

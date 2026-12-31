@@ -5,6 +5,10 @@ import { Batch } from './batch';
 const BLUSH = '#ff9fa8';
 /** polar angle where a beanie ends (about 73 degrees from the crown): its edge clears the eyes and brows */
 const BEANIE_EDGE = 1.28;
+/** the same for a cap, whose band sits a little higher */
+const CAP_EDGE = 1.16;
+/** how far the hair tilts back (radians): with less of it the hair hangs over the eyes */
+const HAIR_TILT = 0.87;
 const EYE = '#2a2230';
 /** The accessory that draws the long robe (kimono_momiji, Goen stage 1): robe = `top`, hem band = `bottom`, obi = `accent`, zori = `shoes`. */
 export const KIMONO_ACCESSORY = 'kimono';
@@ -245,7 +249,7 @@ export class Avatar {
       h.sphere(s * 0.175, cy - 0.065, 0.235, 0.05, BLUSH, { sy: 0.6, sz: 0.3, ws: 8, hs: 6 });
       h.box(s * 0.115, cy + 0.09, 0.278, 0.075, 0.016, 0.012, shade(hairC, 0.7), { rz: s * -0.12 });
     }
-    this.hair(h, spec.hair.style, hairC, cy, spec.accent);
+    this.hair(h, spec.hair.style, hairC, cy, spec.accent, acc.has('cap') || acc.has('beanie') || acc.has('helmet'));
     if (acc.has('glasses')) {
       for (const s of [-1, 1]) h.torus(s * 0.115, cy + 0.005, 0.282, 0.078, 0.011, '#2b2b36');
       h.box(0, cy + 0.01, 0.285, 0.05, 0.012, 0.012, '#2b2b36');
@@ -256,7 +260,8 @@ export class Avatar {
       h.box(0.26, cy + 0.08, -0.22, 0.04, 0.16, 0.025, spec.accent, { rz: 0.2 });
     }
     if (acc.has('cap')) {
-      h.cap(0, cy + 0.02, 0, 0.325, Math.PI * 0.5, spec.top, { sy: 0.9 });
+      // like the beanie's, its edge stays above the brows
+      h.cap(0, cy + 0.02, 0, 0.335, CAP_EDGE, spec.top, { sy: 0.95 });
       h.torus(0, cy + 0.15, 0, 0.318, 0.03, spec.accent, { rx: Math.PI / 2 });
       h.box(0, cy + 0.15, 0.37, 0.4, 0.035, 0.22, shade(spec.top, 0.85), { rx: -0.12 });
       h.sphere(0, cy + 0.17, 0.33, 0.04, spec.accent, { ws: 6, hs: 4 });
@@ -363,14 +368,15 @@ export class Avatar {
     }
   }
 
-  private hair(h: Batch, style: HairStyle, c: string, cy: number, accent: string) {
+  /** `hat`: under a hat the hair lies closer to the head, and only the locks at the temples show */
+  private hair(h: Batch, style: HairStyle, c: string, cy: number, accent: string, hat = false) {
     if (style === 'bald') return;
     const dark = shade(c, 0.85);
-    // cap tilted back so the forehead shows
-    h.cap(0, cy + 0.015, -0.015, 0.325, Math.PI * 0.6, c, { sy: 0.98 });
+    // the hair is a cap tilted back: its edge runs above the brows at the front, behind the ears and down to the neck at the back
+    h.cap(0, cy + 0.015, hat ? -0.01 : -0.015, hat ? 0.316 : 0.325, Math.PI * 0.6, c, { sy: 0.98, rx: -HAIR_TILT });
     // bangs
-    h.sphere(0, cy + 0.2, 0.17, 0.15, c, { sx: 1.75, sy: 0.5, sz: 1, ws: 12, hs: 8 });
-    for (const s of [-1, 1]) h.sphere(s * 0.2, cy + 0.12, 0.17, 0.09, c, { sx: 0.9, sy: 1.1, sz: 0.8, ws: 8, hs: 6 });
+    if (!hat) h.sphere(0, cy + 0.2, 0.17, 0.15, c, { sx: 1.75, sy: 0.5, sz: 1, ws: 12, hs: 8 });
+    for (const s of [-1, 1]) h.sphere(s * (hat ? 0.215 : 0.2), cy + (hat ? 0.055 : 0.12), 0.17, hat ? 0.07 : 0.09, c, { sx: 0.9, sy: 1.1, sz: 0.8, ws: 8, hs: 6 });
     switch (style) {
       case 'short':
         for (const s of [-1, 1]) h.box(s * 0.285, cy - 0.04, 0.02, 0.05, 0.16, 0.13, dark);
@@ -383,23 +389,25 @@ export class Avatar {
         break;
       case 'ponytail':
         h.sphere(0, cy + 0.04, -0.27, 0.1, c, { ws: 8, hs: 6 });
-        h.cyl(0, cy - 0.38, -0.34, 0.07, 0.04, 0.5, c, { rx: -0.35, seg: 8 });
+        h.cyl(0, cy - 0.38, -0.35, 0.07, 0.04, 0.5, c, { rx: 0.24, seg: 8 }); // hanging from the knot, away from the neck
         h.torus(0, cy + 0.02, -0.285, 0.07, 0.018, accent, { rx: Math.PI / 2 + 0.2 });
         for (const s of [-1, 1]) h.box(s * 0.285, cy - 0.04, 0.02, 0.05, 0.14, 0.12, dark);
         break;
       case 'bun':
-        h.sphere(0, cy + 0.36, -0.04, 0.14, c, { ws: 10, hs: 8 });
-        h.torus(0, cy + 0.28, -0.04, 0.1, 0.02, accent, { rx: Math.PI / 2 });
+        // under a hat the bun sits low, at the back
+        h.sphere(0, hat ? cy - 0.06 : cy + 0.36, hat ? -0.36 : -0.04, hat ? 0.11 : 0.14, c, { ws: 10, hs: 8 });
+        if (!hat) h.torus(0, cy + 0.28, -0.04, 0.1, 0.02, accent, { rx: Math.PI / 2 });
         for (const s of [-1, 1]) h.box(s * 0.285, cy - 0.04, 0.02, 0.05, 0.16, 0.12, dark);
         break;
       case 'spiky':
+        if (hat) break;
         for (let i = 0; i < 7; i++) {
           const a = (i / 7) * Math.PI * 2;
           h.cone(Math.cos(a) * 0.15, cy + 0.26, Math.sin(a) * 0.15, 0.08, 0.22, c, { rx: Math.sin(a) * 0.5, rz: -Math.cos(a) * 0.5, seg: 6 });
         }
         break;
       case 'long':
-        h.box(0, cy - 0.25, -0.2, 0.56, 0.72, 0.14, c, { jitter: 0 });
+        h.sphere(0, cy - 0.22, -0.15, 0.3, c, { sx: 0.97, sy: 1.3, sz: 0.62, ws: 14, hs: 10 });
         for (const s of [-1, 1]) h.sphere(s * 0.27, cy - 0.2, 0.0, 0.1, c, { sx: 0.6, sy: 2.2, sz: 1.1, ws: 8, hs: 8 });
         break;
       default:

@@ -15,6 +15,7 @@ import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
 import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
+import { MOSCOW_PARTY } from './parties';
 import { asphaltTexture, blobTexture, sidewalkTexture, skyMaterial } from './textures';
 import { clothesShop, iceCreamCart, letterBox, postOffice } from './townshops';
 
@@ -61,6 +62,8 @@ export const MOSCOW_SPAWNS: NpcSpawn[] = [
   { id: 'anya', x: -22, z: 17.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'kvartira' },
   { id: 'misha', x: -2, z: 17.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'dvor' },
   { id: 'leila', x: 27, z: 17.9, face: Math.PI, radius: 4.6, kind: 'scenario', site: 'klub' },
+  // Chapter 8: Arman, a student from Almaty, by the pond
+  { id: 'arman', x: 11.5, z: 3.5, face: Math.PI, radius: 4.4, kind: 'scenario', site: 'prud' },
 ];
 
 const WALKERS: WalkerDef[] = [
@@ -83,6 +86,7 @@ export const MOSCOW_DISTRICT: District = {
   spots: [],
   walkers: WALKERS,
   playerStart: { x: -24, z: -2.6, heading: Math.PI },
+  festival: MOSCOW_PARTY,
   build(ctx) {
     buildMoscowFronts(ctx);
   },
@@ -393,6 +397,7 @@ export function buildMoscowCity(): City {
   // Uncle Gosha's ice cream, in the blue and white of a summer sky
   iceCreamCart(ctx, CART.x, CART.z, -1, { body: '#f7f3ea', trim: '#2f7fb8', stripes: ['#4f9bd9', '#f7f3ea'], sign: 'Мороженое', pick: 'morozhenoe' });
   ctx.markBuilt('morozhenoe');
+  ctx.markBuilt('prud');
 
   // lime trees and birches along the boulevard
   const lipa = (x: number, z: number) => {
