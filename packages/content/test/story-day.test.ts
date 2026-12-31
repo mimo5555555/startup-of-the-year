@@ -104,6 +104,13 @@ class Player {
   rowsOf(who: string) {
     return (this.pack.interactions[who] ?? []).filter((i) => (i.ch ?? 1) <= this.state.chapter.n);
   }
+  /** The shop conversation at a place, if it is offered now. */
+  shopAt(place: string | undefined) {
+    const at = (id: string | undefined) => this.pack.scenarioMeta.find((m) => m.id === id);
+    return Object.keys(this.pack.interactions)
+      .flatMap((who) => this.rowsOf(who))
+      .find((i) => at(i.scenarioId)?.shop && at(i.scenarioId)?.place === place);
+  }
   shift(job: string): void {
     const customers: ShiftResult['customers'] = [0, 1, 2, 3, 4].map((i) => ({
       templateId: `c${i}`,
@@ -137,6 +144,12 @@ class Player {
         expect(this.rowsOf(who).some((i) => i.scenarioId === pred.id) || this.rowsOf(this.holder(pred.id)).some((i) => i.scenarioId === pred.id), `${pred.id} can be started`).toBe(true);
         return this.talk(pred.id);
       }
+      case 'own': {
+        // something to wear: the goal leads to the shop that sells it
+        const row = this.shopAt(goal.pin?.place);
+        expect(row, `${goal.id}: the tracker leads to a shop (${goal.pin?.place})`).toBeDefined();
+        return this.talk(row!.scenarioId!);
+      }
       case 'gift': {
         const friend = pred.friend ?? pin!;
         expect(this.rowsOf(friend).some((i) => i.kind === 'gift'), `${friend} takes presents`).toBe(true);
@@ -162,18 +175,18 @@ class Player {
 describe.each(TOWNS)('%s: the story by the tracker alone', (_town, pack) => {
   it('goes from the first hello to the ending in one day, for a player who only taps suggestions', () => {
     const p = new Player(pack);
-    for (let i = 0; i < 80 && pack.chapters.some((c) => c.n === p.state.chapter.n); i++) {
+    for (let i = 0; i < 100 && pack.chapters.some((c) => c.n === p.state.chapter.n); i++) {
       const goal = p.tracker();
       const before = JSON.stringify([p.state.chapter, p.state.stats, p.state.owned]);
       expect(goal?.kind, `chapter ${p.state.chapter.n} after ${p.steps.join(' ')}: ${JSON.stringify(goal)}`).toBe('objective');
       p.follow(goal!);
       expect(JSON.stringify([p.state.chapter, p.state.stats, p.state.owned]), `${goal!.id} moved something`).not.toBe(before);
     }
-    expect(p.state.chapter.completed, p.steps.join(' ')).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(p.derived.filter((e) => e.t === 'chapter_done').map((e) => (e.t === 'chapter_done' ? e.n : 0))).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(p.state.chapter.completed, p.steps.join(' ')).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(p.derived.filter((e) => e.t === 'chapter_done').map((e) => (e.t === 'chapter_done' ? e.n : 0))).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(p.state.clock.dayIndex).toBe(new Player(pack).state.clock.dayIndex);
     // no goal needs more than a few visits, and the shopping for the party goes round the shops
-    expect(p.steps.length, p.steps.join(' ')).toBeLessThanOrEqual(36);
+    expect(p.steps.length, p.steps.join(' ')).toBeLessThanOrEqual(48);
     const runs = pack.scenarioMeta.filter((m) => m.shop).map((m) => p.state.runs[m.id]?.count ?? 0);
     expect(Math.min(...runs)).toBeGreaterThanOrEqual(1);
     expect(Math.max(...runs)).toBeLessThanOrEqual(3);
@@ -184,7 +197,7 @@ describe.each(TOWNS)('%s: the story by the tracker alone', (_town, pack) => {
   });
 
   it('every story goal is one of the things a player meets by going on', () => {
-    const kinds = new Set(['scenario', 'purchases', 'gift', 'shift', 'culture']);
+    const kinds = new Set(['scenario', 'purchases', 'own', 'gift', 'shift', 'culture']);
     for (const c of pack.chapters) {
       expect(storyObjectives(c).length, `chapter ${c.n}`).toBeGreaterThanOrEqual(3);
       for (const o of storyObjectives(c)) expect(kinds.has(o.pred.k), `${o.id}: ${o.pred.k}`).toBe(true);
@@ -192,13 +205,14 @@ describe.each(TOWNS)('%s: the story by the tracker alone', (_town, pack) => {
     }
   });
 
-  it('every shop is open from the first day: only the town office waits for Chapter 6', () => {
+  it('every shop is open from the first day: only the town office waits for Chapter 6, and the story’s own conversations for theirs', () => {
     for (const s of pack.shops) expect(s.openChapter, s.id).toBe(1);
     const late = pack.chapters.filter((c) => c.n > 1).flatMap((c) => c.opens.filter((o) => o.kind === 'place' || o.kind === 'shop').map((o) => [c.n, o.kind]));
-    expect(late).toEqual([[6, 'place']]);
+    // Chapter 8 opens the corner where the newcomer stands
+    expect(late).toEqual([[6, 'place'], [8, 'place']]);
     const kindOf = (id: string | undefined) => pack.scenarioMeta.find((m) => m.id === id)?.kind;
     for (const [who, list] of Object.entries(pack.interactions)) {
-      for (const i of list) if (i.kind === 'scenario' && kindOf(i.scenarioId) !== 'hangout') expect(i.ch ?? 1, `${who}: ${i.id}`).toBe(i.scenarioId === LATE[pack.id] ? 6 : 1);
+      for (const i of list) if (i.kind === 'scenario' && kindOf(i.scenarioId) !== 'hangout' && !storyTalk(i)) expect(i.ch ?? 1, `${who}: ${i.id}`).toBe(i.scenarioId === LATE[pack.id] ? 6 : 1);
     }
   });
 
@@ -228,10 +242,12 @@ describe.each(TOWNS)('%s: the story by the tracker alone', (_town, pack) => {
     expect(again.state.chapter.completed).toEqual([1, 2, 3]);
     expect(again.state.wallet.cash).toBe(old.wallet.cash);
     expect(objectiveRows(pack, again.state, VIEW).every((r) => !r.done)).toBe(true);
-    for (let i = 0; i < 60 && again.state.chapter.n < 9; i++) again.follow(again.tracker()!);
-    expect(again.state.chapter.completed).toEqual([1, 2, 3, 4, 5, 6]);
+    for (let i = 0; i < 90 && again.state.chapter.n < 9; i++) again.follow(again.tracker()!);
+    expect(again.state.chapter.completed).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 });
 
+/** the conversations of Chapters 7 and 8: the invitation, the party, the table, and the newcomer who asks the way (storytalks.ts) */
+const storyTalk = (i: { story?: true; ch?: number }) => i.story === true || i.ch === 8;
 /** the one conversation that waits for its chapter: registering with the town */
 const LATE: Record<string, string> = { es: 'mad_padron', nl: 'ams_gemeente', de: 'berlin_buergeramt', ru: 'mos_mfc' };

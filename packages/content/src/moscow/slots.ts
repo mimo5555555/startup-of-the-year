@@ -4,6 +4,7 @@
 // An option's Russian is written as it reads in the line that uses it: a country after 「из」 is in the genitive (из Египта), a hobby after
 // 「люблю」 in the accusative (люблю музыку).
 import type { SlotOption } from '../types';
+import { daySlot, guestSlot, hourSlot } from '../townstory';
 
 const opt = (id: string, ru: string, keys: string[], en: string[], ar: string[], gloss: { en: string; ar: string }): SlotOption => ({
   id,
@@ -11,6 +12,23 @@ const opt = (id: string, ru: string, keys: string[], en: string[], ar: string[],
   gloss,
   keys: { ja: [ru, ...keys], en, ar },
 });
+
+/** the same with the gloss a choice, as the shared slots of townstory.ts give it */
+const said = (id: string, ru: string, keys: string[], en: string[], ar: string[], gloss?: SlotOption['gloss']): SlotOption => opt(id, ru, keys, en, ar, gloss ?? { en: en[0]!, ar: ar[0]! });
+const NUMBERS = { 2: 'два', 3: 'три', 4: 'четыре', 5: 'пять', 6: 'шесть', 7: 'семь', 8: 'восемь', 9: 'девять', 10: 'десять' };
+/** the same hours by the 24-hour clock, and the hour to come in 「половина девятого」 (half past eight) */
+const EVENING: Record<number, string> = { 5: 'семнадцать', 6: 'восемнадцать', 7: 'девятнадцать', 8: 'двадцать', 9: 'двадцать один', 10: 'двадцать два' };
+const TO_THE: Record<number, string> = { 5: 'шестого', 6: 'седьмого', 7: 'восьмого', 8: 'девятого', 9: 'десятого' };
+/** people are counted in words of their own: a table 「на двух человек」, 「на двоих」, 「нас двое」 */
+const PEOPLE: Record<number, [table: string, plain: string, forUs: string, weAre: string, genitive: string]> = {
+  2: ['двух человек', 'два человека', 'двоих', 'двое', 'двух'],
+  3: ['трёх человек', 'три человека', 'троих', 'трое', 'трёх'],
+  4: ['четырёх человек', 'четыре человека', 'четверых', 'четверо', 'четырёх'],
+  5: ['пять человек', 'пяти человек', 'пятерых', 'пятеро', 'пяти'],
+  6: ['шесть человек', 'шести человек', 'шестерых', 'шестеро', 'шести'],
+  7: ['семь человек', 'семи человек', 'семерых', 'семеро', 'семи'],
+  8: ['восемь человек', 'восьми человек', 'восьмерых', 'восьмеро', 'восьми'],
+};
 
 export const RU_SLOTS: Record<string, SlotOption[]> = {
   // the coffee shop
@@ -188,6 +206,63 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
   zakuska: [
     opt('grenki', 'гренки', ['гренк', 'гренок', 'чеснок'], ['croutons', 'garlic croutons', 'toast'], ['خبز محمص', 'خبز بالثوم'], { en: 'garlic croutons (grenki)', ar: 'خبز محمّص بالثوم' }),
     opt('draniki', 'драники', ['драник', 'оладь'], ['draniki', 'potato pancakes'], ['درانيكي', 'فطائر البطاطا'], { en: 'draniki (potato pancakes)', ar: '«درانيكي» (فطائر البطاطا)' }),
+  ],
+  // Chapters 7 and 8 (storytalks.ts). An hour is written as it reads after 「в」 (「в восемь часов」, 「в половине девятого」), people as after
+  // 「на」 (「столик на пять человек」). 「На восемь」 alone may be either, so only 「на восемь человек」, 「на восьмерых」 count as people
+  day: daySlot(said, {
+    monday: ['в понедельник', 'понедельник'],
+    tuesday: ['во вторник', 'вторник'],
+    wednesday: ['в среду', 'среду', 'среда', 'среды'],
+    thursday: ['в четверг', 'четверг'],
+    friday: ['в пятницу', 'пятниц'],
+    saturday: ['в субботу', 'суббот'],
+    sunday: ['в воскресенье', 'воскресень'],
+    today: ['сегодня', 'сегодня вечером'],
+    tomorrow: ['завтра', 'завтра вечером'],
+  }),
+  hour: hourSlot(
+    said,
+    NUMBERS,
+    (w, n) => [`${w} часов`, `в ${w}$`, `к ${w}$`, `${w} вечера`, `${w}$`, `в ${n}$`, `${n} часов`, `${n} вечера`, `${EVENING[n]} час`, `в ${EVENING[n]}$`, `${n + 12} час`, `${n + 12} 00`, `${n + 12}$`, `${n}$`],
+    (w, n) => [`половине ${TO_THE[n]}`, `половина ${TO_THE[n]}`, `половину ${TO_THE[n]}`, `пол${TO_THE[n]}`, `${w} тридцать`, `${EVENING[n]} тридцать`, `${n} 30`, `${n + 12} 30`],
+  ),
+  guests: guestSlot(
+    said,
+    NUMBERS,
+    (w, n) => {
+      const [table, plain, forUs, weAre, genitive] = PEOPLE[n]!;
+      return [table, plain, `на ${forUs}`, `нас ${weAre}`, `нас будет ${weAre}`, forUs, weAre, `${w}$`, `${genitive}$`, `${n} человек`, `нас ${n}$`, `${n}$`];
+    },
+    (w, n) => [`в ${w}`, `к ${w}`, `${w} часов`, `${w} вечера`, `${w} тридцать`, `в ${n}`, `${n} часов`],
+  ),
+  // what Misha can bring to the party, what there is to drink, what the glasses are raised to
+  bring: [
+    said('music', 'колонку', ['колонка', 'колонк', 'музык', 'гитар'], ['music', 'your speaker', 'speaker'], ['موسيقى', 'مكبّر الصوت'], { en: 'my speaker', ar: 'مكبّر الصوت' }),
+    said('drink', 'что-нибудь попить', ['попить', 'пить', 'напитк', 'лимонад', 'сок', 'вод', 'морс'], ['something to drink', 'drinks'], ['شيئًا للشرب', 'مشروبات'], { en: 'something to drink', ar: 'شيء للشرب' }),
+    said('food', 'что-нибудь поесть', ['поесть', 'есть$', 'еду', 'еда', 'пирож', 'торт', 'закуск', 'пицц', 'сладк'], ['something to eat', 'food'], ['شيئًا للأكل', 'طعامًا'], { en: 'something to eat', ar: 'شيء للأكل' }),
+  ],
+  partyDrink: [
+    said('lemonade', 'лимонад', [], ['a lemonade', 'lemonade'], ['ليموناضة'], { en: 'a lemonade', ar: 'ليموناضة' }),
+    said('juice', 'сок', ['сока', 'сочек', 'сок$'], ['a juice', 'juice'], ['عصيرًا', 'عصير'], { en: 'a juice', ar: 'عصير' }),
+    said('water', 'воду', ['вода', 'воды', 'водичк'], ['water'], ['ماء'], { en: 'water', ar: 'ماء' }),
+  ],
+  toast: [
+    said('friends', 'дружбу', ['дружб', 'друзей', 'за нас', 'за тебя', 'за всех'], ['friendship', 'friends'], ['الصداقة'], { en: 'friendship', ar: 'الصداقة' }),
+    said('street', 'наш район', ['район', 'наш двор', 'двор', 'бульвар', 'сосед'], ['the neighbourhood'], ['الحيّ'], { en: 'our neighbourhood', ar: 'حيّنا' }),
+    said('town', 'Москву', ['москв'], ['moscow'], ['موسكو'], { en: 'Moscow', ar: 'موسكو' }),
+  ],
+  // the way to the post office, and where to eat
+  way: [
+    said('straight', 'прямо', ['до конца'], ['straight on', 'straight ahead'], ['إلى الأمام'], { en: 'straight on', ar: 'إلى الأمام' }),
+    said('left', 'слева', ['налево', 'левой', 'левую'], ['on the left', 'left'], ['على اليسار', 'اليسار'], { en: 'on the left', ar: 'على اليسار' }),
+    said('right', 'справа', ['направо', 'правой', 'правую'], ['on the right', 'right'], ['على اليمين', 'اليمين'], { en: 'on the right', ar: 'على اليمين' }),
+  ],
+  eatery: [
+    said('kafebar', '«Огонёк»', ['огонек', 'огоньк', 'кост', 'бар'], ['ogonyok', 'kostya’s'], ['«أوغونيوك»'], { en: 'Ogonyok', ar: '«أوغونيوك»' }),
+    said('stolovaya', 'столовая', ['столов', 'нин', 'борщ', 'пельмен'], ['the stolovaya', 'the canteen', 'nina’s'], ['«الستولوفايا»', 'المطعم الشعبي'], { en: 'the stolovaya', ar: '«الستولوفايا»' }),
+    said('kofeinya', 'кофейня', ['кофейн', 'зерн', 'даш', 'сырник'], ['the coffee shop', 'dasha’s'], ['المقهى'], { en: 'the coffee shop', ar: 'المقهى' }),
+    said('bulochnaya', 'булочная', ['булочн', 'галин', 'пирож'], ['the bakery', 'galina’s'], ['المخبز'], { en: 'the bakery', ar: 'المخبز' }),
+    said('morozhenoe', 'мороженое', ['морожен', 'гош'], ['ice cream', 'gosha’s'], ['مثلجات'], { en: 'ice cream', ar: 'مثلجات' }),
   ],
   payMethod: [
     opt('card', 'картой', ['карта', 'карту', 'по карте', 'карточкой', 'телефоном', 'телефон'], ['card', 'by card', 'credit card'], ['بطاقة', 'بالبطاقة'], { en: 'by card', ar: 'بالبطاقة' }),

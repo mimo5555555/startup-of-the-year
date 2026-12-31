@@ -1,4 +1,4 @@
-// The Moscow (Russian) game pack, Chapters 1-6 (Russian steps 2 and 4), and Dasha's coffee-shop job (Russian step 5). Every table is
+// The Moscow (Russian) game pack, Chapters 1-8 (Russian steps 2, 4 and 7), and Dasha's coffee-shop job (Russian step 5). Every table is
 // Moscow's own; the age profiles are the game's.
 import type { GamePack } from '@lw/game';
 import { JP_AGE_PROFILES } from '../../tokyo/game/economy';
@@ -39,8 +39,8 @@ export const MOSCOW_PACK: GamePack = {
   culture: RU_CULTURE,
   titles: RU_TITLES,
   ageProfiles: JP_AGE_PROFILES,
-  // Chapters 1-3 are played, then Free Walk
-  release: { lastChapter: 6, epilogue: RU_EPILOGUE },
+  // Chapters 1-8 are played, then Free Walk
+  release: { lastChapter: 8, epilogue: RU_EPILOGUE },
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
 };

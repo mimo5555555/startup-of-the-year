@@ -104,6 +104,11 @@ describe('the Moscow street: every chip is understood', () => {
       'mos_odezhda',
       'mos_pochta',
       'mos_morozhenoe',
+      // Russian step 7 (moscow-story.test.ts): the party, the newcomer, the table
+      'mos_priglashenie',
+      'mos_prazdnik',
+      'mos_doroga',
+      'mos_stolik',
     ]);
     expect(targetLanguage().id).toBe('ja');
   });

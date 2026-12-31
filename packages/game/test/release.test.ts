@@ -51,7 +51,7 @@ describe('the cap itself (level 2)', () => {
     expect(codes(capped({ chapters: CHAPTERS }), 2)).toContain('release_cap');
   });
 
-  it('lastChapter is a chapter from 1 to 7: Free Walk follows, and 8 would leave no chapter for the epilogue handover', () => {
+  it('lastChapter is a chapter from 1 to 8 (Free Walk is 9), and one the pack holds: this one holds four', () => {
     for (const lastChapter of [0, 8, 9, 2.5]) expect(codes(capped({ release: { lastChapter, epilogue: EPILOGUE } }), 2), String(lastChapter)).toContain('release_cap');
   });
 

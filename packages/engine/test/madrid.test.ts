@@ -105,6 +105,11 @@ describe('the Madrid street: every chip is understood', () => {
       'mad_ropa',
       'mad_correos',
       'mad_helados',
+      // Spanish step 7 (madrid-story.test.ts): the party, the newcomer, the table
+      'mad_invitar',
+      'mad_fiesta',
+      'mad_direccion',
+      'mad_reserva',
     ]);
     expect(targetLanguage().id).toBe('ja');
   });

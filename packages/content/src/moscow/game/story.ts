@@ -1,17 +1,18 @@
 // Moscow's story, Chapters 1-3 (Russian step 2): arriving in the flat off the boulevard, getting to know the district (and, Russian step
 // 5, a first shift at Dasha's coffee shop «Зерно»), and Thursday's conversation club; Chapters 4-6 (Russian step 4): good friends (their
-// chats, a present, the apteka, the hang-outs), an evening out at the café-bar «Огонёк», and the registration at the MFC, whose closing
-// is the ending before Free Walk. The beats (Russian lines, every word in the Russian dictionary), two dreams, titles, culture cards,
+// chats, a present, the apteka, the hang-outs), an evening out at the café-bar «Огонёк», and the registration at the MFC; Chapters 7-8
+// (Russian step 7): the party on the boulevard, then a newcomer who asks the way and the dinner that ends the story. The beats (Russian lines, every word in the Russian dictionary), two dreams, titles, culture cards,
 // daily goals, tags. Russian marks gender on adjectives and the past tense, so nothing said to or by the player guesses it: 「Молодец」,
 // never 「рад / рада」 from the player, and no past tense about the player (the titles are Золотое сердце, Тамада, Как дома: no москвич /
 // москвичка).
 // The pace is free (`storyPace`): a chapter can follow the last one on the same day, the whole street is open from the first day, and the
 // story's own goals are people and places anybody reaches by tapping suggestions. What needs a word saved, a line of one's own, stars or
-// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all six chapters so).
+// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all eight chapters so).
 import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
-export const RU_EPILOGUE = 'b_rc6_close';
+/** the closing of the last chapter (8): the end of the story, then Free Walk */
+export const RU_EPILOGUE = 'b_rc8_close';
 
 const obj = (id: string, pred: ChapterDef['objectives'][number]['pred'], en: string, ar: string, more: Partial<ChapterDef['objectives'][number]> = {}) => ({ id, pred, text: { en, ar }, ...more });
 
@@ -150,7 +151,7 @@ export const RU_CHAPTERS: ChapterDef[] = [
     reward: 600000,
     rewardTitle: 't_kak_doma',
     opens: [o('place', 'mos_mfc'), o('interaction', 'svetlana_desk')],
-    beats: { open: 'b_rc6_open', close: RU_EPILOGUE },
+    beats: { open: 'b_rc6_open', close: 'b_rc6_close' },
     objectives: [
       obj('rc6_1', { k: 'scenario', id: 'mos_mfc', complete: true }, 'Get your registration at the MFC', 'الحصول على تسجيلك في مركز الخدمات', {
         hint: { en: 'Svetlana wants your passport, your migration card and your address: Мне нужна регистрация.', ar: 'سفيتلانا تطلب جواز سفرك وبطاقة الهجرة وعنوانك: Мне нужна регистрация.' },
@@ -169,6 +170,65 @@ export const RU_CHAPTERS: ChapterDef[] = [
         bonus: 150000,
         hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
       }),
+    ],
+  },
+  // Russian step 7: the party on the boulevard, then the dinner that ends the story
+  {
+    n: 7,
+    title: { ja: 'Праздник на бульваре', en: 'A party on the boulevard', ar: 'حفلة في الجادّة' },
+    minDays: 1,
+    reward: 700000,
+    rewardTitle: 't_tantsuyut_vse',
+    opens: [o('interaction', 'misha_prazdnik'), o('interaction', 'leila_prazdnik')],
+    beats: { open: 'b_rc7_open', close: 'b_rc7_close' },
+    objectives: [
+      obj('rc7_1', { k: 'scenario', id: 'mos_priglashenie', complete: true }, 'Invite Misha to the party', 'دعوة ميشا إلى الحفلة', {
+        hint: { en: 'The poster says: Saturday, seven o’clock, the boulevard. Then: Придёшь на праздник?', ar: 'على الملصق: السبت، السابعة، الجادّة. ثم: Придёшь на праздник?' },
+        pin: { friend: 'misha' },
+      }),
+      obj('rc7_2', { k: 'own', category: 'clothing' }, 'Find something to wear at «Вешалка»', 'شراء شيء للّبس من «Вешалка»', {
+        hint: { en: 'Vika’s shop, at the east end of the boulevard: Я ищу футболку. A cap or a scarf will do too.', ar: 'متجر فيكا، في آخر الجادّة شرقًا: Я ищу футболку. وتكفي أيضًا قبعة أو وشاح.' },
+        pin: { place: 'mos_odezhda' },
+      }),
+      obj('rc7_3', { k: 'purchases', n: 16 }, 'Shop for the party: 16 purchases in Russian in all', 'التسوّق للحفلة: 16 عملية شراء بالروسية في المجموع', {
+        hint: { en: 'Everything you have bought by talking counts, from your first coffee on.', ar: 'يُحتسب كل ما اشتريته بالحديث منذ قهوتك الأولى.' },
+      }),
+      obj('rc7_4', { k: 'scenario', id: 'mos_prazdnik', complete: true }, 'Enjoy the party with Leila', 'الاستمتاع بالحفلة مع ليلى', {
+        hint: { en: 'She is on the boulevard, under the lights. At the end: За дружбу!', ar: 'ليلى في الجادّة تحت الأضواء. وفي النهاية: За дружбу!' },
+        pin: { friend: 'leila' },
+      }),
+      obj('rc7_5', { k: 'culture_said', n: 5 }, 'Say 5 Moscow phrases from your culture cards', '5 عبارات موسكوفية من بطاقاتك الثقافية', { bonus: 100000 }),
+      obj('rc7_6', { k: 'hearts_count', atLeast: 3, n: 2 }, 'Become close friends with two people (3 hearts each)', 'صداقة قريبة مع شخصين (3 قلوب لكل منهما)', { bonus: 150000 }),
+      obj('rc7_7', { k: 'hangout', n: 4 }, 'Hang out 4 times with your friends', 'وقت مع الأصدقاء 4 مرات', { bonus: 150000 }),
+    ],
+  },
+  {
+    n: 8,
+    title: { ja: 'Наш район', en: 'Our neighbourhood', ar: 'حيّنا' },
+    minDays: 1,
+    reward: 800000,
+    rewardTitle: 't_legenda_dvora',
+    opens: [o('place', 'mos_prud'), o('interaction', 'arman_doroga'), o('interaction', 'kostya_stolik')],
+    beats: { open: 'b_rc8_open', close: RU_EPILOGUE },
+    objectives: [
+      obj('rc8_1', { k: 'scenario', id: 'mos_pochta', complete: true }, 'Send your family something from the post office', 'إرسال شيء إلى عائلتك من مكتب البريد', {
+        hint: { en: 'A postcard is enough: Я хочу отправить открытку. The post office is next to «Вешалка».', ar: 'تكفي بطاقة بريدية: Я хочу отправить открытку. مكتب البريد بجانب «Вешалка».' },
+        pin: { place: 'mos_pochta' },
+      }),
+      obj('rc8_2', { k: 'scenario', id: 'mos_doroga', complete: true }, 'Show the newcomer by the pond the way', 'وصف الطريق للوافد الجديد عند البركة', {
+        hint: { en: 'The post office: Прямо, потом слева.', ar: 'مكتب البريد: Прямо, потом слева.' },
+        pin: { place: 'mos_prud' },
+      }),
+      obj('rc8_3', { k: 'scenario', id: 'mos_stolik', complete: true }, 'Book a table for five at «Огонёк»', 'حجز طاولة لخمسة أشخاص في «Огонёк»', {
+        hint: { en: 'Я хочу забронировать столик. Kostya will ask how many, which day and what time.', ar: 'Я хочу забронировать столик. سيسأل كوستيا عن العدد واليوم والساعة.' },
+        pin: { place: 'mos_kafebar' },
+      }),
+      obj('rc8_4', { k: 'words_known', n: 80 }, 'Know 80 words (reviewed at least once)', 'معرفة 80 كلمة (مراجعة مرة على الأقل)', {
+        bonus: 200000,
+        hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
+      }),
+      obj('rc8_5', { k: 'stars', atLeast: 2, n: 10 }, 'Get 2 stars in 10 different conversations', 'نجمتان في 10 محادثات مختلفة', { bonus: 200000 }),
+      obj('rc8_6', { k: 'hearts_count', atLeast: 4, n: 2 }, 'Become best friends with two people (4 hearts each)', 'صداقة متينة مع شخصين (4 قلوب لكل منهما)', { bonus: 200000 }),
     ],
   },
 ];
@@ -228,10 +288,31 @@ const BEATS: Beat[] = [
     B('svetlana', 'Здравствуйте! МФЦ «Мои документы». Возьмите талон.', 'Hello! The MFC «My Documents». Take a queue ticket.', 'مرحبًا! مركز الخدمات «وثائقي». خذ رقمًا للدور.'),
     B('svetlana', 'С паспортом и миграционной картой это быстро.', 'With your passport and migration card it’s quick.', 'مع جواز سفرك وبطاقة الهجرة يتمّ الأمر بسرعة.'),
   ]),
-  beat(RU_EPILOGUE, 'mos_kvartira', [
+  beat('b_rc6_close', 'mos_kvartira', [
     B('anya', 'Регистрация есть, друзья есть, и ты говоришь по-русски. Теперь Москва — твой дом, {name}!', 'You’re registered, you have friends and you speak Russian. Now Moscow is your home, {name}!', 'لديك تسجيل، ولديك أصدقاء، وتتكلّم الروسية. الآن موسكو بيتك يا {name}!'),
     B('misha', 'Будь как дома!', 'Make yourself at home!', 'اعتبر نفسك في بيتك!'),
     B('leila', 'И это только начало. До скорого!', 'And this is only the beginning. See you soon!', 'وهذه مجرد البداية. إلى اللقاء قريبًا!'),
+  ]),
+  beat('b_rc7_open', 'mos_kvartira', [
+    B('anya', '{name}, в субботу праздник на бульваре! В семь часов, с огоньками и музыкой.', '{name}, on Saturday there’s a party on the boulevard! At seven o’clock, with lights and music.', '{name}، يوم السبت هناك حفلة في الجادّة! في السابعة، مع أضواء وموسيقى.'),
+    B('anya', 'Миша ещё не знает. Скажешь ему?', 'Misha doesn’t know yet. Will you tell him?', 'ميشا لا يعرف بعد. هل تخبره أنت؟'),
+    B('anya', 'И надень что-нибудь новое! У Вики в «Вешалке» столько красивого.', 'And put on something new! Vika has so many beautiful things at «Veshalka».', 'والبس شيئًا جديدًا! لدى فيكا في «فيشالكا» أشياء جميلة كثيرة.'),
+  ]),
+  beat('b_rc7_close', 'mos_bulvar', [
+    B('misha', 'Следующая песня — для тебя, {name}!', 'The next song is for you, {name}!', 'الأغنية القادمة من أجلك يا {name}!'),
+    B('leila', 'Смотрите, салют! Ура!', 'Look, fireworks! Hooray!', 'انظروا، ألعاب نارية! مرحى!'),
+    B('anya', 'Какой вечер! И в следующем году — снова все вместе.', 'What an evening! And next year, all together again.', 'يا لها من أمسية! وفي العام القادم كلنا معًا من جديد.'),
+  ], { ask: 'diary' }),
+  beat('b_rc8_open', 'mos_kvartira', [
+    B('anya', 'Какие красивые фотографии с праздника! Отправь одну семье: почта в конце улицы.', 'What beautiful photos of the party! Send one to your family: the post office is at the end of the street.', 'ما أجمل صور الحفلة! أرسل واحدة إلى عائلتك: مكتب البريد في آخر الشارع.'),
+    B('anya', 'А у пруда стоит парень с картой. Кажется, он что-то ищет!', 'And there’s a guy with a map by the pond. I think he’s looking for something!', 'وعند البركة شاب معه خريطة. يبدو أنه يبحث عن شيء!'),
+  ]),
+  beat(RU_EPILOGUE, 'mos_kafebar', [
+    B('kostya', 'Стол готов, а гренки — за мой счёт!', 'The table is ready, and the garlic croutons are on me!', 'الطاولة جاهزة، والخبز المحمّص بالثوم على حسابي!'),
+    B('arman', 'Спасибо, {name}! Теперь и я знаю район.', 'Thank you, {name}! Now I know the district too.', 'شكرًا يا {name}! الآن أعرف الحيّ أنا أيضًا.'),
+    B('leila', 'Помнишь первый день? А теперь ты помогаешь другим!', 'Do you remember the first day? And now you help others!', 'هل تذكر اليوم الأول؟ والآن تساعد الآخرين!'),
+    B('misha', 'За тебя, {name}! Ура!', 'To you, {name}! Hooray!', 'نخبك يا {name}! مرحى!'),
+    B('anya', 'Это теперь и твой район, {name}. А завтра — снова кофе у Даши!', 'This is your neighbourhood now too, {name}. And tomorrow, coffee at Dasha’s again!', 'هذا الآن حيّك أنت أيضًا يا {name}. وغدًا قهوة عند داشا كالعادة!'),
   ]),
   beat('b_dream_step', 'mos_kvartira', [B('anya', 'Отлично! Уже почти всё.', 'Excellent! You’re nearly there.', 'ممتاز! اقتربت.')]),
   beat('b_phone_fund', 'mos_kvartira', [B('anya', 'Вот, немного денег. У тебя всё получится!', 'Here, a little money. You’ll manage!', 'خذ، قليل من المال. ستنجح!')]),
@@ -294,6 +375,8 @@ export const RU_TITLES: TitleDef[] = [
   title('t_zolotoe_serdtse', 'Золотое сердце', 'Heart of gold', 'قلب من ذهب', { kind: 'chapter', n: 4 }),
   title('t_tamada', 'Тамада', 'Toastmaster', 'عريف الحفل', { kind: 'chapter', n: 5 }),
   title('t_kak_doma', 'Как дома', 'Right at home', 'كأنك في بيتك', { kind: 'chapter', n: 6 }),
+  title('t_tantsuyut_vse', 'Танцуют все!', 'Everybody dances!', 'الكل يرقص!', { kind: 'chapter', n: 7 }),
+  title('t_legenda_dvora', 'Легенда двора', 'Courtyard legend', 'أسطورة الفناء', { kind: 'chapter', n: 8 }),
   title('t_dream_gift', 'Щедрая душа', 'Generous soul', 'روح كريمة', { kind: 'dream', id: 'gift' }),
   title('t_dream_friends', 'Друзья навсегда', 'Friends forever', 'أصدقاء إلى الأبد', { kind: 'dream', id: 'friends' }),
 ];
@@ -364,6 +447,19 @@ export const RU_CULTURE: CultureCard[] = [
   card('cc_plombir', { on: 'scenario_done', ids: ['mos_morozhenoe'] }, ['Пломбир, пожалуйста.', 'Plombir, please.', '«بلومبير» من فضلك.'],
     'Пломбир is rich ice cream made with real cream, and its name came from French. GUM, the department store on Red Square, has sold ice cream in waffle cups since the 1950s, and Muscovites eat it out in the street in the middle of winter too.',
     '«البلومبير» مثلجات غنية بالكريمة، واسمها جاء من الفرنسية. ومتجر «غوم» في الساحة الحمراء يبيع المثلجات في أكواب من البسكويت منذ الخمسينيات، وأهل موسكو يأكلونها في الشارع في عز الشتاء أيضًا.', { say: true }),
+  // Russian step 7: Chapters 7 and 8
+  card('cc_vstrecha', { on: 'scenario_done', ids: ['mos_priglashenie'] }, ['Давай встретимся в субботу!', 'Let’s meet on Saturday!', 'لنلتقِ يوم السبت!'],
+    'Half past eight is 「половина девятого」, half of the ninth hour: the clock looks ahead. And if somebody says it will happen 「после дождичка в четверг」, after the rain on Thursday, it will never happen.',
+    'الثامنة والنصف هي «половина девятого»، أي نصف الساعة التاسعة: فالساعة تنظر إلى الأمام. وإذا قيل إن شيئًا سيحدث «после дождичка в четверг»، أي بعد مطر الخميس، فلن يحدث أبدًا.', { say: true }),
+  card('cc_prazdnik_dvora', { on: 'scenario_done', ids: ['mos_prazdnik'] }, ['Ура! Салют!', 'Hooray! Fireworks!', 'مرحى! ألعاب نارية!'],
+    'Many courtyards and boulevards have their own holiday: tables outside, games for the children, a pie from every kitchen. On big holidays there is a салют over the city, and with every burst the whole street shouts 「Ура!」.',
+    'لكثير من الأفنية والجادّات عيدها الخاص: طاولات في الخارج، وألعاب للأطفال، وفطيرة من كل مطبخ. وفي الأعياد الكبيرة تُطلق الألعاب النارية فوق المدينة، ومع كل انفجار يهتف الشارع كله: «Ура!».', { say: true }),
+  card('cc_doroga', { on: 'scenario_done', ids: ['mos_doroga'] }, ['Вы не подскажете, где почта?', 'Could you tell me where the post office is?', 'هل يمكنك أن تدلّني على مكتب البريد؟'],
+    'The polite way to ask starts with 「не」: 「Вы не подскажете…?」, literally 「You won’t tell me…?」. People may not smile at a stranger, but they will often walk a few steps with you to show the way.',
+    'السؤال المهذّب يبدأ بـ«не»: «Вы не подскажете…?»، وحرفيًا «ألن تخبرني…؟». قد لا يبتسم الناس لغريب، لكنهم كثيرًا ما يمشون معه بضع خطوات ليدلّوه على الطريق.', { say: true }),
+  card('cc_stolik', { on: 'scenario_done', ids: ['mos_stolik'] }, ['Можно столик на двоих?', 'Can we have a table for two?', 'هل يمكن طاولة لشخصين؟'],
+    'Russian counts people with words of their own: 「на двоих」, for two, 「нас пятеро」, there are five of us. On Friday evening it is better to book. A tip of about ten per cent is usual, left in cash or by phone.',
+    'للروسية كلمات خاصة لعدّ الناس: «на двоих» أي لشخصين، و«нас пятеро» أي نحن خمسة. ومساء الجمعة من الأفضل الحجز. والإكرامية المعتادة نحو عشرة بالمئة، نقدًا أو بالهاتف.', { say: true }),
 ];
 
 export const RU_DAILY: DailyTemplate[] = [

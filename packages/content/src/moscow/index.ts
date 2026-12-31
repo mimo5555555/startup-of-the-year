@@ -10,6 +10,7 @@ export { MOSCOW_SHOP_TALK, MOSCOW_TALK_TOPICS, withMoscowTalk } from './smalltal
 export { HANG_ANYA, HANG_LEILA, HANG_MISHA, RU_HANGOUTS } from './hangouts';
 export { BORIS, KOSTYA, MOS_APTEKA, MOS_KAFEBAR, MOS_MFC, RU_PLACES, RU_PLACES_PRICES, RU_PLACE_PEOPLE, SVETLANA } from './places';
 export { JOBINTRO_MOS_KOFEINYA } from './jobs';
+export { ARMAN, MOS_DOROGA, MOS_PRAZDNIK, MOS_PRIGLASHENIE, MOS_STOLIK, RU_STORY_PEOPLE, RU_STORY_TALKS } from './storytalks';
 export { GOSHA, MOS_MOROZHENOE, MOS_ODEZHDA, MOS_POCHTA, NEWSHOP_PRICES_RU, RU_CLOTHES, RU_NEWSHOPS, RU_NEWSHOP_PEOPLE, TIMOFEY, VIKA } from './newshops';
 
 import type { Character, Scenario, SignDef } from '../types';
@@ -21,6 +22,7 @@ import { RU_HANGOUTS } from './hangouts';
 import { BORIS, KOSTYA, MOS_APTEKA, MOS_KAFEBAR, MOS_MFC, SVETLANA } from './places';
 import { JOBINTRO_MOS_KOFEINYA } from './jobs';
 import { RU_NEWSHOPS, RU_NEWSHOP_PEOPLE } from './newshops';
+import { RU_STORY_PEOPLE, RU_STORY_TALKS } from './storytalks';
 
 /** things on the Moscow street to tap and read (the world's pick id -> the dictionary word), like Tokyo's signs */
 export const MOSCOW_SIGNS: SignDef[] = [
@@ -72,8 +74,9 @@ export const MOSCOW_SCENARIOS: Scenario[] = [
   MOS_MFC,
   JOBINTRO_MOS_KOFEINYA,
   ...RU_NEWSHOPS.map(withMoscowTalk),
+  ...RU_STORY_TALKS,
 ];
-export const MOSCOW_CHARACTERS: Character[] = [DASHA, GALINA, NINA, OLGA, RUSTAM, ANYA, MISHA, LEILA, BORIS, KOSTYA, SVETLANA, ...RU_NEWSHOP_PEOPLE];
+export const MOSCOW_CHARACTERS: Character[] = [DASHA, GALINA, NINA, OLGA, RUSTAM, ANYA, MISHA, LEILA, BORIS, KOSTYA, SVETLANA, ...RU_NEWSHOP_PEOPLE, ...RU_STORY_PEOPLE];
 export const moscowScenarioById = (id: string): Scenario | undefined => MOSCOW_SCENARIOS.find((s) => s.id === id);
 export const moscowCharacterById = (id: string): Character | undefined => MOSCOW_CHARACTERS.find((c) => c.id === id);
 export { MOSCOW_PACK, RU_LANGUAGE, RUB } from './game';

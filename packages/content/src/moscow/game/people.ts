@@ -60,6 +60,8 @@ export const RU_FRIENDS: FriendDef[] = [
 ];
 
 const scenario = (id: string, scenarioId: string, en: string, ar: string, ch = 1): Interaction => ({ id, kind: 'scenario', scenarioId, label: { en, ar }, ch });
+/** a conversation of the story (storytalks.ts): the app lists it first until it has been played (`Interaction.story`) */
+const story = (id: string, scenarioId: string, en: string, ar: string, ch: number): Interaction => ({ ...scenario(id, scenarioId, en, ar, ch), story: true });
 /** a shift behind the counter (game/jobs.ts), from the chapter that opens the job */
 const shift = (who: string, jobId: string, ch: number): Interaction => ({ id: `${who}_shift`, kind: 'shift', jobId, label: { en: 'Work a shift', ar: 'العمل في وردية' }, ch });
 const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'تقديم هدية' }, ch: 3 });
@@ -91,15 +93,29 @@ export const RU_INTERACTIONS: Record<string, Interaction[]> = {
   olga: [scenario('olga_shop', 'mos_metro', 'Buy a ticket', 'شراء تذكرة')],
   rustam: [scenario('rustam_shop', 'mos_tsvety', 'Buy flowers', 'شراء زهور')],
   anya: [talk('anya', 'mos_anya'), scenario('anya_meet', 'mos_anya', 'Our first chat', 'حديثنا الأول'), gift('anya'), hang('anya', 'hang_anya_dvory')],
-  misha: [talk('misha', 'mos_misha'), scenario('misha_meet', 'mos_misha', 'Our first chat', 'حديثنا الأول'), gift('misha'), hang('misha', 'hang_misha_khokkey')],
-  leila: [talk('leila', 'mos_leila'), scenario('leila_meet', 'mos_leila', 'Our first chat', 'حديثنا الأول'), gift('leila'), hang('leila', 'hang_leila_chakchak')],
+  misha: [
+    talk('misha', 'mos_misha'),
+    scenario('misha_meet', 'mos_misha', 'Our first chat', 'حديثنا الأول'),
+    gift('misha'),
+    hang('misha', 'hang_misha_khokkey'),
+    story('misha_prazdnik', 'mos_priglashenie', 'Invite to the party', 'دعوة إلى الحفلة', 7),
+  ],
+  leila: [
+    talk('leila', 'mos_leila'),
+    scenario('leila_meet', 'mos_leila', 'Our first chat', 'حديثنا الأول'),
+    gift('leila'),
+    hang('leila', 'hang_leila_chakchak'),
+    { ...story('leila_prazdnik', 'mos_prazdnik', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'scenario', id: 'mos_priglashenie', complete: true } },
+  ],
   // Chapters 4-6 (places.ts)
   boris: [scenario('boris_shop', 'mos_apteka', 'Get something for a cold', 'شيء لنزلة البرد')],
-  kostya: [scenario('kostya_bar', 'mos_kafebar', 'An evening at «Ogonyok»', 'أمسية في «أوغونيوك»')],
+  kostya: [scenario('kostya_bar', 'mos_kafebar', 'An evening at «Ogonyok»', 'أمسية في «أوغونيوك»'), story('kostya_stolik', 'mos_stolik', 'Book a table', 'حجز طاولة', 8)],
   // Russian step 6 (newshops.ts)
   vika: [scenario('vika_shop', 'mos_odezhda', 'Buy something to wear', 'شراء ملابس')],
   timofey: [scenario('timofey_desk', 'mos_pochta', 'Send something home', 'إرسال شيء إلى البيت')],
   gosha: [scenario('gosha_cart', 'mos_morozhenoe', 'Buy an ice cream', 'شراء مثلجات')],
+  // Russian step 7 (storytalks.ts): the newcomer of Chapter 8
+  arman: [scenario('arman_doroga', 'mos_doroga', 'Show the way', 'وصف الطريق', 8)],
   svetlana: [scenario('svetlana_desk', 'mos_mfc', 'Get your registration', 'الحصول على تسجيلك', 6)],
 };
 
@@ -124,6 +140,12 @@ export const RU_SCENARIO_META: ScenarioMeta[] = [
     ] as const
   ).map(([id, place]): ScenarioMeta => ({ id: `smalltalk_${id}`, kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place, friendId: id })),
   { id: 'give_gift', kind: 'friend', band: 'A1', register: 'casual', pay: 'none' },
+  // Russian step 7 (storytalks.ts): the party, the newcomer, the table. Like the first meetings they earn no money of their own: the
+  // chapter's reward is theirs
+  { id: 'mos_priglashenie', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mos_dvor', friendId: 'misha', culture: ['cc_vstrecha'] },
+  { id: 'mos_prazdnik', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mos_bulvar', friendId: 'leila', culture: ['cc_prazdnik_dvora'] },
+  { id: 'mos_doroga', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'mos_prud', culture: ['cc_doroga'] },
+  { id: 'mos_stolik', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'mos_kafebar', culture: ['cc_stolik'] },
   // the hang-outs at three hearts (hangouts.ts): hearts, one every few days
   ...(
     [
