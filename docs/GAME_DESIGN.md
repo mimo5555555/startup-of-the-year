@@ -1447,13 +1447,24 @@ applies automatically.
 - Each town has a clothes shop, a post office and a stand in the street beside its own shops. They share one shape
   (`packages/content/src/townshops.ts`); the lines, the prices and the people are the town's. Clothes are `once` items: tried on in front of
   the mirror, worn when bought, kept in the Wardrobe.
+- **Chapter 7 is a party in the street** (`GamePack.party`, `packages/game/src/party.ts`): the player invites a friend, buys something to
+  wear, shops for it, and the street turns to dusk with a stage or decorated boats, garlands, food and dancers, the three friends in the
+  middle. It begins when everything else the chapter asks for is done, never on a date the player could miss; it lasts until the chapter's
+  closing scene, which plays there; later it is back every Saturday (Amsterdam: on King's Day). One rule, `partyOn`, for the goal card, the
+  host's row in the Talk list and the street. Until then the row says what is missing.
+- **Chapter 8 turns the player into the local**: something from the post office for the family, the way described to a newcomer (who is not
+  in town before this chapter: `Character.fromChapter`), a table booked for five. The four conversations of the two chapters share one shape
+  (`packages/content/src/townstory.ts`): inviting, celebrating, giving directions, booking.
+- **A finished story goes on**: a save in Free Walk moves to the first chapter it has never begun, when the story has got longer since
+  (`resumeAt` in `packages/game/src/persist.ts`; only with `storyPace: 'free'`).
 - The reason: Chapter 1 used to ask for five saved words and three words typed by the player. A player who taps the reply options stood
   still after breakfast, and the tracker said "Practise again".
 - Everything about places (the tracker's walk, the pins, the bubbles over people, the goods lists) reads the street of the language being
   learned (`apps/mobile/src/game/town.ts`).
-- Tests: `packages/content/test/story-day.test.ts` plays all six chapters of each town on one day by the tracker alone, with tapped
+- Tests: `packages/content/test/story-day.test.ts` plays all eight chapters of each town on one day by the tracker alone, with tapped
   suggestions only; `apps/mobile/test/town-goals.test.ts` checks that every goal walks to somebody on the street;
-  `tools/e2e/game/story.mjs` does it in the real UI on a PC and on a phone.
+  `tools/e2e/game/story.mjs` does it in the real UI on a PC and on a phone; `tools/e2e/game/town-party.mjs` plays the party from a save that
+  had finished the shorter story.
 
 ### 11.8 Adaptive support (two cards, not a system)
 

@@ -6,7 +6,8 @@
 // ledger, no horizontal scroll, no console error; Chapter 7's party begins when everything is ready, with its people on the spot, and is over
 // after its closing scene; Chapter 8's newcomer is not in town before it; after the ending a shop still sells. The first two goals are walked to, the others jumped to; a shift is played by its result
 // (tools/e2e/game/jobs-eu.mjs plays the real one).
-// Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/story.mjs [es|nl|de|ru ...] [--ar] [--phone] [--to=2]   (without a language: es, nl, de)
+// Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/story.mjs [es|nl|de|ru ...] [--ar] [--phone] [--to=2] [--from=7]
+// (without a language: es, nl, de; `--from`: the chapters before it are filed as played)
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { build } from 'esbuild';
@@ -18,6 +19,7 @@ const args = process.argv.slice(2);
 const AR = args.includes('--ar');
 const PHONE = args.includes('--phone');
 const TO = Number(args.find((a) => a.startsWith('--to='))?.slice(5) ?? 2);
+const FROM = Number(args.find((a) => a.startsWith('--from='))?.slice(7) ?? 1);
 const langs = args.filter((a) => /^(es|nl|de|ru)$/.test(a));
 const shots = new URL('../shots/game/', import.meta.url).pathname;
 mkdirSync(shots, { recursive: true });
@@ -116,6 +118,22 @@ async function story(L) {
     await page.evaluate(() => window.__lw.useStore.getState().updateSettings({ seenTutorial: true, autoSpeak: false, graphics: 'low' }));
     await sleep(800);
     await settle();
+    if (FROM > 1) {
+      const before = pack.chapters.filter((c) => c.n < FROM);
+      const played = {
+        n: FROM,
+        completed: before.map((c) => c.n),
+        done: Object.fromEntries(before.flatMap((c) => c.objectives.filter((o) => o.bonus === undefined).map((o) => [o.id, 0]))),
+        beats: before.flatMap((c) => [c.beats.open, c.beats.close]),
+        purchases: Math.max(0, ...before.flatMap((c) => c.objectives.filter((o) => o.pred.k === 'purchases' && o.bonus === undefined).map((o) => o.pred.n))),
+      };
+      await page.evaluate(({ n, completed, done, beats, purchases }) => {
+        const s = window.__lw.getGame();
+        window.__lw.useGame.getState().setGame({ ...s, chapter: { ...s.chapter, n, completed, done }, beats, stats: { ...s.stats, purchases } });
+        window.__lw.dispatch({ t: 'day_observed', nowMs: Date.now() });
+      }, played);
+      await settle();
+    }
     const closed = await page.evaluate((ids) => ids.filter((id) => !window.__world.isShopOpen(id)), pack.shops.map((s) => s.id));
     assert.deepEqual(closed, [], 'every shop is open on the first day');
     const party = pack.party;
@@ -126,7 +144,7 @@ async function story(L) {
     // ---- goal after goal ----
     const day = (await game()).clock.dayIndex;
     let walks = 0;
-    let chapter = 1;
+    let chapter = FROM;
     const story = [];
     let partied = false;
     for (let k = 0; k < 100; k++) {
@@ -235,7 +253,7 @@ async function story(L) {
       story.push(what);
     }
     const end = await game();
-    assert.ok(end.chapter.n > TO, `chapters 1 to ${TO} are done (at ${end.chapter.n})`);
+    assert.ok(end.chapter.n > TO, `chapters ${FROM} to ${TO} are done (at ${end.chapter.n})`);
     assert.equal(end.clock.dayIndex, day, 'all on one day');
     assert.equal(Object.keys(end.chapter.done).filter((id) => /[a-z]c\d_[34]$/.test(id) && pack.chapters.flatMap((c) => c.objectives).find((o) => o.id === id)?.bonus !== undefined).length, 0, 'no bonus goal was needed');
 

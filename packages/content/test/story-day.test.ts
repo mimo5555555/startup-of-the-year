@@ -1,7 +1,7 @@
 // The towns' stories never get stuck (Spanish, Dutch, German, Russian): a player who only taps suggestions, never saves a word and never types a
 // line of their own follows the HUD tracker from the first hello to the ending. Everything runs through the real reducer with the real packs.
 import { describe, expect, it } from 'vitest';
-import { createGameState, nextBestGoal, objectiveRows, priceDisplay, quote, reduce, storyObjectives, type DerivedEvent, type GamePack, type GameState, type GameView, type InputEvent, type NextGoal, type Pred, type ShiftResult } from '@lw/game';
+import { createGameState, evalPred, nextBestGoal, objectiveRows, priceDisplay, quote, reduce, storyObjectives, type DerivedEvent, type GamePack, type GameState, type GameView, type InputEvent, type NextGoal, type Pred, type ShiftResult } from '@lw/game';
 import { AMSTERDAM_PACK, AMSTERDAM_SCENARIOS, BERLIN_PACK, BERLIN_SCENARIOS, MADRID_PACK, MADRID_SCENARIOS, MOSCOW_PACK, MOSCOW_SCENARIOS } from '../src';
 
 const TOWNS: Array<[string, GamePack]> = [
@@ -102,7 +102,7 @@ class Player {
   }
   /** What a person offers now, by the pack's own rows (chapter and gate). */
   rowsOf(who: string) {
-    return (this.pack.interactions[who] ?? []).filter((i) => (i.ch ?? 1) <= this.state.chapter.n);
+    return (this.pack.interactions[who] ?? []).filter((i) => (i.ch ?? 1) <= this.state.chapter.n && (!i.gate || evalPred(i.gate, this.state, { pack: this.pack, view: VIEW })));
   }
   /** The shop conversation at a place, if it is offered now. */
   shopAt(place: string | undefined) {

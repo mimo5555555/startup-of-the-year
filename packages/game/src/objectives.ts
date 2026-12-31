@@ -7,7 +7,7 @@ import { giftInfo } from './inventory';
 import { applyLedger, dayKey, LEDGER_IDS } from './ledger';
 import { walletLimits } from './money';
 import { dreamProgress, effectiveDream, evaluateDream } from './dreams';
-import { partyNeeds, partyOn } from './party';
+import { isPartyGoal, partyNeeds, partyOn } from './party';
 import type {
   ChapterDef,
   ChapterStatus,
@@ -928,8 +928,10 @@ function rankedGoals(pack: GamePack, state: GameState, view: GameView): RankedGo
   const def = chapterDef(pack, state.chapter.n);
   const open = def ? storyObjectives(def).filter((o) => !objectiveDone(o, state, ctx)) : [];
   const done = def ? open.length === 0 : false;
+  // the party in the street begins when the rest of its chapter is done: until then its goal comes after what it waits for, whatever its place
+  const waits = (o: Objective): boolean => !!pack.party && isPartyGoal(pack.party, o) && !partyOn(pack, state);
   for (const o of open) {
-    if (!o.pin) continue;
+    if (!o.pin || waits(o)) continue;
     const pred = objectivePred(o, state);
     const buy = pred.k === 'gift' ? presentToBuy(pack, state, view, pred.friend ?? o.pin.friend) : null;
     add(1, { kind: 'objective', id: o.id, text: o.text, ...(buy ? { pin: { friend: buy.who }, buy: { item: buy.item, shop: buy.shop } } : { pin: o.pin }) });
@@ -941,6 +943,7 @@ function rankedGoals(pack: GamePack, state: GameState, view: GameView): RankedGo
     if (to === 'later') later.push(o);
     else add(1, { kind: 'objective', id: o.id, text: o.text, ...(to ? { pin: to } : {}) });
   }
+  for (const o of open) if (o.pin && waits(o)) add(1, { kind: 'objective', id: o.id, text: o.text, pin: o.pin });
 
   // (2) the dream's next visible step
   const dream = effectiveDream(pack, state, view);

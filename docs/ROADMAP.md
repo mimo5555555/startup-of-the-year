@@ -713,6 +713,19 @@ game, a bigger city with better conversations, and the same game for German, Dut
   * The goal card walks to the right person in every town, says whom, and for a present says what to buy first and where.
   * Every shop of the towns has its goods list: the words, the prices, and the prices said in the language being learned.
   * A save that was stuck moves on by itself the next time the game is opened.
+- **Chapters 7 and 8 in Madrid, Amsterdam, Berlin and Moscow** (done, GAME_DESIGN §11.7): the towns' stories are as long as Tokyo's.
+  * Chapter 7, the party in the street: *La fiesta del barrio* on the plaza, *Koningsdag* on the bridge, the *Kiezfest* at the Mauerpark, the
+    *праздник на бульваре*. Invite a friend (which day, what time, what they bring), find something to wear, do the shopping. Then the street
+    turns to dusk with music, food and dancers, and with fireworks in three of the towns. It comes back every Saturday, in Amsterdam on
+    King's Day.
+  * Chapter 8, a local now: send your family something, show a newcomer the way (Giulia, Tiago, Camila, Arman), book a table for five.
+  * Who had already finished the story gets the new chapters the next time the game is opened.
+  * On Saturdays, a finished story in one of these towns used to get Tokyo's festival: dusk over the street, and friends moved to places that
+    are Tokyo's. Each town has its own now, and a town without one stays as it is.
+  * Two trees filled the screen in front of the first friend in Madrid and in front of Leila in Moscow; they stand aside now, and a test looks
+    at everybody in all five towns.
+- **Faces** (done): since the first version, everybody's hair (and hats) hung over the face down to the cheeks, in every town. The hair sits
+  back now, so eyes, brows and cheeks can be seen; a test measures it on every hairstyle and hat.
 - **Jumping, a real chat with friends, and voices that fade with distance** (done, docs/SHARED_WORLD.md):
   * A jump button (the space bar on a computer), which friends see too. The space bar and the arrow keys no longer get lost on other screens,
     and the walking keys work with an Arabic or a Russian keyboard layout.
