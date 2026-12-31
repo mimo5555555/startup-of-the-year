@@ -167,13 +167,14 @@ export function euroTextNl(cents: number): { written: string; words: string; en:
 const NOT_A_NAME = new Set([
   'ook', 'uit', 'er', 'klaar', 'goed', 'hier', 'moe', 'nieuw', 'niet', 'nog', 'al', 'zo', 'student', 'studente', 'heel', 'een', 'de', 'het',
   'ja', 'nee', 'te', 'bij', 'in', 'op', 'vandaag', 'nu', 'blij', 'ziek', 'jarig', 'thuis', 'okay', 'ok', 'oké',
+  'prima', 'perfect', 'leuk', 'graag', 'bedankt', 'hallo', 'hoi', 'sorry', 'wie', 'mij',
 ]);
 
-/** Pulls a name out of 「Ik heet Sam」, 「Ik ben Sam」, 「Mijn naam is Sam」 or a bare 「Sam.」 (the answer to 「Hoe heet je?」). */
+/** Pulls a name out of 「Ik heet Sam」, 「Ik ben Sam」, 「Mijn naam is Sam」, 「Op naam van Sam」 or a bare 「Sam.」 (the answer to 「Hoe heet je?」). */
 export function captureDutchName(text: string): string | null {
   const t = text.normalize('NFKC').trim().replace(/^(?:hallo|hoi|hey|dag|goedemorgen|goedemiddag|goedenavond|ja|nou)[,!.\s]+/i, '');
   const m =
-    /(?:ik heet|mijn naam is|ik ben|ze noemen me|noem me)\s+([\p{L}'-]+(?:\s+[\p{Lu}][\p{L}'-]*)?)/iu.exec(t) ?? /^([\p{Lu}][\p{L}'-]*)[.!]?$/u.exec(t);
+    /(?:ik heet|mijn naam is|op (?:de )?naam(?: van)?|ik ben|ze noemen me|noem me)\s+([\p{L}'-]+(?:\s+[\p{Lu}][\p{L}'-]*)?)/iu.exec(t) ?? /^([\p{Lu}][\p{L}'-]*)[.!]?$/u.exec(t);
   if (!m) return null;
   const name = properNoun(m[1]!);
   if (!name || name.length > 24 || NOT_A_NAME.has(name.toLowerCase())) return null;

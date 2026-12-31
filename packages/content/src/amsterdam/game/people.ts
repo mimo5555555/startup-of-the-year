@@ -59,6 +59,8 @@ export const NL_FRIENDS: FriendDef[] = [
 ];
 
 const scenario = (id: string, scenarioId: string, en: string, ar: string, ch = 1): Interaction => ({ id, kind: 'scenario', scenarioId, label: { en, ar }, ch });
+/** a conversation of the story (storytalks.ts): the app lists it first until it has been played (`Interaction.story`) */
+const story = (id: string, scenarioId: string, en: string, ar: string, ch: number): Interaction => ({ ...scenario(id, scenarioId, en, ar, ch), story: true });
 /** a shift behind the counter (jobs.ts), from the chapter that opens the job */
 const shift = (who: string, jobId: string, ch: number): Interaction => ({ id: `${who}_shift`, kind: 'shift', jobId, label: { en: 'Work a shift', ar: 'العمل في وردية' }, ch });
 const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'تقديم هدية' }, ch: 3 });
@@ -88,16 +90,30 @@ export const NL_INTERACTIONS: Record<string, Interaction[]> = {
   kees: [scenario('kees_shop', 'ams_kaas', 'Buy cheese', 'شراء جبن')],
   jesse: [scenario('jesse_shop', 'ams_markt', 'Buy stroopwafels', 'شراء «ستروبفافل»')],
   sanne: [talk('sanne', 'ams_sanne'), scenario('sanne_meet', 'ams_sanne', 'Our first chat', 'حديثنا الأول'), gift('sanne'), hang('sanne', 'hang_sanne_pannenkoek')],
-  daan: [talk('daan', 'ams_daan'), scenario('daan_meet', 'ams_daan', 'Our first chat', 'حديثنا الأول'), gift('daan'), hang('daan', 'hang_daan_vondelpark')],
-  noor: [talk('noor', 'ams_noor'), scenario('noor_meet', 'ams_noor', 'Our first chat', 'حديثنا الأول'), gift('noor'), hang('noor', 'hang_noor_verjaardag')],
+  daan: [
+    talk('daan', 'ams_daan'),
+    scenario('daan_meet', 'ams_daan', 'Our first chat', 'حديثنا الأول'),
+    gift('daan'),
+    hang('daan', 'hang_daan_vondelpark'),
+    story('daan_feest', 'ams_uitnodigen', 'Invite to the party', 'دعوة إلى الحفلة', 7),
+  ],
+  noor: [
+    talk('noor', 'ams_noor'),
+    scenario('noor_meet', 'ams_noor', 'Our first chat', 'حديثنا الأول'),
+    gift('noor'),
+    hang('noor', 'hang_noor_verjaardag'),
+    { ...story('noor_feest', 'ams_koningsdag', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'scenario', id: 'ams_uitnodigen', complete: true } },
+  ],
   // Chapters 4-6 (places.ts)
   mirjam: [scenario('mirjam_shop', 'ams_drogist', 'Get something for a cold', 'شيء لنزلة البرد')],
-  joop: [scenario('joop_bar', 'ams_kroeg', 'An evening at the café', 'أمسية في المقهى')],
+  joop: [scenario('joop_bar', 'ams_kroeg', 'An evening at the café', 'أمسية في المقهى'), story('joop_tafel', 'ams_reserveren', 'Book a table', 'حجز طاولة', 8)],
   ilse: [scenario('ilse_desk', 'ams_gemeente', 'Register your address', 'تسجيل عنوانك', 6)],
   // Dutch step 6 (newshops.ts)
   lotte: [scenario('lotte_shop', 'ams_kleding', 'Buy something to wear', 'شراء ملابس')],
   marloes: [scenario('marloes_desk', 'ams_post', 'Send something home', 'إرسال شيء إلى البيت')],
   willem: [scenario('willem_stall', 'ams_bloemen', 'Buy flowers', 'شراء زهور')],
+  // Dutch step 7 (storytalks.ts): the newcomer of Chapter 8
+  tiago: [scenario('tiago_weg', 'ams_weg', 'Show the way', 'وصف الطريق', 8)],
 };
 
 const map = (shop: string, options: string[]): Record<string, string> => Object.fromEntries(options.map((o) => [o, `${shop}:${o}`]));
@@ -133,6 +149,12 @@ export const NL_SCENARIO_META: ScenarioMeta[] = [
   shopMeta('ams_drogist', 'ams_drogist', ['cc_drogist'], { shopId: 'drogist', itemSlot: 'klacht', payStep: 'pay', itemMap: map('drogist', ['keel', 'hoofd', 'verkouden', 'hoest']) }),
   shopMeta('ams_kroeg', 'ams_kroeg', ['cc_bruin_cafe'], { shopId: 'bruincafe', itemSlot: 'kroeg', extraSlots: ['kroegSnack'], qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('bruincafe', ['bier', 'spa', 'cola']), bitterballen: 'bruincafe:bitterballen' } }),
   { id: 'ams_gemeente', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'ams_gemeente', culture: ['cc_inschrijven'] },
+  // Dutch step 7 (storytalks.ts): the party, the newcomer, the table. Like the first meetings they earn no money of their own: the chapter's
+  // reward is theirs
+  { id: 'ams_uitnodigen', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'ams_straat', friendId: 'daan', culture: ['cc_afspreken'] },
+  { id: 'ams_koningsdag', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'ams_brug', friendId: 'noor', culture: ['cc_koningsdag'] },
+  { id: 'ams_weg', kind: 'story', band: 'A2', register: 'casual', pay: 'none', real: true, place: 'ams_kade', culture: ['cc_de_weg'] },
+  { id: 'ams_reserveren', kind: 'story', band: 'A2', register: 'casual', pay: 'none', real: true, place: 'ams_kroeg', culture: ['cc_reserveren'] },
   // Dutch step 6 (newshops.ts): clothes to wear, something to send, flowers for a friend
   shopMeta('ams_kleding', 'ams_kleding', ['cc_kleding'], { shopId: 'kleding', itemSlot: 'clothes', payStep: 'pay', itemMap: townClothesMap('ams') }, 'casual'),
   shopMeta('ams_post', 'ams_post', ['cc_post'], { shopId: 'post', itemSlot: 'post', extraSlots: ['postSpeed'], payStep: 'pay', itemMap: map('post', ['parcel', 'postcard', 'letter', 'urgent']) }),

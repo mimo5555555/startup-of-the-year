@@ -235,16 +235,17 @@ const NOT_A_NAME = new Set([
   'ingeniera', 'turista', 'yo', 'tu', 'aqui', 'asi', 'bien', 'mal', 'feliz', 'alto', 'alta', 'bajo', 'baja', 'joven', 'si', 'no', 'egipcio',
   'egipcia', 'marroqui', 'sirio', 'siria', 'saudi', 'aleman', 'alemana', 'ingles', 'inglesa', 'espanol', 'espanola', 'arabe', 'japones',
   'japonesa', 'americano', 'americana', 'vegetariano', 'vegetariana', 'casado', 'casada', 'soltero', 'soltera', 'ok', 'vale',
+  'perfecto', 'genial', 'claro', 'bueno', 'nada', 'gracias', 'hola', 'adios', 'perdon', 'perdona', 'espera', 'mi', 'quien',
 ]);
 
-/** Pulls a name out of 「Me llamo Sam」, 「Soy Sam」, 「Mi nombre es Sam」 or a bare 「Sam.」 (the answer to 「¿Cómo te llamas?」). */
+/** Pulls a name out of 「Me llamo Sam」, 「Soy Sam」, 「Mi nombre es Sam」, 「A nombre de Sam」 or a bare 「Sam.」 (the answer to 「¿Cómo te llamas?」). */
 export function captureSpanishName(text: string): string | null {
   const t = text
     .normalize('NFKC')
     .trim()
     .replace(/[¿¡]/g, '')
     .replace(/^(?:hola|buenas|buenos días|buenos dias|buenas tardes|buenas noches|sí|si|pues|bueno|vale)[,!.\s]+/i, '');
-  const m = /(?:me llamo|mi nombre es|soy|llámame|llamame)\s+([\p{L}'-]+(?:\s+[\p{Lu}][\p{L}'-]*)?)/iu.exec(t) ?? /^([\p{Lu}][\p{L}'-]*)[.!]?$/u.exec(t);
+  const m = /(?:me llamo|mi nombre es|a nombre de|soy|llámame|llamame)\s+([\p{L}'-]+(?:\s+[\p{Lu}][\p{L}'-]*)?)/iu.exec(t) ?? /^([\p{Lu}][\p{L}'-]*)[.!]?$/u.exec(t);
   if (!m) return null;
   const name = properNoun(m[1]!);
   // the first word decides: 「soy de Egipto」 is a country, 「soy estudiante」 a job

@@ -1,16 +1,17 @@
 // Madrid's story, Chapters 1-3 (Spanish step 2): arriving in Lavapiés, getting to know the barrio (and, Spanish step 5, a first shift at
 // Rafa's churrería), and a Saturday at the market; Chapters
 // 4-6 (Spanish step 4): good friends (their chats, a present, the farmacia, the hang-outs), going out for tapas, and getting on the padrón,
-// whose closing is the ending before Free Walk. The beats (Spanish lines, every word in the Spanish dictionary), two dreams, titles,
-// culture cards, daily goals, tags. Nothing in it guesses the player's gender: no bienvenido / bienvenida, no encantado / encantada, no
+// getting your papers done; Chapters 7-8 (Spanish step 7): the fiesta on the plaza, then a newcomer who asks the way and the dinner whose
+// closing is the ending before Free Walk. The beats (Spanish lines, every word in the Spanish dictionary), two dreams, titles, culture
+// cards, daily goals, tags. Nothing in it guesses the player's gender: no bienvenido / bienvenida, no encantado / encantada, no
 // madrileño / madrileña (the titles are Buena gente, Alma de la fiesta, Gato de Madrid).
 // The pace is free (`storyPace`): a chapter can follow the last one on the same day, the whole street is open from the first day, and the
 // story's own goals are people and places anybody reaches by tapping suggestions. What needs a word saved, a line of one's own, stars or
-// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all six chapters so).
+// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all eight chapters so).
 import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
-export const ES_EPILOGUE = 'b_ec6_close';
+export const ES_EPILOGUE = 'b_ec8_close';
 
 const obj = (id: string, pred: ChapterDef['objectives'][number]['pred'], en: string, ar: string, more: Partial<ChapterDef['objectives'][number]> = {}) => ({ id, pred, text: { en, ar }, ...more });
 
@@ -149,7 +150,7 @@ export const ES_CHAPTERS: ChapterDef[] = [
     reward: 6000,
     rewardTitle: 't_gato',
     opens: [o('place', 'mad_padron'), o('interaction', 'concha_desk')],
-    beats: { open: 'b_ec6_open', close: ES_EPILOGUE },
+    beats: { open: 'b_ec6_open', close: 'b_ec6_close' },
     objectives: [
       obj('ec6_1', { k: 'scenario', id: 'mad_padron', complete: true }, 'Get on the padrón at the citizens’ office', 'التسجيل في سجل السكان في مكتب خدمة المواطنين', {
         hint: { en: 'Concha wants your passport, your rental contract and your address: Quiero empadronarme.', ar: 'كونتشا تطلب جواز سفرك وعقد الإيجار وعنوانك: Quiero empadronarme.' },
@@ -168,6 +169,65 @@ export const ES_CHAPTERS: ChapterDef[] = [
         bonus: 1500,
         hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
       }),
+    ],
+  },
+  // Spanish step 7: the party on the plaza, then the dinner that ends the story
+  {
+    n: 7,
+    title: { ja: 'La fiesta del barrio', en: 'The neighbourhood party', ar: 'حفلة الحيّ' },
+    minDays: 1,
+    reward: 7000,
+    rewardTitle: 't_pies_baile',
+    opens: [o('interaction', 'javi_fiesta'), o('interaction', 'nadia_fiesta')],
+    beats: { open: 'b_ec7_open', close: 'b_ec7_close' },
+    objectives: [
+      obj('ec7_1', { k: 'scenario', id: 'mad_invitar', complete: true }, 'Invite Javi to the party', 'دعوة خافي إلى الحفلة', {
+        hint: { en: 'The poster says: Saturday, eight o’clock, the plaza. Then: ¿Vienes a la fiesta?', ar: 'على الملصق: السبت، الثامنة، الساحة. ثم: ¿Vienes a la fiesta?' },
+        pin: { friend: 'javi' },
+      }),
+      obj('ec7_2', { k: 'own', category: 'clothing' }, 'Find something to wear at La Percha', 'شراء شيء للّبس من «لا بيرتشا»', {
+        hint: { en: 'A cap or a scarf is enough: Busco una gorra.', ar: 'تكفي قبعة أو وشاح: Busco una gorra.' },
+        pin: { place: 'mad_ropa' },
+      }),
+      obj('ec7_3', { k: 'purchases', n: 16 }, 'Shop for the party: 16 purchases in Spanish in all', 'التسوّق للحفلة: 16 عملية شراء بالإسبانية في المجموع', {
+        hint: { en: 'Everything you have bought by talking counts, from your first breakfast on.', ar: 'يُحتسب كل ما اشتريته بالحديث منذ فطورك الأول.' },
+      }),
+      obj('ec7_4', { k: 'scenario', id: 'mad_fiesta', complete: true }, 'Enjoy the party with Nadia', 'الاستمتاع بالحفلة مع نادية', {
+        hint: { en: 'She is on the plaza, under the lights. At the end: ¡Por los amigos!', ar: 'نادية في الساحة تحت الأضواء. وفي النهاية: ¡Por los amigos!' },
+        pin: { friend: 'nadia' },
+      }),
+      obj('ec7_5', { k: 'culture_said', n: 5 }, 'Say 5 Madrid phrases from your culture cards', '5 عبارات مدريدية من بطاقاتك الثقافية', { bonus: 1000 }),
+      obj('ec7_6', { k: 'hearts_count', atLeast: 3, n: 2 }, 'Become close friends with two people (3 hearts each)', 'صداقة قريبة مع شخصين (3 قلوب لكل منهما)', { bonus: 1500 }),
+      obj('ec7_7', { k: 'hangout', n: 4 }, 'Hang out 4 times with your friends', 'وقت مع الأصدقاء 4 مرات', { bonus: 1500 }),
+    ],
+  },
+  {
+    n: 8,
+    title: { ja: 'Ya soy de aquí', en: 'A local now', ar: 'من أهل الحيّ' },
+    minDays: 1,
+    reward: 8000,
+    rewardTitle: 't_toda_la_vida',
+    opens: [o('place', 'mad_plaza_nueva'), o('interaction', 'giulia_way'), o('interaction', 'manolo_mesa')],
+    beats: { open: 'b_ec8_open', close: ES_EPILOGUE },
+    objectives: [
+      obj('ec8_1', { k: 'scenario', id: 'mad_correos', complete: true }, 'Send your family something from Correos', 'إرسال شيء إلى عائلتك من «كورّيوس»', {
+        hint: { en: 'A postcard is enough: Quiero enviar una postal. The post office is at the east end of the street.', ar: 'تكفي بطاقة بريدية: Quiero enviar una postal. مكتب البريد في آخر الشارع شرقًا.' },
+        pin: { place: 'mad_correos' },
+      }),
+      obj('ec8_2', { k: 'scenario', id: 'mad_direccion', complete: true }, 'Show the newcomer on the plaza the way', 'وصف الطريق للوافدة الجديدة في الساحة', {
+        hint: { en: 'Correos: Todo recto y luego a la izquierda.', ar: '«كورّيوس»: Todo recto y luego a la izquierda.' },
+        pin: { place: 'mad_plaza_nueva' },
+      }),
+      obj('ec8_3', { k: 'scenario', id: 'mad_reserva', complete: true }, 'Book a table for five at Manolo’s taberna', 'حجز طاولة لخمسة أشخاص في حانة مانولو', {
+        hint: { en: 'Quería reservar una mesa. He will ask how many, which day and what time.', ar: 'Quería reservar una mesa. سيسأل عن العدد واليوم والساعة.' },
+        pin: { place: 'mad_taberna' },
+      }),
+      obj('ec8_4', { k: 'words_known', n: 80 }, 'Know 80 words (reviewed at least once)', 'معرفة 80 كلمة (مراجعة مرة على الأقل)', {
+        bonus: 2000,
+        hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
+      }),
+      obj('ec8_5', { k: 'stars', atLeast: 2, n: 10 }, 'Get 2 stars in 10 different conversations', 'نجمتان في 10 محادثات مختلفة', { bonus: 2000 }),
+      obj('ec8_6', { k: 'hearts_count', atLeast: 4, n: 2 }, 'Become best friends with two people (4 hearts each)', 'صداقة متينة مع شخصين (4 قلوب لكل منهما)', { bonus: 2000 }),
     ],
   },
 ];
@@ -222,10 +282,31 @@ const BEATS: Beat[] = [
     B('concha', 'Buenos días. Oficina de Atención al Ciudadano.', 'Good morning. Citizens’ office.', 'صباح الخير. مكتب خدمة المواطنين.'),
     B('concha', 'Con cita previa, su pasaporte y su contrato de alquiler, es muy rápido.', 'With an appointment, your passport and your rental contract, it’s very quick.', 'مع موعد مسبق وجواز سفرك وعقد الإيجار، يتمّ الأمر بسرعة كبيرة.'),
   ]),
-  beat(ES_EPILOGUE, 'mad_piso', [
+  beat('b_ec6_close', 'mad_piso', [
     B('lucia', 'Ya tienes el padrón, tienes amigos y hablas español. ¡Ahora Madrid es tu casa, {name}!', 'You’re on the padrón, you have friends and you speak Spanish. Now Madrid is your home, {name}!', 'سجّلت في سجل السكان، ولديك أصدقاء، وتتكلّم الإسبانية. الآن مدريد بيتك يا {name}!'),
     B('javi', '¡Esta es tu casa!', 'This is your home!', 'هذا بيتك!'),
     B('nadia', 'Y esto es solo el principio. ¡Hasta pronto!', 'And this is only the beginning. See you soon!', 'وهذه مجرد البداية. إلى اللقاء قريبًا!'),
+  ]),
+  beat('b_ec7_open', 'mad_plaza', [
+    B('lucia', '¡{name}, el sábado hay fiesta en la plaza! A las ocho, con luces y música.', '{name}, on Saturday there’s a party on the plaza! At eight, with lights and music.', '{name}، يوم السبت هناك حفلة في الساحة! في الثامنة، مع أضواء وموسيقى.'),
+    B('lucia', 'Javi todavía no lo sabe. ¿Se lo dices tú?', 'Javi doesn’t know yet. Will you tell him?', 'خافي لا يعرف بعد. هل تخبره أنت؟'),
+    B('lucia', 'Y ponte algo nuevo: ¡Sofía tiene ropa preciosa!', 'And put on something new: Sofía has lovely clothes!', 'والبس شيئًا جديدًا: لدى صوفيا ملابس جميلة!'),
+  ]),
+  beat('b_ec7_close', 'mad_plaza', [
+    B('javi', '¡Otra canción! ¡Esta es para {name}!', 'One more song! This one is for {name}!', 'أغنية أخرى! هذه من أجل {name}!'),
+    B('nadia', '¡Mirad, fuegos artificiales!', 'Look, everybody: fireworks!', 'انظروا، ألعاب نارية!'),
+    B('lucia', '¡Qué noche! El año que viene, otra vez todos juntos.', 'What a night! Next year, all together again.', 'يا لها من ليلة! في العام القادم، كلنا معًا من جديد.'),
+  ], { ask: 'diary' }),
+  beat('b_ec8_open', 'mad_piso', [
+    B('lucia', '¡Las fotos de la fiesta son preciosas! Manda una a tu familia: Correos está al final de la calle.', 'The photos of the party are lovely! Send one to your family: the post office is at the end of the street.', 'صور الحفلة جميلة جدًا! أرسل واحدة إلى عائلتك: مكتب البريد في آخر الشارع.'),
+    B('lucia', 'Y en la plaza hay una chica nueva con un mapa. ¡Creo que busca algo!', 'And there’s a new girl on the plaza with a map. I think she’s looking for something!', 'وفي الساحة فتاة جديدة معها خريطة. أظن أنها تبحث عن شيء!'),
+  ]),
+  beat(ES_EPILOGUE, 'mad_taberna', [
+    B('manolo', '¡La mesa está lista, y las bravas las pongo yo!', 'The table is ready, and the bravas are on me!', 'الطاولة جاهزة، و«البرافاس» على حسابي!'),
+    B('giulia', '¡Gracias a {name} ya conozco el barrio!', 'Thanks to {name}, I already know the neighbourhood!', 'بفضل {name} صرت أعرف الحيّ!'),
+    B('nadia', 'Primero buscabas tú la calle. ¡Y ahora ayudas a los demás!', 'First you were the one looking for the street. And now you help the others!', 'في البداية كنت أنت من يبحث عن الشارع. والآن تساعد الآخرين!'),
+    B('javi', '¡Un brindis por {name}! ¡Salud!', 'A toast to {name}! Cheers!', 'نخب {name}! في صحتكم!'),
+    B('lucia', 'Ya eres de aquí, {name}. Y mañana, el desayuno en el bar, ¡como siempre!', 'You belong here now, {name}. And tomorrow, breakfast at the bar, as always!', 'أنت الآن من أهل الحيّ يا {name}. وغدًا، الفطور في البار كالعادة!'),
   ]),
   beat('b_dream_step', 'mad_piso', [B('lucia', '¡Muy bien! Ya casi está.', 'That’s it! You’re nearly there.', 'هكذا! اقتربت.')]),
   beat('b_phone_fund', 'mad_piso', [B('lucia', 'Toma, un poco de dinero. ¡Tú puedes!', 'Here, a little money. You can do it!', 'خذ، قليل من المال. ستنجح!')]),
@@ -288,6 +369,8 @@ export const ES_TITLES: TitleDef[] = [
   title('t_buena_gente', 'Buena gente', 'A good soul', 'طيّب القلب', { kind: 'chapter', n: 4 }),
   title('t_alma_fiesta', 'Alma de la fiesta', 'Life and soul of the party', 'روح الحفلة', { kind: 'chapter', n: 5 }),
   title('t_gato', 'Gato de Madrid', 'A Madrid “cat” (what born Madrileños call themselves)', '«قطّ» مدريدي (لقب أبناء مدريد)', { kind: 'chapter', n: 6 }),
+  title('t_pies_baile', 'Pies de baile', 'Dancing feet', 'قدمان راقصتان', { kind: 'chapter', n: 7 }),
+  title('t_toda_la_vida', 'De aquí de toda la vida', 'A local through and through', 'من أهل الحيّ منذ زمن', { kind: 'chapter', n: 8 }),
   title('t_dream_gift', 'Corazón generoso', 'Generous heart', 'قلب كريم', { kind: 'dream', id: 'gift' }),
   title('t_dream_friends', 'Amistad para siempre', 'Friends forever', 'صداقة إلى الأبد', { kind: 'dream', id: 'friends' }),
 ];
@@ -354,6 +437,19 @@ export const ES_CULTURE: CultureCard[] = [
   card('cc_helado', { on: 'scenario_done', ids: ['mad_helados'] }, ['Un cucurucho de turrón, por favor.', 'A nougat cone, please.', 'بسكويت بالنوغا من فضلك.'],
     'Turrón, the almond nougat of Spanish Christmas, comes from the province of Alicante, and is an ice-cream flavour all year round. On hot evenings Madrid has its ice cream late, after dinner, when the streets cool down.',
     '«التورون»، نوغا اللوز في أعياد الميلاد الإسبانية، من مقاطعة أليكانتي، وهو نكهة مثلجات طوال العام. وفي الأمسيات الحارّة تأكل مدريد المثلجات متأخرة، بعد العشاء، حين يبرد الشارع.', { say: true }),
+  // Spanish step 7: Chapters 7 and 8
+  card('cc_quedar', { on: 'scenario_done', ids: ['mad_invitar'] }, ['¿Quedamos el sábado?', 'Shall we meet on Saturday?', 'هل نلتقي يوم السبت؟'],
+    '「Quedar」 is how friends arrange to meet: 「¿Quedamos el sábado a las ocho?」 Ten minutes late is still on time, and plans often grow: come for a coffee, stay for dinner.',
+    'كلمة «Quedar» هي الاتفاق على لقاء بين الأصدقاء: «¿Quedamos el sábado a las ocho?». والتأخر عشر دقائق لا يُعدّ تأخرًا، وكثيرًا ما تكبر الخطة: موعد لفنجان قهوة ينتهي بعشاء.', { say: true }),
+  card('cc_verbena', { on: 'scenario_done', ids: ['mad_fiesta'] }, ['¡Vamos a la verbena!', 'Let’s go to the street party!', 'هيا إلى حفلة الشارع!'],
+    'In August Madrid’s old barrios have their verbenas one after the other: San Cayetano, San Lorenzo in Lavapiés, and La Paloma. Paper garlands over the streets, lemonade, music until late, and the chotis, a dance that hardly leaves its spot.',
+    'في أغسطس تقيم أحياء مدريد القديمة «الفيربينا»، واحدة بعد أخرى: سان كايتانو، وسان لورينثو في لابابييس، ولا بالوما. زينة ورقية فوق الشوارع، وليموناضة، وموسيقى حتى وقت متأخر، ورقصة «تشوتيس» التي تكاد لا تغادر مكانها.', { say: true }),
+  card('cc_direcciones', { on: 'scenario_done', ids: ['mad_direccion'] }, ['Perdona, ¿dónde está la plaza?', 'Excuse me, where is the plaza?', 'عفوًا، أين الساحة؟'],
+    'To ask the way, start with 「Perdona」 (tú) or 「Perdone」 (usted, for older people). The answer is often one breath: 「Todo recto, y luego a la izquierda」. An address names the street first, then the number: Calle del Ave María, 12.',
+    'للسؤال عن الطريق، تكون البداية بـ«Perdona» (مع tú) أو «Perdone» (مع usted، لكبار السن). وكثيرًا ما يأتي الجواب دفعة واحدة: «Todo recto, y luego a la izquierda». وفي العنوان يأتي اسم الشارع أولًا ثم الرقم: Calle del Ave María, 12.', { say: true }),
+  card('cc_reserva', { on: 'scenario_done', ids: ['mad_reserva'] }, ['¿Tienes una mesa para cuatro?', 'Do you have a table for four?', 'هل لديك طاولة لأربعة؟'],
+    'Spain has dinner late: many kitchens open at half past eight, and nine or ten is the usual hour. For a Friday or Saturday it is wise to book. Many bars and restaurants rest on Mondays.',
+    'العشاء في إسبانيا متأخر: كثير من المطاعم تفتح في الثامنة والنصف، والتاسعة أو العاشرة هي الساعة المعتادة. وليوم الجمعة أو السبت يُستحسن الحجز. وكثير من البارات والمطاعم يرتاح يوم الاثنين.', { say: true }),
 ];
 
 export const ES_DAILY: DailyTemplate[] = [

@@ -132,12 +132,22 @@ function keyHit(norm: MatchForms, k: string, lang: TargetLanguage): number {
   return key.folded && lang.contains(norm.folded, key.folded) ? key.folded.length : 0;
 }
 
+/** the text without some phrases of whole words (`SlotOption.not`) */
+function without(norm: MatchForms, phrases: string[], lang: TargetLanguage): MatchForms {
+  const cut = (text: string, phrase: string): string => (phrase ? ` ${text} `.replaceAll(` ${phrase} `, ' ').trim() : text);
+  return phrases.reduce((t, p) => {
+    const k = nk(p, lang);
+    return k ? { ...t, loose: cut(t.loose, k.loose), folded: cut(t.folded, k.folded) } : t;
+  }, norm);
+}
+
 export function findSlotJa(slot: string, norm: MatchForms, allowed?: string[], lang: TargetLanguage = targetLanguage()): { opt: SlotOption; len: number } | null {
   let best: { opt: SlotOption; len: number } | null = null;
   for (const opt of lang.slots[slot] ?? []) {
     if (allowed && !allowed.includes(opt.id)) continue;
+    const text = opt.not ? without(norm, opt.not, lang) : norm;
     for (const k of opt.keys.ja) {
-      const len = keyHit(norm, k, lang);
+      const len = keyHit(text, k, lang);
       if (len && (!best || len > best.len)) best = { opt, len };
     }
   }
@@ -226,6 +236,11 @@ function evalIntent(it: IntentDef, norm: MatchForms, raw: string, lang: TargetLa
     const n = lang.captureName(raw);
     if (n) rawName = n;
     else if (it.captureRequired) return null;
+    // the name alone is the answer (「In whose name?」 「Sam.」), but never a thank-you or 「again, please」 said in one word
+    if (it.captureRequired && !matchedSomething) {
+      if (matchGlobal(raw, lang)) return null;
+      matchedSomething = true;
+    }
   }
   if (!matchedSomething && !rawCountry) return null;
   score += it.boost ?? 0;

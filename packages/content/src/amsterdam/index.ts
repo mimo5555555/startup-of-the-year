@@ -8,6 +8,7 @@ export { NL_GIVE_GIFT, NL_SMALLTALK, NL_SMALLTALK_CALLBACKS, NL_SMALLTALK_FRIEND
 export { HANG_DAAN, HANG_NOOR, HANG_SANNE, NL_HANGOUTS } from './hangouts';
 export { AMS_DROGIST, AMS_GEMEENTE, AMS_KROEG, DROGIST_PRICES, ILSE, JOOP, KROEG_PRICES, MIRJAM, NL_PLACES } from './places';
 export { JOBINTRO_AMS_CAFE } from './jobs';
+export { AMS_KONINGSDAG, AMS_RESERVEREN, AMS_UITNODIGEN, AMS_WEG, NL_STORY_PEOPLE, NL_STORY_TALKS, TIAGO } from './storytalks';
 export { AMS_BLOEMEN, AMS_KLEDING, AMS_POST, LOTTE, MARLOES, NEWSHOP_PRICES_NL, NL_CLOTHES, NL_NEWSHOPS, NL_NEWSHOP_PEOPLE, WILLEM } from './newshops';
 
 import type { Character, Scenario, SignDef } from '../types';
@@ -19,6 +20,7 @@ import { NL_HANGOUTS } from './hangouts';
 import { AMS_DROGIST, AMS_GEMEENTE, AMS_KROEG, ILSE, JOOP, MIRJAM } from './places';
 import { JOBINTRO_AMS_CAFE } from './jobs';
 import { NL_NEWSHOPS, NL_NEWSHOP_PEOPLE } from './newshops';
+import { NL_STORY_PEOPLE, NL_STORY_TALKS } from './storytalks';
 
 /** things on the Amsterdam street to tap and read (the world's pick id -> the dictionary word), like Tokyo's and Berlin's signs */
 export const AMSTERDAM_SIGNS: SignDef[] = [
@@ -64,8 +66,9 @@ export const AMSTERDAM_SCENARIOS: Scenario[] = [
   ...NL_HANGOUTS,
   JOBINTRO_AMS_CAFE,
   ...NL_NEWSHOPS.map(withAmsterdamTalk),
+  ...NL_STORY_TALKS,
 ];
-export const AMSTERDAM_CHARACTERS: Character[] = [FEMKE, KEES, JESSE, MO, INGRID, SANNE, DAAN, NOOR, MIRJAM, JOOP, ILSE, ...NL_NEWSHOP_PEOPLE];
+export const AMSTERDAM_CHARACTERS: Character[] = [FEMKE, KEES, JESSE, MO, INGRID, SANNE, DAAN, NOOR, MIRJAM, JOOP, ILSE, ...NL_NEWSHOP_PEOPLE, ...NL_STORY_PEOPLE];
 export const amsterdamScenarioById = (id: string): Scenario | undefined => AMSTERDAM_SCENARIOS.find((s) => s.id === id);
 export const amsterdamCharacterById = (id: string): Character | undefined => AMSTERDAM_CHARACTERS.find((c) => c.id === id);
 export { AMSTERDAM_PACK, EUR_NL, NL_LANGUAGE } from './game';

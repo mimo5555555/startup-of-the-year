@@ -414,6 +414,8 @@ export interface Interaction {
   /** chapter.n >= ch lists the option (D36; default 1). The tables of §6.1 name chapters (Shift C2, Gift C3, Train C5) and `Pred` has no chapter test. */
   ch?: number;
   gate?: Pred;
+  /** a conversation of the story: wherever it stands in the table, it is listed first until it has been played, and after the others from then on */
+  story?: true;
 }
 
 export interface ChapterOpen {

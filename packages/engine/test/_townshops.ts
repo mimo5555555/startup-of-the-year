@@ -49,7 +49,7 @@ export function open(town: Town, id: string, l1: L1 = 'en', extra: Partial<Sessi
   return s;
 }
 export const say = (town: Town, s: ConversationSession, text: string): SubmitResult => {
-  const input = classifyInput(text, town.lang);
+  const input = s.takesName(text) ? ({ kind: 'ja', text } as const) : classifyInput(text, town.lang);
   if (input.kind !== 'ja') throw new Error(`Not the town's language: ${text}`);
   return s.submit({ text: input.text, mode: 'typed_ja' });
 };

@@ -160,13 +160,18 @@ export function euroText(cents: number): { written: string; words: string; en: s
 const NOT_A_NAME = new Set([
   'auch', 'aus', 'da', 'dran', 'fertig', 'gut', 'hier', 'hungrig', 'krank', 'mude', 'müde', 'neu', 'nicht', 'noch', 'okay', 'ok', 'schon', 'so',
   'student', 'studentin', 'sehr', 'ein', 'eine', 'der', 'die', 'das', 'ja', 'nein', 'zu', 'bei', 'in', 'im', 'am', 'heute', 'jetzt',
+  'genau', 'super', 'klar', 'perfekt', 'danke', 'bitte', 'hallo', 'moment', 'welchen', 'wen',
 ]);
 
-/** Pulls a name out of 「Ich heiße Sam」, 「Ich bin Sam」, 「Mein Name ist Sam」, 「Ich bin die Sam」 or a bare 「Sam.」 (the answer to 「Wie heißen Sie?」). */
+/**
+ * Pulls a name out of 「Ich heiße Sam」, 「Ich bin Sam」, 「Mein Name ist Sam」, 「Ich bin die Sam」, 「Auf den Namen Sam」, 「Auf Sam」 or a bare 「Sam.」
+ * (the answer to 「Wie heißen Sie?」).
+ */
 export function captureGermanName(text: string): string | null {
   const t = text.normalize('NFKC').trim().replace(/^(?:hallo|hi|guten (?:tag|morgen|abend)|ja|also)[,!.\s]+/i, '');
   const m =
-    /(?:ich hei(?:ß|ss)e|mein name ist|ich bin(?: (?:die|der))?|ich nenne mich|man nennt mich)\s+([\p{L}'-]+(?:\s+[\p{Lu}][\p{L}'-]*)?)/iu.exec(t) ??
+    /(?:ich hei(?:ß|ss)e|mein name ist|auf den namen(?: von)?|ich bin(?: (?:die|der))?|ich nenne mich|man nennt mich)\s+([\p{L}'-]+(?:\s+[\p{Lu}][\p{L}'-]*)?)/iu.exec(t) ??
+    /^[Aa]uf\s+([\p{Lu}][\p{L}'-]*)(?:,?\s+bitte)?[.!]?$/u.exec(t) ??
     /^([\p{Lu}][\p{L}'-]*)[.!]?$/u.exec(t);
   if (!m) return null;
   const name = properNoun(m[1]!);

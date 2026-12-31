@@ -1,4 +1,5 @@
-// The Amsterdam (Dutch) game pack, Chapters 1-3 (Dutch step 2). Every table is Amsterdam's own; the age profiles are the game's.
+// The Amsterdam (Dutch) game pack, Chapters 1-3 (Dutch step 2), 4-6 (Dutch step 4) and 7-8 (Dutch step 7). Every table is Amsterdam's own;
+// the age profiles are the game's.
 import type { GamePack } from '@lw/game';
 import { JP_AGE_PROFILES } from '../../tokyo/game/economy';
 import { NL_ITEMS, NL_MENU, NL_SHOPS } from './catalog';
@@ -37,7 +38,8 @@ export const AMSTERDAM_PACK: GamePack = {
   culture: NL_CULTURE,
   titles: NL_TITLES,
   ageProfiles: JP_AGE_PROFILES,
-  release: { lastChapter: 6, epilogue: NL_EPILOGUE },
+  // Chapters 1-8 are played, then Free Walk
+  release: { lastChapter: 8, epilogue: NL_EPILOGUE },
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
 };

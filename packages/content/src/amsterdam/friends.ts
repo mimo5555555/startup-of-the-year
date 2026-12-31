@@ -2,7 +2,7 @@
 // Daan from down the street (and his bike), Noor at the language café (taalcafé). Each asks your name, said back with 「Leuk je te
 // ontmoeten」; Sanne asks where you are from and what you like doing.
 import type { AvatarSpec, Character, IntentDef, Line, Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, nameAlone, node, say } from '../tokyo/dsl';
 
 /** what Amsterdam's characters say to the global intents (thanks, slow, a greeting, …) and when they did not understand */
 export const NL_REACTIONS = {
@@ -72,7 +72,7 @@ export const SANNE_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('Hoi! Jij bent de nieuwe buur, toch? Ik ben Sanne, van de woonboot hier. Hoe heet jij?', "Hi! You're the new neighbour, right? I'm Sanne, from the houseboat here. What's your name?", 'مرحبًا! أنت الجار الجديد، صحيح؟ أنا سانه، من البيت العائم هنا. ما اسمك؟'))],
       suggestions: NAME_CHIPS,
-      intents: [tellName('from')],
+      intents: [tellName('from'), nameAlone('from', 'name')],
     }),
     node({
       id: 'from',
@@ -126,7 +126,7 @@ export const DAAN_MEET: Scenario = {
       id: 'name',
       say: [say(L('Gezellig! Ik ben Daan. Hoe heet jij?', 'Lovely! I’m Daan. What’s your name?', 'لطيف! أنا دان. ما اسمك؟'))],
       suggestions: NAME_CHIPS,
-      intents: [tellName('bike')],
+      intents: [tellName('bike'), nameAlone('bike', 'name')],
     }),
     node({
       id: 'bike',
@@ -174,7 +174,7 @@ export const NOOR_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('Hoi! Ben jij hier voor het taalcafé? Ik ben Noor.', "Hi! Are you here for the language café? I'm Noor.", 'مرحبًا! هل أنت هنا من أجل مقهى اللغات؟ أنا نور.'))],
       suggestions: [S('Ja! Ik ben {name}.', 'Yes! I’m {name}.', 'نعم! أنا {name}.'), S('Hoi Noor! Ik heet {name}.', 'Hi Noor! My name is {name}.', 'مرحبًا نور! اسمي {name}.')],
-      intents: [tellName('dutch')],
+      intents: [tellName('dutch'), nameAlone('dutch', 'name')],
     }),
     node({
       id: 'dutch',

@@ -1,16 +1,16 @@
-// Berlin's story, Chapters 1-6: arriving in the Kiez, getting around it, a Sunday at the Mauerpark flea market (German step 2); then
+// Berlin's story, Chapters 1-8: arriving in the Kiez, getting around it, a Sunday at the Mauerpark flea market (German step 2); then
 // good friends and a cold (the Apotheke), going out (hang-outs, the Kneipe) and arriving for real (the Anmeldung at the Bürgeramt) (German
-// step 5). The beats (German lines, every word in the German dictionary), two dreams, the titles, the culture cards, the daily goals and
+// step 5); then the Kiezfest in Mauerpark, a newcomer who asks the way and the dinner that ends the story (German step 8). The beats (German lines, every word in the German dictionary), two dreams, the titles, the culture cards, the daily goals and
 // the word tags.
 // The pace is free (`storyPace`): a chapter can follow the last one on the same day, the whole street is open from the first day, and the
 // story's own goals are people and places anybody reaches by tapping suggestions. What needs a word saved, a line of one's own, stars or
-// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all six chapters so).
+// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all eight chapters so).
 import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
 
-/** the closing of the last chapter (6): the end of the story, then Free Walk */
-export const DE_EPILOGUE = 'b_bc6_close';
+/** the closing of the last chapter (8): the end of the story, then Free Walk */
+export const DE_EPILOGUE = 'b_bc8_close';
 
 export const DE_CHAPTERS: ChapterDef[] = [
   {
@@ -267,7 +267,7 @@ export const DE_CHAPTERS: ChapterDef[] = [
     reward: 6000,
     rewardTitle: 't_angekommen',
     opens: [o('place', 'berlin_buergeramt'), o('interaction', 'krause_desk')],
-    beats: { open: 'b_bc6_open', close: DE_EPILOGUE },
+    beats: { open: 'b_bc6_open', close: 'b_bc6_close' },
     objectives: [
       {
         id: 'bc6_1',
@@ -308,6 +308,89 @@ export const DE_CHAPTERS: ChapterDef[] = [
         hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
         bonus: 1500,
       },
+    ],
+  },
+  // German step 8: the party in Mauerpark, then the dinner that ends the story
+  {
+    n: 7,
+    title: { ja: 'Das Kiezfest', en: 'The neighbourhood party', ar: 'حفلة الحيّ' },
+    minDays: 1,
+    reward: 7000,
+    rewardTitle: 't_tanzbein',
+    opens: [o('interaction', 'kofi_fest'), o('interaction', 'jonas_fest')],
+    beats: { open: 'b_bc7_open', close: 'b_bc7_close' },
+    objectives: [
+      {
+        id: 'bc7_1',
+        pred: { k: 'scenario', id: 'berlin_einladen', complete: true },
+        text: { en: 'Invite Kofi to the Kiezfest', ar: 'دعوة كوفي إلى حفلة الحيّ' },
+        hint: { en: 'The poster says: Saturday, seven o’clock, Mauerpark. Then: Kommst du zum Kiezfest?', ar: 'على الملصق: السبت، السابعة، «ماورپارك». ثم: Kommst du zum Kiezfest?' },
+        pin: { friend: 'kofi' },
+      },
+      {
+        id: 'bc7_2',
+        pred: { k: 'own', category: 'clothing' },
+        text: { en: 'Find something to wear at Lieblingsstück', ar: 'شراء شيء للّبس من «ليبلينغسشتوك»' },
+        hint: { en: 'Pauline’s shop, at the east end of the street: Ich suche einen Pullover. A cap or a scarf will do too.', ar: 'متجر باولينه، في آخر الشارع شرقًا: Ich suche einen Pullover. وتكفي أيضًا قبعة أو وشاح.' },
+        pin: { place: 'berlin_kleidung' },
+      },
+      {
+        id: 'bc7_3',
+        pred: { k: 'purchases', n: 16 },
+        text: { en: 'Shop for the party: 16 purchases in German in all', ar: 'التسوّق للحفلة: 16 عملية شراء بالألمانية في المجموع' },
+        hint: { en: 'Everything you have bought by talking counts, from your first breakfast on.', ar: 'يُحتسب كل ما اشتريته بالحديث منذ فطورك الأول.' },
+      },
+      {
+        id: 'bc7_4',
+        pred: { k: 'scenario', id: 'berlin_kiezfest', complete: true },
+        text: { en: 'Enjoy the Kiezfest with Jonas', ar: 'الاستمتاع بحفلة الحيّ مع يوناس' },
+        hint: { en: 'He is in Mauerpark, under the lights. At the end: Auf die Freundschaft!', ar: 'يوناس في «ماورپارك» تحت الأضواء. وفي النهاية: Auf die Freundschaft!' },
+        pin: { friend: 'jonas' },
+      },
+      { id: 'bc7_5', pred: { k: 'culture_said', n: 5 }, text: { en: 'Say 5 Berlin phrases from your culture cards', ar: '5 عبارات برلينية من بطاقاتك الثقافية' }, bonus: 1000 },
+      { id: 'bc7_6', pred: { k: 'hearts_count', atLeast: 3, n: 2 }, text: { en: 'Become close friends with two people (3 hearts each)', ar: 'صداقة قريبة مع شخصين (3 قلوب لكل منهما)' }, bonus: 1500 },
+      { id: 'bc7_7', pred: { k: 'hangout', n: 4 }, text: { en: 'Hang out 4 times with your friends', ar: 'وقت مع الأصدقاء 4 مرات' }, bonus: 1500 },
+    ],
+  },
+  {
+    n: 8,
+    title: { ja: 'Teil vom Kiez', en: 'Part of the Kiez', ar: 'جزء من الحيّ' },
+    minDays: 1,
+    reward: 8000,
+    rewardTitle: 't_urgestein',
+    opens: [o('place', 'berlin_ecke'), o('interaction', 'camila_weg'), o('interaction', 'uwe_tisch')],
+    beats: { open: 'b_bc8_open', close: DE_EPILOGUE },
+    objectives: [
+      {
+        id: 'bc8_1',
+        pred: { k: 'scenario', id: 'berlin_post', complete: true },
+        text: { en: 'Send your family something from the post office', ar: 'إرسال شيء إلى عائلتك من مكتب البريد' },
+        hint: { en: 'A postcard is enough: Ich möchte eine Postkarte verschicken. The post office is next to Lieblingsstück.', ar: 'تكفي بطاقة بريدية: Ich möchte eine Postkarte verschicken. مكتب البريد بجانب «ليبلينغسشتوك».' },
+        pin: { place: 'berlin_post' },
+      },
+      {
+        id: 'bc8_2',
+        pred: { k: 'scenario', id: 'berlin_weg', complete: true },
+        text: { en: 'Show the newcomer on the street the way', ar: 'وصف الطريق للوافدة الجديدة في الشارع' },
+        hint: { en: 'The post office: Geradeaus und dann links.', ar: 'مكتب البريد: Geradeaus und dann links.' },
+        pin: { place: 'berlin_ecke' },
+      },
+      {
+        id: 'bc8_3',
+        pred: { k: 'scenario', id: 'berlin_reservieren', complete: true },
+        text: { en: 'Book a table for five at Zum Eck', ar: 'حجز طاولة لخمسة أشخاص في «تسوم إك»' },
+        hint: { en: 'Ich möchte einen Tisch reservieren. Uwe will ask how many, which day and what time.', ar: 'Ich möchte einen Tisch reservieren. سيسأل أوفه عن العدد واليوم والساعة.' },
+        pin: { place: 'berlin_kneipe' },
+      },
+      {
+        id: 'bc8_4',
+        pred: { k: 'words_known', n: 80 },
+        text: { en: 'Know 80 words (reviewed at least once)', ar: 'معرفة 80 كلمة (مراجعة مرة على الأقل)' },
+        hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
+        bonus: 2000,
+      },
+      { id: 'bc8_5', pred: { k: 'stars', atLeast: 2, n: 10 }, text: { en: 'Get 2 stars in 10 different conversations', ar: 'نجمتان في 10 محادثات مختلفة' }, bonus: 2000 },
+      { id: 'bc8_6', pred: { k: 'hearts_count', atLeast: 4, n: 2 }, text: { en: 'Become best friends with two people (4 hearts each)', ar: 'صداقة متينة مع شخصين (4 قلوب لكل منهما)' }, bonus: 2000 },
     ],
   },
 ];
@@ -363,12 +446,33 @@ const BEATS: Beat[] = [
     B('krause', 'Guten Tag. Bürgeramt Kreuzberg.', 'Good afternoon. Bürgeramt Kreuzberg.', 'مساء الخير. مكتب شؤون المواطنين في كرويتسبرغ.'),
     B('krause', 'Mit Termin, Pass und Formular geht alles ganz schnell.', 'With an appointment, a passport and the form, it all goes very quickly.', 'مع موعد وجواز سفر واستمارة يسير كل شيء بسرعة.'),
   ]),
-  beat(DE_EPILOGUE, 'berlin_wg', [
+  beat('b_bc6_close', 'berlin_wg', [
     B('lena', 'Du bist angemeldet, du hast Freunde, du sprichst Deutsch. Jetzt bist du wirklich angekommen, {name}!', 'You’re registered, you have friends, you speak German. Now you’ve really arrived, {name}!', 'سجّلت عنوانك، ولديك أصدقاء، وتتكلّم الألمانية. الآن وصلت حقًا يا {name}!'),
     B('kofi', 'Willkommen zu Hause!', 'Welcome home!', 'أهلًا بك في بيتك!'),
     B('jonas', 'Und das ist erst der Anfang. Bis bald!', 'And this is only the beginning. See you soon!', 'وهذه مجرد البداية. إلى اللقاء قريبًا!'),
   ]),
   // the beats the game plays by name
+  beat('b_bc7_open', 'berlin_wg', [
+    B('lena', '{name}, am Samstag ist Kiezfest! Um sieben im Mauerpark, mit Lichtern und Musik.', '{name}, on Saturday there’s a neighbourhood party! At seven in Mauerpark, with lights and music.', '{name}، يوم السبت حفلة الحيّ! في السابعة في «ماورپارك»، مع أضواء وموسيقى.'),
+    B('lena', 'Kofi weiß es noch nicht. Lädst du ihn ein?', 'Kofi doesn’t know yet. Will you invite him?', 'كوفي لا يعرف بعد. هل تدعوه أنت؟'),
+    B('lena', 'Und zieh etwas Neues an! Pauline hat bestimmt was für dich.', 'And put on something new! Pauline is sure to have something for you.', 'والبس شيئًا جديدًا! لدى باولينه بالتأكيد شيء لك.'),
+  ]),
+  beat('b_bc7_close', 'berlin_mauerpark', [
+    B('kofi', 'Noch ein Lied! Das ist für {name}!', 'One more song! This one is for {name}!', 'أغنية أخرى! هذه من أجل {name}!'),
+    B('jonas', 'Schaut mal, Feuerwerk!', 'Look, everybody: fireworks!', 'انظروا، ألعاب نارية!'),
+    B('lena', 'Was für ein Abend! Und nächstes Jahr wieder alle zusammen.', 'What an evening! And next year all together again.', 'يا لها من أمسية! وفي العام القادم كلنا معًا من جديد.'),
+  ], { ask: 'diary' }),
+  beat('b_bc8_open', 'berlin_wg', [
+    B('lena', 'Die Fotos vom Kiezfest sind so schön! Schick deiner Familie eins: Die Post ist am Ende der Straße.', 'The photos of the Kiezfest are so lovely! Send one to your family: the post office is at the end of the street.', 'صور حفلة الحيّ جميلة جدًا! أرسل واحدة إلى عائلتك: مكتب البريد في آخر الشارع.'),
+    B('lena', 'Und auf der Straße steht eine neue Nachbarin mit einem Stadtplan. Ich glaube, sie sucht etwas!', 'And there’s a new neighbour on the street with a map. I think she’s looking for something!', 'وفي الشارع جارة جديدة معها خريطة. أظن أنها تبحث عن شيء!'),
+  ]),
+  beat(DE_EPILOGUE, 'berlin_kneipe', [
+    B('uwe', 'Der Tisch ist fertig, und die Buletten gehen auf mich!', 'The table is ready, and the Buletten are on me!', 'الطاولة جاهزة، و«البوليتن» على حسابي!'),
+    B('camila', 'Dank {name} kenne ich jetzt auch den Kiez!', 'Thanks to {name}, I know the neighbourhood now too!', 'بفضل {name} صرت أعرف الحيّ أنا أيضًا!'),
+    B('jonas', 'Zuerst hast du den Weg gesucht. Und jetzt hilfst du anderen!', 'First you were the one looking for the way. And now you help others!', 'في البداية كنت أنت من يبحث عن الطريق. والآن تساعد الآخرين!'),
+    B('kofi', 'Auf {name}! Prost!', 'To {name}! Cheers!', 'نخب {name}! في صحتكم!'),
+    B('lena', 'Du gehörst zum Kiez, {name}. Und morgen gibt es wieder Brötchen bei Jana!', 'You’re part of the Kiez, {name}. And tomorrow it’s rolls at Jana’s again!', 'أنت الآن من أهل الحيّ يا {name}. وغدًا خبز من عند يانا كالعادة!'),
+  ]),
   beat('b_dream_step', 'berlin_wg', [B('lena', 'Gut so! Du bist fast da.', 'That’s it! You’re almost there.', 'هكذا! اقتربت.')]),
   beat('b_phone_fund', 'berlin_wg', [B('lena', 'Hier, ein bisschen Geld von mir. Du schaffst das!', 'Here, a little money from me. You can do it!', 'خذ، قليل من المال مني. ستنجح!')]),
   beat('b_welcome_back', 'berlin_wg', [
@@ -431,6 +535,8 @@ export const DE_TITLES: TitleDef[] = [
   title('t_gute_freunde', 'Guter Freund', 'Good friend', 'صديق طيّب', { kind: 'chapter', n: 4 }),
   title('t_nachteule', 'Nachteule', 'Night owl', 'بومة الليل', { kind: 'chapter', n: 5 }),
   title('t_angekommen', 'Angekommen', 'Arrived', 'وصلت', { kind: 'chapter', n: 6 }),
+  title('t_tanzbein', 'Tanzbein', 'Dancing feet', 'قدمان راقصتان', { kind: 'chapter', n: 7 }),
+  title('t_urgestein', 'Kiez-Urgestein', 'Local legend', 'أسطورة الحيّ', { kind: 'chapter', n: 8 }),
   title('t_dream_bike', 'Radfahrer', 'Cyclist', 'راكب درّاجة', { kind: 'dream', id: 'bike' }),
   title('t_dream_friends', 'Freund fürs Leben', 'Friend for life', 'صديق العمر', { kind: 'dream', id: 'friends' }),
 ];
@@ -576,6 +682,39 @@ export const DE_CULTURE: CultureCard[] = [
     ['Ein Eis in der Waffel, bitte.', 'An ice cream in a cone, please.', 'مثلجات في بسكويت من فضلك.'],
     'Ice cream is counted in Kugeln, scoops. Many ice-cream parlours in Germany are run by Italian families, and one of them, in Mannheim, invented Spaghettieis in 1969: vanilla ice cream pressed into noodles, with strawberry sauce for the tomato.',
     'تُعدّ المثلجات في ألمانيا بالكرات، «Kugeln». وكثير من محلاتها تديره عائلات إيطالية، ومن إحداها في مانهايم جاءت «سباغيتي آيس» عام 1969: مثلجات فانيليا على شكل معكرونة، وصلصة فراولة بدل الطماطم.',
+    { say: true },
+  ),
+  // German step 8: Chapters 7 and 8
+  card(
+    'cc_verabreden',
+    { on: 'scenario_done', ids: ['berlin_einladen'] },
+    ['Wollen wir uns am Samstag treffen?', 'Shall we meet on Saturday?', 'هل نلتقي يوم السبت؟'],
+    'A date is made with a day, a time and a place, and it counts: being late without a message is rude. Mind the clock: halb neun is half past eight, not half past nine, and Viertel nach is a quarter past.',
+    'يُحدَّد الموعد بيوم وساعة ومكان، وهو التزام: التأخّر بلا رسالة قلة أدب. وانتباه إلى الساعة: halb neun تعني الثامنة والنصف، لا التاسعة والنصف، وViertel nach تعني «والربع».',
+    { say: true },
+  ),
+  card(
+    'cc_kiezfest',
+    { on: 'scenario_done', ids: ['berlin_kiezfest'] },
+    ['Auf die Freundschaft!', 'To friendship!', 'نخب الصداقة!'],
+    'In summer every Kiez has its street party: a stage, benches, cake from the neighbours, children with painted faces. Guests bring something: a salad or a cake is always right. And at ten in the evening the music stops, because the neighbours want to sleep.',
+    'في الصيف لكل حيّ حفلته: منصة ومقاعد وكعك من الجيران وأطفال بوجوه ملوّنة. ويُحضر الضيوف شيئًا معهم: السلطة أو الكعك مناسبان دائمًا. وفي العاشرة مساءً تتوقف الموسيقى، فالجيران يريدون النوم.',
+    { say: true },
+  ),
+  card(
+    'cc_nach_dem_weg',
+    { on: 'scenario_done', ids: ['berlin_weg'] },
+    ['Entschuldigung, wo ist die Post?', 'Excuse me, where is the post office?', 'عفوًا، أين مكتب البريد؟'],
+    'Start with Entschuldigung and ask straight away: people help quickly and precisely (geradeaus, die zweite links). And look at the numbers: in many old Berlin streets the house numbers go up one side and come back down the other.',
+    'تكون البداية بـEntschuldigung ثم السؤال مباشرة: يساعد الناس بسرعة ودقة (geradeaus, die zweite links). وفي كثير من شوارع برلين القديمة تصعد أرقام البيوت على جانب وتعود نزولًا على الجانب الآخر.',
+    { say: true },
+  ),
+  card(
+    'cc_tisch',
+    { on: 'scenario_done', ids: ['berlin_reservieren'] },
+    ['Ist hier noch frei?', 'Is this seat free?', 'هل هذا المكان شاغر؟'],
+    'In a Kneipe it is normal to share a big table with strangers: ask 「Ist hier noch frei?」 first. A sign that says Stammtisch means the table of the regulars: better not. At the end comes the question Zusammen oder getrennt?: one bill, or one each.',
+    'في الحانة من الطبيعي مشاركة طاولة كبيرة مع غرباء، بعد السؤال أولًا: «Ist hier noch frei?». أما لافتة Stammtisch فتعني طاولة الزبائن الدائمين، ومن الأفضل تركها. وفي النهاية يأتي السؤال: Zusammen oder getrennt?، أي حساب واحد أم لكل شخص حسابه.',
     { say: true },
   ),
 ];

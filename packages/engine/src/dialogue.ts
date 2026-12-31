@@ -562,6 +562,16 @@ export class ConversationSession {
     addShown(this.shown, source, text);
   }
 
+  /**
+   * The question on the table asks for a name and this is one and no more (「Sam」, 「Omar.」): an answer, though it is no word of the language
+   * (`classifyInput` would take it for the learner's own). A word that asks for help is not a name.
+   */
+  takesName(text: string): boolean {
+    const t = text.trim();
+    if (!this.node.intents.some((it) => it.capture === 'name' && it.captureRequired)) return false;
+    return !/^(?:yes|no|yeah|help|what|hello|hi|hey|ok|okay|thanks|sorry|name|who|how|why|skip|please)[.!]?$/i.test(t) && /^\p{Lu}[\p{L}'-]*[.!]?$/u.test(t) && this.lang.captureName(t) !== null;
+  }
+
   /** Submit one of the offered suggestions by index. */
   pickSuggestion(index: number): SubmitResult {
     const s = this.suggestions()[index];

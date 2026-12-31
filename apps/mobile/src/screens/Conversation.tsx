@@ -350,7 +350,7 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
     if (!text || busy) return;
     setInput('');
     setHeard(null);
-    const kind = classifyInput(text);
+    const kind = session.takesName(text) ? ({ kind: 'ja', text } as const) : classifyInput(text);
     if (kind.kind === 'ja') run(speech ? { text: kind.text, mode: 'speech_ja', confidence: speech.confidence, alternatives: speech.alternatives } : { text: kind.text, mode: 'typed_ja' });
     else if (kind.kind === 'romaji') run({ text: kind.text, kana: kind.kana, mode: 'typed_romaji' });
     else {

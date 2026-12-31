@@ -12,6 +12,7 @@ export { DE_GIVE_GIFT, DE_SMALLTALK, DE_SMALLTALK_CALLBACKS, DE_SMALLTALK_FRIEND
 export { DE_HANGOUTS, HANG_JONAS, HANG_KOFI, HANG_LENA } from './hangouts';
 export { ANKE, APOTHEKE, APOTHEKE_PRICES, BUERGERAMT, DE_PLACES, KNEIPE, KNEIPE_PRICES, KRAUSE, UWE } from './places';
 export { JOBINTRO_SPAETI } from './jobs';
+export { BERLIN_EINLADEN, BERLIN_KIEZFEST, BERLIN_RESERVIEREN, BERLIN_WEG, CAMILA, DE_STORY_PEOPLE, DE_STORY_TALKS } from './storytalks';
 export { BERLIN_EIS, BERLIN_KLEIDUNG, BERLIN_POST, DE_CLOTHES, DE_NEWSHOPS, DE_NEWSHOP_PEOPLE, ENZO, NEWSHOP_PRICES_DE, PAULINE, THOMAS } from './newshops';
 
 import type { Character, Scenario, SignDef } from '../types';
@@ -27,6 +28,7 @@ import { DE_HANGOUTS } from './hangouts';
 import { ANKE, APOTHEKE, BUERGERAMT, KNEIPE, KRAUSE, UWE } from './places';
 import { JOBINTRO_SPAETI } from './jobs';
 import { DE_NEWSHOPS, DE_NEWSHOP_PEOPLE } from './newshops';
+import { DE_STORY_PEOPLE, DE_STORY_TALKS } from './storytalks';
 
 /** things on the Berlin street to tap and read (the world's pick id -> the dictionary word), like Tokyo's signs */
 export const BERLIN_SIGNS: SignDef[] = [
@@ -70,8 +72,9 @@ export const BERLIN_SCENARIOS: Scenario[] = [
   ...DE_HANGOUTS,
   JOBINTRO_SPAETI,
   ...DE_NEWSHOPS.map(withBerlinTalk),
+  ...DE_STORY_TALKS,
 ];
-export const BERLIN_CHARACTERS: Character[] = [JANA, MURAT, EMRE, SABINE, GRETA, LENA, KOFI, JONAS, ANKE, UWE, KRAUSE, ...DE_NEWSHOP_PEOPLE];
+export const BERLIN_CHARACTERS: Character[] = [JANA, MURAT, EMRE, SABINE, GRETA, LENA, KOFI, JONAS, ANKE, UWE, KRAUSE, ...DE_NEWSHOP_PEOPLE, ...DE_STORY_PEOPLE];
 export const berlinScenarioById = (id: string): Scenario | undefined => BERLIN_SCENARIOS.find((s) => s.id === id);
 export const berlinCharacterById = (id: string): Character | undefined => BERLIN_CHARACTERS.find((c) => c.id === id);
 export { BERLIN_PACK, DE_LANGUAGE, EUR } from './game';

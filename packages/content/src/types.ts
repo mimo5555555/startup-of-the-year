@@ -52,6 +52,9 @@ export interface SlotOption {
   ja: string;
   gloss: Gloss;
   keys: { ja: string[]; en: string[]; ar: string[] };
+  /** phrases in which one of its words is something else: 「acht Uhr」 is an hour, not eight people. They are taken out of a sentence before
+   * this option is looked for (whole words) */
+  not?: string[];
 }
 
 export type HairStyle = 'short' | 'bob' | 'ponytail' | 'bun' | 'spiky' | 'long' | 'bald';
@@ -83,6 +86,8 @@ export interface Character {
   locationId: string;
   scenarioId?: string;
   lessonId?: string;
+  /** somebody who comes to the street with a chapter of the story (absent: there from the first day) */
+  fromChapter?: number;
 }
 
 export interface GoalStep {

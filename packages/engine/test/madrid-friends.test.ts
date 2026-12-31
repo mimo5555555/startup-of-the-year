@@ -179,7 +179,7 @@ describe('a present for a friend (give_gift)', () => {
 
   it('is offered from Chapter 3 to every friend, after the chat of the day and the first meeting', () => {
     for (const f of ES_SMALLTALK_FRIENDS) {
-      const its = MADRID_PACK.interactions[f]!;
+      const its = MADRID_PACK.interactions[f]!.filter((x) => !x.story);
       expect(its.map((x) => x.id)).toEqual([`${f}_talk`, `${f}_meet`, `${f}_gift`, `${f}_hang`]);
       expect(its[0]).toMatchObject({ scenarioId: `smalltalk_${f}`, gate: { k: 'scenario', complete: true } });
       expect(its[2]).toMatchObject({ kind: 'gift', ch: 3 });

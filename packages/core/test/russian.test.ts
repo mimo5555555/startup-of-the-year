@@ -140,6 +140,9 @@ describe('a name, a country', () => {
     expect(captureRussianName('Моё имя Амира')).toBe('Амира');
     expect(captureRussianName('menya zovut Omar')).toBe('Omar');
     expect(captureRussianName('Сэм.')).toBe('Сэм');
+    expect(captureRussianName('На имя Сэм, пожалуйста.')).toBe('Сэм');
+    expect(captureRussianName('На моё имя.')).toBeNull();
+    expect(captureRussianName('Отлично.')).toBeNull();
   });
   it('never takes a country, a job or a verb for a name', () => {
     expect(captureRussianName('Я из Египта.')).toBeNull();

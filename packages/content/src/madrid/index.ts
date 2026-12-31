@@ -9,6 +9,7 @@ export { ES_GIVE_GIFT, ES_SMALLTALK, ES_SMALLTALK_CALLBACKS, ES_SMALLTALK_FRIEND
 export { ES_HANGOUTS, HANG_JAVI, HANG_LUCIA, HANG_NADIA } from './hangouts';
 export { CONCHA, ES_PLACES, ES_PLACE_PEOPLE, MAD_FARMACIA, MAD_PADRON, MAD_TABERNA, MANOLO, PILAR, PLACES_PRICES } from './places';
 export { JOBINTRO_MAD_CHURRERIA } from './jobs';
+export { ES_STORY_PEOPLE, ES_STORY_TALKS, GIULIA, MAD_DIRECCION, MAD_FIESTA, MAD_INVITAR, MAD_RESERVA } from './storytalks';
 export { BEGONA, ES_CLOTHES, ES_NEWSHOPS, ES_NEWSHOP_PEOPLE, MAD_CORREOS, MAD_HELADOS, MAD_ROPA, NEWSHOP_PRICES_ES, SOFIA, TONI } from './newshops';
 
 import type { Character, Scenario, SignDef } from '../types';
@@ -20,6 +21,7 @@ import { ES_HANGOUTS } from './hangouts';
 import { CONCHA, MAD_FARMACIA, MAD_PADRON, MAD_TABERNA, MANOLO, PILAR } from './places';
 import { JOBINTRO_MAD_CHURRERIA } from './jobs';
 import { ES_NEWSHOPS, ES_NEWSHOP_PEOPLE } from './newshops';
+import { ES_STORY_PEOPLE, ES_STORY_TALKS } from './storytalks';
 
 /** things on the Madrid street to tap and read (the world's pick id -> the dictionary word), like Tokyo's signs */
 export const MADRID_SIGNS: SignDef[] = [
@@ -56,7 +58,8 @@ export const MADRID_SIGNS: SignDef[] = [
 
 /** the street's shops (with their regulars' greetings and small talk, `smalltalk.ts`), the friends' first meetings, then their chats and
  * the hand-over of a present (`social.ts`), the hang-outs (`hangouts.ts`), the places of Chapters 4-6 (`places.ts`), Rafa's job offer
- * (`jobs.ts`), and the clothes shop, the post office and the ice-cream cart (`newshops.ts`) */
+ * (`jobs.ts`), the clothes shop, the post office and the ice-cream cart (`newshops.ts`), and the party, the newcomer and the table of
+ * Chapters 7 and 8 (`storytalks.ts`) */
 export const MADRID_SCENARIOS: Scenario[] = [
   ...[MAD_BAR, MAD_PANADERIA, MAD_MERCADO, MAD_CHURRERIA, MAD_METRO].map(withMadridTalk),
   LUCIA_MEET,
@@ -69,8 +72,9 @@ export const MADRID_SCENARIOS: Scenario[] = [
   MAD_PADRON,
   JOBINTRO_MAD_CHURRERIA,
   ...ES_NEWSHOPS.map(withMadridTalk),
+  ...ES_STORY_TALKS,
 ];
-export const MADRID_CHARACTERS: Character[] = [LOLA, CARMEN, ANDRES, RAFA, MARISA, LUCIA, JAVI, NADIA, PILAR, MANOLO, CONCHA, ...ES_NEWSHOP_PEOPLE];
+export const MADRID_CHARACTERS: Character[] = [LOLA, CARMEN, ANDRES, RAFA, MARISA, LUCIA, JAVI, NADIA, PILAR, MANOLO, CONCHA, ...ES_NEWSHOP_PEOPLE, ...ES_STORY_PEOPLE];
 export const madridScenarioById = (id: string): Scenario | undefined => MADRID_SCENARIOS.find((s) => s.id === id);
 export const madridCharacterById = (id: string): Character | undefined => MADRID_CHARACTERS.find((c) => c.id === id);
 export { ES_LANGUAGE, EUR_ES, MADRID_PACK } from './game';

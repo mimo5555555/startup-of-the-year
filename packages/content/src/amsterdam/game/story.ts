@@ -1,14 +1,15 @@
 // Amsterdam's story, Chapters 1-3 (Dutch step 2): arriving on the canal, getting to know the neighbourhood, and a Saturday at the market
-// and the cheese shop; Chapters 4-6 (Dutch step 4): good friends, going out, registered at the city desk. The beats (Dutch lines, every
-// word in the Dutch dictionary), two dreams, titles, culture cards, daily goals, tags.
+// and the cheese shop; Chapters 4-6 (Dutch step 4): good friends, going out, registered at the city desk; Chapters 7-8 (Dutch step 7):
+// King's Day on the bridge, then a newcomer who asks the way and the dinner that ends the story. The beats (Dutch lines, every word in the
+// Dutch dictionary), two dreams, titles, culture cards, daily goals, tags.
 // The pace is free (`storyPace`): a chapter can follow the last one on the same day, the whole street is open from the first day, and the
 // story's own goals are people and places anybody reaches by tapping suggestions. What needs a word saved, a line of one's own, stars or
-// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all six chapters so).
+// hearts is a bonus goal: it pays by itself and the story never waits for it (content/test/story-day.test.ts plays all eight chapters so).
 import type { Beat, BeatLine, ChapterDef, ChapterOpen, CultureCard, DailyTemplate, DreamDef, DreamStep, TitleDef } from '@lw/game';
 
 const o = (kind: ChapterOpen['kind'], id: string): ChapterOpen => ({ kind, id });
-/** the closing of the last chapter (6): the end of the story, then Free Walk */
-export const NL_EPILOGUE = 'b_nc6_close';
+/** the closing of the last chapter (8): the end of the story, then Free Walk */
+export const NL_EPILOGUE = 'b_nc8_close';
 
 const obj = (id: string, pred: ChapterDef['objectives'][number]['pred'], en: string, ar: string, more: Partial<ChapterDef['objectives'][number]> = {}) => ({ id, pred, text: { en, ar }, ...more });
 
@@ -146,7 +147,7 @@ export const NL_CHAPTERS: ChapterDef[] = [
     reward: 6000,
     rewardTitle: 't_amsterdammer',
     opens: [o('place', 'ams_gemeente'), o('interaction', 'ilse_desk')],
-    beats: { open: 'b_nc6_open', close: NL_EPILOGUE },
+    beats: { open: 'b_nc6_open', close: 'b_nc6_close' },
     objectives: [
       obj('nc6_1', { k: 'scenario', id: 'ams_gemeente', complete: true }, 'Register at the gemeente for your BSN', 'التسجيل في البلدية للحصول على رقم الخدمة المدنية', {
         hint: { en: 'Ilse wants your passport and your new address: Ik wil me inschrijven.', ar: 'إلسه تطلب جواز سفرك وعنوانك الجديد: Ik wil me inschrijven.' },
@@ -165,6 +166,65 @@ export const NL_CHAPTERS: ChapterDef[] = [
         bonus: 1500,
         hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
       }),
+    ],
+  },
+  // Dutch step 7: the party on the bridge, then the dinner that ends the story
+  {
+    n: 7,
+    title: { ja: 'Koningsdag', en: 'King’s Day', ar: 'يوم الملك' },
+    minDays: 1,
+    reward: 7000,
+    rewardTitle: 't_dansschoenen',
+    opens: [o('interaction', 'daan_feest'), o('interaction', 'noor_feest')],
+    beats: { open: 'b_nc7_open', close: 'b_nc7_close' },
+    objectives: [
+      obj('nc7_1', { k: 'scenario', id: 'ams_uitnodigen', complete: true }, 'Invite Daan to the party', 'دعوة دان إلى الحفلة', {
+        hint: { en: 'The poster says: Saturday, eight o’clock, the bridge. Then: Kom je ook naar het feest?', ar: 'على الملصق: السبت، الثامنة، الجسر. ثم: Kom je ook naar het feest?' },
+        pin: { friend: 'daan' },
+      }),
+      obj('nc7_2', { k: 'own', category: 'clothing' }, 'Find something to wear at De Kast', 'شراء شيء للّبس من «دي كاست»', {
+        hint: { en: 'Orange is the colour of the day: Ik zoek een oranje T-shirt. A cap or a scarf will do too.', ar: 'لون اليوم هو البرتقالي: Ik zoek een oranje T-shirt. وتكفي أيضًا قبعة أو وشاح.' },
+        pin: { place: 'ams_kleding' },
+      }),
+      obj('nc7_3', { k: 'purchases', n: 16 }, 'Shop for the party: 16 purchases in Dutch in all', 'التسوّق للحفلة: 16 عملية شراء بالهولندية في المجموع', {
+        hint: { en: 'Everything you have bought by talking counts, from your first coffee on.', ar: 'يُحتسب كل ما اشتريته بالحديث منذ قهوتك الأولى.' },
+      }),
+      obj('nc7_4', { k: 'scenario', id: 'ams_koningsdag', complete: true }, 'Enjoy King’s Day with Noor', 'الاستمتاع بيوم الملك مع نور', {
+        hint: { en: 'She is on the bridge, under the lights. At the end: Op de vriendschap!', ar: 'نور على الجسر تحت الأضواء. وفي النهاية: Op de vriendschap!' },
+        pin: { friend: 'noor' },
+      }),
+      obj('nc7_5', { k: 'culture_said', n: 5 }, 'Say 5 Amsterdam phrases from your culture cards', '5 عبارات أمستردامية من بطاقاتك الثقافية', { bonus: 1000 }),
+      obj('nc7_6', { k: 'hearts_count', atLeast: 3, n: 2 }, 'Become close friends with two people (3 hearts each)', 'صداقة قريبة مع شخصين (3 قلوب لكل منهما)', { bonus: 1500 }),
+      obj('nc7_7', { k: 'hangout', n: 4 }, 'Hang out 4 times with your friends', 'وقت مع الأصدقاء 4 مرات', { bonus: 1500 }),
+    ],
+  },
+  {
+    n: 8,
+    title: { ja: 'Een van ons', en: 'One of us', ar: 'واحد منّا' },
+    minDays: 1,
+    reward: 8000,
+    rewardTitle: 't_kind_aan_huis',
+    opens: [o('place', 'ams_kade'), o('interaction', 'tiago_weg'), o('interaction', 'joop_tafel')],
+    beats: { open: 'b_nc8_open', close: NL_EPILOGUE },
+    objectives: [
+      obj('nc8_1', { k: 'scenario', id: 'ams_post', complete: true }, 'Send your family something from the post counter', 'إرسال شيء إلى عائلتك من مكتب البريد', {
+        hint: { en: 'A card is enough: Ik wil een kaart versturen. PostNL is at the east end of the street, past the market.', ar: 'تكفي بطاقة: Ik wil een kaart versturen. «بوست إن إل» في آخر الشارع شرقًا، بعد السوق.' },
+        pin: { place: 'ams_post' },
+      }),
+      obj('nc8_2', { k: 'scenario', id: 'ams_weg', complete: true }, 'Show the newcomer on the quay the way', 'وصف الطريق للوافد الجديد على الرصيف', {
+        hint: { en: 'The post office: Rechtdoor en dan links.', ar: 'مكتب البريد: Rechtdoor en dan links.' },
+        pin: { place: 'ams_kade' },
+      }),
+      obj('nc8_3', { k: 'scenario', id: 'ams_reserveren', complete: true }, 'Book a table for five at ’t Hoekje', 'حجز طاولة لخمسة أشخاص في «تهوكيه»', {
+        hint: { en: 'Ik wil graag een tafel reserveren. Joop will ask how many, which day and what time.', ar: 'Ik wil graag een tafel reserveren. سيسأل يوب عن العدد واليوم والساعة.' },
+        pin: { place: 'ams_kroeg' },
+      }),
+      obj('nc8_4', { k: 'words_known', n: 80 }, 'Know 80 words (reviewed at least once)', 'معرفة 80 كلمة (مراجعة مرة على الأقل)', {
+        bonus: 2000,
+        hint: { en: 'Review the words in your notebook.', ar: 'مراجعة الكلمات في دفترك.' },
+      }),
+      obj('nc8_5', { k: 'stars', atLeast: 2, n: 10 }, 'Get 2 stars in 10 different conversations', 'نجمتان في 10 محادثات مختلفة', { bonus: 2000 }),
+      obj('nc8_6', { k: 'hearts_count', atLeast: 4, n: 2 }, 'Become best friends with two people (4 hearts each)', 'صداقة متينة مع شخصين (4 قلوب لكل منهما)', { bonus: 2000 }),
     ],
   },
 ];
@@ -219,10 +279,31 @@ const BEATS: Beat[] = [
     B('ilse', 'Goedemorgen. Stadsloket Zuid.', 'Good morning. City desk, South.', 'صباح الخير. مكتب خدمات البلدية، الجنوب.'),
     B('ilse', 'Met een afspraak, uw paspoort en uw huurcontract gaat het heel snel.', 'With an appointment, your passport and your rental contract it all goes very quickly.', 'مع موعد وجواز سفرك وعقد الإيجار يسير كل شيء بسرعة.'),
   ]),
-  beat(NL_EPILOGUE, 'ams_boot', [
+  beat('b_nc6_close', 'ams_boot', [
     B('sanne', 'Je bent ingeschreven, je hebt vrienden, je spreekt Nederlands. Nu ben je echt thuis in Amsterdam, {name}!', 'You’re registered, you have friends, you speak Dutch. Now you’re really at home in Amsterdam, {name}!', 'سجّلت، ولديك أصدقاء، وتتكلّم الهولندية. الآن أنت حقًا في بيتك في أمستردام يا {name}!'),
     B('daan', 'Welkom thuis!', 'Welcome home!', 'أهلًا بك في بيتك!'),
     B('noor', 'En dit is pas het begin. Tot snel!', 'And this is only the beginning. See you soon!', 'وهذه مجرد البداية. إلى اللقاء قريبًا!'),
+  ]),
+  beat('b_nc7_open', 'ams_boot', [
+    B('sanne', '{name}, zaterdag is het Koningsdag! Om acht uur is er feest op de brug, met lampjes en muziek.', '{name}, Saturday is King’s Day! At eight there’s a party on the bridge, with lights and music.', '{name}، السبت هو يوم الملك! في الثامنة هناك حفلة على الجسر، مع أضواء وموسيقى.'),
+    B('sanne', 'Daan weet het nog niet. Vertel jij het hem?', 'Daan doesn’t know yet. Will you tell him?', 'دان لا يعرف بعد. هل تخبره أنت؟'),
+    B('sanne', 'En trek iets oranjes aan! Lotte heeft van alles.', 'And put something orange on! Lotte has all sorts of things.', 'والبس شيئًا برتقاليًا! لدى لوته كل شيء.'),
+  ]),
+  beat('b_nc7_close', 'ams_brug', [
+    B('daan', 'Nog één liedje! Dit is voor {name}!', 'One more song! This one is for {name}!', 'أغنية أخرى! هذه من أجل {name}!'),
+    B('noor', 'Kijk, daar komen de oranje boten!', 'Look, here come the orange boats!', 'انظروا، ها هي القوارب البرتقالية!'),
+    B('sanne', 'Wat een avond! Volgend jaar weer, allemaal samen.', 'What an evening! Next year again, all together.', 'يا لها من أمسية! في العام القادم من جديد، كلنا معًا.'),
+  ], { ask: 'diary' }),
+  beat('b_nc8_open', 'ams_boot', [
+    B('sanne', "De foto's van Koningsdag zijn prachtig! Stuur er een naar je familie: PostNL is aan het eind van de straat.", 'The photos of King’s Day are gorgeous! Send one to your family: PostNL is at the end of the street.', 'صور يوم الملك رائعة! أرسل واحدة إلى عائلتك: «بوست إن إل» في آخر الشارع.'),
+    B('sanne', 'En op de kade staat een nieuwe jongen met een kaart. Hij zoekt iets, denk ik!', 'And there’s a new guy on the quay with a map. He’s looking for something, I think!', 'وعلى الرصيف شاب جديد معه خريطة. إنه يبحث عن شيء، على ما أظن!'),
+  ]),
+  beat(NL_EPILOGUE, 'ams_kroeg', [
+    B('joop', 'De tafel is klaar, en ik trakteer op bitterballen!', 'The table is ready, and the bitterballen are my treat!', 'الطاولة جاهزة، و«البِترْبالن» على حسابي!'),
+    B('tiago', 'Dankzij {name} ken ik de buurt nu ook!', 'Thanks to {name}, I know the neighbourhood now too!', 'بفضل {name} صرت أعرف الحيّ أنا أيضًا!'),
+    B('noor', 'Eerst zocht jij de weg. En nu help je anderen!', 'First you were the one looking for the way. And now you help others!', 'في البداية كنت أنت من يبحث عن الطريق. والآن تساعد الآخرين!'),
+    B('daan', 'Op {name}! Proost!', 'To {name}! Cheers!', 'نخب {name}! في صحتكم!'),
+    B('sanne', 'Je bent een van ons, {name}. En morgen weer gewoon koffie bij Femke!', 'You’re one of us, {name}. And tomorrow just coffee at Femke’s again!', 'أنت واحد منّا يا {name}. وغدًا قهوة عند فيمكه كالعادة!'),
   ]),
   beat('b_dream_step', 'ams_boot', [B('sanne', 'Goed zo! Je bent er bijna.', 'That’s it! You’re almost there.', 'هكذا! اقتربت.')]),
   beat('b_phone_fund', 'ams_boot', [B('sanne', 'Hier, een beetje geld van mij. Je kunt het!', 'Here, a little money from me. You can do it!', 'خذ، قليل من المال مني. ستنجح!')]),
@@ -285,6 +366,8 @@ export const NL_TITLES: TitleDef[] = [
   title('t_goede_vriend', 'Goede vriend', 'Good friend', 'صديق طيّب', { kind: 'chapter', n: 4 }),
   title('t_nachtuil', 'Nachtuil', 'Night owl', 'بومة الليل', { kind: 'chapter', n: 5 }),
   title('t_amsterdammer', 'Amsterdammer', 'Amsterdammer', 'أمستردامي', { kind: 'chapter', n: 6 }),
+  title('t_dansschoenen', 'Dansschoenen', 'Dancing shoes', 'حذاء الرقص', { kind: 'chapter', n: 7 }),
+  title('t_kind_aan_huis', 'Kind aan huis', 'One of the family', 'من أهل البيت', { kind: 'chapter', n: 8 }),
   title('t_dream_gift', 'Gulle gever', 'Generous giver', 'كريم العطاء', { kind: 'dream', id: 'gift' }),
   title('t_dream_friends', 'Vriend voor het leven', 'Friend for life', 'صديق العمر', { kind: 'dream', id: 'friends' }),
 ];
@@ -348,6 +431,19 @@ export const NL_CULTURE: CultureCard[] = [
   card('cc_tulpen', { on: 'scenario_done', ids: ['ams_bloemen'] }, ['Een bos tulpen, graag.', 'A bunch of tulips, please.', 'باقة توليب من فضلك.'],
     'The tulip came to Holland from the Ottoman Empire, and its name comes from a word for turban. A bunch on the table is as normal as bread, and flowers are always right when you visit somebody. In January, on National Tulip Day, everyone may pick a bunch for free in the middle of Amsterdam.',
     'جاء التوليب إلى هولندا من الدولة العثمانية، واسمه من كلمة تعني العمامة. باقة على الطاولة أمر عادي كالخبز، والزهور هدية مناسبة دائمًا عند زيارة أحد. وفي يناير، في يوم التوليب الوطني، يقطف الجميع باقة مجانًا في وسط أمستردام.', { say: true }),
+  // Dutch step 7: Chapters 7 and 8
+  card('cc_afspreken', { on: 'scenario_done', ids: ['ams_uitnodigen'] }, ['Zullen we zaterdag afspreken?', 'Shall we meet on Saturday?', 'هل نلتقي يوم السبت؟'],
+    'The Dutch plan their evenings weeks ahead: 「Zullen we afspreken?」, and out comes the diary. Being on time is polite, and 「half negen」 is half past eight, not half past nine.',
+    'يخطّط الهولنديون لأمسياتهم قبل أسابيع: «Zullen we afspreken?»، ثم تُفتح المفكّرة. والوصول في الموعد من الأدب، و«half negen» تعني الثامنة والنصف، لا التاسعة والنصف.', { say: true }),
+  card('cc_koningsdag', { on: 'scenario_done', ids: ['ams_koningsdag'] }, ['Fijne Koningsdag!', 'Happy King’s Day!', 'يوم ملك سعيد!'],
+    'On 27 April, the king’s birthday, the whole country dresses in orange: his family is the House of Orange. Everybody may sell old things in the street without a permit, boats full of people fill the canals, and there is an orange pastry with your coffee, the oranjetompouce.',
+    'في 27 أبريل، عيد ميلاد الملك، يلبس البلد كله البرتقالي، فعائلته هي بيت «أورانيه» (البرتقالي). وللجميع أن يبيعوا أغراضهم القديمة في الشارع بلا تصريح، وتمتلئ القنوات بقوارب الناس، ومع القهوة حلوى برتقالية: «أورانيه تومبوس».', { say: true }),
+  card('cc_de_weg', { on: 'scenario_done', ids: ['ams_weg'] }, ['Sorry, waar is de markt?', 'Excuse me, where is the market?', 'عفوًا، أين السوق؟'],
+    'To ask the way, start with 「Sorry」 or 「Mag ik iets vragen?」. The answer is quick and practical: 「Rechtdoor en dan links」, often with a bridge in it. The canals run in half circles around the centre, so after two corners everybody is lost once.',
+    'للسؤال عن الطريق، تكون البداية بـ«Sorry» أو «Mag ik iets vragen?». والجواب سريع وعملي: «Rechtdoor en dan links»، وكثيرًا ما يكون فيه جسر. تلتفّ القنوات حول المركز في أنصاف دوائر، فيتوه الجميع مرة بعد منعطفين.', { say: true }),
+  card('cc_reserveren', { on: 'scenario_done', ids: ['ams_reserveren'] }, ['Heb je een tafel voor vier?', 'Do you have a table for four?', 'هل لديك طاولة لأربعة؟'],
+    'The Dutch eat early: dinner at home is at six, and in a restaurant between six and eight. Many kitchens close at nine or ten. At the end it is quite normal that everybody pays for themselves.',
+    'يأكل الهولنديون باكرًا: العشاء في البيت في السادسة، وفي المطعم بين السادسة والثامنة. وكثير من المطابخ يغلق في التاسعة أو العاشرة. وفي النهاية من الطبيعي تمامًا أن يدفع كل شخص عن نفسه.', { say: true }),
 ];
 
 export const NL_DAILY: DailyTemplate[] = [

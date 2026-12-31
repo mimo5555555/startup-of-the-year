@@ -3,7 +3,7 @@
 // Each asks your name and says 「Очень приятно!」; Anya asks where you are from (「Я из Египта」: the country after 「из」 in the genitive)
 // and what you like doing. No line asks the player for a word that shows their gender: no рад / рада, no приехал / приехала.
 import type { AvatarSpec, Character, IntentDef, Line, Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, nameAlone, node, say } from '../tokyo/dsl';
 
 /** what Moscow's characters say to the global intents (thanks, slow, a greeting, …) and when they did not understand */
 export const RU_REACTIONS = {
@@ -73,7 +73,7 @@ export const ANYA_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('Привет! Это ты будешь жить в нашей квартире? Я Аня. Как тебя зовут?', 'Hi! Is it you who’s going to live in our flat? I’m Anya. What’s your name?', 'مرحبًا! هل أنت من سيسكن في شقتنا؟ أنا آنيا. ما اسمك؟'))],
       suggestions: NAME_CHIPS,
-      intents: [tellName('from')],
+      intents: [tellName('from'), nameAlone('from', 'name')],
     }),
     node({
       id: 'from',
@@ -127,7 +127,7 @@ export const MISHA_MEET: Scenario = {
       id: 'name',
       say: [say(L('Очень приятно! Я Миша, живу на пятом этаже. А тебя как зовут?', 'Nice to meet you! I’m Misha, I live on the fifth floor. And what’s your name?', 'تشرّفت! أنا ميشا، أسكن في الطابق الخامس. وأنت، ما اسمك؟'))],
       suggestions: NAME_CHIPS,
-      intents: [tellName('hockey')],
+      intents: [tellName('hockey'), nameAlone('hockey', 'name')],
     }),
     node({
       id: 'hockey',
@@ -181,7 +181,7 @@ export const LEILA_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('Ассаляму алейкум! Добро пожаловать в разговорный клуб! Как тебя зовут?', 'Assalamu alaikum! Welcome to the conversation club! What’s your name?', 'السلام عليكم! أهلًا بك في نادي المحادثة! ما اسمك؟'))],
       suggestions: [S('Ва алейкум ассалам! Меня зовут {name}.', 'Wa alaikum assalam! My name is {name}.', 'وعليكم السلام! اسمي {name}.'), S('Привет! Я {name}.', 'Hi! I’m {name}.', 'مرحبًا! أنا {name}.')],
-      intents: [tellName('arabic')],
+      intents: [tellName('arabic'), nameAlone('arabic', 'name')],
     }),
     node({
       id: 'arabic',

@@ -1,6 +1,7 @@
 // The slots of Amsterdam's Dutch conversations. Keys are compared the Dutch way (@lw/core nlMatchForms): any letter case, accents or not
 // (één = een, café = cafe), from the start of a word (「een」 is in 「eentje」, never in 「geen」).
 import type { SlotOption } from '../types';
+import { daySlot, guestSlot, hourSlot } from '../townstory';
 import { NL_LEXICON } from './lexicon';
 
 /** A slot option whose Dutch is dictionary words (a noun, or an adjective and a noun); the gloss is the last word's unless given; its own words are a key. */
@@ -11,6 +12,12 @@ const opt = (id: string, nl: string, keys: string[], en: string[], ar: string[],
   // the option's own words are a key, not its last word alone: 「jonge kaas」 and 「oude kaas」 must not both answer to 「kaas」
   return { id, ja: nl, gloss: gloss ?? { en: e.en.replace(/ \(.*\)$/, ''), ar: e.ar.replace(/ \(.*\)$/, '') }, keys: { ja: [nl, ...keys], en, ar } };
 };
+
+const NUMBERS = { 2: 'twee', 3: 'drie', 4: 'vier', 5: 'vijf', 6: 'zes', 7: 'zeven', 8: 'acht', 9: 'negen', 10: 'tien' };
+/** the same hours by the 24-hour clock */
+const EVENING: Record<number, string> = { 5: 'zeventien', 6: 'achttien', 7: 'negentien', 8: 'twintig', 9: 'eenentwintig', 10: 'tweeëntwintig' };
+/** 「met z’n vieren」: the four of us */
+const TOGETHER: Record<number, string> = { 2: 'tweeën', 3: 'drieën', 4: 'vieren', 5: 'vijven', 6: 'zessen', 7: 'zevenen', 8: 'achten' };
 
 export const NL_SLOTS: Record<string, SlotOption[]> = {
   cafe: [
@@ -176,6 +183,60 @@ export const NL_SLOTS: Record<string, SlotOption[]> = {
     opt('white', 'wit', [], ['white'], ['أبيض']),
     opt('orange', 'oranje', [], ['orange'], ['برتقالي']),
     opt('purple', 'paars', ['paarse', 'lila'], ['purple'], ['بنفسجي']),
+  ],
+  // Chapters 7 and 8 (storytalks.ts). 「half negen」 is half past eight; a bare number is an hour only where the hour is asked for, and people
+  // where people are (「voor vijf」 is people, 「om vijf」 and 「voor vijf uur」 an hour)
+  day: daySlot(opt, {
+    monday: ['op maandag', 'maandag'],
+    tuesday: ['op dinsdag', 'dinsdag'],
+    wednesday: ['op woensdag', 'woensdag'],
+    thursday: ['op donderdag', 'donderdag'],
+    friday: ['op vrijdag', 'vrijdag'],
+    saturday: ['op zaterdag', 'zaterdag'],
+    sunday: ['op zondag', 'zondag'],
+    today: ['vandaag', 'vanavond', 'vanmiddag'],
+    tomorrow: ['morgen'],
+  }),
+  hour: hourSlot(
+    opt,
+    NUMBERS,
+    (w, n) => [`${w} uur`, `om ${w}$`, `${w}$`, `om ${n}$`, `om ${n + 12}$`, `${n} uur`, `${n + 12} uur`, `${EVENING[n]} uur`, `${n + 12} 00`, `${n + 12}$`, `${n}$`],
+    (w, n, next) => [`half ${next}`, `om half ${next}`, `${EVENING[n]} uur dertig`, `${n} 30`, `${n + 12} 30`],
+  ),
+  guests: guestSlot(
+    opt,
+    NUMBERS,
+    (w, n) => [`${w} personen`, `voor ${w}$`, `met ${w}$`, `${TOGETHER[n]}$`, `${w} mensen`, `${w}$`, `${n} personen`, `voor ${n}$`, `met ${n}$`, `${n}$`],
+    (w, n) => [`om ${w}`, `half ${w}`, `${w} uur`, `om ${n}`, `half ${n}`, `${n} uur`],
+  ),
+  // what Daan can bring to the bridge, what there is to drink, what the glasses are raised to
+  bring: [
+    opt('music', 'muziek', ['speaker', 'liedjes', 'platen'], ['music', 'your speaker'], ['موسيقى']),
+    opt('drink', 'iets te drinken', ['drinken', 'drankjes', 'limonade', 'sap', 'water', 'bier'], ['something to drink', 'drinks'], ['شيئًا للشرب', 'مشروبات'], { en: 'something to drink', ar: 'شيء للشرب' }),
+    opt('food', 'iets te eten', ['eten', 'bitterballen', 'taart', 'kaas', 'hapjes', 'stroopwafel', 'patat', 'kroket'], ['something to eat', 'food'], ['شيئًا للأكل', 'طعامًا'], { en: 'something to eat', ar: 'شيء للأكل' }),
+  ],
+  partyDrink: [
+    opt('lemonade', 'een limonade', ['limonade'], ['a lemonade', 'lemonade'], ['ليموناضة'], { en: 'a lemonade', ar: 'ليموناضة' }),
+    opt('juice', 'een sapje', ['sap', 'jus'], ['a juice', 'juice'], ['عصيرًا', 'عصير'], { en: 'a juice', ar: 'عصير' }),
+    opt('water', 'water', ['watertje'], ['water'], ['ماء']),
+  ],
+  toast: [
+    opt('friends', 'de vriendschap', ['vriendschap', 'vrienden', 'ons$', 'jou$', 'jullie'], ['friendship', 'friends'], ['الصداقة'], { en: 'friendship', ar: 'الصداقة' }),
+    opt('street', 'de buurt', ['buurt', 'gracht', 'straat', 'brug'], ['the neighbourhood'], ['الحيّ'], { en: 'the neighbourhood', ar: 'الحيّ' }),
+    opt('town', 'Amsterdam', [], ['amsterdam'], ['أمستردام']),
+  ],
+  // the way to the post counter, and where to eat
+  way: [
+    opt('straight', 'rechtdoor', ['alsmaar door', 'aan het eind'], ['straight on', 'straight ahead'], ['إلى الأمام']),
+    opt('left', 'links', ['linkerkant', 'linksaf'], ['on the left', 'left'], ['على اليسار', 'اليسار']),
+    opt('right', 'rechts', ['rechterkant', 'rechtsaf'], ['on the right', 'right'], ['على اليمين', 'اليمين']),
+  ],
+  eatery: [
+    opt('kroeg', "’t Hoekje", ['hoekje', 'joop', 'kroeg', 'bitterballen'], ['’t hoekje', 'joop’s'], ['«تهوكيه»'], { en: '’t Hoekje', ar: '«تهوكيه»' }),
+    opt('cafe', 'het café', ['café', 'femke', 'de gracht', 'appeltaart'], ['the café', 'femke’s'], ['المقهى'], { en: 'the café', ar: 'المقهى' }),
+    opt('snackbar', 'de snackbar', ['snackbar', 'mo$', 'friet', 'patat', 'kroket'], ['the snack bar', 'mo’s'], ['محل الوجبات الخفيفة'], { en: 'the snack bar', ar: 'محل الوجبات الخفيفة' }),
+    opt('kaas', 'de kaaswinkel', ['kaas', 'kees'], ['the cheese shop', 'kees’s'], ['متجر الجبن'], { en: 'the cheese shop', ar: 'متجر الجبن' }),
+    opt('markt', 'de markt', ['markt', 'jesse', 'stroopwafel'], ['the market', 'jesse’s'], ['السوق'], { en: 'the market', ar: 'السوق' }),
   ],
   payMethod: [
     opt('card', 'pinnen', ['pin', 'pinpas', 'met de kaart', 'kaart', 'pas', 'ik pin'], ['card', 'by card', 'debit card'], ['بطاقة', 'بالبطاقة']),

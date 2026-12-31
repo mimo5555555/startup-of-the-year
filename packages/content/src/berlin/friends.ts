@@ -2,7 +2,7 @@
 // Kofi from the ground floor with his bike, Jonas at a language exchange (Sprach-Tandem) in a café. Each asks your name (said back
 // with 「Freut mich」); Lena asks where you are from and what you like doing.
 import type { Character, IntentDef, Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, nameAlone, node, say } from '../tokyo/dsl';
 
 /** giving your name: 「Ich heiße …」, 「Ich bin …」, 「Mein Name ist …」 */
 const tellName = (next: string): IntentDef => ({
@@ -97,7 +97,7 @@ export const LENA_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('Hey! Du bist bestimmt neu in der WG. Ich bin Lena. Und wie heißt du?', "Hey! You must be new in the flat. I'm Lena. And what's your name?", 'مرحبًا! لا بد أنك جديد في السكن. أنا لينا. وما اسمك؟'))],
       suggestions: NAME_CHIPS,
-      intents: [tellName('from')],
+      intents: [tellName('from'), nameAlone('from', 'name')],
     }),
     node({
       id: 'from',
@@ -174,7 +174,7 @@ export const KOFI_MEET: Scenario = {
       id: 'name',
       say: [say(L('Cool, willkommen! Ich bin Kofi, aus dem Erdgeschoss. Wie heißt du?', "Cool, welcome! I'm Kofi, from the ground floor. What's your name?", 'رائع، أهلًا بك! أنا كوفي، من الطابق الأرضي. ما اسمك؟'))],
       suggestions: NAME_CHIPS,
-      intents: [tellName('bike')],
+      intents: [tellName('bike'), nameAlone('bike', 'name')],
     }),
     node({
       id: 'bike',
@@ -225,7 +225,7 @@ export const JONAS_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('Hallo! Bist du hier für das Sprach-Tandem? Ich bin Jonas.', "Hi! Are you here for the language exchange? I'm Jonas.", 'مرحبًا! هل أنت هنا من أجل تبادل اللغة؟ أنا يوناس.'))],
       suggestions: [S('Ja! Ich bin {name}.', 'Yes! I’m {name}.', 'نعم! أنا {name}.'), S('Hallo Jonas! Ich heiße {name}.', 'Hi Jonas! My name is {name}.', 'مرحبًا يوناس! اسمي {name}.')],
-      intents: [tellName('german')],
+      intents: [tellName('german'), nameAlone('german', 'name')],
     }),
     node({
       id: 'german',

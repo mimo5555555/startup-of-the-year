@@ -69,6 +69,10 @@ describe('a name, a country', () => {
     expect(captureGermanName('Mein Name ist Ali Hassan.')).toBe('Ali Hassan');
     expect(captureGermanName('Hallo, ich bin die Lea!')).toBe('Lea');
     expect(captureGermanName('Maria.')).toBe('Maria');
+    expect(captureGermanName('Auf den Namen Sam, bitte.')).toBe('Sam');
+    expect(captureGermanName('Auf Sam, bitte.')).toBe('Sam');
+    expect(captureGermanName('Auf meinen Namen.')).toBeNull();
+    expect(captureGermanName('Genau.')).toBeNull();
     expect(captureGermanName('Ich bin müde.')).toBeNull();
     expect(captureGermanName('Ich bin hier.')).toBeNull();
     // a word in lower case after the name is the sentence going on

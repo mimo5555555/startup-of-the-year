@@ -59,6 +59,8 @@ export const DE_FRIENDS: FriendDef[] = [
 ];
 
 const scenario = (id: string, scenarioId: string, en: string, ar: string, ch = 1): Interaction => ({ id, kind: 'scenario', scenarioId, label: { en, ar }, ch });
+/** a conversation of the story (storytalks.ts): the app lists it first until it has been played (`Interaction.story`) */
+const story = (id: string, scenarioId: string, en: string, ar: string, ch: number): Interaction => ({ ...scenario(id, scenarioId, en, ar, ch), story: true });
 /** a shift behind the counter (jobs.ts), from the chapter that opens the job */
 const shift = (who: string, jobId: string, ch: number): Interaction => ({ id: `${who}_shift`, kind: 'shift', jobId, label: { en: 'Work a shift', ar: 'العمل في وردية' }, ch });
 const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'تقديم هدية' }, ch: 3 });
@@ -90,15 +92,29 @@ export const DE_INTERACTIONS: Record<string, Interaction[]> = {
   greta: [scenario('greta_shop', 'berlin_flohmarkt', 'Look at her stall', 'نظرة على كشكها')],
   // Chapters 4-6 (places.ts)
   anke: [scenario('anke_shop', 'berlin_apotheke', 'Get something for a cold', 'شيء لنزلة البرد')],
-  uwe: [scenario('uwe_bar', 'berlin_kneipe', 'An evening at the bar', 'أمسية في الحانة')],
+  uwe: [scenario('uwe_bar', 'berlin_kneipe', 'An evening at the bar', 'أمسية في الحانة'), story('uwe_tisch', 'berlin_reservieren', 'Book a table', 'حجز طاولة', 8)],
   // German step 7 (newshops.ts)
   pauline: [scenario('pauline_shop', 'berlin_kleidung', 'Buy something to wear', 'شراء ملابس')],
   thomas: [scenario('thomas_desk', 'berlin_post', 'Send something home', 'إرسال شيء إلى البيت')],
   enzo: [scenario('enzo_cart', 'berlin_eis', 'Buy an ice cream', 'شراء مثلجات')],
   krause: [scenario('krause_desk', 'berlin_buergeramt', 'Register your address', 'تسجيل عنوانك', 6)],
   lena: [talk('lena', 'berlin_lena'), scenario('lena_meet', 'berlin_lena', 'Our first chat', 'حديثنا الأول'), gift('lena'), hang('lena', 'hang_lena_backen')],
-  kofi: [talk('kofi', 'berlin_kofi'), scenario('kofi_meet', 'berlin_kofi', 'Our first chat', 'حديثنا الأول'), gift('kofi'), hang('kofi', 'hang_kofi_rad')],
-  jonas: [talk('jonas', 'berlin_jonas'), scenario('jonas_meet', 'berlin_jonas', 'Our first chat', 'حديثنا الأول'), gift('jonas'), hang('jonas', 'hang_jonas_spiel')],
+  kofi: [
+    talk('kofi', 'berlin_kofi'),
+    scenario('kofi_meet', 'berlin_kofi', 'Our first chat', 'حديثنا الأول'),
+    gift('kofi'),
+    hang('kofi', 'hang_kofi_rad'),
+    story('kofi_fest', 'berlin_einladen', 'Invite to the party', 'دعوة إلى الحفلة', 7),
+  ],
+  jonas: [
+    talk('jonas', 'berlin_jonas'),
+    scenario('jonas_meet', 'berlin_jonas', 'Our first chat', 'حديثنا الأول'),
+    gift('jonas'),
+    hang('jonas', 'hang_jonas_spiel'),
+    { ...story('jonas_fest', 'berlin_kiezfest', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'scenario', id: 'berlin_einladen', complete: true } },
+  ],
+  // German step 8 (storytalks.ts): the newcomer of Chapter 8
+  camila: [scenario('camila_weg', 'berlin_weg', 'Show the way', 'وصف الطريق', 8)],
 };
 
 const itemMap = (slot: string, options: string[], shop: string): Record<string, string> => Object.fromEntries(options.map((o) => [o, `${shop}:${o}`]));
@@ -246,6 +262,12 @@ export const DE_SCENARIO_META: ScenarioMeta[] = [
     shop: { shopId: 'eis', itemSlot: 'eis', extraSlots: ['kugeln'], payStep: 'pay', itemMap: itemMap('eis', ['waffel', 'becher', 'two'], 'eis') },
   },
   { id: 'berlin_buergeramt', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'berlin_buergeramt', culture: ['cc_anmeldung'] },
+  // German step 8 (storytalks.ts): the party, the newcomer, the table. Like the first meetings they earn no money of their own: the chapter's
+  // reward is theirs
+  { id: 'berlin_einladen', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'berlin_hof', friendId: 'kofi', culture: ['cc_verabreden'] },
+  { id: 'berlin_kiezfest', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'berlin_mauerpark', friendId: 'jonas', culture: ['cc_kiezfest'] },
+  { id: 'berlin_weg', kind: 'story', band: 'A2', register: 'casual', pay: 'none', real: true, place: 'berlin_ecke', culture: ['cc_nach_dem_weg'] },
+  { id: 'berlin_reservieren', kind: 'story', band: 'A2', register: 'casual', pay: 'none', real: true, place: 'berlin_kneipe', culture: ['cc_tisch'] },
   // the hang-outs at three hearts (hangouts.ts): hearts, one every few days
   ...(
     [

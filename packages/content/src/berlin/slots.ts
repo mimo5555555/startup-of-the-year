@@ -2,6 +2,7 @@
 // Keys are compared the German way (@lw/core deMatchForms): any letter case, umlauts or not (Brötchen = Broetchen = Brotchen), from
 // the start of a word (「ein」 is in 「eine」, never in 「kein」).
 import type { SlotOption } from '../types';
+import { daySlot, guestSlot, hourSlot } from '../townstory';
 import { DE_LEXICON } from './lexicon';
 
 /**
@@ -15,11 +16,17 @@ const opt = (id: string, de: string, keys: string[], en: string[], ar: string[],
   const own = noun === de ? [de] : [de, noun];
   return { id, ja: de, gloss: gloss ?? { en: e.en.replace(/ \(.*\)$/, ''), ar: e.ar.replace(/ \(.*\)$/, '') }, keys: { ja: [...own, ...keys], en, ar } };
 };
-/** the same for words that only count together: 「zu groß」 without 「groß」, which would also be found in 「Größe」 */
+/** the same for words that only count together: 「zu groß」 without 「groß」, which would also be found in 「Größe」; 「acht Uhr」 without 「Uhr」 */
 const phrase = (...a: Parameters<typeof opt>): SlotOption => {
   const o = opt(...a);
   return { ...o, keys: { ...o.keys, ja: o.keys.ja.filter((k) => k !== o.ja.split(' ').at(-1)) } };
 };
+
+const NUMBERS = { 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf', 6: 'sechs', 7: 'sieben', 8: 'acht', 9: 'neun', 10: 'zehn' };
+/** the same hours by the 24-hour clock */
+const EVENING: Record<number, string> = { 5: 'siebzehn', 6: 'achtzehn', 7: 'neunzehn', 8: 'zwanzig', 9: 'einundzwanzig', 10: 'zweiundzwanzig' };
+/** 「wir sind zu viert」: there are four of us */
+const TOGETHER: Record<number, string> = { 2: 'zu zweit', 3: 'zu dritt', 4: 'zu viert', 5: 'zu fünft', 6: 'zu sechst', 7: 'zu siebt', 8: 'zu acht$' };
 
 export const DE_SLOTS: Record<string, SlotOption[]> = {
   bakery: [
@@ -136,6 +143,60 @@ export const DE_SLOTS: Record<string, SlotOption[]> = {
     opt('cola', 'Cola', ['coke'], ['cola', 'coke'], ['كولا']),
   ],
   kneipeSnack: [opt('bulette', 'Bulette', ['buletten', 'frikadelle', 'fleischpflanzerl'], ['bulette', 'meatball'], ['بوليته', 'كرة لحم'])],
+  // Chapters 7 and 8 (storytalks.ts). 「halb neun」 is half past eight; a bare number is an hour only where the hour is asked for, and people
+  // where people are (「für fünf」 is people, 「um fünf」 and 「für fünf Uhr」 an hour)
+  day: daySlot(opt, {
+    monday: ['am Montag'],
+    tuesday: ['am Dienstag'],
+    wednesday: ['am Mittwoch'],
+    thursday: ['am Donnerstag'],
+    friday: ['am Freitag'],
+    saturday: ['am Samstag', 'sonnabend'],
+    sunday: ['am Sonntag'],
+    today: ['heute', 'heute abend'],
+    tomorrow: ['morgen', 'morgen abend'],
+  }),
+  hour: hourSlot(
+    phrase,
+    NUMBERS,
+    (w, n) => [`${w} Uhr`, `um ${w}$`, `${w}$`, `um ${n}$`, `um ${n + 12}$`, `${n} uhr`, `${n + 12} uhr`, `${EVENING[n]} uhr`, `${n + 12} 00`, `${n + 12}$`, `${n}$`],
+    (w, n, next) => [`halb ${next}`, `um halb ${next}`, `${w} uhr dreißig`, `${EVENING[n]} uhr dreißig`, `${n} 30`, `${n + 12} 30`],
+  ),
+  guests: guestSlot(
+    phrase,
+    NUMBERS,
+    (w, n) => [`${w} Personen`, `für ${w}$`, `sind ${w}$`, TOGETHER[n]!, `${w} leute`, `${w}$`, `${n} personen`, `für ${n}$`, `sind ${n}$`, `${n}$`],
+    (w, n) => [`um ${w}`, `halb ${w}`, `${w} uhr`, `um ${n}`, `halb ${n}`, `${n} uhr`],
+  ),
+  // what Kofi can bring to the party, what there is to drink, what the glasses are raised to
+  bring: [
+    opt('music', 'meine Trommeln', ['trommel', 'musik', 'deine trommeln', 'lautsprecher'], ['music', 'your drums', 'drums'], ['موسيقى', 'طبولك'], { en: 'my drums', ar: 'طبولي' }),
+    opt('drink', 'etwas zu trinken', ['getränke', 'limo', 'saft', 'wasser', 'bier'], ['something to drink', 'drinks'], ['شيئًا للشرب', 'مشروبات'], { en: 'something to drink', ar: 'شيء للشرب' }),
+    opt('food', 'etwas zu essen', ['döner', 'kuchen', 'brezel', 'buletten', 'snacks', 'salat'], ['something to eat', 'food'], ['شيئًا للأكل', 'طعامًا'], { en: 'something to eat', ar: 'شيء للأكل' }),
+  ],
+  partyDrink: [
+    opt('lemonade', 'eine Limo', ['limonade'], ['a lemonade', 'lemonade'], ['ليموناضة'], { en: 'a lemonade', ar: 'ليموناضة' }),
+    opt('juice', 'einen Saft', ['apfelsaft', 'apfelschorle', 'schorle'], ['a juice', 'juice'], ['عصيرًا', 'عصير'], { en: 'a juice', ar: 'عصير' }),
+    opt('water', 'ein Wasser', ['sprudel'], ['a water', 'water'], ['ماء'], { en: 'a water', ar: 'ماء' }),
+  ],
+  toast: [
+    opt('friends', 'die Freundschaft', ['freunde', 'uns$', 'dich$', 'euch$'], ['friendship', 'friends'], ['الصداقة'], { en: 'friendship', ar: 'الصداقة' }),
+    opt('street', 'den Kiez', ['die straße', 'die nachbarn', 'das viertel'], ['the neighbourhood'], ['الحيّ'], { en: 'the neighbourhood', ar: 'الحيّ' }),
+    opt('town', 'Berlin', [], ['berlin'], ['برلين']),
+  ],
+  // the way to the post office, and where to eat
+  way: [
+    opt('straight', 'geradeaus', ['gerade aus', 'immer weiter', 'bis zum ende'], ['straight on', 'straight ahead'], ['إلى الأمام']),
+    opt('left', 'links', ['linke seite', 'linken seite'], ['on the left', 'left'], ['على اليسار', 'اليسار']),
+    opt('right', 'rechts', ['rechte seite', 'rechten seite'], ['on the right', 'right'], ['على اليمين', 'اليمين']),
+  ],
+  eatery: [
+    opt('kneipe', 'Zum Eck', ['uwe', 'kneipe', 'bulette', 'im eck'], ['zum eck', 'uwe’s'], ['«تسوم إك»'], { en: 'Zum Eck', ar: '«تسوم إك»' }),
+    opt('doener', 'der Dönerladen', ['döner', 'emre'], ['the döner shop', 'emre’s'], ['محل الدونر'], { en: 'the döner shop', ar: 'محل الدونر' }),
+    opt('bakery', 'die Bäckerei', ['bäcker', 'jana', 'brötchen', 'schrippe'], ['the bakery', 'jana’s'], ['المخبز'], { en: 'the bakery', ar: 'المخبز' }),
+    opt('eis', 'das Eis von Enzo', ['eis$', 'eiswagen'], ['enzo’s ice cream', 'ice cream'], ['مثلجات إنزو'], { en: 'Enzo’s ice cream', ar: 'مثلجات إنزو' }),
+    opt('spaeti', 'der Späti', ['murat', 'kiosk'], ['the späti', 'murat’s'], ['«الشبيتي»'], { en: 'the Späti', ar: '«الشبيتي»' }),
+  ],
   // how you pay (read by the game's charge, like Tokyo's payMethod): a card or cash
   payMethod: [
     opt('card', 'Karte', ['kreditkarte', 'ec karte', 'girokarte', 'mit karte'], ['card', 'by card', 'credit card'], ['بطاقة', 'بالبطاقة']),

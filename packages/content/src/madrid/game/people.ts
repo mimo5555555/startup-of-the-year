@@ -1,6 +1,6 @@
 // Madrid's people in the game (Spanish step 2): the three friends (tú from the first word), what you can do with each character, and
 // the game's view of every conversation (kind, register, what it sells and for which menu ids). The bar, the churrería and the taberna
-// say tú. Spanish step 4: the hang-outs at three hearts and the places of Chapters 4-6.
+// say tú. Spanish step 4: the hang-outs at three hearts and the places of Chapters 4-6. Spanish step 7: the party, the newcomer, the table.
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
 import { townClothesMap } from '../../townshops';
@@ -60,6 +60,8 @@ export const ES_FRIENDS: FriendDef[] = [
 ];
 
 const scenario = (id: string, scenarioId: string, en: string, ar: string, ch = 1): Interaction => ({ id, kind: 'scenario', scenarioId, label: { en, ar }, ch });
+/** a conversation of the story (storytalks.ts): the app lists it first until it has been played (`Interaction.story`) */
+const story = (id: string, scenarioId: string, en: string, ar: string, ch: number): Interaction => ({ ...scenario(id, scenarioId, en, ar, ch), story: true });
 /** a shift behind the counter (game/jobs.ts), from the chapter that opens the job */
 const shift = (who: string, jobId: string, ch: number): Interaction => ({ id: `${who}_shift`, kind: 'shift', jobId, label: { en: 'Work a shift', ar: 'العمل في وردية' }, ch });
 const gift = (who: string): Interaction => ({ id: `${who}_gift`, kind: 'gift', label: { en: 'Give a gift', ar: 'تقديم هدية' }, ch: 3 });
@@ -91,16 +93,30 @@ export const ES_INTERACTIONS: Record<string, Interaction[]> = {
   marisa: [scenario('marisa_shop', 'mad_metro', 'Buy a ticket', 'شراء تذكرة')],
   andres: [scenario('andres_shop', 'mad_mercado', 'Buy fruit', 'شراء فاكهة')],
   lucia: [talk('lucia', 'mad_lucia'), scenario('lucia_meet', 'mad_lucia', 'Our first chat', 'حديثنا الأول'), gift('lucia'), hang('lucia', 'hang_lucia_tortilla')],
-  javi: [talk('javi', 'mad_javi'), scenario('javi_meet', 'mad_javi', 'Our first chat', 'حديثنا الأول'), gift('javi'), hang('javi', 'hang_javi_partido')],
-  nadia: [talk('nadia', 'mad_nadia'), scenario('nadia_meet', 'mad_nadia', 'Our first chat', 'حديثنا الأول'), gift('nadia'), hang('nadia', 'hang_nadia_retiro')],
+  javi: [
+    talk('javi', 'mad_javi'),
+    scenario('javi_meet', 'mad_javi', 'Our first chat', 'حديثنا الأول'),
+    gift('javi'),
+    hang('javi', 'hang_javi_partido'),
+    story('javi_fiesta', 'mad_invitar', 'Invite to the party', 'دعوة إلى الحفلة', 7),
+  ],
+  nadia: [
+    talk('nadia', 'mad_nadia'),
+    scenario('nadia_meet', 'mad_nadia', 'Our first chat', 'حديثنا الأول'),
+    gift('nadia'),
+    hang('nadia', 'hang_nadia_retiro'),
+    { ...story('nadia_fiesta', 'mad_fiesta', 'Enjoy the party', 'الاستمتاع بالحفلة', 7), gate: { k: 'scenario', id: 'mad_invitar', complete: true } },
+  ],
   // Chapters 4-6 (places.ts)
   pilar: [scenario('pilar_shop', 'mad_farmacia', 'Get something for a cold', 'شيء لنزلة البرد')],
-  manolo: [scenario('manolo_bar', 'mad_taberna', 'An evening at the taberna', 'أمسية في الحانة')],
+  manolo: [scenario('manolo_bar', 'mad_taberna', 'An evening at the taberna', 'أمسية في الحانة'), story('manolo_mesa', 'mad_reserva', 'Book a table', 'حجز طاولة', 8)],
   concha: [scenario('concha_desk', 'mad_padron', 'Get on the padrón', 'التسجيل في سجل السكان', 6)],
   // Spanish step 6 (newshops.ts)
   sofia: [scenario('sofia_shop', 'mad_ropa', 'Buy something to wear', 'شراء ملابس')],
   begona: [scenario('begona_desk', 'mad_correos', 'Send something home', 'إرسال شيء إلى البيت')],
   toni: [scenario('toni_cart', 'mad_helados', 'Get an ice cream', 'شراء مثلجات')],
+  // Spanish step 7 (storytalks.ts): the newcomer of Chapter 8
+  giulia: [scenario('giulia_way', 'mad_direccion', 'Show the way', 'وصف الطريق', 8)],
 };
 
 const map = (shop: string, options: string[]): Record<string, string> => Object.fromEntries(options.map((o) => [o, `${shop}:${o}`]));
@@ -140,6 +156,12 @@ export const ES_SCENARIO_META: ScenarioMeta[] = [
   shopMeta('mad_correos', 'polite', ['cc_correos'], { shopId: 'correos', itemSlot: 'post', extraSlots: ['postSpeed'], payStep: 'pay', itemMap: map('correos', ['parcel', 'postcard', 'letter', 'urgent']) }),
   shopMeta('mad_helados', 'casual', ['cc_helado'], { shopId: 'helados', itemSlot: 'helado', extraSlots: ['bolas'], payStep: 'pay', itemMap: map('helados', ['cone', 'tub', 'two']) }),
   { id: 'mad_padron', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'mad_padron', culture: ['cc_padron'] },
+  // Spanish step 7 (storytalks.ts): the party, the newcomer, the table. Like the first meetings they earn no money of
+  // their own: the chapter's reward is theirs
+  { id: 'mad_invitar', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mad_plaza', friendId: 'javi', culture: ['cc_quedar'] },
+  { id: 'mad_fiesta', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mad_plaza', friendId: 'nadia', culture: ['cc_verbena'] },
+  { id: 'mad_direccion', kind: 'story', band: 'A2', register: 'casual', pay: 'none', real: true, place: 'mad_plaza_nueva', culture: ['cc_direcciones'] },
+  { id: 'mad_reserva', kind: 'story', band: 'A2', register: 'casual', pay: 'none', real: true, place: 'mad_taberna', culture: ['cc_reserva'] },
   // Rafa hires you (jobs.ts): a normal conversation with the boss that opens the churrería shift and pays once
   { id: 'jobintro_mad_churreria', kind: 'jobintro', band: 'A1', register: 'casual', pay: 'full', real: true, place: 'mad_churreria', culture: ['cc_tu_usted'] },
 ];

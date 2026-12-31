@@ -2,6 +2,7 @@
 // not (café = cafe, plátanos = platanos), from the start of a word (「un」 is in 「una」, never in 「algún」). On a tie the longer key wins:
 // 「café solo」 is not 「café」, 「medio kilo」 is not 「kilo」.
 import type { SlotOption } from '../types';
+import { daySlot, guestSlot, hourSlot } from '../townstory';
 import { ES_LEXICON } from './lexicon';
 
 /** A slot option whose Spanish is dictionary words; the gloss is the last word's unless given; its own words are a key. */
@@ -11,6 +12,8 @@ const opt = (id: string, es: string, keys: string[], en: string[], ar: string[],
   if (!e) throw new Error(`Slot option ${id}: ${last} is not in the Spanish dictionary`);
   return { id, ja: es, gloss: gloss ?? { en: e.en.replace(/ \(.*\)$/, ''), ar: e.ar.replace(/ \(.*\)$/, '') }, keys: { ja: [es, ...keys], en, ar } };
 };
+
+const NUMBERS = { 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 8: 'ocho', 9: 'nueve', 10: 'diez' };
 
 export const ES_SLOTS: Record<string, SlotOption[]> = {
   // the bar: a plain 「café」 is a café con leche, the breakfast coffee
@@ -191,6 +194,60 @@ export const ES_SLOTS: Record<string, SlotOption[]> = {
     opt('vanilla', 'vainilla', [], ['vanilla'], ['فانيليا']),
   ],
   bolas: [opt('two', 'dos', ['2', 'dos bolas', 'doble'], ['two', 'two scoops', 'double'], ['اثنتان', 'كرتان'])],
+  // Chapters 7 and 8 (storytalks.ts). A day as it is said (「el sábado」); an hour with 「a las」 is an hour in any sentence, a bare number only
+  // where the hour is asked for; people likewise (「para cinco」, 「cinco personas」)
+  day: daySlot(opt, {
+    monday: ['el lunes', 'lunes'],
+    tuesday: ['el martes', 'martes'],
+    wednesday: ['el miércoles', 'miércoles'],
+    thursday: ['el jueves', 'jueves'],
+    friday: ['el viernes', 'viernes'],
+    saturday: ['el sábado', 'sábado'],
+    sunday: ['el domingo', 'domingo'],
+    today: ['hoy', 'esta noche', 'esta tarde'],
+    tomorrow: ['mañana'],
+  }),
+  hour: hourSlot(
+    opt,
+    NUMBERS,
+    (w, n) => [w, `las ${w}`, `a las ${w}`, `las ${n}`, `las ${n + 12}`, `${n + 12} 00`, `${n + 12}`, `${n}`],
+    (w, n) => [`${w} y media`, `las ${w} y media`, `a las ${w} y media`, `${n} 30`, `${n + 12} 30`, `las ${n} 30`, `las ${n + 12} 30`],
+  ),
+  guests: guestSlot(
+    opt,
+    NUMBERS,
+    (w, n) => [`${w} personas`, `para ${w}`, `somos ${w}`, w, `${n} personas`, `para ${n}`, `somos ${n}`, `${n}`],
+    (w, n) => [`las ${w}`, `las ${n}`],
+  ),
+  // what Javi can bring to the party, what there is to drink, what the glasses are raised to
+  bring: [
+    opt('music', 'la guitarra', ['guitarra', 'musica', 'tu guitarra'], ['the guitar', 'your guitar', 'music'], ['الغيتار', 'الموسيقى'], { en: 'the guitar', ar: 'الغيتار' }),
+    opt('drink', 'algo de beber', ['beber', 'bebida', 'bebidas', 'limonada', 'refrescos', 'zumo', 'agua'], ['something to drink', 'drinks', 'a drink'], ['شيئًا للشرب', 'مشروبات'], { en: 'something to drink', ar: 'شيء للشرب' }),
+    opt('food', 'algo de comer', ['comer', 'comida', 'tortilla', 'porras', 'churros', 'tapas', 'patatas'], ['something to eat', 'food'], ['شيئًا للأكل', 'طعامًا'], { en: 'something to eat', ar: 'شيء للأكل' }),
+  ],
+  partyDrink: [
+    opt('lemonade', 'una limonada', ['limonada', 'limon'], ['a lemonade', 'lemonade'], ['ليموناضة'], { en: 'a lemonade', ar: 'ليموناضة' }),
+    opt('juice', 'un zumo', ['zumo', 'zumos'], ['a juice', 'juice'], ['عصيرًا', 'عصير'], { en: 'a juice', ar: 'عصير' }),
+    opt('water', 'agua', ['un agua', 'agua con gas'], ['water', 'a water'], ['ماء'], { en: 'water', ar: 'ماء' }),
+  ],
+  toast: [
+    opt('friends', 'los amigos', ['amigos', 'amistad', 'nosotros', 'vosotros', 'ti', 'todos'], ['friends', 'to friends'], ['الأصدقاء'], { en: 'friends', ar: 'الأصدقاء' }),
+    opt('street', 'el barrio', ['barrio', 'plaza', 'lavapies', 'los vecinos', 'vecinos'], ['the neighbourhood'], ['الحيّ'], { en: 'the neighbourhood', ar: 'الحيّ' }),
+    opt('town', 'Madrid', [], ['madrid'], ['مدريد'], { en: 'Madrid', ar: 'مدريد' }),
+  ],
+  // the way to Correos, and where to eat
+  way: [
+    opt('straight', 'todo recto', ['recto', 'derecho', 'sigue recto', 'al final'], ['straight on', 'straight ahead'], ['إلى الأمام'], { en: 'straight on', ar: 'إلى الأمام' }),
+    opt('left', 'a la izquierda', ['izquierda'], ['on the left', 'left'], ['على اليسار', 'اليسار'], { en: 'on the left', ar: 'على اليسار' }),
+    opt('right', 'a la derecha', ['derecha'], ['on the right', 'right'], ['على اليمين', 'اليمين'], { en: 'on the right', ar: 'على اليمين' }),
+  ],
+  eatery: [
+    opt('bar', 'el bar', ['bar', 'lola', 'rincon', 'desayun'], ['the bar', 'lola’s bar'], ['البار'], { en: 'the bar', ar: 'البار' }),
+    opt('taberna', 'la taberna', ['taberna', 'manolo', 'farolillo', 'tapas', 'bravas'], ['the taberna', 'manolo’s'], ['الحانة'], { en: 'the taberna', ar: 'الحانة' }),
+    opt('churreria', 'la churrería', ['churreria', 'rafa', 'churros', 'porras'], ['the churrería', 'rafa’s'], ['محل «التشوروس»'], { en: 'the churrería', ar: 'محل «التشوروس»' }),
+    opt('panaderia', 'la panadería', ['panaderia', 'carmen', 'napolitana', 'pan'], ['the bakery', 'carmen’s'], ['المخبز'], { en: 'the bakery', ar: 'المخبز' }),
+    opt('helados', 'los helados', ['helado', 'toni'], ['the ice-cream cart', 'toni’s'], ['المثلجات'], { en: 'the ice cream', ar: 'المثلجات' }),
+  ],
   payMethod: [
     opt('card', 'con tarjeta', ['tarjeta', 'con la tarjeta', 'contactless', 'datafono'], ['card', 'by card', 'credit card'], ['بطاقة', 'بالبطاقة']),
     opt('cash', 'en efectivo', ['efectivo', 'en metalico', 'metalico', 'cash'], ['cash', 'in cash'], ['نقدًا', 'كاش']),

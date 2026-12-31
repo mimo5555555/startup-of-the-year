@@ -1,4 +1,5 @@
-// The Berlin (German) game pack, Chapters 1-3 (German step 2). Every table is Berlin's own; the age profiles are the game's.
+// The Berlin (German) game pack, Chapters 1-3 (German step 2), 4-6 (German step 5) and 7-8 (German step 8). Every table is Berlin's own; the
+// age profiles are the game's.
 import type { GamePack } from '@lw/game';
 import { JP_AGE_PROFILES } from '../../tokyo/game/economy';
 import { DE_ITEMS, DE_MENU, DE_SHOPS } from './catalog';
@@ -37,8 +38,8 @@ export const BERLIN_PACK: GamePack = {
   culture: DE_CULTURE,
   titles: DE_TITLES,
   ageProfiles: JP_AGE_PROFILES,
-  // Chapters 1-3 are played, then Free Walk
-  release: { lastChapter: 6, epilogue: DE_EPILOGUE },
+  // Chapters 1-8 are played, then Free Walk
+  release: { lastChapter: 8, epilogue: DE_EPILOGUE },
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
 };

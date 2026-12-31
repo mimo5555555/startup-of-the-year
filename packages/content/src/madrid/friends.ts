@@ -3,7 +3,7 @@
 // Arabic. Each asks your name, said back with 「¡Mucho gusto!」 (the same whoever says it: no encantado / encantada to guess); Lucía asks
 // where you are from and what you like doing.
 import type { AvatarSpec, Character, IntentDef, Line, Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, nameAlone, node, say } from '../tokyo/dsl';
 
 /** what Madrid's characters say to the global intents (thanks, slow, a greeting, …) and when they did not understand */
 export const ES_REACTIONS = {
@@ -73,7 +73,7 @@ export const LUCIA_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('¡Hola! ¡Por fin llegas! Soy Lucía, vivo en la habitación de al lado. ¿Cómo te llamas?', 'Hi! You’re here at last! I’m Lucía, I live in the room next door. What’s your name?', 'مرحبًا! وصلت أخيرًا! أنا لوسيا، أسكن في الغرفة المجاورة. ما اسمك؟'))],
       suggestions: NAME_CHIPS,
-      intents: [tellName('from')],
+      intents: [tellName('from'), nameAlone('from', 'name')],
     }),
     node({
       id: 'from',
@@ -127,7 +127,7 @@ export const JAVI_MEET: Scenario = {
       id: 'name',
       say: [say(L('¡Encantado! Yo soy Javi, vivo en el tercero. ¿Y tú cómo te llamas?', 'Nice to meet you! I’m Javi, I live on the third floor. And what’s your name?', 'تشرّفت! أنا خافي، أسكن في الطابق الثالث. وأنت، ما اسمك؟'))],
       suggestions: NAME_CHIPS,
-      intents: [tellName('football')],
+      intents: [tellName('football'), nameAlone('football', 'name')],
     }),
     node({
       id: 'football',
@@ -192,7 +192,7 @@ export const NADIA_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('¡Hola! ¿Vienes al intercambio de idiomas? Yo soy Nadia, la organizadora. ¿Cómo te llamas?', 'Hi! Are you here for the language exchange? I’m Nadia, the organiser. What’s your name?', 'مرحبًا! هل جئت للقاء تبادل اللغة؟ أنا نادية، المنظّمة. ما اسمك؟'))],
       suggestions: [S('¡Sí! Me llamo {name}.', 'Yes! My name is {name}.', 'نعم! اسمي {name}.'), S('Sí, soy {name}. ¡Mucho gusto!', 'Yes, I’m {name}. Nice to meet you!', 'نعم، أنا {name}. تشرّفت!')],
-      intents: [tellName('since')],
+      intents: [tellName('since'), nameAlone('since', 'name')],
     }),
     node({
       id: 'since',
