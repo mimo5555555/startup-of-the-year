@@ -47,7 +47,7 @@ describe('every page, in both languages', () => {
           expect(html).toContain(`class="switch" href="${legalHref(page, other)}"`);
           // nothing unfilled, no script, our pages / mail / phone / https only
           expect(html, `${lang} ${page}`).not.toMatch(/\{\w+\}|<script|\]\(/);
-          for (const h of hrefs(html)) expect(h, `${lang} ${page}`).toMatch(/^(\/|\/(ar\/)?(contact|refunds|terms|privacy)|mailto:help@game\.example|tel:\+201000000000)$/);
+          for (const h of hrefs(html)) expect(h, `${lang} ${page}`).toMatch(/^(\/|\/favicon\.ico|\/icon\.svg|\/(ar\/)?(contact|refunds|terms|privacy)|mailto:help@game\.example|tel:\+201000000000)$/);
         }
       }
     }

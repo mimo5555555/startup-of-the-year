@@ -745,6 +745,14 @@ game, a bigger city with better conversations, and the same game for German, Dut
   the code free of them (`packages/engine/test/old-iphones.test.ts`). Not tried on such a phone: there is none here.
 - **Faces** (done): since the first version, everybody's hair (and hats) hung over the face down to the cheeks, in every town. The hair sits
   back now, so eyes, brows and cheeks can be seen; a test measures it on every hairstyle and hat.
+  * What came to light was a worried look: a flat mouth and hanging brows in every mood, 「happy」 too. The brows and the mouth follow the
+    mood now (`packages/world/src/face.ts`): a friendly look by default, a broad smile, an open mouth for surprise, one brow up for a
+    riddle, hanging corners for bad news. Glasses stand in front of the face with their bridge, and ears stand out of short hair.
+- **Madrid's street** (done): the balconies were black boxes; they have railings with bars now (Berlin and Moscow too), and none sticks out of
+  a front door any more. The language-exchange bar has a real front, and its sign hangs where it can be read.
+- **The site's icon and its links** (done): the browser tab and a phone's home screen show Koko, and a link in a chat, an invitation to a
+  friend's world above all, comes with a picture and a line about the game. `tools/brand/make.mjs` draws them from the game itself. The
+  picture's address follows the project's own domain at the next deployment. The browser tests report a file of the site that is missing.
 - **Jumping, a real chat with friends, and voices that fade with distance** (done, docs/SHARED_WORLD.md):
   * A jump button (the space bar on a computer), which friends see too. The space bar and the arrow keys no longer get lost on other screens,
     and the walking keys work with an Arabic or a Russian keyboard layout.

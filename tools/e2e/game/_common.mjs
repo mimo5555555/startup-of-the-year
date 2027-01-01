@@ -59,9 +59,14 @@ export async function start(name, { arabic = process.argv.includes('--ar'), widt
   return t;
 }
 
-/** Fails the script on console errors (the same noise filter as tools/e2e/run.mjs). */
+/** a file of the site itself that is not there (the servers behind /api/ may say no: the tests of theirs look at that) */
+const fileMissing = (l) => {
+  const url = /Failed to load resource: the server responded with a status of 4\d\d.*<([^>]*)>$/.exec(l)?.[1];
+  return !!url && url.startsWith(BASE) && !url.startsWith(`${BASE}api/`);
+};
+/** Fails the script on console errors (the noise filter of tools/e2e/run.mjs) and on a file of the site that is missing. */
 export function assertNoConsoleErrors(logs) {
-  const errors = logs.filter((l) => /\[pageerror\]|\[error\]/.test(l) && !/Failed to load resource|ERR_CERT|net::|favicon|googleapis|gstatic/.test(l));
+  const errors = logs.filter((l) => fileMissing(l) || (/\[pageerror\]|\[error\]/.test(l) && !/Failed to load resource|ERR_CERT|net::|googleapis|gstatic/.test(l)));
   if (errors.length) console.log(`console errors:\n${errors.join('\n')}`);
   assert.equal(errors.length, 0, 'no console errors');
 }

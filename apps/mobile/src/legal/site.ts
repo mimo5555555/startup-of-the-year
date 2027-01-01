@@ -13,9 +13,19 @@ export function legalPageOf(url: string): { page: LegalPage; lang: LegalLang } |
   return m ? { page: m[2] as LegalPage, lang: m[1] ? 'ar' : 'en' } : null;
 }
 
+/** The site's own address, which a link preview needs for its picture: Vercel tells it to every build (the project's own domain, once it has one). */
+export function siteOrigin(env: Record<string, string | undefined>): string {
+  const host = env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  return host && /^[a-z0-9.-]+$/i.test(host) ? `https://${host}` : '';
+}
+
+/** the page's head with the preview's picture at its full address (chat apps do not look for one relative to the page) */
+export const withOrigin = (html: string, origin: string) => html.replace(/(<meta property="og:image" content=")\//, `$1${origin}/`);
+
 export function legalSite(env: Record<string, string | undefined>): Plugin {
   return {
     name: 'lw-legal-pages',
+    transformIndexHtml: (html) => withOrigin(html, siteOrigin(env)),
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const hit = req.method === 'GET' || req.method === 'HEAD' ? legalPageOf(req.url ?? '') : null;

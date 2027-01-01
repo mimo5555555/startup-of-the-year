@@ -31,7 +31,8 @@ export async function launch({ width = 412, height = 860, dpr = 2, mobile = true
   });
   const page = await context.newPage();
   const logs = [];
-  page.on('console', (m) => logs.push(`[${m.type()}] ${m.text()}`));
+  // (the browser's own line about a file it could not load does not name the file)
+  page.on('console', (m) => logs.push(`[${m.type()}] ${m.text()}${/^Failed to load resource/.test(m.text()) ? ` <${m.location().url}>` : ''}`));
   page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
   return { browser, context, page, logs };
 }
