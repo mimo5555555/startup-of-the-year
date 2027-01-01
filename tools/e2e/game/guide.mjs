@@ -138,6 +138,22 @@ await t.sleep(400);
 const toast = await rectOf('.toast');
 for (const s of ['.hud .hud-wallet', '.hud .hud-track', '.hud .lvl', '.hud .minimap', '.hud [data-guide=menu]']) assert.ok(!overlap(toast, await rectOf(s)), `the toast is clear of ${s}`);
 await t.shot('04a-toast');
+// the goal card comes a moment after the message (the street has just opened): the message makes room for it
+const late = await page.evaluate(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const card = document.querySelector('.hud .hud-track');
+  const twin = card.cloneNode(true);
+  const gap = document.createComment('');
+  card.replaceWith(gap);
+  window.__lw.useStore.getState().say('Saved to your words.');
+  await wait(300);
+  gap.replaceWith(twin);
+  await wait(300);
+  const [a, b] = [document.querySelector('.toast'), twin].map((el) => el.getBoundingClientRect());
+  twin.replaceWith(card);
+  return { toast: a.top, card: b.bottom };
+});
+assert.ok(late.toast >= late.card, `the toast makes room for a goal card that comes later (${JSON.stringify(late)})`);
 
 t.step("Koko's button: on the HUD, 44 px, clear of the other controls");
 const btn = await rectOf('.hud .guide-btn');
