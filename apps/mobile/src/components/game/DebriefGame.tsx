@@ -2,7 +2,7 @@
 // form of the first three conversations, the ledger rows after), the friends strip, Keep these with the hidden-line Say it,
 // culture cards, objective ticks and the next-goal button. The rows come from the derived events of the settlement, so they equal
 // the ledger. Conversation.finish() files a `DebriefData`; Feedback composes the blocks around its existing skeleton.
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { tokenize, type Token } from '@lw/content';
 import {
@@ -32,6 +32,7 @@ import { ReceiptSheet } from './ReceiptSheet';
 import { StarsRow } from './StarsRow';
 import { Icon } from '../Icon';
 import { JaText } from '../JaText';
+import { Ltr } from '../Ltr';
 import { Portrait } from '../Portrait';
 import { LEXICON, SCENARIOS } from '../../target';
 
@@ -71,22 +72,6 @@ export function useDebriefFor(report: ReportData | null): DebriefData | null {
 
 export const yen = (n: number) => yenFormat(n, PACK.currency);
 
-/** A sentence with its amounts and percentages kept left-to-right Latin digits inside Arabic text (the sign stays with the number). */
-export function Num({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/([+−-]?¥?\d(?:[\d,.]*\d)?%?)/g).map((part, i) =>
-        i % 2 ? (
-          <bdi key={i} dir="ltr">
-            {part}
-          </bdi>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        ),
-      )}
-    </>
-  );
-}
 const signed = (n: number) => `${n < 0 ? '−' : '+'}${yen(Math.abs(n))}`;
 
 const settlementOf = (d: DebriefData): LoopSettlement | null => {
@@ -133,6 +118,8 @@ export function DebriefPay({ data }: { data: DebriefData }) {
   if (!s) return null;
   const compact = disclosure.compactDebrief;
   const rows = s.lines;
+  // a conversation that is no work (a favour for a friend: its money is the friend's own) has no pay to speak of
+  const paid = compact || rows.length > 0 || data.purchases.length > 0;
   const good = rows.filter((l) => l.yen > 0);
   const notes = rows.filter((l) => l.yen < 0 && (l.reason === 'repeat' || l.reason === 'softCap'));
   const practice = rows.find((l) => l.reason === 'practiceOnly');
@@ -150,58 +137,63 @@ export function DebriefPay({ data }: { data: DebriefData }) {
         {s.stars === 0 && <p className="muted small">{t('debrief.starsNone')}</p>}
       </section>
 
-      <section className="card dbf-card" aria-label={t('debrief.yenTitle')}>
-        <h2 className="h2">{t('debrief.yenTitle')}</h2>
-        {compact ? (
-          <p className="dbf-payline">
-            <strong dir="ltr" className={s.total > 0 ? 'dbf-gain' : ''}>
-              {s.total > 0 ? signed(s.total) : yen(0)}
-            </strong>
-            <span dir="auto">
-              <Num text={[...new Set(reasons.map((l) => payLabel(t, l)))].join(' · ')} />
-            </span>
-          </p>
-        ) : (
-          <ul className="dbf-rows">
-            {rows.map((l, i) => (
-              <li key={i}>
-                <span dir="auto">
-                  <Num text={payLabel(t, l)} />
-                </span>
-                {l.reason !== 'practiceOnly' && (
-                  <b dir="ltr" className={l.yen < 0 ? 'dbf-neg' : 'dbf-gain'}>
-                    {signed(l.yen)}
-                  </b>
-                )}
+      {paid && (
+        <section className="card dbf-card" aria-label={t('debrief.yenTitle')}>
+          <h2 className="h2">{t('debrief.yenTitle')}</h2>
+          {compact ? (
+            <p className="dbf-payline">
+              <strong dir="ltr" className={s.total > 0 ? 'dbf-gain' : ''}>
+                {s.total > 0 ? signed(s.total) : yen(0)}
+              </strong>
+              <span dir="auto">
+                <Ltr text={[...new Set(reasons.map((l) => payLabel(t, l)))].join(' · ')} />
+              </span>
+            </p>
+          ) : (
+            <ul className="dbf-rows">
+              {rows.map((l, i) => (
+                <li key={i}>
+                  <span dir="auto">
+                    <Ltr text={payLabel(t, l)} />
+                  </span>
+                  {l.reason !== 'practiceOnly' && (
+                    <b dir="ltr" className={l.yen < 0 ? 'dbf-neg' : 'dbf-gain'}>
+                      {signed(l.yen)}
+                    </b>
+                  )}
+                </li>
+              ))}
+              <li className="dbf-total">
+                <span>{t('debrief.total')}</span>
+                <b dir="ltr" className="dbf-gain">
+                  {signed(s.total)}
+                </b>
               </li>
-            ))}
-            <li className="dbf-total">
-              <span>{t('debrief.total')}</span>
-              <b dir="ltr" className="dbf-gain">
-                {signed(s.total)}
-              </b>
-            </li>
-          </ul>
-        )}
-        {data.purchases.map((p) => (
-          <div key={p.n} className="dbf-spent">
-            <span dir="auto">
-              <Num text={t('debrief.spent', { n: p.receipt.total.toLocaleString('en-US') })} />
-            </span>
-            <button className="btn soft sm" onClick={() => setReceipt(p)}>
-              <Icon name="receipt" size={16} /> {t('debrief.receipt')}
-            </button>
-          </div>
-        ))}
-        <small className="muted" dir="auto">
-          <Num text={t('debrief.wallet', { n: wallet.toLocaleString('en-US') })} />
-        </small>
-        {!compact && gain >= BALANCE.payRound && (
-          <p className="dbf-nudge" dir="auto">
-            <Icon name="bulb" size={16} /> <Num text={t('debrief.nudge', { n: gain.toLocaleString('en-US') })} />
-          </p>
-        )}
-      </section>
+            </ul>
+          )}
+          {data.purchases.map((p) => (
+            <div key={p.n} className="dbf-spent">
+              <span dir="auto">
+                <Ltr text={t('debrief.spent', { n: p.receipt.total.toLocaleString('en-US') })} />
+              </span>
+              <button className="btn soft sm" onClick={() => setReceipt(p)}>
+                <Icon name="receipt" size={16} /> {t('debrief.receipt')}
+              </button>
+            </div>
+          ))}
+          <small className="muted" dir="auto">
+            <Ltr text={t('debrief.wallet', { n: wallet.toLocaleString('en-US') })} />
+          </small>
+          {!compact && gain >= BALANCE.payRound && (
+            <p className="dbf-nudge" dir="auto">
+              <Icon name="bulb" size={16} />
+              <span>
+                <Ltr text={t('debrief.nudge', { n: gain.toLocaleString('en-US') })} />
+              </span>
+            </p>
+          )}
+        </section>
+      )}
       {receipt && <ReceiptSheet receipt={receipt.receipt} onClose={() => setReceipt(null)} />}
     </>
   );
@@ -289,7 +281,7 @@ export function FriendsStrip({ data }: { data: DebriefData }) {
               ) : (
                 ap > 0 && (
                   <small className="muted" dir="auto">
-                    <Num text={t('debrief.apGain', { n: ap })} />
+                    <Ltr text={t('debrief.apGain', { n: ap })} />
                   </small>
                 )
               )}
@@ -359,7 +351,7 @@ export function KeepThese({
           <EchoButton lineId={l.id} ja={l.ja} meaning={l.meaning} onDone={onEcho(l)} />
           {paid[l.id] > 0 && (
             <small className="dbf-gain" dir="auto">
-              <Num text={t('debrief.echoPaid', { n: paid[l.id] })} />
+              <Ltr text={t('debrief.echoPaid', { n: paid[l.id] })} />
             </small>
           )}
         </div>

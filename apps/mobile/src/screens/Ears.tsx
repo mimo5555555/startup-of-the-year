@@ -14,7 +14,7 @@ import { useGameState } from '../game/hooks';
 import { useT } from '../hooks';
 import { blip, tts } from '../services';
 import { useStore } from '../store';
-import { SCENARIOS } from '../target';
+import { IS_JAPANESE, SCENARIOS } from '../target';
 
 export function Ears() {
   const { t, dir, lang } = useT();
@@ -91,7 +91,7 @@ export function Ears() {
         </button>
         <h1>
           {t('ears.title')}
-          <small lang="ja">耳トレ</small>
+          {IS_JAPANESE && <small lang="ja">耳トレ</small>}
         </h1>
         <span className="ears-count" dir="ltr">
           {rounds.length ? `${Math.min(i + 1, rounds.length)}/${rounds.length}` : ''}
@@ -187,7 +187,7 @@ export function EarsCard() {
       </span>
       <span>
         <strong>
-          {t('ears.title')} <small lang="ja">耳トレ</small>
+          {t('ears.title')} {IS_JAPANESE && <small lang="ja">耳トレ</small>}
         </strong>
         <small dir="auto">{doneToday ? t('ears.cardDone', { n: game.ears.days }) : t('ears.cardSub', { n: EARS_ROUNDS })}</small>
       </span>

@@ -59,6 +59,24 @@ describe('wallet pill', () => {
     // the full stop after a number is not part of it
     expect(html(createElement(Ltr, { text: 'Opens in Chapter 4.' }))).toBe('Opens in Chapter <bdi dir="ltr">4</bdi>.');
   });
+
+  // (「3 323 ₽」 was two numbers and read 「323 3」 in Arabic; the sign of 「+52」 stood behind it; 「01/39」 read 「39/01」)
+  it('keeps an amount of any town in one piece, with its sign, its thousands and its currency', () => {
+    const islands = (text: string) => [...html(createElement(Ltr, { text })).matchAll(/<bdi dir="ltr"[^>]*>([^<]*)<\/bdi>/g)].map((m) => m[1]);
+    expect(islands('في محفظتك: 3 323 ₽')).toEqual(['3 323 ₽']);
+    expect(islands('كسبت 1 274 ₽ · أنفقت 60 ₽')).toEqual(['1 274 ₽', '60 ₽']);
+    expect(islands('كل أهداف اليوم: +12 500,50 ₽')).toEqual(['+12 500,50 ₽']);
+    expect(islands('عاد ثمن المشتريات: +2,10 €، والباقي −4,14 €.')).toEqual(['+2,10 €', '−4,14 €']);
+    expect(islands('بقي € 1.250,00 للحلم')).toEqual(['€ 1.250,00']);
+    expect(islands('+¥620 (60%+)')).toEqual(['+¥620', '60%']);
+    expect(islands('البطاقة 5123 4567 8901 2346 حتى 01/39 ورمز 123')).toEqual(['5123 4567 8901 2346', '01/39', '123']);
+    expect(islands('من 17:30، خلال 3-5 أيام')).toEqual(['17:30', '3-5']);
+    // two numbers with a space between them are two numbers
+    expect(islands('الفصل 3 500 نقطة')).toEqual(['3', '500']);
+    expect(islands('كم يساوي 7 + 8؟')).toEqual(['7', '8']);
+    // an amount with a space in it is never split over two lines
+    expect(html(createElement(Ltr, { text: 'You paid 4,12 €' }))).toBe('You paid <bdi dir="ltr" class="amount">4,12 €</bdi>');
+  });
 });
 
 describe('tracker card and dream chip', () => {

@@ -92,6 +92,14 @@ const TO_GERMAN: Array<[string, string]> = [
   ['yen', 'euros'],
   ['Yen', 'Euros'],
   ['الين', 'اليورو'],
+  // the words of a receipt, and the door that is shut
+  ['小計', 'Zwischensumme'],
+  ['消費税', 'MwSt.'],
+  ['合計', 'Summe'],
+  ['お預かり', 'Gegeben'],
+  ['お釣り', 'Rückgeld'],
+  ['ありがとうございました', 'Vielen Dank!'],
+  ['まだ入れません', 'Noch nicht offen'],
 ];
 const TO_DUTCH: Array<[string, string]> = [
   ['Japanese', 'Dutch'],
@@ -111,6 +119,14 @@ const TO_DUTCH: Array<[string, string]> = [
   ['yen', 'euros'],
   ['Yen', 'Euros'],
   ['الين', 'اليورو'],
+  // the words of a receipt, and the door that is shut
+  ['小計', 'Subtotaal'],
+  ['消費税', 'btw'],
+  ['合計', 'Totaal'],
+  ['お預かり', 'Betaald'],
+  ['お釣り', 'Wisselgeld'],
+  ['ありがとうございました', 'Bedankt!'],
+  ['まだ入れません', 'Nog niet open'],
 ];
 const TO_SPANISH: Array<[string, string]> = [
   ['Japanese', 'Spanish'],
@@ -130,6 +146,14 @@ const TO_SPANISH: Array<[string, string]> = [
   ['yen', 'euros'],
   ['Yen', 'Euros'],
   ['الين', 'اليورو'],
+  // the words of a receipt, and the door that is shut
+  ['小計', 'Subtotal'],
+  ['消費税', 'IVA'],
+  ['合計', 'Total'],
+  ['お預かり', 'Entregado'],
+  ['お釣り', 'Cambio'],
+  ['ありがとうございました', '¡Gracias!'],
+  ['まだ入れません', 'Todavía está cerrado'],
 ];
 const TO_RUSSIAN: Array<[string, string]> = [
   ['Japanese', 'Russian'],
@@ -149,9 +173,18 @@ const TO_RUSSIAN: Array<[string, string]> = [
   ['yen', 'rubles'],
   ['Yen', 'Rubles'],
   ['الين', 'الروبل'],
+  // the words of a receipt, and the door that is shut
+  ['小計', 'Подытог'],
+  ['消費税', 'НДС'],
+  ['合計', 'Итого'],
+  ['お預かり', 'Получено'],
+  ['お釣り', 'Сдача'],
+  ['ありがとうございました', 'Спасибо!'],
+  ['まだ入れません', 'Пока закрыто'],
 ];
 const SWAPS = { ja: null, de: TO_GERMAN, nl: TO_DUTCH, es: TO_SPANISH, ru: TO_RUSSIAN }[TARGET];
-const forTarget = (s: string): string => (SWAPS ? SWAPS.reduce((acc, [a, b]) => acc.replaceAll(a, b), s) : s);
+/** (a word the town and the screen share is said once: 「Total · Total」) */
+const forTarget = (s: string): string => (SWAPS ? SWAPS.reduce((acc, [a, b]) => acc.replaceAll(a, b), s).replace(/^(.+) · \1$/, '$1') : s);
 
 /** cents as the language being learned writes them: German and Spanish 3000 -> 30,00 €, Dutch 3000 -> € 30,00; Russian kopecks 300000 -> 3 000 ₽ */
 const euros = (cents: number): string => {

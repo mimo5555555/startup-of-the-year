@@ -72,6 +72,32 @@ export async function assertNoHScroll(page, where) {
   assert.ok(w.scroll <= w.client && w.body <= w.client, `${where}: horizontal scroll (${JSON.stringify(w)})`);
 }
 
+/**
+ * How the amounts on the screen are written: in Arabic each is a left-to-right island (loose in the sentence, 「3 323 ₽」 reads 「323 3」), and
+ * none stands in a column of its own beside the sentence it belongs to. Returns what is wrong, as 「class: text」.
+ */
+export const looseAmounts = (page) =>
+  page.evaluate(() => {
+    const AMOUNT = /\d[\d.,]*(?:[ \u00a0]\d{3})*(?:,\d+)?[ \u00a0]?[₽€]|[€¥][ \u00a0]?\d/;
+    const where = (el, text) => `${el.closest('[class]')?.className ?? el.tagName}: ${text.trim().slice(0, 90)}`;
+    const out = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const p = n.parentElement;
+      if (!p || !p.getClientRects().length || !AMOUNT.test(n.data)) continue;
+      if (getComputedStyle(p).direction === 'rtl') out.push(where(p, n.data));
+    }
+    for (const b of document.querySelectorAll('bdi')) {
+      const p = b.parentElement;
+      if (!b.getClientRects().length || !/flex|grid/.test(getComputedStyle(p).display)) continue;
+      if ([...p.childNodes].some((c) => c.nodeType === 3 && c.data.trim())) out.push(`in a column: ${where(p, p.innerText.replace(/\s+/g, ' '))}`);
+    }
+    return [...new Set(out)];
+  });
+export async function assertAmounts(page, where) {
+  assert.deepEqual(await looseAmounts(page), [], `${where}: amounts`);
+}
+
 /** Clears storage and walks the real onboarding to the world (as tools/e2e/run.mjs does). */
 export async function onboard(page, { arabic = false, name = 'Sam', tour = false } = {}) {
   await page.goto(BASE, { waitUntil: 'load' });

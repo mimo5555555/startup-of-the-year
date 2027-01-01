@@ -430,3 +430,39 @@ describe('learning Russian', () => {
     expect(giftChoices(MOSCOW_PACK, owned).map((c) => c.itemId)).toContain('mos_pryanik');
   });
 });
+
+describe.each(['ja', 'es', 'nl', 'de', 'ru'])('names on the screens, learning %s', (target) => {
+  // (the friends and shopkeepers of Moscow were 「Аня Смирнова」 in the English screens too, while the goals said 「Anya」)
+  it('people, shops and goods are written in letters the player reads; the street shows the name as the town writes it, too', async () => {
+    if (target !== 'ja') putSaved('lw.target', target);
+    const { CHARACTERS } = await import('../src/target');
+    const { displayName, npcLabels } = await import('../src/content');
+    const { PACK } = await import('../src/game/pack');
+    for (const c of CHARACTERS) {
+      expect(displayName(c, 'en'), c.id).toMatch(/^[\p{Script=Latin}\p{P}\s]+$/u);
+      expect(displayName(c, 'ar'), c.id).toMatch(/^[\p{Script=Arabic}\p{M}\p{P}\s]+$/u);
+      for (const lang of ['en', 'ar'] as const) expect(npcLabels(lang)[c.id], c.id).toContain(c.name.ja);
+      expect(npcLabels('en')[c.id], c.id).toContain(c.name.en);
+    }
+    for (const x of [...PACK.shops, ...PACK.items, ...PACK.menu]) {
+      expect(x.name.en, x.id).toMatch(/\p{Script=Latin}/u);
+      expect(x.name.ar, x.id).toMatch(/\p{Script=Arabic}/u);
+    }
+  });
+});
+
+describe.each(['es', 'nl', 'de', 'ru'])('the app’s own words, learning %s', (target) => {
+  // (receipts said 「小計 · Subtotal」 and 「ありがとうございました」 in every town, a shut door 「まだ入れません」)
+  it('have no Japanese in them, apart from the screens that are Sakura-chō’s alone', async () => {
+    putSaved('lw.target', target);
+    const { STRINGS, translate } = await import('../src/i18n');
+    /** the shrine, the crane game and the bath house; the kana name of Chapter 1; the station desk and the shop counter of Tokyo's jobs (the towns' have their own: TownTalk) */
+    const TOKYO = /^(gn|cr|sb)\.|^jobs\.(deskPh\.|placeholder)|^quests\.nameKanaPlaceholder$|^social\.giftHow$/;
+    const keys = (Object.keys(STRINGS.en) as Array<Parameters<typeof translate>[1]>).filter((k) => !TOKYO.test(k));
+    const left = keys.flatMap((k) => (['en', 'ar'] as const).map((lang) => `${k}: ${translate(lang, k)}`)).filter((x) => /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(x));
+    expect(left).toEqual([]);
+    // a word the town shares with the screen is said once
+    expect(translate('en', 'receipt.total')).toBe({ es: 'Total', nl: 'Totaal · Total', de: 'Summe · Total', ru: 'Итого · Total' }[target]);
+    expect(translate('ar', 'receipt.total')).toMatch(/^\S+ · الإجمالي$/);
+  });
+});

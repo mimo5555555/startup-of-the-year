@@ -15,9 +15,9 @@ export const MOSCOW_PRICES: Record<string, number> = {
   rozy: 15000, tyulpany: 9000, khrizantemy: 12000,
 };
 
-const person = (id: string, name: string, ar: string, age: number, job: [string, string], bio: [string, string], personality: [string, string], interests: string[], voice: 'f' | 'm', avatar: AvatarSpec, scenarioId: string): Character => ({
+const person = (id: string, name: string, en: string, ar: string, age: number, job: [string, string], bio: [string, string], personality: [string, string], interests: string[], voice: 'f' | 'm', avatar: AvatarSpec, scenarioId: string): Character => ({
   id,
-  name: { ja: name, reading: name, en: name, ar },
+  name: { ja: name, reading: name, en, ar },
   age,
   job: { en: job[0], ar: job[1] },
   bio: { en: bio[0], ar: bio[1] },
@@ -29,23 +29,23 @@ const person = (id: string, name: string, ar: string, age: number, job: [string,
   scenarioId,
 });
 
-export const DASHA = person('dasha', 'Даша Лебедева', 'داشا ليبيديفا', 23, ['Barista at the coffee shop «Zerno»', 'نادلة في مقهى «زيرنو»'],
+export const DASHA = person('dasha', 'Даша Лебедева', 'Dasha Lebedeva', 'داشا ليبيديفا', 23, ['Barista at the coffee shop «Zerno»', 'نادلة في مقهى «زيرنو»'],
   ['Studies design and makes the best cappuccino on the street. Draws a little heart in the foam for her regulars.', 'تدرس التصميم وتعدّ أفضل كابتشينو في الشارع. ترسم قلبًا صغيرًا في الرغوة لزبائنها الدائمين.'],
   ['Cheerful, quick, a little shy', 'مرحة، سريعة، خجولة قليلًا'], ['art', 'music'], 'f',
   { skin: '#f2d4bf', hair: { style: 'ponytail', color: '#c8a26b' }, top: '#2f2f2f', bottom: '#3b4a5a', shoes: '#f0f0f0', accent: '#d4a24c', accessories: ['apron'] }, 'mos_kofeinya');
-export const GALINA = person('galina', 'Галина Петровна', 'غالينا بتروفنا', 63, ['Baker at the bulochnaya', 'خبّازة في المخبز'],
+export const GALINA = person('galina', 'Галина Петровна', 'Galina Petrovna', 'غالينا بتروفنا', 63, ['Baker at the bulochnaya', 'خبّازة في المخبز'],
   ['Has sold bread on this street since Soviet times. Calls every customer 「дорогой」 or 「дорогая」 in her head, and 「вы」 out loud.', 'تبيع الخبز في هذا الشارع منذ العهد السوفيتي. تنادي كل زبون «يا عزيزي» في سرّها، و«حضرتك» بصوت عالٍ.'],
   ['Warm, strict about bread, proud of her pirozhki', 'دافئة، صارمة في أمور الخبز، فخورة بفطائرها'], ['food', 'books'], 'f',
   { skin: '#f0d0b8', hair: { style: 'bob', color: '#d8d2c8' }, top: '#f5f0e6', bottom: '#5a4a3a', shoes: '#3a2c22', accent: '#b23a48', accessories: ['apron', 'glasses'] }, 'mos_bulochnaya');
-export const NINA = person('nina', 'Нина Ивановна', 'نينا إيفانوفنا', 58, ['Cook at the stolovaya (canteen)', 'طاهية في المطعم الشعبي («ستولوفايا»)'],
+export const NINA = person('nina', 'Нина Ивановна', 'Nina Ivanovna', 'نينا إيفانوفنا', 58, ['Cook at the stolovaya (canteen)', 'طاهية في المطعم الشعبي («ستولوفايا»)'],
   ['Serves the first course, the second and kompot to half the street every lunchtime. Nobody leaves her stolovaya hungry.', 'تقدّم الطبق الأول والثاني و«الكومبوت» لنصف الشارع كل يوم عند الغداء. لا أحد يخرج من مطعمها جائعًا.'],
   ['Motherly, busy, generous with portions', 'حنونة، مشغولة، كريمة في الحصص'], ['food'], 'f',
   { skin: '#efcfb4', hair: { style: 'bun', color: '#7a5a3a' }, top: '#ffffff', bottom: '#2f3b4f', shoes: '#2a2a2a', accent: '#c0392b', accessories: ['apron'] }, 'mos_stolovaya');
-export const OLGA = person('olga', 'Ольга Фёдорова', 'أولغا فيودوروفا', 47, ['Ticket office at the Metro', 'شبّاك التذاكر في المترو'],
+export const OLGA = person('olga', 'Ольга Фёдорова', 'Olga Fyodorova', 'أولغا فيودوروفا', 47, ['Ticket office at the Metro', 'شبّاك التذاكر في المترو'],
   ['Sells Troika cards at the station and knows every line of the Moscow Metro by heart, including the new ones.', 'تبيع بطاقات «ترويكا» في المحطة وتحفظ كل خطوط مترو موسكو عن ظهر قلب، حتى الجديدة منها.'],
   ['Calm, precise, kind under the uniform', 'هادئة، دقيقة، لطيفة تحت الزيّ الرسمي'], ['travel', 'books'], 'f',
   { skin: '#f2d6c2', hair: { style: 'short', color: '#4a3526' }, top: '#1f4e9a', bottom: '#2c2c34', shoes: '#1c1c1c', accent: '#d7263d', accessories: ['glasses'] }, 'mos_metro');
-export const RUSTAM = person('rustam', 'Рустам Алиев', 'رستم علييف', 45, ['Florist at the flower kiosk', 'بائع زهور في كشك الزهور'],
+export const RUSTAM = person('rustam', 'Рустам Алиев', 'Rustam Aliyev', 'رستم علييف', 45, ['Florist at the flower kiosk', 'بائع زهور في كشك الزهور'],
   ['Keeps the flower kiosk open day and night: roses for a birthday, tulips in spring, and a lesson on Russian flower etiquette for free.', 'يُبقي كشك الزهور مفتوحًا ليلًا ونهارًا: ورد لأعياد الميلاد، وتيوليب في الربيع، ودرس مجاني في آداب الزهور الروسية.'],
   ['Charming, talkative, a romantic', 'لطيف، كثير الكلام، رومانسي'], ['nature', 'music'], 'm',
   { skin: '#d9a77f', hair: { style: 'short', color: '#1d1a18' }, top: '#2e7d32', bottom: '#33302c', shoes: '#2f2f2f', accent: '#e63946', accessories: ['apron'] }, 'mos_tsvety');

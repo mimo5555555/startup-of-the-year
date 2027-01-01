@@ -135,6 +135,27 @@ describe('DebriefPay (§2.5 compact vs full)', () => {
     for (const n of ['+¥300', '+¥120', '+¥200', '+¥620']) expect(out).toContain(n);
   });
 
+  it('a conversation that pays nothing has its stars, and no pay card with a zero on it', () => {
+    const g = useGame.getState();
+    useGame.setState({ runs: { cafe: { ...(g.runs.cafe ?? {}), count: 4 } as never } });
+    Object.assign(useGame.getInitialState(), useGame.getState());
+    const out = html(createElement(DebriefPay, { data: debrief(settlement([])) }));
+    expect(out.match(/class="card dbf-card"/g)).toHaveLength(1);
+    expect(out).not.toContain('¥');
+    // something was bought in it: what was spent is said
+    const shop = html(createElement(DebriefPay, { data: { ...debrief(settlement([])), purchases: [{ n: 1, receipt: { total: 450 } }] as never } }));
+    expect(shop.match(/class="card dbf-card"/g)).toHaveLength(2);
+    expect(shop).toContain('450');
+  });
+
+  it('the hint about the next one is a sentence, not a row of pieces (the amount stood in a column of its own)', () => {
+    const g = useGame.getState();
+    useGame.setState({ runs: { cafe: { ...(g.runs.cafe ?? {}), count: 4 } as never } });
+    Object.assign(useGame.getInitialState(), useGame.getState());
+    const out = html(createElement(DebriefPay, { data: debrief({ ...settlement(LINES), stats: { ...settlement(LINES).stats, assisted: 2, r: 0.3 } }) }));
+    expect(out).toMatch(/<p class="dbf-nudge"[^>]*><svg[\s\S]*?<\/svg><span>[^<]+<bdi dir="ltr">\+?¥[\d,]+<\/bdi><\/span><\/p>/);
+  });
+
   it('a conversation that pays nothing says so kindly instead of showing a blank', () => {
     const s = { ...settlement([{ reason: 'practiceOnly', yen: 0 }], 0), total: 0, practiceOnly: true };
     const out = html(createElement(DebriefPay, { data: debrief(s) }));

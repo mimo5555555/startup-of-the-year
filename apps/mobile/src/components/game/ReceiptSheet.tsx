@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { yenFormat, type Quote } from '@lw/game';
 import { useT } from '../../hooks';
 import { PACK } from '../../game/pack';
+import { TARGET_HTML_LANG } from '../../target';
 import { Icon } from '../Icon';
 
 export interface ReceiptSheetProps {
@@ -13,7 +14,7 @@ export interface ReceiptSheetProps {
 
 const yen = (n: number) => yenFormat(n, PACK.currency);
 
-/** The paper receipt of a purchase (§6.2): the rows, 小計 / 消費税 / 合計 and, for cash, お預かり / お釣り. */
+/** The paper receipt of a purchase (§6.2): the rows, 小計 / 消費税 / 合計 and, for cash, お預かり / お釣り (in the other towns their own words: i18n.ts). */
 export function ReceiptSheet({ receipt, onClose }: ReceiptSheetProps) {
   const { t, lang, dir } = useT();
   const [open, setOpen] = useState(true);
@@ -76,7 +77,7 @@ export function ReceiptSheet({ receipt, onClose }: ReceiptSheetProps) {
             </>
           )}
         </dl>
-        <p className="dbf-thanks" lang="ja">
+        <p className="dbf-thanks" lang={TARGET_HTML_LANG}>
           {t('debrief.receiptThanks')}
         </p>
       </div>

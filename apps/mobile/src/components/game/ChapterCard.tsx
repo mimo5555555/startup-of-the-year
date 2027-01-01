@@ -29,7 +29,10 @@ export function ChapterCard({ def, status, children }: { def: ChapterDef; status
       </div>
       {children}
       <p className="qst-reward muted small">
-        <Icon name="coin" size={14} /> <Ltr text={t('quests.reward', { n: def.reward.toLocaleString('en-US') })} />
+        <Icon name="coin" size={14} />
+        <span>
+          <Ltr text={t('quests.reward', { n: def.reward.toLocaleString('en-US') })} />
+        </span>
       </p>
     </section>
   );

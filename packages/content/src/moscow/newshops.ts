@@ -29,7 +29,7 @@ export const NEWSHOP_PRICES_RU: Record<string, number> = {
 
 export const VIKA: Character = person({
   id: 'vika',
-  name: { ja: 'Вика Орлова', reading: 'Вика Орлова', en: 'Вика Орлова', ar: 'فيكا أورلوفا' },
+  name: { ja: 'Вика Орлова', reading: 'Вика Орлова', en: 'Vika Orlova', ar: 'فيكا أورلوفا' },
   age: 30,
   job: { en: 'Runs the clothes shop «Veshalka»', ar: 'صاحبة متجر الملابس «فيشالكا»' },
   bio: {
@@ -145,7 +145,7 @@ export const MOS_ODEZHDA: Scenario = buildClothesShop({
 
 export const TIMOFEY: Character = person({
   id: 'timofey',
-  name: { ja: 'Тимофей Ильич', reading: 'Тимофей Ильич', en: 'Тимофей Ильич', ar: 'تيموفي إيليتش' },
+  name: { ja: 'Тимофей Ильич', reading: 'Тимофей Ильич', en: 'Timofey Ilyich', ar: 'تيموفي إيليتش' },
   age: 59,
   job: { en: 'Works at the post office counter', ar: 'موظف في مكتب البريد' },
   bio: {
@@ -209,7 +209,7 @@ export const MOS_POCHTA: Scenario = buildPostOffice({
 
 export const GOSHA: Character = person({
   id: 'gosha',
-  name: { ja: 'Дядя Гоша', reading: 'Дядя Гоша', en: 'Дядя Гоша', ar: 'العم غوشا' },
+  name: { ja: 'Дядя Гоша', reading: 'Дядя Гоша', en: 'Uncle Gosha', ar: 'العم غوشا' },
   age: 56,
   job: { en: 'Sells ice cream by the pond', ar: 'يبيع المثلجات عند البركة' },
   bio: {

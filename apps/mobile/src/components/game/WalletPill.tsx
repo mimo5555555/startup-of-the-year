@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { yenFormat } from '@lw/game';
 import { useT } from '../../hooks';
 import { useDerivedFlags, useWallet } from '../../game/hooks';
@@ -6,22 +6,7 @@ import { PACK } from '../../game/pack';
 import { useStore } from '../../store';
 import { Icon } from '../Icon';
 
-/** Numbers and amounts stay left-to-right Latin digits inside Arabic text (§4.1): wraps each in a `dir="ltr"` span. */
-export function Ltr({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/(¥?\d(?:[\d,.]*\d)?)/g).map((part, i) =>
-        i % 2 ? (
-          <bdi key={i} dir="ltr">
-            {part}
-          </bdi>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        ),
-      )}
-    </>
-  );
-}
+export { Ltr } from '../Ltr';
 
 export const yen = (n: number): string => yenFormat(n, PACK.currency);
 

@@ -26,9 +26,9 @@ const tellName = (next: string): IntentDef => ({
 });
 const NAME_CHIPS = [S('Меня зовут {name}.', 'My name is {name}.', 'اسمي {name}.'), S('Я {name}. Очень приятно!', 'I’m {name}. Nice to meet you!', 'أنا {name}. تشرّفت!')];
 
-const friend = (id: string, name: string, ar: string, age: number, job: [string, string], bio: [string, string], personality: [string, string], interests: string[], voice: 'f' | 'm', avatar: AvatarSpec, scenarioId: string, locationId: string): Character => ({
+const friend = (id: string, name: string, en: string, ar: string, age: number, job: [string, string], bio: [string, string], personality: [string, string], interests: string[], voice: 'f' | 'm', avatar: AvatarSpec, scenarioId: string, locationId: string): Character => ({
   id,
-  name: { ja: name, reading: name, en: name, ar },
+  name: { ja: name, reading: name, en, ar },
   age,
   job: { en: job[0], ar: job[1] },
   bio: { en: bio[0], ar: bio[1] },
@@ -40,15 +40,15 @@ const friend = (id: string, name: string, ar: string, age: number, job: [string,
   scenarioId,
 });
 
-export const ANYA = friend('anya', 'Аня Смирнова', 'آنيا سميرنوفا', 24, ['Architecture student, your flatmate', 'طالبة هندسة معمارية، شريكتك في السكن'],
+export const ANYA = friend('anya', 'Аня Смирнова', 'Anya Smirnova', 'آنيا سميرنوفا', 24, ['Architecture student, your flatmate', 'طالبة هندسة معمارية، شريكتك في السكن'],
   ['Shares the flat with you and studies architecture. Knows every courtyard in the old centre and draws them in her sketchbook.', 'تشاركك الشقة وتدرس الهندسة المعمارية. تعرف كل فناء في وسط المدينة القديم وترسمه في دفترها.'],
   ['Open, funny, always drawing', 'منفتحة، مرحة، ترسم دائمًا'], ['art', 'food', 'travel'], 'f',
   { skin: '#f2d4bf', hair: { style: 'long', color: '#8a5a3c' }, top: '#7a9cc6', bottom: '#2f3b4f', shoes: '#f0f0f0', accent: '#f2cc8f', accessories: ['scarf'] }, 'mos_anya', 'mos_kvartira');
-export const MISHA = friend('misha', 'Миша Волков', 'ميشا فولكوف', 28, ['Programmer, your neighbour on the fifth floor', 'مبرمج، جارك في الطابق الخامس'],
+export const MISHA = friend('misha', 'Миша Волков', 'Misha Volkov', 'ميشا فولكوف', 28, ['Programmer, your neighbour on the fifth floor', 'مبرمج، جارك في الطابق الخامس'],
   ['Writes code for a bank by day and watches hockey by night. Has never missed a home match of his team.', 'يكتب البرامج لمصرف نهارًا ويشاهد الهوكي ليلًا. لم يفوّت أي مباراة لفريقه على أرضه.'],
   ['Friendly, talkative, a hockey fan', 'ودود، كثير الكلام، مشجّع للهوكي'], ['sports', 'games'], 'm',
   { skin: '#efcfb4', hair: { style: 'short', color: '#4a3526' }, top: '#c8102e', bottom: '#222222', shoes: '#ffffff', accent: '#1f4e9a', accessories: ['backpack'] }, 'mos_misha', 'mos_dvor');
-export const LEILA = friend('leila', 'Лейла Хасанова', 'ليلى حسانوفا', 26, ['Translator from Kazan, your conversation-club partner', 'مترجمة من قازان، شريكتك في نادي المحادثة'],
+export const LEILA = friend('leila', 'Лейла Хасанова', 'Leila Khasanova', 'ليلى حسانوفا', 26, ['Translator from Kazan, your conversation-club partner', 'مترجمة من قازان، شريكتك في نادي المحادثة'],
   ['Grew up in Kazan in a Tatar family, translates from English and runs a conversation club every Thursday. Is learning Arabic.', 'نشأت في قازان في عائلة تترية، تترجم من الإنجليزية وتدير نادي محادثة كل خميس. تتعلّم العربية.'],
   ['Warm, curious, very organised', 'دافئة، فضولية، منظّمة جدًا'], ['books', 'travel', 'food'], 'f',
   { skin: '#e8c3a0', hair: { style: 'ponytail', color: '#1a1412' }, top: '#2e5e4e', bottom: '#2c2c34', shoes: '#4a3526', accent: '#e7b75f', accessories: ['glasses'] }, 'mos_leila', 'mos_klub');

@@ -7,7 +7,8 @@ import { BALANCE, type PocketLine } from '@lw/game';
 import { explainSttError } from '@lw/engine';
 import { Icon } from '../components/Icon';
 import { JaText } from '../components/JaText';
-import { LtrNum, StatusMark } from '../components/game/PocketCard';
+import { StatusMark } from '../components/game/PocketCard';
+import { Ltr } from '../components/Ltr';
 import { SayIt } from '../components/game/SayIt';
 import { useT } from '../hooks';
 import { useStore } from '../store';
@@ -173,7 +174,7 @@ function PrepareBody({ scenarioId, characterId, initialMode, tryReal, pocket }: 
         <h1>{t('prep.title')}</h1>
         {(stage === 'study' || stage === 'recall') && (
           <span className="pill prep-count">
-            <LtrNum text={t('prep.progress', { n: Math.min(i + 1, stage === 'study' ? lines.length : queue.length), total: stage === 'study' ? lines.length : queue.length })} />
+            <Ltr text={t('prep.progress', { n: Math.min(i + 1, stage === 'study' ? lines.length : queue.length), total: stage === 'study' ? lines.length : queue.length })} />
           </span>
         )}
       </header>
@@ -195,11 +196,11 @@ function PrepareBody({ scenarioId, characterId, initialMode, tryReal, pocket }: 
               <Icon name="check" size={20} stroke={3} /> {t('prep.ready')}
             </h2>
             <p dir="auto">
-              <LtrNum text={t('prep.ready.sub')} />
+              <Ltr text={t('prep.ready.sub')} />
             </p>
             {Number.isFinite(pocket.daysLeft) && (
               <small className="muted" dir="auto">
-                <LtrNum text={t('prep.ready.days', { n: pocket.daysLeft })} />
+                <Ltr text={t('prep.ready.days', { n: pocket.daysLeft })} />
               </small>
             )}
             <LineList pocket={pocket} />
@@ -245,7 +246,7 @@ function PrepareBody({ scenarioId, characterId, initialMode, tryReal, pocket }: 
           <section className="card prep-card" aria-live="polite" data-ready={pocket.ready ? 1 : 0}>
             <h2 className="h2">{pocket.ready ? t('prep.ready') : t('prep.done.notYet.title')}</h2>
             <p dir="auto">
-              <LtrNum text={pocket.ready ? t('prep.done.ready') : t('prep.done.notYet')} />
+              <Ltr text={pocket.ready ? t('prep.done.ready') : t('prep.done.notYet')} />
             </p>
             <LineList pocket={pocket} />
           </section>
@@ -323,7 +324,7 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
     <div className="prep-mode" role="radiogroup" aria-label={t('prep.mode')}>
       {(['guided', 'real'] as const).map((m) => (
         <button key={m} type="button" role="radio" aria-checked={mode === m} className={`prep-mode-btn ${mode === m ? 'on' : ''}`} onClick={() => onChange(m)}>
-          <LtrNum text={t(m === 'guided' ? 'prep.mode.guided' : 'prep.mode.real')} />
+          <Ltr text={t(m === 'guided' ? 'prep.mode.guided' : 'prep.mode.real')} />
         </button>
       ))}
     </div>
@@ -411,7 +412,7 @@ function StudyCard({ line, status, index, total }: { line: PocketLine; status: P
       </div>
       {heard && (
         <small className="muted" dir="auto" role="status">
-          <LtrNum text={`${t('c.mic.heard', { text: heard.text })} · ${t('c.mic.match', { n: Math.round(heard.score * 100) })}`} />
+          <Ltr text={`${t('c.mic.heard', { text: heard.text })} · ${t('c.mic.match', { n: Math.round(heard.score * 100) })}`} />
         </small>
       )}
       {msg && (
