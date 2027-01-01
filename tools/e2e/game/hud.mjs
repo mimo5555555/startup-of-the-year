@@ -9,7 +9,7 @@ import { assertNoConsoleErrors, assertNoHScroll, liveGame, onboard, skipBeats, s
 
 const t = await start('hud');
 const { page } = t;
-const W = 360;
+const W = await page.evaluate(() => window.innerWidth); // 360, or the width of E2E_SIZE
 
 /** Every element of the HUD (and the sheets) lies inside the screen. */
 const assertInside = async (where) => {

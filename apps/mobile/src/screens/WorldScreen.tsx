@@ -424,7 +424,7 @@ export function WorldScreen() {
             <div className="hud-top">
               <div className="hud-left">
                 <div className="hud-row">
-                  <button className="icon-btn glass" data-guide="menu" aria-label={t('w.menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}>
+                  <button className="icon-btn glass" data-guide="menu" aria-label={t('w.menu')} aria-expanded={menu} onClick={() => (setMenu(!menu), setDoorTip(null))}>
                     <Icon name={menu ? 'x' : 'menu'} size={22} />
                     {due > 0 && !menu && <span className="dot-badge">{due}</span>}
                   </button>

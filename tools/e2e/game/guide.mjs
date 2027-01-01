@@ -11,8 +11,6 @@ import { assertNoConsoleErrors, assertNoHScroll, onboard, openSettings, skipBeat
 
 const t = await start('guide');
 const { page } = t;
-const W = 360;
-const H = 780;
 const AR = /[؀-ۿ]/;
 
 /** what each card of the tour points at (src/guide/guideLogic.ts) */
@@ -42,6 +40,7 @@ const unionOf = (sels) => page.evaluate((list) => {
   }
   return x === Infinity ? null : { x, y, r, b };
 }, sels);
+const [W, H] = await page.evaluate(() => [window.innerWidth, window.innerHeight]); // 360 x 780, or E2E_SIZE
 const overlap = (a, b) => !!a && !!b && a.x < b.r - 1 && b.x < a.r - 1 && a.y < b.b - 1 && b.y < a.b - 1;
 const inside = (a) => a.x >= -1 && a.y >= -1 && a.r <= W + 1 && a.b <= H + 1;
 const screen = () => page.evaluate(() => window.__lw.useStore.getState().screen);
@@ -133,10 +132,13 @@ assert.equal(await page.locator('.guide-tour').count(), 0, 'no tour after a relo
 
 t.step('a toast on the street shows under the HUD, not over the wallet or the goal card');
 await page.evaluate(() => window.__lw.useStore.getState().say('Switched to lighter graphics to keep things smooth.'));
-await page.waitForSelector('.toast');
-await t.sleep(400);
+await page.waitForFunction(() => getComputedStyle(document.querySelector('.toast') ?? document.body).opacity === '1' && !!document.querySelector('.toast'));
+await page.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('.toast')).transform).m42 === 0); // it has come down into its place
 const toast = await rectOf('.toast');
-for (const s of ['.hud .hud-wallet', '.hud .hud-track', '.hud .lvl', '.hud .minimap', '.hud [data-guide=menu]']) assert.ok(!overlap(toast, await rectOf(s)), `the toast is clear of ${s}`);
+for (const s of ['.hud .hud-wallet', '.hud .hud-track', '.hud .lvl', '.hud .minimap', '.hud [data-guide=menu]']) {
+  const r = await rectOf(s);
+  assert.ok(!overlap(toast, r), `the toast is clear of ${s} (${JSON.stringify({ toast, [s]: r })})`);
+}
 await t.shot('04a-toast');
 // the goal card comes a moment after the message (the street has just opened): the message makes room for it
 const late = await page.evaluate(async () => {

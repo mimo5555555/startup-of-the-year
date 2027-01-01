@@ -291,6 +291,27 @@ describe('the door and leaving', () => {
     expect(w.camera.position.distanceTo(w.playerPos)).toBeLessThan(11);
     world.dispose();
   });
+
+  it('a conversation puts the person where the app says the picture is free, also while the phone is turned, and lets go afterwards', () => {
+    const { world, w } = make();
+    world.teleportNear('yuki');
+    const view = () => (w.camera.view?.enabled ? { x: w.camera.view.offsetX / w.camera.view.fullWidth, y: w.camera.view.offsetY / w.camera.view.fullHeight } : { x: 0, y: 0 });
+    world.enterConversation('yuki');
+    tick(w, 200);
+    expect(view().x).toBeCloseTo(0, 3);
+    expect(view().y).toBeCloseTo(0.2, 2); // above the sheet of a whole phone screen
+    world.setConversationFrame({ x: 0.3, y: 0.52 }); // held sideways: the sheet stands at the side
+    tick(w, 5);
+    expect(view().x).toBeGreaterThan(0.01);
+    expect(view().x).toBeLessThan(0.15); // it slides over
+    tick(w, 200);
+    expect(view().x).toBeCloseTo(0.2, 2);
+    expect(view().y).toBeCloseTo(-0.02, 2);
+    world.exitConversation();
+    tick(w, 300);
+    expect(view()).toEqual({ x: 0, y: 0 });
+    world.dispose();
+  });
 });
 
 describe('the leak check', () => {

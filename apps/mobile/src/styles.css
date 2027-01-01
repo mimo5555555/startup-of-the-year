@@ -1068,7 +1068,8 @@ html[lang='ar'] .who strong {
   position: absolute;
   inset-inline: 0;
   bottom: var(--kb, 0px);
-  height: min(58%, 600px, calc(100% - var(--kb, 0px) - 120px));
+  /* 58 % of a tall screen; where the bars of a phone's browser leave less, up to 440 px, as long as 200 px stay for the person over it */
+  height: min(max(58%, min(440px, 100% - 200px)), 600px);
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -1082,7 +1083,7 @@ html[lang='ar'] .who strong {
     inset-inline-start: auto;
     top: 0;
     width: 440px;
-    height: 100%;
+    height: auto;
     border-radius: 0;
   }
   .convo-head {
@@ -1090,6 +1091,7 @@ html[lang='ar'] .who strong {
   }
 }
 .messages {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -1518,6 +1520,10 @@ html[lang='ar'] .hint-card small {
   padding: 0 14px;
   min-height: 24px;
 }
+/* it stands under the field; only the lowest screens have it in the row of tools (see "little height" below) */
+.tools .seg {
+  display: none;
+}
 .seg {
   display: inline-flex;
   border-radius: 999px;
@@ -1583,6 +1589,114 @@ html[lang='ar'] .done-card strong {
 }
 .done-badge svg {
   fill: currentColor;
+}
+
+/* ---------- a conversation where little height is left ---------- */
+/* A phone in its browser keeps 550–700 px between the bars. What the person says comes first there: smaller type and a lower dock give it room (with the
+   taller sheet above), and the list starts at the beginning of the line (convoLayout.ts). */
+@media (max-height: 740px) and (max-width: 859px), (max-height: 520px) {
+  .convo .ja-lg {
+    font-size: 21px;
+  }
+  .convo .ja-lg.latin {
+    font-size: 20px;
+  }
+  .convo .sg .ja-md {
+    font-size: 17px;
+  }
+  .convo .messages {
+    gap: 8px;
+    padding: 12px 12px 6px;
+  }
+  .convo .bubble:not(.typing) {
+    padding: 8px 12px 4px;
+  }
+  .convo .tr {
+    margin-top: 4px;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .convo .msg-meta {
+    margin-top: 0;
+  }
+  .convo .dock {
+    gap: 6px;
+    padding-block: 8px 6px;
+  }
+  .convo .suggest {
+    padding-block: 1px 5px;
+  }
+  .convo .sg {
+    padding: 7px 12px 6px;
+  }
+  .convo .mic,
+  .convo .send {
+    width: 44px;
+    height: 44px;
+  }
+  .convo .say {
+    height: 44px;
+  }
+}
+/* the lowest of them (a small phone in its browser, a phone held sideways): the switch for the microphone's language shares the row of tools, and the hint's
+   Send stands beside the line, not under it */
+@media (max-height: 620px) and (max-width: 859px) {
+  .convo .tools .seg {
+    display: inline-flex;
+    align-self: center;
+  }
+  .convo .mic-row:not(.alone) .seg,
+  .convo .mic-row.plain:not(.alone) {
+    display: none;
+  }
+  .convo .hint-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    align-items: center;
+    padding: 8px 12px;
+  }
+  .convo .hint-card > * {
+    grid-column: 1;
+  }
+  .convo .hint-card > .btn {
+    grid-area: 1 / 2 / span 3;
+  }
+}
+/* a phone held sideways: the sheet stands beside the person, as in a wide window (the camera moves them over: convoLayout.ts) */
+@media (max-height: 520px) and (min-width: 560px) and (max-width: 859px) {
+  .convo-sheet {
+    inset-inline-start: auto;
+    top: 0;
+    width: 56%;
+    height: auto;
+    border-radius: 0;
+  }
+  .convo-head {
+    inset-inline-end: 56%;
+  }
+}
+/* the on-screen keyboard is open (keyboard.ts): the list and the field get everything between the name and the keyboard */
+.convo[data-kb]:not(.ph-chat) .convo-head {
+  top: var(--vt, 0px);
+  padding-bottom: 8px;
+}
+.convo[data-kb] .goals,
+.convo[data-kb] .tools,
+.convo[data-kb] .manners,
+.convo[data-kb] .mic-row,
+.convo[data-kb='tight'] .suggest {
+  display: none;
+}
+.convo[data-kb]:not(.ph-chat) .convo-sheet {
+  height: calc(100% - var(--kb, 0px) - var(--vt, 0px) - var(--safe-top) - 62px);
+  padding-bottom: 0;
+}
+@media (min-width: 860px), (max-height: 520px) and (min-width: 560px) {
+  .convo[data-kb]:not(.ph-chat) .convo-sheet {
+    top: var(--vt, 0px);
+    height: auto;
+  }
 }
 
 /* ---------- panels (feedback, words, lesson, stats, settings) ---------- */
@@ -2893,7 +3007,7 @@ html[lang='ar'] .option {
 /* the call: a dark video screen, the captions, the suggestions and the controls under it */
 .call-room {
   position: fixed;
-  inset: 0;
+  inset: var(--vt, 0px) 0 var(--kb, 0px);
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -3159,6 +3273,45 @@ html[lang='ar'] .option {
 }
 .call-log p {
   margin: 4px 0;
+}
+/* the on-screen keyboard is open (keyboard.ts): a strip of the picture, the line being answered and the field */
+.call-room[data-kb] .call-video {
+  flex: 0 0 80px;
+  min-height: 0;
+}
+.call-room[data-kb] .call-status {
+  bottom: 6px;
+}
+.call-room[data-kb] .call-captions {
+  flex: 1 1 auto;
+  max-height: none;
+}
+.call-room[data-kb] .call-face,
+.call-room[data-kb] .call-self,
+.call-room[data-kb] .call-buttons,
+.call-room[data-kb='tight'] .call-suggest {
+  display: none;
+}
+/* a phone held sideways: the picture beside the words */
+@media (max-height: 520px) and (min-width: 560px) {
+  .call-room {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto auto / 40% minmax(0, 1fr);
+  }
+  .call-video {
+    grid-area: 1 / 1 / -1 / 2;
+    min-height: 0;
+  }
+  .call-captions {
+    grid-area: 1 / 2;
+    max-height: none;
+  }
+  .call-suggest {
+    grid-area: 2 / 2;
+  }
+  .call-controls {
+    grid-area: 3 / 2;
+  }
 }
 /* after the call */
 .call-sum-head {

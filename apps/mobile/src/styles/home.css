@@ -214,6 +214,13 @@
 html[dir='rtl'] .home-tip-ja {
   text-align: right;
 }
+/* a low screen has less between the goal card and the stick */
+@media (max-height: 640px) {
+  .home-tip {
+    bottom: calc(var(--safe-bottom) + 146px);
+    padding: 10px 16px;
+  }
+}
 .home-tip-ja {
   font-family: var(--font-ja);
   font-size: 19px;

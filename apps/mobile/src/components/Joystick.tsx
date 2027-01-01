@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
+import { useT } from '../hooks';
 import { stickOrigin, stickReading } from './stickMath';
 
 /** On-screen stick. y is positive when pushed up (forward). The reading itself is in stickMath.ts. */
 export function Joystick({ onMove }: { onMove: (x: number, y: number) => void }) {
+  const { t } = useT();
   const base = useRef<HTMLDivElement>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const active = useRef<number | null>(null);
@@ -34,7 +36,7 @@ export function Joystick({ onMove }: { onMove: (x: number, y: number) => void })
       ref={base}
       className="stick"
       role="application"
-      aria-label="Movement stick"
+      aria-label={t('w.stick')}
       onPointerDown={(e) => {
         if (active.current !== null) return;
         active.current = e.pointerId;

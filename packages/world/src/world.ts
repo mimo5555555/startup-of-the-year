@@ -287,6 +287,9 @@ export class TokyoWorld {
   private camPos = new THREE.Vector3();
   private camLook = new THREE.Vector3();
   private convBlend = 0;
+  /** where the person talked to belongs in the picture, as shares of its width and height (`setConversationFrame`), and where they are on the way there */
+  private convAim = { x: 0.5, y: 0.3 };
+  private convAt = { x: 0.5, y: 0.3 };
   private baseFov = 55;
   private conv: { npc: Npc; t: number; playerBowed: boolean } | null = null;
 
@@ -1275,6 +1278,14 @@ export class TokyoWorld {
     this.syncFestival();
   }
 
+  /**
+   * Where the face of the person talked to belongs in the picture (shares of its width and height). The app says it, because only the app knows what its
+   * conversation leaves free: the part above the sheet on a phone, the part beside it in a wide window or on a phone held sideways.
+   */
+  setConversationFrame(at: { x: number; y: number }) {
+    this.convAim = { x: clamp(at.x, 0.1, 0.9), y: clamp(at.y, 0.1, 0.9) };
+  }
+
   setSpeaker(id: string, talking: boolean) {
     this.actors().find((n) => n.id === id)?.avatar.setTalking(talking);
   }
@@ -2026,10 +2037,13 @@ export class TokyoWorld {
   // ---------------- camera ----------------
 
   private applyViewOffset() {
-    // a conversation's subject sits above the chat panel; the shrine ritual's above the app's taller ritual sheet; the fireworks above the card of the
-    // beat they belong to (it covers the lower third: they burst behind it otherwise)
-    const shift = Math.max(this.convBlend * 0.2, this.ritualBlend * 0.25, this.fireworksLift * 0.2) * this.height;
-    if (shift > 0.5) this.camera.setViewOffset(this.width, this.height, 0, shift, this.width, this.height);
+    // a conversation's subject sits in what the chat panel leaves free; the shrine ritual's above the app's taller ritual sheet; the fireworks above the
+    // card of the beat they belong to (it covers the lower third: they burst behind it otherwise)
+    const talk = this.convBlend * (0.5 - this.convAt.y);
+    const other = Math.max(this.ritualBlend * 0.25, this.fireworksLift * 0.2);
+    const up = (other > 0 ? Math.max(talk, other) : talk) * this.height;
+    const left = this.convBlend * (0.5 - this.convAt.x) * this.width;
+    if (Math.abs(up) > 0.5 || Math.abs(left) > 0.5) this.camera.setViewOffset(this.width, this.height, left, up, this.width, this.height);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
   }
@@ -2127,6 +2141,10 @@ export class TokyoWorld {
     const target = this.conv ? 1 : 0;
     this.convBlend = clamp(this.convBlend + (target - this.convBlend) * (1 - Math.exp(-4.2 * dt)), 0, 1);
     if (Math.abs(this.convBlend - target) < 0.002) this.convBlend = target;
+    // (a phone that is turned while they talk: the picture slides over; before a conversation there is nothing to slide)
+    const settle = this.convBlend < 0.01 ? 1 : 1 - Math.exp(-7 * dt);
+    this.convAt.x += (this.convAim.x - this.convAt.x) * settle;
+    this.convAt.y += (this.convAim.y - this.convAt.y) * settle;
     if (this.convBlend > 0.001 && (this.conv || this.convBlend > 0.01)) {
       const npc = this.conv?.npc ?? this.actors().find((n) => n.id === this.nearbyId) ?? this.actors()[0];
       const pose = { pos: new THREE.Vector3(), look: new THREE.Vector3() };

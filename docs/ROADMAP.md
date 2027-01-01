@@ -765,6 +765,20 @@ game, a bigger city with better conversations, and the same game for German, Dut
   * Still to try: a real iPhone. Its way of turning a voice down is covered by the browser test, on a browser made to behave like one.
 - **Reply options on a PC** (done): in a conversation, a call and the coaching, the options wrap so all of them are in sight. Where they
   stay in one row (a phone, a small window), the mouse wheel moves the row.
+- **A phone in its browser** (done): Safari and Chrome keep a part of the screen for their own bars. In what was left, a conversation
+  scrolled the character's sentence in the language being learned out of sight, the keyboard covered the field one types in, and with the
+  phone held sideways nothing of what the person says was visible. No test had used those heights.
+  * A new line is shown from its first word. The person's face stays in the part of the picture that the conversation leaves free
+    (`apps/mobile/src/convoLayout.ts`, `World.setConversationFrame`). Sideways, the conversation stands beside the person.
+  * The field stays above the keyboard, and the newest line with it (`apps/mobile/src/keyboard.ts`): in conversations, in the video calls
+    and in the chat with friends.
+  * On the lowest screens the microphone's language stands in one row with Hint and Translate, and the note that a shop is not open yet
+    no longer covers the goal card or the menu.
+  * Tests: `tools/e2e/game/small-phone.mjs` (five languages, an iPhone's and a small iPhone's browser, with a keyboard, sideways), and
+    every phone test runs at another size with `E2E_SIZE=375x548`. The keyboard is a stand-in; a real phone has not been tried here.
+- **The microphone in the European towns** (done): for a beginner it started out listening for English or Arabic, as in Tokyo, where that is
+  translated. Here it listens for the town's language from the first day. When a sentence cannot be translated, the card says so and the
+  answers stay in sight; before, it pointed to suggestions that it had just hidden.
 - **Three new places in every town** (done, GAME_DESIGN §11.7): open from the first day, with their own
   people, goods, culture cards and voices.
   * A clothes shop with a fitting room: say what you look for, your size and a colour, try it on (the piece shows on your avatar), say how

@@ -22,6 +22,9 @@ export function chromiumPath() {
  * box can be missing at the canvas's top. It is the browser's: the game's own picture (canvas.toDataURL) and an accelerated browser are whole.
  */
 export async function launch({ width = 412, height = 860, dpr = 2, mobile = true, locale = 'en-US', colorScheme = 'light' } = {}) {
+  // E2E_SIZE=375x548: every test that opens a phone opens this one (between the bars of its browser a phone has much less height than its screen)
+  const size = mobile && /^(\d+)x(\d+)$/.exec(process.env.E2E_SIZE ?? '');
+  if (size) [width, height] = [Number(size[1]), Number(size[2])];
   const browser = await chromium.launch({
     executablePath: chromiumPath(),
     headless: !process.env.HEADED,

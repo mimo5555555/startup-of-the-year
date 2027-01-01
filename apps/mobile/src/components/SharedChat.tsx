@@ -4,6 +4,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { CHAT_MAX, type ChatLine } from '../../../../api/_lib/worldproto';
 import { useT } from '../hooks';
+import { useKeyboardRoom } from '../keyboard';
 import { meaningOf, quickPhrases } from '../net/quickPhrases';
 import { useShared } from '../net/shared';
 import { useStore } from '../store';
@@ -181,26 +182,13 @@ function ChatPanel() {
     return () => window.removeEventListener('keydown', onKey);
   }, [openChat]);
 
-  // above the on-screen keyboard (iOS leaves the layout viewport alone), as in a conversation
-  useEffect(() => {
-    const vv = window.visualViewport;
+  // above the on-screen keyboard, as in a conversation, with the newest line in view
+  useKeyboardRoom(rootRef, () => {
     const el = rootRef.current;
-    if (!vv || !el) return;
-    const update = () => {
-      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      el.style.setProperty('--kb', `${kb}px`);
-      el.classList.toggle('typing', kb > 80);
-      const log = logRef.current;
-      if (log) log.scrollTop = log.scrollHeight;
-    };
-    vv.addEventListener('resize', update);
-    vv.addEventListener('scroll', update);
-    update();
-    return () => {
-      vv.removeEventListener('resize', update);
-      vv.removeEventListener('scroll', update);
-    };
-  }, []);
+    el?.classList.toggle('typing', !!el.dataset.kb);
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  });
 
   const send = (line: string) => {
     const ok = say(line);

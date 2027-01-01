@@ -317,7 +317,7 @@
   left: 0;
   right: 0;
   bottom: var(--kb, 0px);
-  height: min(56%, 430px, calc(100% - var(--kb, 0px) - var(--safe-top) - 60px));
+  height: min(56%, 430px, calc(100% - var(--kb, 0px) - var(--vt, 0px) - var(--safe-top) - 60px));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -486,7 +486,7 @@
   .sw-chat {
     right: auto;
     width: min(420px, 60%);
-    height: calc(100% - var(--kb, 0px) - var(--safe-top) - 6px);
+    height: calc(100% - var(--kb, 0px) - var(--vt, 0px) - var(--safe-top) - 6px);
     border-radius: 0 22px 0 0;
   }
   .sw-chat.typing {

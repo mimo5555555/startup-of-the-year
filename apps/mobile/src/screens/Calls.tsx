@@ -17,6 +17,7 @@ import { useUi } from '../ui';
 import { useGameState } from '../game/hooks';
 import { blip, deviceTts, stt } from '../services';
 import { sideWheel } from '../sideRow';
+import { useKeyboardRoom } from '../keyboard';
 import { IS_JAPANESE, IS_RUSSIAN, TARGET_HTML_LANG, TARGET_LOCALE } from '../target';
 import { currentUa, sttErrorKey, touchDevice } from '../voiceHelp';
 import { callStatus, callTurn, type CallError, type CallStatus } from '../calls/callClient';
@@ -250,6 +251,8 @@ function CallRoom({ plan, onEnd }: { plan: CallPlan; onEnd(r: CallResult): void 
   const [camera, setCamera] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const started = useRef(Date.now());
+  const room = useRef<HTMLDivElement>(null);
+  useKeyboardRoom(room);
   const mic = useRef<SttSession | null>(null);
   const video = useRef<HTMLVideoElement | null>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -427,7 +430,7 @@ function CallRoom({ plan, onEnd }: { plan: CallPlan; onEnd(r: CallResult): void 
   const status = ending ? t('call.ending') : waiting ? t(replies.length ? 'call.thinking' : 'call.connecting', { name }) : null;
 
   return (
-    <div className="call-room" dir={dir} data-screen="call" data-call-waiting={waiting ? 1 : 0}>
+    <div className="call-room" ref={room} dir={dir} data-screen="call" data-call-waiting={waiting ? 1 : 0}>
       <div className="call-video">
         <header className="call-top">
           <span className="call-name" dir="auto">

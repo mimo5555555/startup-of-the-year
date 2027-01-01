@@ -45,8 +45,10 @@ import { gameView } from '../game/selectors';
 import { isOwnGuestScenario, shownScenario } from '../game/ownLogic';
 import { blip, haptic, stt, tts } from '../services';
 import { sideWheel } from '../sideRow';
+import { useKeyboardRoom } from '../keyboard';
+import { convoFrame, showNewest } from '../convoLayout';
 import { useUi } from '../ui';
-import { LEXICON, scenarioById, segmentFree, TARGET_HTML_LANG, TARGET_LOCALE, TARGET_OWN_NAME } from '../target';
+import { IS_JAPANESE, LEXICON, scenarioById, segmentFree, TARGET_HTML_LANG, TARGET_LOCALE, TARGET_OWN_NAME } from '../target';
 
 interface Assist {
   l1Text: string;
@@ -147,7 +149,9 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
   const [paused, setPaused] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [mic, setMic] = useState<MicState>({ listening: false, lang: profile.level === 'A1' ? 'l1' : 'ja' });
+  // A beginner in Tokyo says it in their own language first. In the towns the words of a chip can be read out from the first day: the microphone listens
+  // for the town's language.
+  const [mic, setMic] = useState<MicState>({ listening: false, lang: IS_JAPANESE && profile.level === 'A1' ? 'l1' : 'ja' });
   const [noVoice, setNoVoice] = useState(false);
   /** a spoken line the recogniser was only half sure of, waiting for "Yes / Edit / Try again" (§12.4) */
   const [heard, setHeard] = useState<SttResult | null>(null);
@@ -162,6 +166,8 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
 
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
   const speakToken = useRef(0);
   const speechGen = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -251,25 +257,28 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
     [],
   );
 
-  useEffect(() => {
-    const el = listRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
-  }, [visible, typing, assist, hint, heard, phase]);
+  useEffect(() => showNewest(listRef.current), [visible, typing, assist, hint, heard, phase]);
+  // above the on-screen keyboard, and the newest line with it
+  useKeyboardRoom(rootRef, () => showNewest(listRef.current));
 
-  // keep the sheet above the on-screen keyboard (iOS leaves the layout viewport alone)
+  // the person's face stays in what the header and the sheet leave free of the picture, also when the phone is turned
   useEffect(() => {
-    const vv = window.visualViewport;
-    const el = rootRef.current;
-    if (!vv || !el) return;
-    const update = () => el.style.setProperty('--kb', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
-    vv.addEventListener('resize', update);
-    vv.addEventListener('scroll', update);
-    update();
-    return () => {
-      vv.removeEventListener('resize', update);
-      vv.removeEventListener('scroll', update);
+    const root = rootRef.current;
+    const sheet = sheetRef.current;
+    const head = headRef.current;
+    if (!world || !root || !sheet || !head || typeof ResizeObserver === 'undefined') return;
+    const place = () => {
+      // (while typing the sheet may cover the person; they are back in their place when the keyboard closes)
+      if (root.dataset.kb) return;
+      const box = { left: sheet.offsetLeft, top: sheet.offsetTop, width: sheet.offsetWidth, height: sheet.offsetHeight };
+      world.setConversationFrame(convoFrame({ width: root.clientWidth, height: root.clientHeight }, box, head.offsetTop + head.offsetHeight));
     };
-  }, []);
+    const watch = new ResizeObserver(place);
+    watch.observe(root);
+    watch.observe(sheet);
+    place();
+    return () => watch.disconnect();
+  }, [world]);
 
   // ---------- sending ----------
   /** remembers the number a clerk's line quoted (price, total or fare) for the chip under its bubble */
@@ -548,10 +557,19 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
     else setConfirmLeave(true);
   };
 
+  /** Which language the microphone listens for. */
+  const voiceLang = (
+    <button type="button" className="seg" onClick={() => setMic((m) => ({ ...m, lang: m.lang === 'ja' ? 'l1' : 'ja' }))} aria-label={t('c.mic.lang', { lang: mic.lang === 'ja' ? TARGET_OWN_NAME : l1 === 'ar' ? 'العربية' : 'English' })}>
+      <span className={mic.lang === 'l1' ? 'on' : ''}>{l1 === 'ar' ? 'العربية' : 'English'}</span>
+      <span className={mic.lang === 'ja' ? 'on' : ''}>{TARGET_OWN_NAME}</span>
+    </button>
+  );
+
   const shownTurns = session.turns.slice(0, visible);
   const lastTurn = session.turns[visible - 1];
   // Real mode never shows the chips (and never marks them shown: only the Hint text is, §11.2)
-  const suggestions = !real && !busy && !assist && !heard && !session.ended ? session.suggestions() : [];
+  // while a line written for the learner waits to be sent, it stands alone; one that could not be translated leaves the chips in sight
+  const suggestions = !real && !busy && !assist?.translation && !heard && !session.ended ? session.suggestions() : [];
   const needsHelp = lastTurn?.speaker === 'character' && lastTurn.needsHelp;
   const prog = session.progress();
   const assistLine = assist?.translation ? resolveLine({ ja: assist.translation.ja, en: '', ar: '' }, LEXICON, assist.translation.vars) : null;
@@ -562,7 +580,7 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
 
   return (
     <div className={`convo${chat ? ' ph-chat' : ''}`} dir={dir} ref={rootRef} data-channel={chat ? 'chat' : 'world'}>
-      <header className="convo-head glass-bar">
+      <header className="convo-head glass-bar" ref={headRef}>
         <button className="icon-btn ghost" onClick={requestLeave} aria-label={t('c.leave')}>
           <Icon name="x" size={22} />
         </button>
@@ -596,7 +614,7 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
       </header>
       {fitting && <FittingMirror spec={fitting} />}
 
-      <section className="sheet convo-sheet" aria-live="polite">
+      <section className="sheet convo-sheet" aria-live="polite" ref={sheetRef}>
         <div className="messages" ref={listRef}>
           {firstTalk && !chat && <VoiceHint where="convo" sttError={sttErr} />}
           {phase === 'intro' && (
@@ -720,7 +738,7 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
               ) : (
                 <>
                   <p className="nomatch" dir="auto">
-                    {t('c.assist.nomatch')}
+                    {t(real ? 'c.assist.nomatchReal' : 'c.assist.nomatch')}
                   </p>
                   <div className="assist-actions">
                     <button className="btn soft" onClick={() => setAssist(null)}>
@@ -815,6 +833,7 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
             )}
             {!assist && (
             <div className="tools" onWheel={sideWheel}>
+              {voiceLang}
               <button className="tool" onClick={askHint} disabled={busy}>
                 <Icon name="bulb" size={17} /> {t('c.hint')}
               </button>
@@ -861,16 +880,8 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
                 <Icon name="send" size={20} />
               </button>
             </form>
-            <div className={`mic-row ${mic.fix || (!mic.msg && !stt.available()) ? 'has-fix' : ''}`}>
-              <button
-                type="button"
-                className="seg"
-                onClick={() => setMic((m) => ({ ...m, lang: m.lang === 'ja' ? 'l1' : 'ja' }))}
-                aria-label="Voice language"
-              >
-                <span className={mic.lang === 'l1' ? 'on' : ''}>{l1 === 'ar' ? 'العربية' : 'English'}</span>
-                <span className={mic.lang === 'ja' ? 'on' : ''}>{TARGET_OWN_NAME}</span>
-              </button>
+            <div className={`mic-row ${mic.fix || (!mic.msg && !stt.available()) ? 'has-fix' : ''} ${mic.msg || !stt.available() ? '' : 'plain'} ${assist ? 'alone' : ''}`}>
+              {voiceLang}
               {(mic.msg || !stt.available()) && <small className="mic-msg" dir="auto">{mic.msg ?? t('audio.mic.err.unsupported')}</small>}
               {(mic.fix || (!mic.msg && !stt.available())) && (
                 <button type="button" className="mic-fix" onClick={() => { requestAudioCheckFocus(); go('settings'); }}>

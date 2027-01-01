@@ -20,14 +20,14 @@ const assertTargets = async (selector, where) => {
   assert.deepEqual(small, [], `${where}: targets under 44 px`);
 };
 
-/** Everything of the screen lies inside the 360 px viewport. */
+/** Everything of the screen lies inside the viewport (360 px wide, or the width of E2E_SIZE). */
 const assertInside = async (root, where) => {
   const bad = await page.evaluate((sel) => {
     const out = [];
     for (const el of document.querySelectorAll(`${sel}, ${sel} *`)) {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
-      if (r.right > 361 || r.left < -1) out.push(`${el.className || el.tagName}: ${Math.round(r.left)}..${Math.round(r.right)}`);
+      if (r.right > window.innerWidth + 1 || r.left < -1) out.push(`${el.className || el.tagName}: ${Math.round(r.left)}..${Math.round(r.right)}`);
     }
     return out.slice(0, 6);
   }, root);

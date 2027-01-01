@@ -178,7 +178,7 @@ await page.evaluate(() => {
 const hear = (text, confidence, alts = []) => page.evaluate((h) => (window.__heard = h), { text, confidence, alts });
 const mine = () => page.locator('.msg.me').count();
 await open('guided');
-await page.locator('.mic-row .seg').click(); // 日本語
+await page.locator('.seg:visible').first().click(); // 日本語 (on a low screen the switch stands in the row of Hint and Translate)
 await page.waitForSelector('.mic:not([disabled])');
 
 await hear('コーヒーをください', 0.2);
