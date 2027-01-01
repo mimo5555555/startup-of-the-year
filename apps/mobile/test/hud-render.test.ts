@@ -9,6 +9,7 @@ import { GoodsSheet } from '../src/components/game/GoodsSheet';
 import { InteractionSheet } from '../src/components/game/InteractionSheet';
 import { TrackerCard } from '../src/components/game/TrackerCard';
 import { Ltr, WalletPill } from '../src/components/game/WalletPill';
+import { Toasts } from '../src/components/Toasts';
 import { useGame } from '../src/game/gameStore';
 import { resetBridgeForTests } from '../src/game/bridge';
 import { useStore, type Profile } from '../src/store';
@@ -76,6 +77,16 @@ describe('wallet pill', () => {
     expect(islands('كم يساوي 7 + 8؟')).toEqual(['7', '8']);
     // an amount with a space in it is never split over two lines
     expect(html(createElement(Ltr, { text: 'You paid 4,12 €' }))).toBe('You paid <bdi dir="ltr" class="amount">4,12 €</bdi>');
+  });
+});
+
+describe('the short messages over the street', () => {
+  it('keep an amount in one piece', () => {
+    const toast = { id: 1, text: 'أنجزت هدفًا إضافيًا: +5,00 €', tone: 'good' as const };
+    useStore.setState({ toast });
+    Object.assign(useStore.getInitialState(), { toast });
+    expect(html(createElement(Toasts))).toContain('أنجزت هدفًا إضافيًا: <bdi dir="ltr" class="amount">+5,00 €</bdi>');
+    Object.assign(useStore.getInitialState(), { toast: null });
   });
 });
 

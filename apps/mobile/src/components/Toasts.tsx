@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useStore } from '../store';
 import { Icon } from './Icon';
+import { Ltr } from './Ltr';
 
 export function Toasts() {
   const toast = useStore((s) => s.toast);
@@ -29,7 +30,9 @@ export function Toasts() {
   return (
     <div className={`toast ${toast.tone ?? 'info'}`} role="status" key={toast.id} style={top === null ? undefined : { top }}>
       {toast.tone === 'good' && <Icon name="check" size={16} stroke={2.6} />}
-      <span dir="auto">{toast.text}</span>
+      <span dir="auto">
+        <Ltr text={toast.text} />
+      </span>
     </div>
   );
 }
