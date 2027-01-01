@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { Batch, resetJitter } from './batch';
 import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
+import { cafeFront } from './cafefront';
 import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
@@ -96,9 +97,13 @@ export const MOSCOW_DISTRICT: District = {
 
 /**
  * An old Moscow apartment block (доходный дом) over a ground floor that starts at `y0`: rows of tall white-framed windows with a small
- * pediment over each, a white band between the floors, a few balconies, a cornice and a metal roof; the front faces `face`.
+ * pediment over each, a white band between the floors, a few balconies, a cornice and a metal roof; the front faces `face`. `doors`: where
+ * something else stands at street level (a door, the club's front), from x to x; no window there, or its frame would show through.
  */
-function dom(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: number, y0: number, top: number, colour: string, face: 1 | -1, R: () => number): void {
+function dom(
+  ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: number, y0: number, top: number, colour: string, face: 1 | -1, R: () => number,
+  doors: ReadonlyArray<readonly [number, number]> = [],
+): void {
   const { solid, glow } = ctx;
   const w = x1 - x0;
   const cx = (x0 + x1) / 2;
@@ -111,6 +116,8 @@ function dom(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: numbe
     solid.boxB(cx, y - 0.4, zFront + face * 0.04, w, 0.12, 0.1, TRIM); // the band of each floor
     for (let i = 0; i < cols; i++) {
       const x = x0 + 0.3 + pitch * (i + 0.5);
+      const balcony = R() < 0.12;
+      if (y < 2 && doors.some(([a, b]) => x + 0.6 > a && x - 0.6 < b)) continue;
       const lit = (Math.round(x * 5 + y) & 3) === 0;
       glow.boxB(x, y, zWin, 0.85, 1.9, 0.02, lit ? '#f7dc96' : '#3b4652');
       // the white frame and the little pediment over the window
@@ -119,7 +126,7 @@ function dom(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: numbe
       solid.boxB(x, y + 1.95, zFront + face * 0.05, 1.2, 0.14, 0.12, TRIM);
       solid.boxB(x, y + 2.09, zFront + face * 0.05, 0.8, 0.12, 0.1, TRIM);
       // now and then a balcony with a painted railing
-      if (R() < 0.12) {
+      if (balcony) {
         solid.boxB(x, y - 0.12, zFront + face * 0.3, 1.3, 0.1, 0.6, '#c9c2b6');
         railing(solid, x, y - 0.02, zFront, face, { w: 1.28, d: 0.58, h: 0.85, colour: '#2f3a33' });
       }
@@ -277,9 +284,10 @@ function buildMoscowFronts(ctx: BuildCtx): void {
   MOSCOW_SHOPS.forEach((s) => dom(ctx, s.cx - s.w / 2, s.cx + s.w / 2, FRONT_Z, s.d, s.h, 15 + Math.floor(R() * 3) * 1.2, pick(FACADE), 1, R));
   const northGaps: Array<[number, number]> = [[-25.5, -22], [-14, -10], [0, 3.5], [12.5, 17.5], [40.5, 43], [52, 54.5], [63.5, 76]];
   northGaps.forEach(([x0, x1]) => {
-    dom(ctx, x0, x1, FRONT_Z, 12, 0, 14 + Math.floor(R() * 3) * 1.1, pick(FACADE), 1, R);
+    const door: Array<[number, number]> = x1 - x0 > 3 ? [[x0 + 0.7, x0 + 2.1]] : [];
+    dom(ctx, x0, x1, FRONT_Z, 12, 0, 14 + Math.floor(R() * 3) * 1.1, pick(FACADE), 1, R, door);
     if (x1 - x0 > 3) {
-      solid.boxB(x0 + 1.4, 0, FRONT_Z + 0.04, 1.4, 2.6, 0.08, pick(['#4a3a30', '#2f2a26', '#2e4a3e']));
+      solid.boxB(x0 + 1.4, 0, FRONT_Z + 0.06, 1.4, 2.6, 0.12, pick(['#4a3a30', '#2f2a26', '#2e4a3e'])); // before the white band
       solid.boxB(x0 + 1.4, 2.6, FRONT_Z + 0.35, 1.8, 0.1, 0.7, '#5a5f63'); // the little canopy over the door
     }
     collide((x0 + x1) / 2, FRONT_Z - 6, x1 - x0, 12);
@@ -289,13 +297,24 @@ function buildMoscowFronts(ctx: BuildCtx): void {
 
   // ---------- south side: your block, the archway into the courtyard, the conversation club ----------
   const south: Array<[number, number]> = [[-46, -38], [-38, -30], [-30, -26], [-26, -18], [-18, -10], [-10, -5], [1, 6], [6, 14], [14, 22], [22, 32], [32, 39], [39, 46], [46, 55], [55, 63], [63, 76]];
-  south.forEach(([x0, x1]) => dom(ctx, x0, x1, SOUTH_Z, 12, 0, 13.5 + Math.floor(R() * 3) * 1.1, pick(FACADE), -1, R));
-  // the archway: the building goes over it, the courtyard is seen through it
-  dom(ctx, -5, 1, SOUTH_Z, 12, 3.6, 15.2, pick(FACADE), -1, R);
-  glow.boxB(-2, 0, SOUTH_Z + 0.2, 4.2, 3.4, 0.04, '#55606a');
-  solid.boxB(-2, 3.4, SOUTH_Z - 0.05, 4.6, 0.25, 0.12, TRIM);
-  for (const s of [-1, 1]) solid.boxB(-2 + s * 2.2, 0, SOUTH_Z - 0.05, 0.3, 3.4, 0.12, TRIM);
-  for (let i = 0; i < 3; i++) solid.sphere(-3 + i * 1.0, 0.9, SOUTH_Z + 4, 0.7, '#5f8f4a', { ws: 8, hs: 6 }); // bushes in the courtyard
+  const fronts: Array<[number, number]> = [[-22.8, -20.7], [23, 31]]; // the entrance of your block with its intercom, and the club
+  south.forEach(([x0, x1]) => dom(ctx, x0, x1, SOUTH_Z, 12, 0, 13.5 + Math.floor(R() * 3) * 1.1, pick(FACADE), -1, R, fronts));
+  // the archway: the building goes over it on two piers, and the courtyard is seen through it (a lamp in the passage; bushes, a bench, the
+  // house at the back)
+  const over = pick(FACADE);
+  dom(ctx, -5, 1, SOUTH_Z, 12, 3.6, 15.2, over, -1, R);
+  for (const s of [-1, 1]) {
+    solid.boxB(-2 + s * 2.55, 0, SOUTH_Z + 6, 0.9, 3.6, 12, over);
+    solid.boxB(-2 + s * 2.2, 0, SOUTH_Z - 0.05, 0.3, 3.4, 0.12, TRIM);
+  }
+  solid.boxB(-2, 3.4, SOUTH_Z - 0.05, 4.7, 0.25, 0.12, TRIM);
+  solid.boxB(-2, 0, SOUTH_Z + 6, 4.3, 0.03, 12, '#8d8880');
+  glow.sphere(-2, 3.3, SOUTH_Z + 4, 0.18, '#ffe9b0', { ws: 8, hs: 6 });
+  solid.boxB(-2, 0, SOUTH_Z + 21, 20, 12, 1, '#e3b98c');
+  for (let x = -10; x <= 6; x += 2) for (const y of [0.9, 3.8]) glow.boxB(x, y, SOUTH_Z + 20.48, 0.9, 1.9, 0.04, (x + Math.round(y)) % 3 === 0 ? '#f7dc96' : '#3b4652');
+  for (let i = 0; i < 4; i++) solid.sphere(-4.4 + i * 1.5, 0.45, SOUTH_Z + 17 + (i % 2), 0.9, '#5f8f4a', { ws: 8, hs: 6 });
+  solid.boxB(-2.4, 0.42, SOUTH_Z + 14.6, 1.8, 0.08, 0.5, '#7a4b32');
+  for (const dx of [-0.7, 0.7]) solid.boxB(-2.4 + dx, 0, SOUTH_Z + 14.6, 0.1, 0.42, 0.44, '#24493d');
   pickAt('dvor', -2, 1.8, SOUTH_Z - 0.3, 1.4);
   markBuilt('dvor');
   collide(15, SOUTH_Z + 6, 122, 12);
@@ -307,8 +326,8 @@ function buildMoscowFronts(ctx: BuildCtx): void {
   solid.boxB(-20.9, 1.2, SOUTH_Z - 0.1, 0.25, 0.4, 0.05, '#c0c4c8');
   signPlane('Подъезд 2', { bg: '#1f3d6b', fg: '#ffffff', round: 6 }, { x: -22, y: 3.05, z: SOUTH_Z - 0.1, w: 1.6, h: 0.35, ry: Math.PI, pickId: 'podezd' });
   markBuilt('kvartira');
-  // the conversation club: warm windows, its name, a board with the week's topics
-  glow.boxB(27, 0.5, SOUTH_Z - 0.03, 8, 2.6, 0.04, '#f6d9a1');
+  // the conversation club: warm windows in a painted wooden front with its door, its name, a board with the week's topics
+  cafeFront(ctx, 27, SOUTH_Z, -1, 8, '#264653', '#2f5a68');
   signPlane('Разговорный клуб', { bg: '#264653', fg: '#f4f1ea', round: 8 }, { x: 27, y: 3.6, z: SOUTH_Z - 0.1, w: 3.6, h: 0.6, ry: Math.PI, pickId: 'klub_sign' });
   solid.boxB(23.6, 0, 16.9, 0.9, 1.4, 0.1, '#3a2f28', { ry: 0.2 }); // the board on the pavement
   collide(23.6, 16.9, 1.1, 0.5);

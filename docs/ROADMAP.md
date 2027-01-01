@@ -748,8 +748,10 @@ game, a bigger city with better conversations, and the same game for German, Dut
   * What came to light was a worried look: a flat mouth and hanging brows in every mood, 「happy」 too. The brows and the mouth follow the
     mood now (`packages/world/src/face.ts`): a friendly look by default, a broad smile, an open mouth for surprise, one brow up for a
     riddle, hanging corners for bad news. Glasses stand in front of the face with their bridge, and ears stand out of short hair.
-- **Madrid's street** (done): the balconies were black boxes; they have railings with bars now (Berlin and Moscow too), and none sticks out of
-  a front door any more. The language-exchange bar has a real front, and its sign hangs where it can be read.
+- **The streets by day** (done): the balconies of Madrid, Berlin and Moscow were black boxes; they have railings with bars now. Windows and
+  balconies no longer show through front doors (a test looks at all four towns). The café where friends meet has a painted wooden front with
+  a door in every town, Madrid's sign hangs where it can be read, and through Misha's archway one sees the courtyard, not a grey panel. The
+  window bars of Berlin and Amsterdam lay in one plane with the glass and flickered.
 - **The site's icon and its links** (done): the browser tab and a phone's home screen show Koko, and a link in a chat, an invitation to a
   friend's world above all, comes with a picture and a line about the game. `tools/brand/make.mjs` draws them from the game itself. The
   picture's address follows the project's own domain at the next deployment. The browser tests report a file of the site that is missing.

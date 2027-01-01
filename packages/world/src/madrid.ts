@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { Batch, resetJitter } from './batch';
 import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
+import { cafeFront } from './cafefront';
 import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
@@ -272,7 +273,7 @@ function buildMadridFronts(ctx: BuildCtx): void {
     edificio(ctx, x0, x1, FRONT_Z, 12, 0, 14 + Math.floor(R() * 3) * 1.1, pick(FACADE), 1, R, door);
     // the street door of the block
     if (x1 - x0 > 3) {
-      solid.boxB(x0 + 1.4, 0, FRONT_Z + 0.04, 1.4, 2.6, 0.08, pick(['#5b3a29', '#2f2a26', '#3e6b48']));
+      solid.boxB(x0 + 1.4, 0, FRONT_Z + 0.06, 1.4, 2.6, 0.12, pick(['#5b3a29', '#2f2a26', '#3e6b48'])); // before the white band
       glow.boxB(x0 + 1.4, 2.65, FRONT_Z + 0.06, 1.2, 0.35, 0.02, '#f5d58a');
     }
     collide((x0 + x1) / 2, FRONT_Z - 6, x1 - x0, 12);
@@ -295,14 +296,7 @@ function buildMadridFronts(ctx: BuildCtx): void {
   pickAt('portal', -22, 1.6, SOUTH_Z - 0.2, 1.2);
   markBuilt('piso');
   // the language-exchange bar: warm windows in a painted wooden front with its door, an awning, its name on the balconies, the terraza
-  glow.boxB(24, 0.5, SOUTH_Z - 0.03, 9, 2.6, 0.04, '#f6d9a1');
-  const wood = '#264653';
-  solid.boxB(24, 0, SOUTH_Z - 0.06, 9.1, 0.62, 0.12, wood);
-  solid.boxB(24, 2.98, SOUTH_Z - 0.06, 9.1, 0.14, 0.12, wood);
-  solid.boxB(24, 2.3, SOUTH_Z - 0.06, 9.1, 0.07, 0.1, wood);
-  for (const x of [19.5, 21.3, 23.1, 24.9, 26.7, 28.5]) solid.boxB(x, 0, SOUTH_Z - 0.06, 0.13, 3.1, 0.13, wood);
-  solid.boxB(24, 0, SOUTH_Z - 0.065, 1.7, 1.0, 0.13, '#2f5a68'); // the door's lower half
-  solid.boxB(24.62, 1.05, SOUTH_Z - 0.14, 0.05, 0.4, 0.05, '#d4a24c'); // and its handle
+  cafeFront(ctx, 24, SOUTH_Z, -1, 9, '#264653', '#2f5a68');
   for (let i = 0; i < 10; i++) solid.boxB(19.95 + i * 0.9, 3.25, SOUTH_Z - 0.75, 0.9, 0.12, 1.5, i % 2 ? '#c46a45' : '#f6efe2', { rx: -0.25 });
   signPlane('Intercambio de idiomas', { bg: '#264653', fg: '#f6efe2', round: 8 }, { x: 24, y: 4.05, z: SOUTH_Z - 0.68, w: 3.6, h: 0.6, ry: Math.PI, pickId: 'intercambio_sign' });
   for (const tx of [19.2, 28.8]) {

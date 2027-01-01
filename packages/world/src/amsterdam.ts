@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { Batch, resetJitter } from './batch';
 import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
+import { cafeFront } from './cafefront';
 import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
@@ -98,9 +99,13 @@ type Gable = 'step' | 'neck' | 'cornice';
 
 /**
  * A narrow canal house over a ground floor that starts at `y0`: tall white-framed windows, the gable on top (stepped, a neck gable, or a
- * flat cornice) and the hoist beam under it; the front faces `face`.
+ * flat cornice) and the hoist beam under it; the front faces `face`. `doors`: where something else stands at street level (a door, the
+ * language café's front), from x to x; no window there, or it would show through.
  */
-function pand(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: number, y0: number, top: number, colour: string, face: 1 | -1, gable: Gable): void {
+function pand(
+  ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: number, y0: number, top: number, colour: string, face: 1 | -1, gable: Gable,
+  doors: ReadonlyArray<readonly [number, number]> = [],
+): void {
   const { solid, glow } = ctx;
   const w = x1 - x0;
   const cx = (x0 + x1) / 2;
@@ -112,11 +117,13 @@ function pand(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: numb
   for (let y = y0 + 0.8; y + 2.0 < top; y += 2.9) {
     for (let i = 0; i < cols; i++) {
       const x = x0 + 0.4 + pitch * (i + 0.5);
+      const half = pitch * 0.33 + 0.1;
+      if (y < 2 && doors.some(([a, b]) => x + half > a && x - half < b)) continue;
       solid.boxB(x, y - 0.1, zFront + face * 0.015, pitch * 0.66 + 0.2, 2.1, 0.03, TRIM);
       glow.boxB(x, y, zWin, pitch * 0.66, 1.9, 0.02, (Math.round(x * 5 + y) & 3) === 0 ? '#f5d58a' : '#33414f');
-      // the glazing bars: one across, one down
-      glow.boxB(x, y + 0.95, zWin + face * 0.005, pitch * 0.66, 0.05, 0.01, TRIM);
-      glow.boxB(x, y, zWin + face * 0.005, 0.05, 1.9, 0.01, TRIM);
+      // the glazing bars, one across, one down; clear of the glass: in one plane they flicker
+      glow.boxB(x, y + 0.95, zWin + face * 0.015, pitch * 0.66, 0.05, 0.01, TRIM);
+      glow.boxB(x, y, zWin + face * 0.015, 0.05, 1.9, 0.01, TRIM);
     }
   }
   // the gable: the roof's ridge runs from the street to the back, so the street sees its end
@@ -243,12 +250,11 @@ function buildAmsterdamFronts(ctx: BuildCtx): void {
   const northGaps: Array<[number, number]> = [[-25.5, -20], [20.5, 24.5], [33.5, 38], [38, 43], [43, 49], [49, 55], [55, 60], [69, 72]];
   northGaps.forEach(([x0, x1], i) => {
     const top = 13.5 + ((i * 7) % 4) * 0.9;
-    pand(ctx, x0, x1, FRONT_Z, 12, 0, top, pick(FACADE), 1, gables[(i + 1) % 3]!);
-    // a front door up two steps, and a ground-floor window
+    pand(ctx, x0, x1, FRONT_Z, 12, 0, top, pick(FACADE), 1, gables[(i + 1) % 3]!, [[x0 + 0.55, x0 + 1.58]]);
+    // a front door up two steps
     solid.boxB(x0 + 1.1, 0, FRONT_Z + 0.25, 1.4, 0.32, 0.5, '#8d8478');
     solid.boxB(x0 + 1.1, 0.32, FRONT_Z + 0.02, 1.1, 2.4, 0.06, pick(['#1f3b2c', '#2a2522', '#5a1e1e', '#1d2f4a']));
     glow.boxB(x0 + 1.1, 2.3, FRONT_Z + 0.06, 0.9, 0.3, 0.01, '#f5d58a');
-    if (x1 - x0 > 4) glow.boxB(x0 + 3.2, 0.9, FRONT_Z + 0.04, 1.6, 1.5, 0.02, '#33414f');
     collide((x0 + x1) / 2, FRONT_Z - 6, x1 - x0, 12);
     occlude({ x0, x1, z0: FRONT_Z - 12, z1: FRONT_Z });
   });
@@ -331,12 +337,12 @@ function buildAmsterdamFronts(ctx: BuildCtx): void {
 
   // ---------- south side: the language café and the houses along the south quay ----------
   const south: Array<[number, number]> = [[-46, -40], [-40, -33], [-33, -27], [-27, -20], [-20, -14], [-14, -8], [-8, -2], [-2, 4], [4, 10], [10, 15], [15, 25], [25, 31], [31, 37], [37, 44], [44, 51], [51, 60], [60, 66], [66, 72]];
-  south.forEach(([x0, x1], i) => pand(ctx, x0, x1, SOUTH_Z, 12, 0, 13 + ((i * 5) % 4) * 0.8, pick(FACADE), -1, gables[i % 3]!));
+  south.forEach(([x0, x1], i) => pand(ctx, x0, x1, SOUTH_Z, 12, 0, 13 + ((i * 5) % 4) * 0.8, pick(FACADE), -1, gables[i % 3]!, [[16, 24]])); // the language café
   collide(13, SOUTH_Z + 6, 118, 12);
   occlude({ x0: -46, x1: 72, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
   mapRect({ x0: -46, x1: 72, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#b48a72');
-  // the language café: warm windows, an awning, a table outside, its name over the door
-  glow.boxB(20, 0.5, SOUTH_Z - 0.03, 8, 2.6, 0.04, '#f6d9a1');
+  // the language café: warm windows in a painted wooden front with its door, an awning, a table outside, its name over the door
+  cafeFront(ctx, 20, SOUTH_Z, -1, 8, '#264653', '#2f5a68');
   for (let i = 0; i < 9; i++) solid.boxB(16.4 + i * 0.9, 3.25, SOUTH_Z - 0.75, 0.9, 0.12, 1.5, i % 2 ? '#e76f51' : '#f4efe6', { rx: -0.25 });
   signPlane('Taalcafé', { bg: '#264653', fg: '#f4efe6', round: 8 }, { x: 20, y: 3.85, z: SOUTH_Z - 0.1, w: 2.8, h: 0.62, ry: Math.PI });
   solid.cyl(23.4, 0, 16.9, 0.05, 0.05, 0.72, '#3a3a3a', { seg: 6 });

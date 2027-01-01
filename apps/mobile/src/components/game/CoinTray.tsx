@@ -1,5 +1,6 @@
 import { useT } from '../../hooks';
 import { DENOMINATIONS, canInsert, yen } from './panelLogic';
+import { Ltr } from './WalletPill';
 
 export interface CoinTrayProps {
   /** what the thing costs */
@@ -35,7 +36,7 @@ export function CoinTray({ total, cash, inserted, onInsert, onReturn, onExact, d
         <strong className="pn-num" dir="ltr">
           {yen(inserted)}
         </strong>
-        <span className={`pn-tray-need${missing === 0 ? ' ok' : ''}`}>{missing === 0 ? t('panel.pay.enough') : t('panel.pay.needMore', { n: yen(missing).slice(1) })}</span>
+        <span className={`pn-tray-need${missing === 0 ? ' ok' : ''}`}>{missing === 0 ? t('panel.pay.enough') : <Ltr text={t('panel.pay.needMore', { n: yen(missing).slice(1) })} />}</span>
       </div>
       <div className="pn-coins" role="group" aria-label={t('panel.pay.insert')}>
         {[...DENOMINATIONS].reverse().map((value) => (

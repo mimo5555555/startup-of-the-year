@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { Batch, resetJitter } from './batch';
 import { createBuildCtx, makeShutter, type BuildCtx } from './buildctx';
+import { cafeFront } from './cafefront';
 import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
@@ -85,8 +86,14 @@ export const BERLIN_DISTRICT: District = {
   buildCity: () => buildBerlinCity(),
 };
 
-/** Four (or three) floors of Altbau over a ground floor, with tall windows, small balconies and a cornice; the front faces `face`. */
-function altbau(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: number, y0: number, top: number, colour: string, face: 1 | -1): void {
+/**
+ * Four (or three) floors of Altbau over a ground floor, with tall windows, small balconies and a cornice; the front faces `face`. `doors`:
+ * where something else stands at street level (a door, a café's front), from x to x; no window there, or its frame would show through.
+ */
+function altbau(
+  ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: number, y0: number, top: number, colour: string, face: 1 | -1,
+  doors: ReadonlyArray<readonly [number, number]> = [],
+): void {
   const { solid, glow } = ctx;
   const w = x1 - x0;
   const cx = (x0 + x1) / 2;
@@ -98,9 +105,10 @@ function altbau(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: nu
   const zWin = zFront + face * 0.03;
   for (let y = y0 + 0.9; y + 1.9 < top; y += 3.1) {
     for (let x = x0 + 1.1; x + 0.9 <= x1; x += 2.3) {
+      if (y < 2 && doors.some(([a, b]) => x + 1.22 > a && x - 0.12 < b)) continue;
       solid.boxB(x + 0.55, y - 0.12, zFront + face * 0.015, 1.34, 2.14, 0.03, '#f6f1e7');
       glow.boxB(x + 0.55, y, zWin, 1.1, 1.9, 0.02, (Math.round(x * 3 + y) & 3) === 0 ? '#f5d58a' : '#3b4a5e');
-      glow.boxB(x + 0.55, y + 0.55, zWin + face * 0.005, 1.1, 0.06, 0.01, '#f6f1e7');
+      glow.boxB(x + 0.55, y + 0.55, zWin + face * 0.015, 1.1, 0.06, 0.01, '#f6f1e7'); // clear of the glass: in one plane they flicker
     }
     // a small balcony every other bay on the second and fourth floors
     if (((y - y0) / 3.1) % 2 < 1 && y > y0 + 2) {
@@ -199,7 +207,9 @@ function buildBerlinFronts(ctx: BuildCtx): void {
   for (const s of BERLIN_SHOPS) altbau(ctx, s.cx - s.w / 2, s.cx + s.w / 2, FRONT_Z, s.d, s.h, 17, pick(PLASTER), 1);
   const northGaps: Array<[number, number]> = [[-22, -18], [-8, -4], [6, 11], [23, 29], [39, 39.5], [48.5, 51.5], [60.5, 76]];
   for (const [x0, x1] of northGaps) {
-    altbau(ctx, x0, x1, FRONT_Z, 12, 0, 17, pick(PLASTER), 1);
+    const doors: Array<[number, number]> = [];
+    for (let x = x0 + 1.5; x + 1 < x1; x += 4) doors.push([x - 0.1, x + 1.3]);
+    altbau(ctx, x0, x1, FRONT_Z, 12, 0, 17, pick(PLASTER), 1, doors);
     for (let x = x0 + 1.5; x + 1 < x1; x += 4) {
       solid.boxB(x + 0.6, 0, FRONT_Z + 0.02, 1.4, 2.6, 0.06, '#5a4636'); // a front door
       glow.boxB(x + 0.6, 2.25, FRONT_Z + 0.06, 1.0, 0.25, 0.01, '#f5d58a');
@@ -210,7 +220,9 @@ function buildBerlinFronts(ctx: BuildCtx): void {
 
   // ---------- south side: the WG, the courtyard gate, the café, the Kneipe at the corner ----------
   const south: Array<[number, number]> = [[-46, -28], [-28, -14], [-14, 6], [6, 21], [21, 28]];
-  for (const [x0, x1] of south) altbau(ctx, x0, x1, SOUTH_Z, 12, 0, 16.5, pick(PLASTER), -1);
+  // the WG's door with its bells, the courtyard gate, the café, the Kneipe
+  const fronts: Array<[number, number]> = [[-21.95, -19.7], [-5.2, -1.2], [10.5, 17.5], [21.2, 27.8]];
+  for (const [x0, x1] of south) altbau(ctx, x0, x1, SOUTH_Z, 12, 0, 16.5, pick(PLASTER), -1, fronts);
   collide(-9, SOUTH_Z + 6, 74, 12);
   occlude({ x0: -46, x1: 28, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
   mapRect({ x0: -46, x1: 28, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#d8cbb3');
@@ -231,8 +243,8 @@ function buildBerlinFronts(ctx: BuildCtx): void {
   bike(ctx, -1.2, 8.9, 0.15);
   ctx.pickAt('fahrrad', -1.2, 0.7, 8.9, 1.0);
   markBuilt('hof');
-  // the café: big warm windows, an awning, two tables outside
-  glow.boxB(14, 0.5, SOUTH_Z - 0.03, 7, 2.6, 0.04, '#f6d9a1');
+  // the café: big warm windows in a painted wooden front with its door, an awning, two tables outside
+  cafeFront(ctx, 14, SOUTH_Z, -1, 7, '#2f6b5a', '#3b7d6a');
   for (let i = 0; i < 8; i++) solid.boxB(10.85 + i * 0.9, 3.3, SOUTH_Z - 0.8, 0.9, 0.12, 1.6, i % 2 ? '#2f6b5a' : '#f4efe6', { rx: -0.25 });
   signPlane('Café Tandem', { bg: '#2f6b5a', fg: '#f4efe6', round: 8 }, { x: 14, y: 3.9, z: SOUTH_Z - 0.1, w: 3.4, h: 0.7, ry: Math.PI, pickId: 'cafe_sign' });
   for (const tx of [12.2, 15.6]) {
