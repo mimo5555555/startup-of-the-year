@@ -19,7 +19,7 @@ export function frBase(text: string): string {
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s,]+/gu, ' ')
     // a comma between digits is a decimal comma (2,50); any other is punctuation
-    .replace(/(?<!\d),|,(?!\d)/g, ' ')
+    .replace(/(\d),(?=\d)|,/g, (m: string, digit?: string) => (digit ? m : ' '))
     .split(/\s+/)
     .filter((w) => w && !FILLERS.has(w))
     .join(' ');

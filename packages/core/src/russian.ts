@@ -23,7 +23,7 @@ export function ruBase(text: string): string {
     .replace(/['’‘`´]/g, '')
     .replace(/[^\p{L}\p{N}\s,]+/gu, ' ')
     // a comma between digits is a decimal comma (12,50); any other is punctuation
-    .replace(/(?<!\d),|,(?!\d)/g, ' ')
+    .replace(/(\d),(?=\d)|,/g, (m: string, digit?: string) => (digit ? m : ' '))
     .split(/\s+/)
     .filter((w) => w && !FILLERS.has(w))
     .join(' ');
@@ -43,7 +43,7 @@ const LAT_TO_CYR: Array<[RegExp, string]> = [
   [/ya|ja|ia/g, 'я'],
   [/yo|jo/g, 'ё'],
   [/ye|je/g, 'е'],
-  [/(?<=[aeiouаеёиоуыэюя])y/g, 'й'],
+  [/([aeiouаеёиоуыэюя])y/g, '$1й'],
   [/y/g, 'ы'],
 ];
 const LAT_ONE: Record<string, string> = {

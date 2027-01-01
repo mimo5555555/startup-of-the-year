@@ -301,11 +301,30 @@ const RULES: Rule[] = [wrongParticle, englishWord, bluntWant, bareRequest, missi
 
 // ---------- German (Sie and du) ----------
 
+/** A word or phrase of a table: what is looked for, and what the text before it has to be like. */
+interface Form {
+  re: RegExp;
+  before: RegExp;
+}
+type Forms = Array<[Form, string]>;
+const NO_LETTER_BEFORE = /(?:^|[^\p{L}])$/u;
 /** a German word or phrase on word boundaries (umlauts are letters too) */
-const deWord = (w: string, flags = 'iu') => new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, flags);
+const deWord = (w: string, flags = 'iu'): Form => ({ re: new RegExp(`${w}(?![\\p{L}])`, flags), before: NO_LETTER_BEFORE });
+
+/**
+ * Every place where a form stands, from the left. What stands before it is looked at here and not with a lookbehind: an iPhone older than
+ * iOS 16.4 cannot read one, and the whole app stays a blank page there (`packages/engine/test/old-iphones.test.ts` keeps them out).
+ */
+function* places(text: string, { re, before }: Form): Generator<RegExpExecArray> {
+  const look = new RegExp(re.source, `${re.flags}g`);
+  for (let m = look.exec(text); m; m = look.exec(text)) {
+    if (before.test(text.slice(0, m.index))) yield m;
+    else look.lastIndex = m.index + 1;
+  }
+}
 
 /** the informal forms and their Sie forms, longest first: 「Kannst du mir helfen?」 → 「Können Sie mir helfen?」 */
-const DU_TO_SIE: Array<[RegExp, string]> = [
+const DU_TO_SIE: Forms = [
   [deWord('kannst du'), 'können Sie'],
   [deWord('hast du'), 'haben Sie'],
   [deWord('bist du'), 'sind Sie'],
@@ -318,7 +337,7 @@ const DU_TO_SIE: Array<[RegExp, string]> = [
   [deWord('dein'), 'Ihr'],
 ];
 /** the formal forms a friend would not use, and their du forms; 「Sie」 alone could be "she", so only after a verb (case matters) */
-const SIE_TO_DU: Array<[RegExp, string]> = [
+const SIE_TO_DU: Forms = [
   [deWord('[Kk]önnen Sie', 'u'), 'kannst du'],
   [deWord('[Hh]aben Sie', 'u'), 'hast du'],
   [deWord('[Ss]ind Sie', 'u'), 'bist du'],
@@ -328,29 +347,30 @@ const SIE_TO_DU: Array<[RegExp, string]> = [
 ];
 
 /** applies every replacement that matches ($1, $2: the rule's groups, kept as written); keeps a capital at the start of the sentence */
-function rewriteDe(text: string, table: Array<[RegExp, string]>): string {
+function rewriteDe(text: string, table: Forms): string {
   let out = text;
-  for (const [re, to] of table) {
-    out = out.replace(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'), (m: string, ...rest: unknown[]) => {
-      // the callback gets the groups, then the offset and the whole text
-      const groups = rest.slice(0, -2);
-      const filled = to.replace(/\$(\d)/g, (_, n: string) => String(groups[Number(n) - 1] ?? ''));
-      return /^\p{Lu}/u.test(m) ? filled.charAt(0).toUpperCase() + filled.slice(1) : filled;
-    });
+  for (const [form, to] of table) {
+    let done = '';
+    let from = 0;
+    for (const m of places(out, form)) {
+      const filled = to.replace(/\$(\d)/g, (_, n: string) => m[Number(n)] ?? '');
+      done += out.slice(from, m.index) + (/^\p{Lu}/u.test(m[0]) ? filled.charAt(0).toUpperCase() + filled.slice(1) : filled);
+      from = m.index + m[0].length;
+    }
+    out = done + out.slice(from);
   }
   return out;
 }
 
-function firstHit(text: string, table: Array<[RegExp, string]>): { marker: string; index: number } | null {
-  for (const [re] of table) {
-    const m = re.exec(text);
-    if (m) return { marker: m[0], index: m.index };
+function firstHit(text: string, table: Forms): { marker: string; index: number } | null {
+  for (const [form] of table) {
+    for (const m of places(text, form)) return { marker: m[0], index: m.index };
   }
   return null;
 }
 
 /** The informal "you" with staff (German du, Dutch je): a note with the polite form, made whole (「Können Sie mir helfen?」). */
-function informalWithStaff(table: Array<[RegExp, string]>, explain: (marker: string, better: string) => Gloss): Rule {
+function informalWithStaff(table: Forms, explain: (marker: string, better: string) => Gloss): Rule {
   return (turn, { text, register, friend }) => {
     if (friend || register === 'casual') return [];
     const hit = firstHit(text, table);
@@ -372,7 +392,7 @@ function informalWithStaff(table: Array<[RegExp, string]>, explain: (marker: str
 }
 
 /** The formal "you" with a friend who says the informal one (German Sie, Dutch u): distant, not wrong (a soft note). */
-function formalWithFriend(table: Array<[RegExp, string]>, explain: (marker: string) => Gloss): Rule {
+function formalWithFriend(table: Forms, explain: (marker: string) => Gloss): Rule {
   return (turn, { text, register }) => {
     if (register !== 'casual') return [];
     const hit = firstHit(text, table);
@@ -405,7 +425,7 @@ const deSieWithFriend = formalWithFriend(SIE_TO_DU, (m) => ({
 // ---------- Dutch (u and je) ----------
 
 /** the informal forms and their u forms, longest first: 「Kun je mij helpen?」 → 「Kunt u mij helpen?」 */
-const JE_TO_U: Array<[RegExp, string]> = [
+const JE_TO_U: Forms = [
   [deWord('kun je'), 'kunt u'],
   [deWord('kan je'), 'kunt u'],
   [deWord('heb je'), 'heeft u'],
@@ -417,7 +437,7 @@ const JE_TO_U: Array<[RegExp, string]> = [
   [deWord('je'), 'u'],
 ];
 /** the polite forms a friend would not use, and their je forms */
-const U_TO_JE: Array<[RegExp, string]> = [
+const U_TO_JE: Forms = [
   [deWord('kunt u'), 'kun je'],
   [deWord('heeft u'), 'heb je'],
   [deWord('wilt u'), 'wil je'],
@@ -440,7 +460,7 @@ const nlUWithFriend = formalWithFriend(U_TO_JE, (m) => ({
  * The tú forms a learner says to staff and their usted forms. Spanish drops the pronoun, so only forms that can only be tú count (「¿Me
  * pones un café?」, 「¿Tienes pan?」, 「tú」); a bare 「tiene」 could be "he has", so usted is found only by its pronoun.
  */
-const TU_TO_USTED: Array<[RegExp, string]> = [
+const TU_TO_USTED: Forms = [
   [deWord('me pones'), 'me pone'],
   [deWord('me das'), 'me da'],
   [deWord('puedes'), 'puede'],
@@ -453,7 +473,7 @@ const TU_TO_USTED: Array<[RegExp, string]> = [
   [deWord('ti'), 'usted'],
 ];
 /** usted with its verb, so the tú form is whole Spanish (「¿Puede usted…?」 → 「¿Puedes…?」, never 「¿Puede tú…?」); then usted alone */
-const USTED_TO_TU: Array<[RegExp, string]> = [
+const USTED_TO_TU: Forms = [
   [deWord('puede usted'), 'puedes'],
   [deWord('usted puede'), 'tú puedes'],
   [deWord('tiene usted'), 'tienes'],
@@ -486,7 +506,7 @@ const esUstedWithFriend = formalWithFriend(USTED_TO_TU, (m) => ({
  * The ты forms a learner says to staff or a stranger and their вы forms, the longest first (「у тебя」 before 「тебя」). Unlike Madrid's tú,
  * ты to a shop assistant you do not know is a real slip in Russian, as German du is; 「Привет」 too is for friends.
  */
-const TY_TO_VY: Array<[RegExp, string]> = [
+const TY_TO_VY: Forms = [
   [deWord('у тебя'), 'у вас'],
   [deWord('можешь'), 'можете'],
   [deWord('хочешь'), 'хотите'],
@@ -503,7 +523,7 @@ const TY_TO_VY: Array<[RegExp, string]> = [
   [deWord('привет'), 'здравствуйте'],
 ];
 /** the вы forms a friend would not use, and their ты forms (вы could be several people: only ever a soft note) */
-const VY_TO_TY: Array<[RegExp, string]> = [
+const VY_TO_TY: Forms = [
   [deWord('у вас'), 'у тебя'],
   [deWord('можете'), 'можешь'],
   [deWord('хотите'), 'хочешь'],
@@ -538,11 +558,11 @@ const OBJ = "((?:me |m['’]|nous |en |y |le |la |les |l['’])?)";
  * (a shop is entered with 「Bonjour」). An inverted question is found with its hyphen or a space (「peux-tu」, 「peux tu」). A tu form in -es
  * is an -er verb's (or ouvrir's, offrir's), whose vous form is -ez (aimes → aimez); the ones that change an accent are listed first.
  */
-const TU_TO_VOUS: Array<[RegExp, string]> = [
+const TU_TO_VOUS: Forms = [
   [deWord(`s${AP}il te pla[iî]t`), 's’il vous plaît'],
   [deWord(`je t${AP}en prie`), 'je vous en prie'],
   [deWord('stp'), 'svp'],
-  [new RegExp('(?<=^[\\s«"“]*)(?:salut|coucou)(?![\\p{L}])', 'iu'), 'bonjour'],
+  [{ re: /(?:salut|coucou)(?!\p{L})/iu, before: /^[\s«"“]*$/ }, 'bonjour'],
   [deWord("t['’]as"), 'vous avez'],
   [deWord("t['’]es"), 'vous êtes'],
   [deWord(`tu t${AP}appelles`), 'vous vous appelez'],
@@ -581,7 +601,7 @@ const TU_TO_VOUS: Array<[RegExp, string]> = [
   [deWord('tu'), 'vous'],
   [deWord('toi'), 'vous'],
   [deWord('te'), 'vous'],
-  [new RegExp("(?<![\\p{L}])t['’](?=[\\p{L}])", 'iu'), 'vous '],
+  [{ re: /t['’](?=\p{L})/iu, before: NO_LETTER_BEFORE }, 'vous '],
   [deWord('ton'), 'votre'],
   [deWord('ta'), 'votre'],
   [deWord('tes'), 'vos'],
@@ -591,7 +611,7 @@ const TU_TO_VOUS: Array<[RegExp, string]> = [
  * or votre is left alone (votre is ton or ta by the noun), and of the -ez verbs only the -er ones listed, since an irregular verb's tu
  * form is not -es (vous devez, tu dois).
  */
-const VOUS_TO_TU: Array<[RegExp, string]> = [
+const VOUS_TO_TU: Forms = [
   [deWord(`s${AP}il vous pla[iî]t`), 's’il te plaît'],
   [deWord('je vous en prie'), 'je t’en prie'],
   [deWord('svp'), 'stp'],
