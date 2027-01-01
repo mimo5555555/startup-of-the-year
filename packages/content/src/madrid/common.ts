@@ -6,6 +6,13 @@ import { L, S, node, say } from '../tokyo/dsl';
 
 export const PAY_CHIPS_ES = [S('Con tarjeta, por favor.', 'By card, please.', 'بالبطاقة من فضلك.'), S('En efectivo.', 'In cash.', 'نقدًا.')];
 
+/** 「nothing else」 in answer to a shop's question (「solo」 with what is enough: a 「café solo」 is an order); a question about a thing, which is no
+ * order for it (townshops.ts `saidEarly`) */
+export const ENOUGH_ES = ['no', 'nada', 'nada mas', 'solo eso', 'solo esto', 'solo el', 'solo la', 'solo los', 'solo las', 'solo quiero', 'eso es todo', 'ya esta'];
+export const QUESTIONS_ES = ['que es', 'que son', 'cuanto'];
+/** who asks for the bill wants nothing else */
+export const BILL_ES = ['cuenta', 'cobras', 'cobra', 'cobrar', 'pagar', 'cuanto es$', 'cuanto es todo', 'cuanto cuesta todo', 'cuanto le debo', 'cuanto te debo', 'que le debo', 'que te debo'];
+
 /**
  * Card or cash (the slot `payMethod`, read by the game's charge); 「Aquí tiene」 or 「Tome」 with the money in your hand is cash. With the flag
  * `cashOnly` (a market stall, the Rastro) a card is refused kindly and the conversation stays for the cash.
@@ -19,11 +26,13 @@ export const payIntentsEs = (next: string): IntentDef[] => [
     slot: 'payMethod',
     slotOptions: ['card'],
     slotRequired: true,
+    forget: true,
     stay: true,
     boost: 20,
     reply: L('Lo siento, solo aceptamos efectivo.', 'Sorry, we only take cash.', 'آسف، نقبل النقد فقط.'),
   },
-  { id: 'pay_ok', any: ['aqui tiene', 'aqui tienes', 'tome', 'toma'], next },
+  { id: 'cash_then', when: { flag: 'cashOnly' }, plainYes: true, gives: { payMethod: 'cash' }, next },
+  { id: 'pay_ok', any: ['aqui tiene', 'aqui tienes', 'tome$', 'toma$'], next },
 ];
 
 /** the line that asks for the money: with the total when the game prices the sale (`priced`), without it otherwise */

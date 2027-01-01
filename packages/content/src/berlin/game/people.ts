@@ -132,6 +132,7 @@ export const DE_SCENARIO_META: ScenarioMeta[] = [
     culture: ['cc_schrippe'],
     shop: {
       shopId: 'bakery',
+      several: true,
       itemSlot: 'bakery',
       extraSlots: ['bakeryDrink'],
       qtySlot: 'qty',
@@ -148,7 +149,7 @@ export const DE_SCENARIO_META: ScenarioMeta[] = [
     real: true,
     place: 'berlin_spaeti',
     culture: ['cc_pfand'],
-    shop: { shopId: 'spaeti', itemSlot: 'spaeti', qtySlot: 'qty', payStep: 'pay', itemMap: itemMap('spaeti', ['clubmate', 'wasser', 'schorle', 'cola'], 'spaeti') },
+    shop: { shopId: 'spaeti', several: true, itemSlot: 'spaeti', qtySlot: 'qty', payStep: 'pay', itemMap: itemMap('spaeti', ['clubmate', 'wasser', 'schorle', 'cola'], 'spaeti') },
   },
   // the favours (favours.ts): hearts, and the friend pays the shopping back
   ...DE_FAVOURS.meta,
@@ -163,7 +164,7 @@ export const DE_SCENARIO_META: ScenarioMeta[] = [
     real: true,
     place: 'berlin_doener',
     culture: ['cc_mit_allem'],
-    shop: { shopId: 'doener', itemSlot: 'doener', qtySlot: 'qty', payStep: 'pay', itemMap: itemMap('doener', ['doener', 'duerum', 'falafel'], 'doener') },
+    shop: { shopId: 'doener', several: true, itemSlot: 'doener', qtySlot: 'qty', payStep: 'pay', itemMap: itemMap('doener', ['doener', 'duerum', 'falafel'], 'doener') },
   },
   {
     id: 'berlin_ubahn',
@@ -223,6 +224,7 @@ export const DE_SCENARIO_META: ScenarioMeta[] = [
     culture: ['cc_prost', 'cc_trinkgeld'],
     shop: {
       shopId: 'kneipe',
+      several: true,
       itemSlot: 'kneipe',
       extraSlots: ['kneipeSnack'],
       qtySlot: 'qty',

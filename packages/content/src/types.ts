@@ -124,6 +124,12 @@ export interface IntentDef {
   alsoSlots?: string[];
   /** limit which slot options count for this intent */
   slotOptions?: string[];
+  /** asking what the thing costs is this very move (the flea market): the question is not answered for it */
+  tellsPrice?: true;
+  /** matched by a yes and nothing more (「Ja, graag」): the answer to an offer, which need not name what it takes */
+  plainYes?: true;
+  /** what that yes takes: the option that was offered, by slot (「Bitterballen with it?」). Without a `when` of its own it stands until that slot is filled */
+  gives?: Record<string, string>;
   slotRequired?: boolean;
   /**
    * capture a spoken name or country as raw text when no slot option matched: `country` hears where somebody is from (「Soy de Islandia」),
@@ -151,18 +157,25 @@ export interface IntentDef {
   nextIfNo?: string;
   /** keeps what the learner said as a fact the friend remembers: the slot option id, the captured text or a literal */
   remember?: { fact: string; from: 'slot' | 'capture' | 'literal'; value?: string };
-  /** matched only while this flag is on (an answer to a question that is only asked then) */
-  when?: { flag: string };
+  /** matched only while this flag is on (an answer to a question that is only asked then), or once one of these options has been said */
+  when?: Known;
+  /** turns this flag on when matched: what `reply` has just offered, for the intents that answer it (`when`) */
+  flag?: string;
   /** turns this flag off when matched (the question is answered: its chips and its answer intent go away) */
   unflag?: string;
+  /** the option of its slot is heard and not kept: it changes nothing in what was ordered (a beer for a minor, a round on the house) */
+  forget?: true;
   /** added to the match score: the answer to a question just asked wins a close call over the node's other intents (a real order,
    * which also names its item, still outscores it) */
   boost?: number;
 }
 
+/** what the conversation knows by now: one of these options of a slot was said, or a flag is on */
+export type Known = { slot: string; in: string[] } | { flag: string };
+
 export interface SayVariant {
   line: Line;
-  when?: { slot: string; in: string[] } | { flag: string };
+  when?: Known;
 }
 
 export interface SceneNode {

@@ -1,6 +1,6 @@
 // The Döner stand at Kottbusser Tor: Emre's lunch counter. A Döner, a Dürüm or a Falafel, 「mit allem und scharf?」, here or to go, pay.
 import type { Character, Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, butNo, node, say } from '../tokyo/dsl';
 import { PAY_CHIPS, askToPay, payIntents, saleDone, shortOfMoney } from './common';
 
 /** cents, by slot option */
@@ -74,6 +74,7 @@ export const DOENER: Scenario = {
         { id: 'everything', any: ['mit allem', 'alles', 'ja', 'scharf'], next: 'to_go', step: 'extras', request: true, ideal: L('Ja, mit allem und scharf, bitte.', 'Yes, with everything and spicy, please.', 'نعم، مع كل شيء وحار من فضلك.') },
         { id: 'no_onions', any: ['ohne zwiebel', 'keine zwiebel', 'ohne die zwiebel'], next: 'to_go', step: 'extras', request: true, ideal: L('Mit allem, aber ohne Zwiebeln, bitte.', 'With everything, but no onions, please.', 'مع كل شيء، لكن بدون بصل من فضلك.') },
         { id: 'not_spicy', any: ['nicht scharf', 'ohne scharf', 'nicht so scharf', 'kein scharf'], next: 'to_go', step: 'extras', request: true, ideal: L('Nicht scharf, bitte.', 'Not spicy, please.', 'غير حار من فضلك.') },
+        butNo(['nein'], L('Ohne Zwiebeln? Oder nicht scharf?', 'No onions? Or not spicy?', 'بدون بصل؟ أم غير حار؟')),
       ],
     }),
     node({

@@ -2,9 +2,10 @@
 // with Kofi, and a board-game night at the café with Jonas (Mensch ärgere dich nicht). Each is a little task done together in du:
 // helping, handing things over, reacting. They pay hearts (kind `hangout`, one every few days), never euros.
 import type { Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, butNo, node, say } from '../tokyo/dsl';
 
-const YES = ['ja', 'gern', 'gerne', 'klar', 'okay', 'natürlich', 'naturlich', 'sicher', 'super'];
+const YES = ['ja', 'gern', 'gerne', 'klar', 'okay', 'natürlich', 'naturlich', 'sicher', 'super', 'warum nicht', 'kein problem'];
+const NO = ['nein', 'nicht$'];
 
 export const HANG_LENA: Scenario = {
   id: 'hang_lena_backen',
@@ -29,13 +30,13 @@ export const HANG_LENA: Scenario = {
       emotion: 'happy',
       say: [say(L('Es ist Sonntag! Ich backe einen Apfelkuchen. Hilfst du mir?', 'It’s Sunday! I’m baking an apple cake. Will you help me?', 'إنه الأحد! أخبز كعكة تفاح. هل تساعدني؟'))],
       suggestions: [S('Ja, gern! Was soll ich machen?', 'Yes, gladly! What should I do?', 'نعم، بكل سرور! ماذا أفعل؟'), S('Klar! Ich helfe dir.', 'Sure! I’ll help you.', 'طبعًا! سأساعدك.')],
-      intents: [{ id: 'help', any: [...YES, 'helfe', 'hilf', 'machen'], next: 'eggs', step: 'help', ideal: L('Ja, gern! Was soll ich machen?', 'Yes, gladly! What should I do?', 'نعم، بكل سرور! ماذا أفعل؟') }],
+      intents: [{ id: 'help', any: [...YES, 'helfe', 'hilf', 'machen'], next: 'eggs', step: 'help', ideal: L('Ja, gern! Was soll ich machen?', 'Yes, gladly! What should I do?', 'نعم، بكل سرور! ماذا أفعل؟') }, butNo(NO, L('Nein? Komm schon, es ist ganz leicht!', 'No? Come on, it’s really easy!', 'لا؟ هيا، الأمر سهل جدًا!'))],
     }),
     node({
       id: 'eggs',
       say: [say(L('Super! Kannst du mir bitte drei Eier geben?', 'Great! Can you give me three eggs, please?', 'رائع! هل تعطيني ثلاث بيضات من فضلك؟'))],
       suggestions: [S('Hier sind drei Eier.', 'Here are three eggs.', 'هذه ثلاث بيضات.'), S('Klar, hier, bitte!', 'Sure, here you go!', 'طبعًا، تفضّلي!')],
-      intents: [{ id: 'eggs', any: ['eier', 'hier', 'bitte', 'klar', 'bitteschön'], next: 'stir', ideal: L('Hier sind drei Eier.', 'Here are three eggs.', 'هذه ثلاث بيضات.') }],
+      intents: [{ id: 'eggs', any: ['eier', 'hier', 'bitte', 'klar', 'bitteschön', 'ja$', 'natürlich', 'okay', 'gern'], none: NO, next: 'stir', ideal: L('Hier sind drei Eier.', 'Here are three eggs.', 'هذه ثلاث بيضات.') }, butNo(NO, L('Nein? Sie sind im Kühlschrank!', 'No? They’re in the fridge!', 'لا؟ إنها في الثلاجة!'))],
     }),
     node({
       id: 'stir',
@@ -92,19 +93,19 @@ export const HANG_KOFI: Scenario = {
       emotion: 'neutral',
       say: [say(L('Hey {name}! Mein Rad hat einen Platten. Hilfst du mir?', 'Hey {name}! My bike has a flat tyre. Will you help me?', 'أهلًا يا {name}! إطار درّاجتي مثقوب. هل تساعدني؟'))],
       suggestions: [S('Klar! Was brauchst du?', 'Sure! What do you need?', 'طبعًا! ماذا تحتاج؟'), S('Ja, gern!', 'Yes, gladly!', 'نعم، بكل سرور!')],
-      intents: [{ id: 'help', any: [...YES, 'helfe', 'brauchst'], next: 'pump', step: 'help', ideal: L('Klar! Was brauchst du?', 'Sure! What do you need?', 'طبعًا! ماذا تحتاج؟') }],
+      intents: [{ id: 'help', any: [...YES, 'helfe', 'brauchst'], next: 'pump', step: 'help', ideal: L('Klar! Was brauchst du?', 'Sure! What do you need?', 'طبعًا! ماذا تحتاج؟') }, butNo(NO, L('Nein? Komm schon, zu zweit geht es schneller!', 'No? Come on, it’s faster with two!', 'لا؟ هيا، معًا ننتهي أسرع!'))],
     }),
     node({
       id: 'pump',
       say: [say(L('Gib mir bitte die Pumpe. Sie liegt neben dem Werkzeug.', 'Give me the pump, please. It’s next to the tools.', 'أعطني المنفاخ من فضلك. إنه بجانب العدّة.'))],
       suggestions: [S('Hier ist die Pumpe.', 'Here’s the pump.', 'هذا هو المنفاخ.'), S('Die Pumpe? Hier, bitte.', 'The pump? Here you go.', 'المنفاخ؟ تفضّل.')],
-      intents: [{ id: 'pump', any: ['pumpe', 'hier', 'bitte'], next: 'hold', ideal: L('Hier ist die Pumpe.', 'Here’s the pump.', 'هذا هو المنفاخ.') }],
+      intents: [{ id: 'pump', any: ['pumpe', 'hier', 'bitte', 'ja$', 'klar', 'okay', 'natürlich', 'gern'], next: 'hold', ideal: L('Hier ist die Pumpe.', 'Here’s the pump.', 'هذا هو المنفاخ.') }],
     }),
     node({
       id: 'hold',
       say: [say(L('Danke! Kannst du das Rad kurz festhalten?', 'Thanks! Can you hold the bike for a moment?', 'شكرًا! هل تمسك الدرّاجة قليلًا؟'))],
       suggestions: [S('Ja, ich halte es fest.', 'Yes, I’m holding it.', 'نعم، أمسكها.'), S('So, okay?', 'Like this, okay?', 'هكذا، حسنًا؟')],
-      intents: [{ id: 'hold', any: ['halte', 'fest', 'so', 'okay', 'ja', 'klar'], next: 'ride', step: 'tool', ideal: L('Ja, ich halte es fest.', 'Yes, I’m holding it.', 'نعم، أمسكها.') }],
+      intents: [{ id: 'hold', any: ['halte', 'fest', 'so', 'okay', 'ja', 'klar'], next: 'ride', step: 'tool', ideal: L('Ja, ich halte es fest.', 'Yes, I’m holding it.', 'نعم، أمسكها.') }, butNo(NO, L('Nur eine Minute, bitte!', 'Just a minute, please!', 'دقيقة واحدة فقط من فضلك!'))],
     }),
     node({
       id: 'ride',
@@ -121,7 +122,7 @@ export const HANG_KOFI: Scenario = {
       emotion: 'happy',
       say: [say(L('Danke, {name}! Zusammen geht alles schneller.', 'Thanks, {name}! Everything goes faster together.', 'شكرًا يا {name}! كل شيء أسرع معًا.'))],
       suggestions: [S('Gern geschehen!', 'You’re welcome!', 'عفوًا!'), S('Das hat Spaß gemacht!', 'That was fun!', 'كان ذلك ممتعًا!')],
-      intents: [{ id: 'thanks', any: ['gern', 'gerne', 'spaß', 'spass', 'bitte', 'kein problem', 'super', 'toll', 'immer'], next: 'end', step: 'chat', ideal: L('Gern geschehen!', 'You’re welcome!', 'عفوًا!') }],
+      intents: [{ id: 'thanks', any: ['gern', 'gerne', 'spaß', 'spass', 'bitte', 'kein problem', 'super', 'toll', 'immer', 'ja$', 'klar', 'okay', 'stimmt', 'genau'], next: 'end', step: 'chat', ideal: L('Gern geschehen!', 'You’re welcome!', 'عفوًا!') }],
     }),
     node({
       id: 'end',
@@ -171,6 +172,7 @@ export const HANG_JONAS: Scenario = {
       intents: [
         { id: 'six', any: ['sechs', '6'], next: 'six', step: 'play', ideal: L('Eine Sechs!', 'A six!', 'ستة!') },
         { id: 'small', any: ['eins', 'zwei', 'drei', 'vier', 'fünf', 'funf', 'nur', '1', '2', '3', '4', '5'], next: 'small', step: 'play' },
+        { id: 'roll', any: ['okay', 'ja$', 'klar', 'würf', 'los$', 'gut$'], stay: true, boost: -5, reply: L('Und? Was hast du?', 'And? What have you got?', 'وماذا طلع؟') },
       ],
     }),
     node({
@@ -191,7 +193,7 @@ export const HANG_JONAS: Scenario = {
       emotion: 'happy',
       say: [say(L('Und am Ende: Du hast gewonnen! Glückwunsch, {name}!', 'And in the end: you won! Congratulations, {name}!', 'وفي النهاية: لقد فزت! مبروك يا {name}!'))],
       suggestions: [S('Danke! Noch eine Runde?', 'Thanks! Another round?', 'شكرًا! جولة أخرى؟'), S('Das war lustig!', 'That was fun!', 'كان ذلك ممتعًا!')],
-      intents: [{ id: 'cheer', any: ['danke', 'runde', 'lustig', 'spaß', 'spass', 'toll', 'super', 'cool', 'schön'], next: 'end', step: 'cheer', ideal: L('Danke! Noch eine Runde?', 'Thanks! Another round?', 'شكرًا! جولة أخرى؟') }],
+      intents: [{ id: 'cheer', any: ['danke', 'runde', 'lustig', 'spaß', 'spass', 'toll', 'super', 'cool', 'schön', 'ja$', 'juhu', 'hurra', 'okay', 'glück'], next: 'end', step: 'cheer', ideal: L('Danke! Noch eine Runde?', 'Thanks! Another round?', 'شكرًا! جولة أخرى؟') }],
     }),
     node({
       id: 'end',

@@ -5,7 +5,6 @@ import {
   ConversationSession,
   alternativesOf,
   bestAlternativeScore,
-  classifyInput,
   confidenceBucket,
   evaluateSession,
   explainSttError,
@@ -359,7 +358,7 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
     if (!text || busy) return;
     setInput('');
     setHeard(null);
-    const kind = session.takesName(text) ? ({ kind: 'ja', text } as const) : classifyInput(text);
+    const kind = session.read(text, feedback.register !== 'casual');
     if (kind.kind === 'ja') run(speech ? { text: kind.text, mode: 'speech_ja', confidence: speech.confidence, alternatives: speech.alternatives } : { text: kind.text, mode: 'typed_ja' });
     else if (kind.kind === 'romaji') run({ text: kind.text, kana: kind.kana, mode: 'typed_romaji' });
     else {
@@ -573,6 +572,8 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
   const needsHelp = lastTurn?.speaker === 'character' && lastTurn.needsHelp;
   const prog = session.progress();
   const assistLine = assist?.translation ? resolveLine({ ja: assist.translation.ja, en: '', ar: '' }, LEXICON, assist.translation.vars) : null;
+  /** what that line says, in the learner's words: only when it is not just what they said */
+  const assistMeaning = assist?.translation?.meaning?.[lang === 'ar' ? 'ar' : 'en'];
 
   const tapWord = (token: Token, example?: { ja: string; en: string; ar: string }) => openWord({ token, source: 'conversation', example });
 
@@ -707,8 +708,13 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
               </div>
               {assistLine ? (
                 <>
-                  <small className="assist-label">{t('c.assist.title')}</small>
+                  <small className="assist-label">{t(assistMeaning && !assist.translation!.exact ? 'c.assist.closest' : 'c.assist.title')}</small>
                   <JaText tokens={assistLine.tokens} furigana={settings.furigana} romaji={settings.romaji || profile.level === 'A1'} size="xl" onTap={(tk) => tapWord(tk)} />
+                  {assistMeaning && (
+                    <p className="assist-means" dir="auto">
+                      {assistMeaning}
+                    </p>
+                  )}
                   <p className="muted small">{t('c.assist.note')}</p>
                   {assist.heard && (
                     <p className={`heard ${assist.heard.score > 0.7 ? 'good' : ''}`} dir="auto">

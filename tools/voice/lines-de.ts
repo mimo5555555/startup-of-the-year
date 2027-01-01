@@ -2,7 +2,7 @@
 // Built from the content's own data: the street's conversations (with the regulars' greetings and the small talk), the reactions, the
 // story beats, the friends' facts, the culture phrases, the Späti's shift (customers and the staff's sentences) and every dictionary word. A line with slot variables ({floh}) is recorded once
 // per option; a sentence with any other runtime variable ({name}, a price) is left to the device voice, its other sentences recorded.
-import { BERLIN_PACK, BERLIN_SCENARIOS, DE_GIVE_GIFT, DE_LEXICON, DE_REACTIONS, DE_SHIFT_TALK, DE_SLOTS, DE_SMALLTALK_FRIENDS, customerVoice, resolveLine, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
+import { BERLIN_PACK, BERLIN_SCENARIOS, DE_FRIENDLY, DE_GIVE_GIFT, DE_LEXICON, DE_REACTIONS, DE_SHIFT_TALK, DE_SLOTS, DE_SMALLTALK_FRIENDS, DE_SPEECH, customerVoice, resolveLine, speechLines, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
 import type { GamePack } from '@lw/game';
 import { euroText } from '@lw/core';
 import { NARRATOR } from '../../apps/mobile/src/voice/voices';
@@ -64,7 +64,9 @@ function addScenario(s: Scenario) {
       if (it.ideal) addLine(NARRATOR, it.ideal);
     }
   }
-  for (const r of Object.values(DE_REACTIONS) as Line[]) addLine(who, r);
+  // (a friend says some of them in a friend's words)
+  const friend = BERLIN_PACK.scenarioMeta.find((m) => m.id === s.id)?.register === 'casual';
+  for (const r of Object.values({ ...DE_REACTIONS, ...(friend && DE_FRIENDLY) }) as Line[]) addLine(who, r);
 }
 
 /**
@@ -101,6 +103,8 @@ export function voiceLinesDe(): VoiceLineDe[] {
   addShifts(BERLIN_PACK, DE_SHIFT_TALK);
   // the notebook's starters and every word (the word sheet and the review cards say a word by its surface)
   for (const s of ['Hallo!', 'Guten Morgen!', 'Bitte.', 'Danke!', 'Tschüss!']) add(NARRATOR, s);
+  // what the learner says in English or Arabic, put into the town's language (packages/content/src/townspeech)
+  for (const ja of speechLines(DE_SPEECH)) addLine(NARRATOR, { ja, en: '', ar: '' });
   for (const e of DE_LEXICON.all()) add(NARRATOR, e.s);
   return out;
 }

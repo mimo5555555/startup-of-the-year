@@ -3,7 +3,7 @@
 // talk, the friends' chats and the hand-over of a present in each friend's voice), the reactions, the story beats, the friends' facts, the
 // culture phrases, the notebook's starters and every dictionary word. A line with slot variables is recorded once per option; a sentence
 // with any other runtime variable ({name}, a price) is left to the device voice, its other sentences recorded.
-import { ES_GIVE_GIFT, ES_LEXICON, ES_REACTIONS, ES_SHIFT_TALK, ES_SLOTS, ES_SMALLTALK_FRIENDS, MADRID_PACK, MADRID_SCENARIOS, customerVoice, resolveLine, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
+import { ES_FRIENDLY, ES_GIVE_GIFT, ES_LEXICON, ES_REACTIONS, ES_SHIFT_TALK, ES_SLOTS, ES_SMALLTALK_FRIENDS, ES_SPEECH, MADRID_PACK, MADRID_SCENARIOS, customerVoice, resolveLine, speechLines, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
 import type { GamePack } from '@lw/game';
 import { euroTextEs } from '@lw/core';
 import { NARRATOR } from '../../apps/mobile/src/voice/voices';
@@ -61,7 +61,9 @@ function addScenario(s: Scenario) {
       if (it.ideal) addLine(NARRATOR, it.ideal);
     }
   }
-  for (const r of Object.values(ES_REACTIONS) as Line[]) addLine(who, r);
+  // (a friend says some of them in a friend's words)
+  const friend = MADRID_PACK.scenarioMeta.find((m) => m.id === s.id)?.register === 'casual';
+  for (const r of Object.values({ ...ES_REACTIONS, ...(friend && ES_FRIENDLY) }) as Line[]) addLine(who, r);
 }
 
 /** the notebook's first five (apps/mobile/src/store.ts ES_STARTERS) */
@@ -97,6 +99,8 @@ export function voiceLinesEs(): VoiceLineEs[] {
   for (const c of MADRID_PACK.culture) addLine(NARRATOR, c.phrase);
   addShifts(MADRID_PACK, ES_SHIFT_TALK);
   for (const s of ES_STARTER_LINES) add(NARRATOR, s);
+  // what the learner says in English or Arabic, put into the town's language (packages/content/src/townspeech)
+  for (const ja of speechLines(ES_SPEECH)) addLine(NARRATOR, { ja, en: '', ar: '' });
   for (const e of ES_LEXICON.all()) add(NARRATOR, e.s);
   return out;
 }

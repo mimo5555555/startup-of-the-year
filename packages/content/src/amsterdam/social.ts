@@ -30,7 +30,7 @@ export const NL_GIVE_GIFT = buildGiveGift({
     disliked: L('Oh. Nou ja, dank je.', 'Oh. Well, thanks.', 'أوه. حسنًا، شكرًا.'),
   },
   replyChips: [S('Graag gedaan!', 'You’re welcome!', 'عفوًا!'), S('Fijn dat je het leuk vindt!', 'I’m glad you like it!', 'يسعدني أنه أعجبك!')],
-  replyKeys: ['graag', 'fijn', 'leuk', 'geen probleem', 'alsjeblieft', 'super', 'ja', 'dank', 'hoop'],
+  replyKeys: ['graag', 'fijn', 'leuk', 'geen probleem', 'alsjeblieft', 'super', 'ja', 'nee$', 'dank', 'hoop'],
   thanks: L('Dank je, {name}! Dat is echt lief van je.', 'Thanks, {name}! That’s really sweet of you.', 'شكرًا يا {name}! هذا لطف كبير منك.'),
   thanksChips: [S('Tot snel!', 'See you soon!', 'إلى اللقاء قريبًا!'), S('Doei!', 'Bye!', 'باي!')],
   bye: BYE,

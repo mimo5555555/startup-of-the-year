@@ -5,6 +5,12 @@ import { L, S, node, say } from '../tokyo/dsl';
 
 export const PAY_CHIPS = [S('Mit Karte, bitte.', 'By card, please.', 'بالبطاقة من فضلك.'), S('Bar, bitte.', 'Cash, please.', 'نقدًا من فضلك.')];
 
+/** 「nothing else」 in answer to a shop's question; a question about a thing, which is no order for it (townshops.ts `saidEarly`) */
+export const ENOUGH_DE = ['nein', 'nichts', 'nur', 'das ist alles', 'das wars'];
+export const QUESTIONS_DE = ['was ist', 'was sind', 'was kost', 'wie viel', 'wieviel'];
+/** who asks for the bill wants nothing else */
+export const BILL_DE = ['zahlen', 'rechnung', 'bezahlen', 'was macht das', 'was macht es', 'was kostet das$', 'was kostet alles', 'wie viel macht', 'wie viel kostet das$', 'was bekommen sie', 'was schulde ich'];
+
 /**
  * Card or cash (the slot `payMethod`, read by the game's charge); 「Hier, bitte」 or 「Stimmt so」 with the money in your hand is cash. With
  * the flag `cashOnly` (many small Berlin shops) a card is refused kindly and the conversation stays for the cash.
@@ -18,10 +24,12 @@ export const payIntents = (next: string): IntentDef[] => [
     slot: 'payMethod',
     slotOptions: ['card'],
     slotRequired: true,
+    forget: true,
     stay: true,
     boost: 20,
     reply: L('Tut mir leid, wir nehmen nur Bargeld.', 'Sorry, we only take cash.', 'آسف، نقبل النقد فقط.'),
   },
+  { id: 'cash_then', when: { flag: 'cashOnly' }, plainYes: true, gives: { payMethod: 'cash' }, next },
   { id: 'pay_ok', any: ['hier bitte', 'bitte schon', 'bitte sehr', 'stimmt so'], next },
 ];
 

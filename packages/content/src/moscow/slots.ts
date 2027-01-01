@@ -35,7 +35,7 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
   coffee: [
     opt('kapuchino', 'капучино', ['капуч'], ['cappuccino'], ['كابتشينو'], { en: 'cappuccino', ar: 'كابتشينو' }),
     opt('latte', 'латте', ['лате'], ['latte'], ['لاتيه'], { en: 'latte', ar: 'لاتيه' }),
-    opt('amerikano', 'американо', ['американ'], ['americano', 'black coffee'], ['أمريكانو', 'قهوة سوداء'], { en: 'americano', ar: 'أمريكانو' }),
+    opt('amerikano', 'американо', ['американ'], ['americano', 'black coffee', 'coffee'], ['أمريكانو', 'قهوة سوداء', 'قهوة'], { en: 'americano', ar: 'أمريكانو' }),
     opt('chai', 'чай', ['чая', 'чаю', 'черный', 'зеленый', 'зеленого'], ['tea', 'black tea', 'green tea'], ['شاي'], { en: 'tea', ar: 'شاي' }),
   ],
   coffeeFood: [
@@ -44,7 +44,7 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
   ],
   // the bakery
   bread: [
-    opt('baton', 'батон', ['батона', 'белый хлеб', 'белый'], ['white loaf', 'baton', 'white bread'], ['رغيف أبيض', 'خبز أبيض'], { en: 'white loaf (baton)', ar: 'رغيف أبيض' }),
+    opt('baton', 'батон', ['батона', 'белый хлеб', 'белый'], ['white loaf', 'baton', 'white bread', 'bread', 'loaf of bread'], ['رغيف أبيض', 'خبز أبيض', 'خبز'], { en: 'white loaf (baton)', ar: 'رغيف أبيض' }),
     opt('borodinsky', 'бородинский', ['бородин', 'черный хлеб', 'ржаной'], ['borodinsky', 'rye bread', 'black bread'], ['خبز بوروديني', 'خبز الجاودار'], { en: 'Borodinsky (dark rye bread)', ar: '«بوروديني» (خبز جاودار أسود)' }),
   ],
   pirozhok: [
@@ -133,7 +133,7 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
   postSpeed: [opt('urgent', 'срочно', ['срочн', 'экспресс', 'быстр', 'скорее'], ['express', 'urgent', 'fast'], ['مستعجل', 'سريع'], { en: 'express', ar: 'مستعجل' })],
   // Uncle Gosha's ice cream: the cone or the waffle cup, the flavour (it agrees with 「мороженое」), a second scoop
   morozhenoe: [
-    opt('rozhok', 'рожок', ['рожк'], ['cone'], ['مخروط', 'بسكويت'], { en: 'a cone', ar: 'مخروط' }),
+    opt('rozhok', 'рожок', ['рожк'], ['cone', 'ice cream'], ['مخروط', 'بسكويت', 'مثلجات'], { en: 'a cone', ar: 'مخروط' }),
     opt('stakanchik', 'стаканчик', ['стакан'], ['cup', 'waffle cup'], ['كوب'], { en: 'a waffle cup', ar: 'كوب من البسكويت' }),
   ],
   vkus: [
@@ -265,7 +265,8 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
     said('morozhenoe', 'мороженое', ['морожен', 'гош'], ['ice cream', 'gosha’s'], ['مثلجات'], { en: 'ice cream', ar: 'مثلجات' }),
   ],
   payMethod: [
-    opt('card', 'картой', ['карта', 'карту', 'по карте', 'карточкой', 'телефоном', 'телефон'], ['card', 'by card', 'credit card'], ['بطاقة', 'بالبطاقة'], { en: 'by card', ar: 'بالبطاقة' }),
+    // (「карта «Тройка»」 at the Metro's till is no bank card)
+    { ...opt('card', 'картой', ['карта', 'карту', 'по карте', 'карточкой', 'телефоном', 'телефон'], ['card', 'by card', 'credit card'], ['بطاقة', 'بالبطاقة'], { en: 'by card', ar: 'بالبطاقة' }), not: ['карта тройка', 'карту тройка', 'карту тройку'] },
     opt('cash', 'наличными', ['наличные', 'наличка', 'наличкой', 'кэш'], ['cash', 'in cash'], ['نقدًا', 'كاش'], { en: 'in cash', ar: 'نقدًا' }),
   ],
   // `one` comes last: on a tie of key length the first option wins

@@ -21,7 +21,7 @@ const TOGETHER: Record<number, string> = { 2: 'tweeën', 3: 'drieën', 4: 'viere
 
 export const NL_SLOTS: Record<string, SlotOption[]> = {
   cafe: [
-    opt('verkeerd', 'koffie verkeerd', ['verkeerd', 'latte', 'koffie met melk'], ['latte', 'milky coffee', 'coffee with milk'], ['قهوة بالحليب', 'لاتيه'], { en: 'milky coffee', ar: 'قهوة بالحليب' }),
+    opt('verkeerd', 'koffie verkeerd', ['verkeerd', 'latte', 'koffie met melk'], ['latte', 'milky coffee', 'coffee with milk', 'cappuccino', 'white coffee', 'flat white'], ['قهوة بالحليب', 'لاتيه', 'كابتشينو'], { en: 'milky coffee', ar: 'قهوة بالحليب' }),
     opt('koffie', 'koffie', ['koffietje', 'zwarte koffie'], ['coffee', 'a coffee'], ['قهوة']),
     opt('thee', 'thee', ['theetje', 'muntthee'], ['tea', 'a tea'], ['شاي']),
     opt('chocomel', 'chocolademelk', ['chocomel', 'warme chocolademelk', 'chocola'], ['hot chocolate', 'cocoa'], ['شوكولاتة ساخنة', 'كاكاو']),
@@ -30,13 +30,13 @@ export const NL_SLOTS: Record<string, SlotOption[]> = {
   kaas: [
     opt('jong', 'jonge kaas', ['jong', 'jonge'], ['young cheese', 'young', 'mild'], ['جبن طري', 'طرية'], { en: 'young cheese', ar: 'الجبن الطري' }),
     opt('belegen', 'belegen kaas', ['belegen'], ['mature cheese', 'mature', 'medium'], ['جبن متوسط', 'متوسطة'], { en: 'mature cheese', ar: 'الجبن المتوسط' }),
-    opt('oud', 'oude kaas', ['oud', 'oude', 'pittig', 'pittige'], ['old cheese', 'old', 'strong', 'aged'], ['جبن معتّق', 'معتّقة'], { en: 'old cheese', ar: 'الجبن المعتّق' }),
+    opt('oud', 'oude kaas', ['oud', 'oude', 'pittig', 'pittige'], ['old cheese', 'old', 'strong', 'aged'], ['جبن معتّق', 'معتّقة', 'جبن قديم', 'قديم'], { en: 'old cheese', ar: 'الجبن المعتّق' }),
     opt('geit', 'geitenkaas', ['geit'], ['goat cheese', 'goat'], ['جبن الماعز']),
   ],
   // the cheese is sold by the half pond (250 g): a half pond is one, a pond (500 g) two; the longer key wins (「een half pond」 is not 「een pond」)
   gewicht: [
     opt('one', 'half pond', ['halve pond', '250 gram', 'tweehonderdvijftig', 'klein stuk', 'klein stukje'], ['half a pound', '250 grams', 'a small piece'], ['نصف رطل', '250 غرامًا'], { en: 'half a pound (250 g)', ar: 'نصف رطل (250 غ)' }),
-    opt('two', 'pond', ['een pond', '500 gram', 'vijfhonderd', 'groot stuk'], ['a pound', '500 grams', 'a big piece'], ['رطل', '500 غرام'], { en: 'a pound (500 g)', ar: 'رطل (500 غ)' }),
+    opt('two', 'pond', ['een pond', '500 gram', 'vijfhonderd', 'groot stuk'], ['a pound', '500 grams', 'a big piece', 'half a kilo'], ['رطل', '500 غرام', 'نصف كيلو'], { en: 'a pound (500 g)', ar: 'رطل (500 غ)' }),
   ],
   wafel: [
     opt('blik', 'blik stroopwafels', ['blik', 'blikje', 'trommel', 'cadeau'], ['tin', 'a tin of stroopwafels', 'gift'], ['علبة', 'علبة «ستروبفافل»'], { en: 'a tin of stroopwafels', ar: 'علبة «ستروبفافل»' }),
@@ -66,7 +66,7 @@ export const NL_SLOTS: Record<string, SlotOption[]> = {
     opt('germany', 'Duitsland', [], ['germany'], ['ألمانيا']),
   ],
   hobby: [
-    opt('cooking', 'koken', ['kook', 'kok'], ['cooking', 'cook'], ['الطبخ', 'أطبخ']),
+    opt('cooking', 'koken', ['kook', 'kok'], ['cooking', 'cook'], ['الطبخ', 'أطبخ'], { en: 'cooking', ar: 'الطبخ' }),
     opt('music', 'muziek', ['luister', 'zing', 'gitaar', 'piano'], ['music'], ['الموسيقى', 'موسيقى']),
     opt('sports', 'sport', ['voetbal', 'voetballen', 'hardlopen', 'loop hard', 'zwem', 'fiets', 'fietsen'], ['sport', 'sports', 'football', 'running'], ['الرياضة', 'كرة القدم']),
     opt('games', 'spelletjes', ['gamen', 'game', 'spelletje', 'spel'], ['games', 'gaming', 'video games'], ['الألعاب', 'ألعاب الفيديو']),
@@ -113,7 +113,7 @@ export const NL_SLOTS: Record<string, SlotOption[]> = {
   ],
   // the drogist (places.ts): what hurts; each complaint has its remedy, which is what is sold
   klacht: [
-    opt('keel', 'keelpijn', ['keel', 'zere keel', 'pijn in mijn keel'], ['sore throat', 'throat'], ['التهاب الحلق', 'الحلق']),
+    opt('keel', 'keelpijn', ['keel', 'zere keel', 'pijn in mijn keel'], ['sore throat', 'throat'], ['التهاب الحلق', 'الحلق', 'ألم في الحلق']),
     opt('hoofd', 'hoofdpijn', ['hoofd', 'koppijn'], ['headache', 'head'], ['صداع', 'الرأس']),
     opt('verkouden', 'verkouden', ['verkoudheid', 'snotneus', 'neus', 'verstopt'], ['a cold', 'runny nose', 'nose'], ['زكام', 'الأنف'], { en: 'having a cold', ar: 'مصاب بالزكام' }),
     opt('hoest', 'hoest', ['hoesten', 'hoestje'], ['cough'], ['سعال', 'كحة']),

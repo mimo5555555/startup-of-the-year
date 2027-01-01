@@ -33,9 +33,14 @@ export const GRETA: Character = {
 };
 
 const take: IntentDef = { id: 'take', any: ['ich nehme', 'nehme ich', 'das nehme', 'nehme sie', 'nehme es', 'kaufe', 'gekauft'], next: 'pay', request: true };
+/** 「Okay」 and 「ja」 to a price take it */
+const takeYes: IntentDef = { id: 'take_yes', plainYes: true, next: 'pay', request: true };
+/** 「Und was kostet die Kamera?」: another thing is looked at */
+const askOther: IntentDef = { id: 'ask_other', slot: 'floh', slotRequired: true, any: ['was kost', 'wie viel', 'wieviel', 'wie teuer', 'und die', 'und das', 'und der', 'zeigen'], tellsPrice: true, next: 'price' };
 const later: IntentDef = { id: 'later', any: ['uberlege', 'spater', 'nein danke', 'lieber nicht', 'zu teuer'], next: 'leave' };
 const haggle: IntentDef[] = [
-  { id: 'haggle', any: ['billiger', 'gunstiger', 'rabatt', 'nachlass', 'geht es auch', 'geht da was', 'letzter preis'], econ: 'haggle', next: 'deal', nextIfNo: 'no_deal', step: 'haggle', request: true, ideal: L('Geht es ein bisschen billiger?', 'Could it be a little cheaper?', 'هل يمكن أن يكون أرخص قليلًا؟') },
+  // (「Das ist ein bisschen teuer」 is how it begins; 「zu teuer」 walks away)
+  { id: 'haggle', any: ['billiger', 'gunstiger', 'rabatt', 'nachlass', 'geht es auch', 'geht da was', 'letzter preis', 'teuer$'], none: ['wie teuer'], econ: 'haggle', next: 'deal', nextIfNo: 'no_deal', step: 'haggle', request: true, ideal: L('Geht es ein bisschen billiger?', 'Could it be a little cheaper?', 'هل يمكن أن يكون أرخص قليلًا؟') },
   { id: 'haggle_offer', all: [['euro'], ['fur', 'geht', 'machen', 'zahle', 'biete']], econ: 'haggle', next: 'deal', nextIfNo: 'no_deal', step: 'haggle', request: true, ideal: L('Geht es auch für fünfzehn Euro?', 'Would fifteen euros do?', 'هل يمكن بخمسة عشر يورو؟') },
 ];
 /** paying at the stall: cash in your hand */
@@ -69,7 +74,7 @@ export const FLOHMARKT: Scenario = {
       emotion: 'happy',
       say: [say(L('Hallo! Schauen Sie ruhig.', 'Hello! Have a look around.', 'أهلًا! تفضّل وانظر براحتك.'))],
       suggestions: ITEM_CHIPS,
-      intents: [{ id: 'ask', slot: 'floh', slotRequired: true, next: 'price', step: 'ask', ideal: L('Was kostet die Lampe?', 'How much is the lamp?', 'كم سعر المصباح؟') }],
+      intents: [{ id: 'ask', slot: 'floh', slotRequired: true, tellsPrice: true, next: 'price', step: 'ask', ideal: L('Was kostet die Lampe?', 'How much is the lamp?', 'كم سعر المصباح؟') }],
     }),
     node({
       id: 'price',
@@ -82,7 +87,7 @@ export const FLOHMARKT: Scenario = {
         S('Gut, das nehme ich.', 'Good, I’ll take it.', 'حسنًا، سآخذه.'),
         S('Ich überlege noch.', 'I’m still thinking.', 'ما زلت أفكّر.'),
       ],
-      intents: [...haggle, take, later],
+      intents: [...haggle, take, takeYes, later, askOther],
     }),
     node({
       id: 'deal',
@@ -92,7 +97,7 @@ export const FLOHMARKT: Scenario = {
         say(L('Na gut, für Sie etwas billiger. Aber nur bar!', 'Oh, all right, a little cheaper for you. But cash only!', 'طيب، أرخص قليلًا من أجلك. لكن نقدًا فقط!')),
       ],
       suggestions: [S('Super, danke! Hier, bitte.', 'Great, thanks! Here you are.', 'رائع، شكرًا! تفضّلي.'), S('Ich überlege noch.', 'I’m still thinking.', 'ما زلت أفكّر.')],
-      intents: [{ ...later, boost: 5 }, { ...handOver, step: 'haggle' }],
+      intents: [{ ...later, boost: 5 }, { ...handOver, step: 'haggle' }, askOther],
     }),
     // (asked and refused is haggled too: a second time the same day the price stays)
     node({
@@ -101,7 +106,7 @@ export const FLOHMARKT: Scenario = {
       emotion: 'neutral',
       say: [say(L('Nein, tut mir leid. Das ist schon ein guter Preis.', "No, I'm sorry. That's already a good price.", 'لا، آسفة. هذا سعر جيد أصلًا.'))],
       suggestions: [S('Gut, das nehme ich.', 'Good, I’ll take it.', 'حسنًا، سآخذه.'), S('Ich überlege noch.', 'I’m still thinking.', 'ما زلت أفكّر.')],
-      intents: [take, later],
+      intents: [take, takeYes, later, askOther],
     }),
     node({
       id: 'pay',
@@ -110,7 +115,7 @@ export const FLOHMARKT: Scenario = {
         say(L('Prima! Nur bar, bitte.', 'Great! Cash only, please.', 'ممتاز! نقدًا فقط من فضلك.')),
       ],
       suggestions: [S('Hier, bitte.', 'Here you are.', 'تفضّلي.'), S('Bar, kein Problem.', 'Cash, no problem.', 'نقدًا، لا مشكلة.')],
-      intents: [handOver],
+      intents: [handOver, askOther],
     }),
     saleDone(L('Danke! Viel Spaß damit!', 'Thanks! Enjoy it!', 'شكرًا! استمتع بها!')),
     shortOfMoney(),

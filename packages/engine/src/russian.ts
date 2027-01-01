@@ -1,15 +1,35 @@
 // Russian as a target language (Russian step 1): Moscow's dictionary, slots and reactions, compared the Russian way. A session learns
 // Russian with `new ConversationSession({ ..., language: RU })`, or every session does after `setTargetLanguage(RU)`.
-import { MOSCOW_SCENARIOS, RU_LEXICON, RU_REACTIONS, RU_SLOTS, RU_WORDS, segmentWords } from '@lw/content';
+import { MOSCOW_CHARACTERS, MOSCOW_PACK, MOSCOW_SCENARIOS, RU_FRIENDLY, RU_LEXICON, RU_REACTIONS, RU_SLOTS, RU_SPEECH, RU_WORDS, segmentWords } from '@lw/content';
 import { captureRussianCountry, captureRussianDestination, captureRussianName, hasArabic, hasCyrillic, hasJapanese, parseRussianNumbers, ruContains, ruFoldWord, ruMatchForms } from '@lw/core';
-import { townWords } from './known';
+import { politeIn, townWords } from './known';
 import type { GlobalIntent, TargetLanguage } from './matching';
 
 /** The things a learner says anywhere in a conversation, in Russian (or typed in Latin letters); keys are compared from the start of a word. */
 export const RU_GLOBAL_INTENTS: GlobalIntent[] = [
-  { id: 'slow', any: ['помедленнее', 'медленнее', 'медленно'], priority: 9 },
-  { id: 'repeat', any: ['повторите', 'повтори', 'еще раз', 'что вы сказали', 'что ты сказал'], priority: 8 },
-  { id: 'dont_understand', any: ['не понимаю', 'я не понимаю', 'не понял', 'не поняла'], priority: 8 },
+  {
+    id: 'slow',
+    any: ['помедленнее', 'медленнее', 'медленно', 'говорите помедленнее', 'говори помедленнее', 'говорите медленнее', 'говори медленнее', 'можно помедленнее', 'можно медленнее', 'не так быстро', 'чуть помедленнее', 'немного помедленнее'],
+    priority: 9,
+  },
+  {
+    id: 'repeat',
+    any: [
+      ...['повторите', 'повтори', 'повторить', 'повторите еще раз', 'можете повторить', 'можешь повторить', 'вы можете повторить', 'ты можешь повторить', 'можно повторить', 'не могли бы вы повторить'],
+      ...['еще раз', 'можно еще раз', 'скажите еще раз', 'скажи еще раз', 'что вы сказали', 'что ты сказал', 'как вы сказали', 'как ты сказал'],
+    ],
+    alone: ['Что?', 'А?', 'Чего?', 'Как?'],
+    priority: 8,
+  },
+  { id: 'repeat', any: ['сколько', 'какая цена', 'цена$', 'почем'], priority: 7, afterPrice: true },
+  {
+    id: 'dont_understand',
+    any: [
+      ...['не понимаю', 'я не понимаю', 'я вас не понимаю', 'я тебя не понимаю', 'я это не понимаю', 'я ничего не понимаю', 'ничего не понимаю', 'не понял', 'не поняла', 'я не понял', 'я не поняла'],
+      ...['я вас не понял', 'я вас не поняла', 'я тебя не понял', 'я тебя не поняла', 'я ничего не понял', 'я ничего не поняла', 'непонятно'],
+    ],
+    priority: 8,
+  },
   { id: 'how_are_you', any: ['как дела', 'как вы', 'как ты'], priority: 5 },
   { id: 'thanks', any: ['спасибо', 'большое спасибо', 'благодарю'], priority: 5 },
   { id: 'goodbye', any: ['до свидания', 'пока', 'всего доброго', 'до встречи'], priority: 5 },
@@ -17,10 +37,13 @@ export const RU_GLOBAL_INTENTS: GlobalIntent[] = [
   { id: 'excuse', any: ['извините', 'простите', 'извини', 'прости'], priority: 2 },
 ];
 
+/** A plain yes in Russian, with the please and the thank-you that go with it: the answer to an offer. */
+export const RU_YES = ['да', 'ага', 'конечно', 'давай', 'давайте', 'хорошо', 'ладно', 'окей', 'ок', 'пожалуйста', 'с удовольствием', 'отлично', 'хочу', 'буду', 'хорошая идея', 'точно', 'верно', 'почему нет', 'почему бы и нет', 'нет проблем', 'без проблем', 'договорились', 'идёт', 'годится', 'понятно', 'замечательно', 'очень хорошо', 'да, один', 'да, одну', 'да, одно', 'да, спасибо'];
+
 /** every dictionary word in its folded form: a typed 「privet」 or 「vse」 is a Russian word */
 const KNOWN = new Set(RU_WORDS.map((e) => ruFoldWord(e.s)));
 const fold = (text: string): string => ruMatchForms(text).folded;
-const inMoscow = townWords({ scenarios: MOSCOW_SCENARIOS, slots: RU_SLOTS, globalIntents: RU_GLOBAL_INTENTS, known: (w) => KNOWN.has(w), fold, latin: true });
+const inMoscow = townWords({ scenarios: MOSCOW_SCENARIOS, slots: RU_SLOTS, globalIntents: RU_GLOBAL_INTENTS, yes: RU_YES, known: (w) => KNOWN.has(w), fold, latin: true });
 const PRICE = /^\s*\d+(?:[\s.,:]\d+)*\s*(?:₽|€|р\.?|руб\.?|рубл\S*)?\s*$/i;
 
 /**
@@ -40,7 +63,17 @@ export const RU: TargetLanguage = {
   lexicon: RU_LEXICON,
   slots: RU_SLOTS,
   reactions: RU_REACTIONS,
+  friendly: RU_FRIENDLY,
   globalIntents: RU_GLOBAL_INTENTS,
+  yes: RU_YES,
+  counter: {
+    take: ['беру', 'я беру', 'я его беру', 'я её беру', 'беру его', 'беру её', 'беру их', 'возьму', 'я возьму', 'я это возьму', 'возьму его', 'возьму её', 'возьму одну', 'возьму один', 'тогда', 'один, пожалуйста', 'одну, пожалуйста', 'одно, пожалуйста'],
+    and: ['а', 'и'],
+    dear: ['дорого$', 'дорогой$', 'дорогая$', 'дорогое$', 'дорогие$', 'дороговато$', 'много денег'],
+    not: ['не$', 'нет$', 'без$', 'ничего'],
+    rather: ['лучше', 'вместо', 'передумал', 'всё-таки'],
+    again: ['ещё'],
+  },
   matchForms: ruMatchForms,
   keyUsable: (f) => f.loose.length >= 1,
   contains: ruContains,
@@ -50,4 +83,5 @@ export const RU: TargetLanguage = {
   captureCountry: captureRussianCountry,
   captureDestination: captureRussianDestination,
   isTarget: isRussian,
+  say: { speech: RU_SPEECH, scenarios: MOSCOW_SCENARIOS, polite: politeIn(MOSCOW_PACK), words: RU_WORDS, people: MOSCOW_CHARACTERS },
 };

@@ -105,7 +105,8 @@ describe('the Amsterdam street: every chip is understood', () => {
         it(`${sc.id}: ${label}, ${l1}`, () => {
           const { problems, nodes } = walk(sc.id, l1, mk);
           expect(problems).toEqual([]);
-          for (const n of Object.values(sc.nodes)) if (!n.end) expect(nodes.has(n.id), `${sc.id}: ${n.id}`).toBe(true);
+          // (Daan's 「Nee? Dat maakt niet uit!」 answers a no, which no chip says: typed below)
+          for (const n of Object.values(sc.nodes)) if (!n.end && n.id !== 'visitor') expect(nodes.has(n.id), `${sc.id}: ${n.id}`).toBe(true);
         });
       }
     }
@@ -203,6 +204,11 @@ describe('the friends', () => {
     const d = open('ams_daan');
     for (const line of ['Ja, ik woon hier net.', 'Ik ben Leila.', 'Nee, ik heb geen fiets.']) say(d, line);
     expect(d.nodeId).toBe('bye_no_bike');
+    const visitor = open('ams_daan');
+    say(visitor, 'Nee.');
+    expect(last(visitor)).toBe('Nee? Dat maakt niet uit! Ik ben Daan. Hoe heet jij?');
+    say(visitor, 'Ik heet Leila.');
+    expect(visitor.nodeId).toBe('bike');
     const n = open('ams_noor');
     for (const line of ['Ja! Ik ben Leila.', 'Sinds drie maanden.', 'Ja, goed idee!']) say(n, line);
     expect(last(n)).toBe('Top! Tot volgende week, Leila. Doei!');

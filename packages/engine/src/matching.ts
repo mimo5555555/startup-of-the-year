@@ -1,5 +1,6 @@
 import { hasJapanese, hasKanji, normJa, toKatakana } from '@lw/core';
 import { JP_PACK, LEXICON, REACTIONS, SLOTS, segmentFree, type IntentDef, type Lexicon, type Line, type SceneNode, type SlotOption, type Token } from '@lw/content';
+import type { TownTalk } from './sayit';
 import { speechNormalize, stripFillers, type NumberParser } from './speechNormalize';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -10,11 +11,21 @@ import { speechNormalize, stripFillers, type NumberParser } from './speechNormal
 export interface GlobalIntent {
   id: 'slow' | 'repeat' | 'dont_understand' | 'thanks' | 'excuse' | 'how_are_you' | 'greet' | 'goodbye';
   any: string[];
+  /** words that say it only when nothing else is said: 「¿Cómo?」, 「Was?」 */
+  alone?: string[];
   priority: number;
+  /** it asks a price. Right after one was said it gets that once more: 「how much is it?」 at the till (`asksPrice` for everywhere else) */
+  afterPrice?: boolean;
 }
 
-/** What the character says to a global move (and when nothing was understood). */
-export type Reactions = Record<'greet' | 'thanks' | 'excuse' | 'how_are_you' | 'slow' | 'goodbye' | 'fallback', Line>;
+/**
+ * What the character says to a global move, to a yes where more than a yes was asked (`go_ahead`: 「Anything else?」 「Yes.」 「Go ahead.」), when nothing was
+ * understood (`fallback`), and when it ends there after too many misunderstandings (`give_up`).
+ */
+export type Reactions = Record<'greet' | 'thanks' | 'excuse' | 'how_are_you' | 'slow' | 'goodbye' | 'go_ahead' | 'fallback' | 'give_up', Line> &
+  /** asked what something costs: {price}, {price} for {unit} (half a kilo), and 「Which one?」 when nothing was named; told that it is dear, 「No problem」.
+   * A language without them has no such answer */
+  Partial<Record<'price' | 'price_per' | 'which' | 'dear', Line>>;
 
 /**
  * The language being learned (docs/ROADMAP.md, "other languages"). The engine reads text only through this: how free text is
@@ -30,7 +41,23 @@ export interface TargetLanguage {
   lexicon: Lexicon;
   slots: Record<string, SlotOption[]>;
   reactions: Reactions;
+  /** the reactions that a friend has other words for than a stranger (「Tschüss!」, not 「Auf Wiedersehen!」) */
+  friendly?: Partial<Reactions>;
   globalIntents: GlobalIntent[];
+  /** the words of a plain yes, with the please and the thank-you that go with it (`plainYes`) */
+  yes: readonly string[];
+  /** the talk at a counter (a language without it has none of these moves) */
+  counter?: {
+    /** once a price was told: 「I'll take it」 (`takesIt`), and the word that asks for the next price (「And the omelette?」, `asksNext`) */
+    take: readonly string[];
+    and: readonly string[];
+    /** 「That's a bit expensive」: nothing is bought, and nobody minds */
+    dear: readonly string[];
+    /** something else is named: 「not」 (it is not wanted), 「rather」 (it comes in place of the first), 「another」 (one more of the same) */
+    not: readonly string[];
+    rather: readonly string[];
+    again: readonly string[];
+  };
   /** a text normalised two ways for keyword search (§12.4) */
   matchForms(text: string): MatchForms;
   /** a normalised keyword is long enough to mean something (a one-kana key would match inside anything) */
@@ -48,6 +75,8 @@ export interface TargetLanguage {
   captureDestination?(text: string): string | null;
   /** whether typed text is in this language (else it is the learner's own, to be translated) */
   isTarget(text: string): boolean;
+  /** how the learner's own English and Arabic are put into this language (sayit.ts); without it they are not. Japanese has its phrasebook (translator.ts) */
+  say?: TownTalk;
 }
 
 let currentLanguage: TargetLanguage | null = null;
@@ -113,6 +142,51 @@ function nk(k: string, lang: TargetLanguage): MatchForms | null {
 }
 
 const hasWord = (text: string, word: string): boolean => ` ${text} `.includes(` ${word} `);
+
+/** The text is made of these phrases and of nothing else. */
+function madeOf(text: string, phrases: readonly string[], lang: TargetLanguage): boolean {
+  const norm = lang.matchForms(text);
+  // (Japanese has no spaces between its words)
+  const end = lang.id === 'ja' ? '' : ' ';
+  return (['loose', 'folded'] as const).some((form) => {
+    if (!norm[form]) return false;
+    // the longest first: 「ja danke」 is a yes, 「danke」 alone is none
+    const keys = phrases.map((k) => nk(k, lang)?.[form]).filter((k): k is string => !!k).sort((a, b) => b.length - a.length);
+    let rest = norm[form] + end;
+    while (rest) {
+      const key = keys.find((k) => rest.startsWith(k + end));
+      if (!key) return false;
+      rest = rest.slice(key.length + end.length);
+    }
+    return true;
+  });
+}
+
+/** A yes and nothing more: 「Sí, por favor」, 「Ja, graag」, 「はい、お願いします」. */
+export const plainYes = (text: string, lang: TargetLanguage = targetLanguage()): boolean => madeOf(text, lang.yes, lang);
+
+/** 「Good, I'll take it」 and nothing more, once a price was told; a plain yes says as much. */
+export const takesIt = (text: string, lang: TargetLanguage = targetLanguage()): boolean => madeOf(text, [...lang.yes, ...(lang.counter?.take ?? [])], lang);
+
+/** 「And the omelette?」, once a price was told. With a please or a yes in it, it is an order. */
+export function asksNext(text: string, lang: TargetLanguage = targetLanguage()): boolean {
+  const norm = lang.matchForms(text);
+  const first = norm.loose.split(' ')[0];
+  // (a word of one letter, which no keyword may be)
+  return !!lang.counter?.and.some((w) => lang.matchForms(w).loose === first) && !lang.yes.some((k) => keyHit(norm, `${k}$`, lang));
+}
+
+/** whether one of these words or phrases is in the text */
+export const says = (text: string, keys: readonly string[], lang: TargetLanguage = targetLanguage()): boolean => {
+  const norm = lang.matchForms(text);
+  return keys.some((k) => keyHit(norm, k, lang));
+};
+
+/** The text without its yes and its please: what is left of 「A headache, please」 is no yes. */
+export function withoutYes(text: string, lang: TargetLanguage = targetLanguage()): string {
+  const keys = lang.yes.map((k) => lang.matchForms(k).folded).filter(Boolean).sort((a, b) => b.length - a.length);
+  return keys.reduce((t, k) => t.split(` ${k} `).join(' '), ` ${lang.matchForms(text).folded} `).trim();
+}
 
 /**
  * How much of the text a keyword covers (its length), 0 when it is not in the text. A spaced language finds a key at the start of a
@@ -228,6 +302,11 @@ function evalIntent(it: IntentDef, norm: MatchForms, raw: string, lang: TargetLa
     score += 5 + Math.max(...hits);
     matchedSomething = true;
   }
+  if (it.plainYes) {
+    if (!plainYes(raw, lang)) return null;
+    score += 5 + norm.loose.length;
+    matchedSomething = true;
+  }
   if (it.amount !== undefined) {
     const { numbers } = lang.parseNumbers(raw.normalize('NFKC'));
     if (!numbers.length || (it.amount !== 'other' && !saysAmount(numbers, it.amount))) return null;
@@ -276,9 +355,51 @@ function evalIntent(it: IntentDef, norm: MatchForms, raw: string, lang: TargetLa
   return hit;
 }
 
-export function matchNodeIntent(node: SceneNode, text: string, lang: TargetLanguage = targetLanguage()): IntentHit | null {
+/** the text is this phrase and nothing else */
+const isOnly = (norm: MatchForms, k: string, lang: TargetLanguage): boolean => nk(k, lang)?.loose === norm.loose;
+
+/** the global moves that ask for help with what was just said */
+const HELP: ReadonlySet<GlobalIntent['id']> = new Set(['slow', 'repeat', 'dont_understand']);
+
+/** the text without these phrases, each with the rest of the word it ends in (「langsam」 in 「langsamer」) */
+function cutOut(norm: MatchForms, phrases: string[], lang: TargetLanguage): MatchForms {
+  const keys = phrases.map((p) => nk(p, lang)).filter((k): k is MatchForms => !!k);
+  const cut = (form: 'loose' | 'folded'): string =>
+    keys
+      .map((k) => k[form])
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length)
+      .reduce((t, k) => (lang.id === 'ja' ? t.replaceAll(k, '') : ` ${t} `.replaceAll(new RegExp(` ${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\S*(?= )`, 'g'), '').trim()), norm[form]);
+  return { loose: cut('loose'), folded: cut('folded') };
+}
+
+/**
+ * What of a line can be an answer. 「No entiendo」, 「Noch einmal, bitte」 and 「もう一度お願いします」 ask for help, and the no or the please in them answers
+ * nothing; what else is said may (「No entiendo. Un café, por favor」). Null when nothing is left. A conversation that listens for such a line itself
+ * (「otra vez」, to somebody who shows the way) hears it whole.
+ */
+function answerIn(node: SceneNode, norm: MatchForms, lang: TargetLanguage): MatchForms | null {
+  const moves = lang.globalIntents.filter((g) => HELP.has(g.id) && !g.afterPrice);
+  const asked = moves.flatMap((g) => [...g.any.filter((k) => keyHit(norm, k, lang)), ...(g.alone ?? []).filter((k) => isOnly(norm, k, lang))]);
+  if (!asked.length) return norm;
+  // (「despacio」 answers 「How is your dream coming along?」; 「más despacio, por favor」 does not)
+  const phrase = asked.reduce((a, b) => (b.length > a.length ? b : a));
+  if (node.intents.some((it) => [...(it.any ?? []), ...(it.all ?? []).flat()].some((k) => keyHit(lang.matchForms(k), phrase, lang)))) return norm;
+  const excuses = lang.globalIntents.filter((g) => g.id === 'excuse').flatMap((g) => g.any);
+  const rest = cutOut(norm, [...asked, ...excuses, ...lang.yes], lang);
+  return rest.loose ? rest : null;
+}
+
+/** Nothing is said but that help is needed: 「No entiendo」, 「Más despacio, por favor」. */
+export const onlyAsksForHelp = (node: SceneNode, text: string, lang: TargetLanguage = targetLanguage()): boolean => {
   const norm = lang.matchForms(text);
-  if (!norm.loose) return null;
+  return !!norm.loose && !answerIn(node, norm, lang);
+};
+
+export function matchNodeIntent(node: SceneNode, text: string, lang: TargetLanguage = targetLanguage()): IntentHit | null {
+  const said = lang.matchForms(text);
+  const norm = said.loose ? answerIn(node, said, lang) : null;
+  if (!norm) return null;
   let best: IntentHit | null = null;
   for (const it of node.intents) {
     const hit = evalIntent(it, norm, text, lang);
@@ -295,23 +416,53 @@ export function matchNodeIntent(node: SceneNode, text: string, lang: TargetLangu
 }
 
 export const GLOBAL_INTENTS: GlobalIntent[] = [
-  { id: 'slow', any: ['ゆっくり'], priority: 9 },
-  { id: 'repeat', any: ['もういちど', 'もう一度', 'くりかえ', 'もういっかい', 'もうすこし'], priority: 8 },
-  { id: 'dont_understand', any: ['わかりません', 'わからない', 'わかんない', 'わからなかった'], priority: 8 },
+  { id: 'slow', any: ['ゆっくり', 'ゆっくりお願いします', 'ゆっくり話して', 'ゆっくり話してください', 'ゆっくり言って', 'ゆっくり言ってください', 'もう少しゆっくり'], priority: 9 },
+  {
+    id: 'repeat',
+    any: ['もういちど', 'もう一度', 'もう一度言って', 'もう一度言ってください', 'くりかえ', 'くりかえして', 'くりかえしてください', 'もういっかい', 'もう一回言って', 'もう一回言ってください', 'もうすこし'],
+    alone: ['何？', 'なに？', '何ですか', 'なんですか'],
+    priority: 8,
+  },
+  { id: 'repeat', any: ['いくら', 'なんえん', '何円'], priority: 7, afterPrice: true },
+  { id: 'dont_understand', any: ['わかりません', 'わかりませんでした', 'わからない', 'わからないです', 'わかんない', 'わからなかった', 'わからなかったです'], priority: 8 },
   { id: 'how_are_you', any: ['おげんき', 'げんきですか'], priority: 5 },
   { id: 'thanks', any: ['ありがとう'], priority: 5 },
   { id: 'goodbye', any: ['さようなら', 'じゃあね', 'またね', 'ばいばい'], priority: 5 },
   { id: 'greet', any: ['こんにちは', 'こんばんは', 'おはよう'], priority: 3 },
-  { id: 'excuse', any: ['すみません', 'すいません', 'ごめん'], priority: 2 },
+  { id: 'excuse', any: ['すみません', 'すいません', 'ごめん', 'ごめんなさい'], priority: 2 },
 ];
 
-export function matchGlobal(text: string, lang: TargetLanguage = targetLanguage()): GlobalIntent | null {
+export function matchGlobal(text: string, lang: TargetLanguage = targetLanguage(), priced = false): GlobalIntent | null {
   const norm = lang.matchForms(text);
   let best: GlobalIntent | null = null;
   for (const g of lang.globalIntents) {
-    if (g.any.some((k) => keyHit(norm, k, lang)) && (!best || g.priority > best.priority)) best = g;
+    if (g.afterPrice && !priced) continue;
+    const said = g.any.some((k) => keyHit(norm, k, lang)) || (g.alone ?? []).some((k) => isOnly(norm, k, lang));
+    if (said && (!best || g.priority > best.priority)) best = g;
   }
   return best;
+}
+
+/** 「¿Cuánto cuesta…?」, 「How much is it?」 */
+export function asksPrice(text: string, lang: TargetLanguage = targetLanguage()): boolean {
+  const norm = lang.matchForms(text);
+  return lang.globalIntents.some((g) => g.afterPrice && g.any.some((k) => keyHit(norm, k, lang)));
+}
+
+/** A move that listens for the question itself: 「¿Cuánto es?」 at 「Anything else?」 leads to the till, the price of a ride to the list of them. */
+export function answersPrice(it: IntentDef, text: string, lang: TargetLanguage = targetLanguage()): boolean {
+  const norm = lang.matchForms(text);
+  return [...(it.any ?? []), ...(it.all ?? []).flat()].some((k) => keyHit(norm, k, lang) && asksPrice(k, lang));
+}
+
+/** What a text names of these kinds: 「¿Cuánto cuesta medio kilo de fresas?」 is half a kilo, and strawberries. */
+export function namedIn(text: string, kinds: Iterable<string>, lang: TargetLanguage = targetLanguage()): Record<string, string> {
+  const norm = lang.matchForms(text);
+  const found = [...kinds].flatMap((slot) => {
+    const f = findSlotJa(slot, norm, undefined, lang);
+    return f ? [[slot, f.opt.id] as const] : [];
+  });
+  return Object.fromEntries(found);
 }
 
 export { toKatakana };
@@ -327,6 +478,7 @@ export const JA: TargetLanguage = {
   slots: SLOTS,
   reactions: REACTIONS,
   globalIntents: GLOBAL_INTENTS,
+  yes: ['はい', 'ええ', 'うん', 'お願いします', 'ぜひ', 'もちろん', 'いいですね', 'いいね', 'いいよ', 'はい、ありがとう', 'はい、ありがとうございます'],
   matchForms: jaMatchForms,
   keyUsable: (f) => f.loose.length >= 2 || (f.loose.length === 1 && hasKanji(f.loose)),
   contains: (text, key) => text.includes(key),

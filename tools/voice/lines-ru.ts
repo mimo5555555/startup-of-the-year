@@ -5,7 +5,7 @@
 // Misha, Rustam, Boris, Kostya, Timofey, Gosha and the men among the guests have recorded voices (voices-ru.ts): the women's lines are left to the
 // device's Russian voice, never given to a man's. A line with slot variables is recorded once per option; a sentence with any other
 // runtime variable ({name}, a price) is left to the device voice, its other sentences recorded.
-import { MOSCOW_PACK, MOSCOW_SCENARIOS, RU_GIVE_GIFT, RU_LEXICON, RU_REACTIONS, RU_SHIFT_TALK, RU_SLOTS, customerVoice, resolveLine, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
+import { MOSCOW_PACK, MOSCOW_SCENARIOS, RU_FRIENDLY, RU_GIVE_GIFT, RU_LEXICON, RU_REACTIONS, RU_SHIFT_TALK, RU_SLOTS, RU_SPEECH, customerVoice, resolveLine, speechLines, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
 import type { GamePack } from '@lw/game';
 import { rubleText } from '@lw/core';
 import { NARRATOR } from '../../apps/mobile/src/voice/voices';
@@ -64,7 +64,9 @@ function addScenario(s: Scenario) {
       if (it.ideal) addLine(NARRATOR, it.ideal);
     }
   }
-  for (const r of Object.values(RU_REACTIONS) as Line[]) addLine(who, r);
+  // (a friend says some of them in a friend's words)
+  const friend = MOSCOW_PACK.scenarioMeta.find((m) => m.id === s.id)?.register === 'casual';
+  for (const r of Object.values({ ...RU_REACTIONS, ...(friend && RU_FRIENDLY) }) as Line[]) addLine(who, r);
 }
 
 /** the notebook's first five (apps/mobile/src/store.ts RU_STARTERS) */
@@ -101,6 +103,8 @@ export function voiceLinesRu(): VoiceLineRu[] {
   for (const c of MOSCOW_PACK.culture) addLine(NARRATOR, c.phrase);
   addShifts(MOSCOW_PACK, RU_SHIFT_TALK);
   for (const s of RU_STARTER_LINES) add(NARRATOR, s);
+  // what the learner says in English or Arabic, put into the town's language (packages/content/src/townspeech)
+  for (const ja of speechLines(RU_SPEECH)) addLine(NARRATOR, { ja, en: '', ar: '' });
   for (const e of RU_LEXICON.all()) add(NARRATOR, e.s);
   return out;
 }

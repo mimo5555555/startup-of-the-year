@@ -8,7 +8,7 @@
 // A sentence that says two things at once (「un paquete a Egipto」, 「un cucurucho de chocolate」) skips the question it has answered.
 // No line guesses the player's gender, and a piece of clothing is never named where its gender would change the words around it.
 import type { ItemDef } from '@lw/game';
-import type { Gloss, IntentDef, Line, SayVariant, Scenario, SceneNode, Suggestion } from './types';
+import type { Gloss, IntentDef, Known, Line, SayVariant, Scenario, SceneNode, Suggestion } from './types';
 import { asRecord, node, say } from './tokyo/dsl';
 import { CLOTHES_COLOURS, DENIM_COLOURS } from './tokyo/game/items';
 
@@ -21,6 +21,69 @@ export interface TownTill {
 
 /** the sale: the game charges on entering; short of money (or a piece you already have), `short` instead */
 const sold = (says: SayVariant[]): SceneNode => node({ id: 'bye', end: true, emotion: 'happy', step: 'pay', econ: 'charge', onShort: 'short', say: says, intents: [] });
+
+// ---------------------------------------------------------------------------------------------------------------
+// every shop: what it asks about later, said before it asks
+// ---------------------------------------------------------------------------------------------------------------
+
+/** the options of a slot that can be said early */
+export type Early = Extract<Known, { slot: string }>;
+
+/**
+ * 「Una tostada, por favor」 at a bar whose first question is the drink. It is kept (the later question has a line of its own for that) and counts for
+ * its goal, and the shop goes on with its question: `reply`, 「¡Marchando! ¿Y para beber?」. After that 「nothing else」 (`enough`) leads on to `next`.
+ * Together with the answer itself (「un café y una tostada」) it is that intent's `alsoSlots`. A question about the thing (`questions`) is no order.
+ */
+export const saidEarly = (what: Early, c: { reply: Line; step?: string; questions: string[]; enough: string[]; next: string }): IntentDef[] => [
+  { id: `${what.slot}_early`, slot: what.slot, slotOptions: what.in, slotRequired: true, none: c.questions, stay: true, reply: c.reply, ...(c.step ? { step: c.step } : {}), request: true, boost: -30 },
+  { id: `${what.slot}_only`, when: what, any: c.enough, next: c.next },
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// the pub
+// ---------------------------------------------------------------------------------------------------------------
+
+export interface PubLines {
+  /** the slots of the drinks and of what goes with them */
+  drinks: string;
+  snacks: string;
+  /** the option for grown-ups only, and what a younger player is offered in its place */
+  beer: string;
+  instead: string;
+  /** 「Beer is for adults only. Would you like a sparkling water?」; a no to that; 「All right. What would you like, then?」 */
+  noBeer: Line;
+  no: string[];
+  thenWhat: Line;
+  /** 「another one」, 「the same again」; and what this pub does not have: that is no other one */
+  again: string[];
+  notHere: string[];
+  /** another round comes, and the line asks again */
+  onTheHouse: Line;
+}
+
+/** on while something has been offered in place of the beer */
+export const INSTEAD = 'instead_offered';
+
+const turnedDown = (p: PubLines): IntentDef => ({ id: 'beer_minor', when: { flag: 'minor' }, slot: p.drinks, slotOptions: [p.beer], slotRequired: true, forget: true, flag: INSTEAD, stay: true, boost: 20, reply: p.noBeer });
+
+/** a beer for a minor, at the bar: turned down kindly, with something else offered. A yes to that is the order */
+export const noBeer = (p: PubLines, order: { next: string; step: string }): IntentDef[] => [
+  turnedDown(p),
+  { id: 'instead', when: { flag: INSTEAD }, plainYes: true, gives: { [p.drinks]: p.instead }, unflag: INSTEAD, ...order, request: true, boost: 10 },
+  { id: 'not_instead', when: { flag: INSTEAD }, any: p.no, unflag: INSTEAD, stay: true, reply: p.thenWhat },
+];
+
+/** the last 「anything else?」, when the glasses are empty: another round is on the house, so the bill stays what was agreed on */
+export const anotherRound = (p: PubLines): IntentDef[] => {
+  const comes = { stay: true, reply: p.onTheHouse, request: true } as const;
+  return [
+    { id: 'another_drink', slot: p.drinks, slotRequired: true, forget: true, ...comes },
+    { id: 'another_snack', slot: p.snacks, slotRequired: true, forget: true, ...comes },
+    { id: 'another', any: p.again, none: p.notHere, ...comes },
+    turnedDown(p),
+    { id: 'another_instead', when: { flag: INSTEAD }, plainYes: true, unflag: INSTEAD, boost: 10, ...comes },
+  ];
+};
 
 // ---------------------------------------------------------------------------------------------------------------
 // the clothes shop
@@ -244,7 +307,7 @@ export function buildClothesShop(c: ClothesLines): Scenario {
         emotion: 'excited',
         say: [say(c.suits)],
         suggestions: c.suitsChips,
-        intents: [buy(), later],
+        intents: [buy(), { id: 'buy_yes', plainYes: true, next: 'pay', request: true }, later],
       }),
       node({ id: 'pay', say: c.till.ask, suggestions: c.till.chips, intents: [...c.till.intents('bye'), later] }),
       sold([say(c.done)]),

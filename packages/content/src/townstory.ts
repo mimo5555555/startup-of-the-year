@@ -642,6 +642,13 @@ export function buildBooking(c: BookingLines): Scenario {
           { ...table, id: 'book_people_day', all: [c.bookKeys, guestKeys, dayKeys], alsoSlots: ['day'], next: 'hour' },
           { ...table, id: 'book_all', all: [c.bookKeys, guestKeys, dayKeys, freeKeys], alsoSlots: ['day', 'hour'], next: 'name' },
           { ...table, id: 'book_all_full', all: [c.bookKeys, guestKeys, dayKeys, fullKeys], none: freeKeys, alsoSlots: ['day', 'hour'], next: 'full' },
+          // whoever tells a restaurant for how many, or for when, wants a table
+          { ...day, id: 'day_first', none: c.bookKeys, next: 'people_day', boost: -30 },
+          { ...closed, id: 'day_first_closed', none: c.bookKeys, boost: -30 },
+          { ...table, id: 'people_first', all: [guestKeys], none: c.bookKeys, next: 'day', boost: -20 },
+          { ...table, id: 'people_day_first', all: [guestKeys, dayKeys], none: c.bookKeys, alsoSlots: ['day'], next: 'hour', boost: -20 },
+          { ...table, id: 'all_first', all: [guestKeys, dayKeys, freeKeys], none: c.bookKeys, alsoSlots: ['day', 'hour'], next: 'name', boost: -20 },
+          { ...table, id: 'all_first_full', all: [guestKeys, dayKeys, fullKeys], none: [...c.bookKeys, ...freeKeys], alsoSlots: ['day', 'hour'], next: 'full', boost: -20 },
         ],
       }),
       askPeople('people', 'day'),

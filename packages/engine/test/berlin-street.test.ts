@@ -134,8 +134,9 @@ describe('the Berlin street: every chip is understood', () => {
         it(`${sc.id}: ${label}, ${l1}`, () => {
           const { problems, nodes } = walk(sc.id, l1, mk);
           expect(problems).toEqual([]);
-          // every node that talks is reached by chips (the end nodes by the last chips; a refused haggle only by a low offer, typed below)
-          for (const n of Object.values(sc.nodes)) if (!n.end && n.id !== 'no_deal') expect(nodes.has(n.id), `${sc.id}: ${n.id}`).toBe(true);
+          // every node that talks is reached by chips (the end nodes by the last chips; a refused haggle only by a low offer and Kofi's
+          // 「Nein? Das macht nichts!」 only by a no, both typed below)
+          for (const n of Object.values(sc.nodes)) if (!n.end && n.id !== 'no_deal' && n.id !== 'visitor') expect(nodes.has(n.id), `${sc.id}: ${n.id}`).toBe(true);
         });
       }
     }
@@ -267,6 +268,11 @@ describe('the friends', () => {
     const no = open('berlin_kofi');
     for (const line of ['Ja, ich bin neu hier.', 'Ich heiße Leila.', 'Nein, ich habe kein Fahrrad.']) say(no, line);
     expect(no.nodeId).toBe('bye_no_bike');
+    const visitor = open('berlin_kofi');
+    say(visitor, 'Nein.');
+    expect(last(visitor)).toBe('Nein? Das macht nichts! Ich bin Kofi, aus dem Erdgeschoss. Wie heißt du?');
+    say(visitor, 'Ich heiße Leila.');
+    expect(visitor.nodeId).toBe('bike');
   });
 
   it('Jonas: a name, how long, the next meeting', () => {

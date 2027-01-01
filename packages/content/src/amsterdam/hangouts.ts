@@ -2,9 +2,10 @@
 // Daan, and Noor's mother's birthday (the circle where you congratulate everyone). Each is a little thing done together in je: helping,
 // handing things over, reacting. They pay hearts (kind `hangout`, one every few days), never euros.
 import type { Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, butNo, node, say } from '../tokyo/dsl';
 
-const YES = ['ja', 'graag', 'leuk', 'zeker', 'oké', 'natuurlijk', 'tuurlijk', 'super', 'top', 'gezellig'];
+const YES = ['ja', 'graag', 'leuk', 'zeker', 'oké', 'natuurlijk', 'tuurlijk', 'super', 'top', 'gezellig', 'waarom niet', 'geen probleem'];
+const NO = ['nee$', 'niet$'];
 
 export const HANG_SANNE: Scenario = {
   id: 'hang_sanne_pannenkoek',
@@ -29,20 +30,20 @@ export const HANG_SANNE: Scenario = {
       emotion: 'happy',
       say: [say(L('Hé {name}! Ik bak pannenkoeken op de boot. Eet je mee?', 'Hey {name}! I’m making pancakes on the boat. Will you join me?', 'أهلًا يا {name}! أحضّر الفطائر على القارب. هل تأكل معي؟'))],
       suggestions: [S('Ja, graag! Kan ik helpen?', 'Yes, please! Can I help?', 'نعم، بكل سرور! هل أساعد؟'), S('Lekker! Ik help je.', 'Yum! I’ll help you.', 'لذيذ! سأساعدك.')],
-      intents: [{ id: 'help', any: [...YES, 'help', 'helpen', 'lekker', 'eet mee'], next: 'batter', step: 'help', ideal: L('Ja, graag! Kan ik helpen?', 'Yes, please! Can I help?', 'نعم، بكل سرور! هل أساعد؟') }],
+      intents: [{ id: 'help', any: [...YES, 'help', 'helpen', 'lekker', 'eet mee'], next: 'batter', step: 'help', ideal: L('Ja, graag! Kan ik helpen?', 'Yes, please! Can I help?', 'نعم، بكل سرور! هل أساعد؟') }, butNo(NO, L('Nee? Ach, één pannenkoek kan altijd!', 'No? Oh, there’s always room for one pancake!', 'لا؟ فطيرة واحدة ممكنة دائمًا!'))],
     }),
     node({
       id: 'batter',
       say: [say(L('Top! Kun je de melk en de eieren pakken?', 'Great! Can you get the milk and the eggs?', 'رائع! هل تجلب الحليب والبيض؟'))],
       suggestions: [S('Hier zijn de melk en de eieren.', 'Here are the milk and the eggs.', 'هذا هو الحليب والبيض.'), S('Ja, hier!', 'Yes, here!', 'نعم، تفضّلي!')],
-      intents: [{ id: 'batter', any: ['melk', 'eieren', 'hier', 'alsjeblieft', 'ja'], next: 'flip', ideal: L('Hier zijn de melk en de eieren.', 'Here are the milk and the eggs.', 'هذا هو الحليب والبيض.') }],
+      intents: [{ id: 'batter', any: ['melk', 'eieren', 'hier', 'alsjeblieft', 'ja'], next: 'flip', ideal: L('Hier zijn de melk en de eieren.', 'Here are the milk and the eggs.', 'هذا هو الحليب والبيض.') }, butNo(NO, L('Nee? Ze staan gewoon op tafel!', 'No? They’re right there on the table!', 'لا؟ إنها هنا على الطاولة!'))],
     }),
     node({
       id: 'flip',
       emotion: 'excited',
       say: [say(L('En nu omdraaien! Durf jij?', 'And now flip it! Do you dare?', 'والآن اقلبها! هل تجرؤ؟'))],
       suggestions: [S('Ja, ik draai hem om!', 'Yes, I’ll flip it!', 'نعم، سأقلبها!'), S('Oei, help je mij?', 'Oops, will you help me?', 'أوه، هل تساعدينني؟')],
-      intents: [{ id: 'flip', any: ['draai', 'om', 'ja', 'help', 'oei', 'durf'], next: 'topping', step: 'kitchen', ideal: L('Ja, ik draai hem om!', 'Yes, I’ll flip it!', 'نعم، سأقلبها!') }],
+      intents: [{ id: 'flip', any: ['draai', 'om', 'ja', 'help', 'oei', 'durf'], next: 'topping', step: 'kitchen', ideal: L('Ja, ik draai hem om!', 'Yes, I’ll flip it!', 'نعم، سأقلبها!') }, butNo(NO, L('Kom op, je kunt het!', 'Come on, you can do it!', 'هيا، أنت تستطيع!'))],
     }),
     node({
       id: 'topping',
@@ -55,7 +56,7 @@ export const HANG_SANNE: Scenario = {
       emotion: 'happy',
       say: [say(L('Eet smakelijk! En, lekker?', 'Enjoy! So, is it good?', 'بالهناء! هل هي لذيذة؟'))],
       suggestions: [S('Heel lekker!', 'Very tasty!', 'لذيذة جدًا!'), S('Mmm, heerlijk!', 'Mmm, delicious!', 'ممم، شهية!')],
-      intents: [{ id: 'praise', any: ['lekker', 'heerlijk', 'goed', 'super', 'top', 'mmm'], next: 'end', step: 'praise', ideal: L('Heel lekker!', 'Very tasty!', 'لذيذة جدًا!') }],
+      intents: [{ id: 'praise', any: ['lekker', 'heerlijk', 'goed', 'super', 'top', 'mmm', 'ja$', 'zeker'], none: NO, next: 'end', step: 'praise', ideal: L('Heel lekker!', 'Very tasty!', 'لذيذة جدًا!') }, butNo(NO, L('Nee? Misschien met meer stroop!', 'No? Maybe with more syrup!', 'لا؟ ربما مع المزيد من الشراب الحلو!'))],
     }),
     node({
       id: 'end',
@@ -90,7 +91,7 @@ export const HANG_DAAN: Scenario = {
       emotion: 'happy',
       say: [say(L('Hé {name}! Fiets je mee naar het Vondelpark?', 'Hey {name}! Will you cycle to the Vondelpark with me?', 'أهلًا يا {name}! هل تأتي معي بالدرّاجة إلى «فوندلبارك»؟'))],
       suggestions: [S('Ja, leuk!', 'Yes, great!', 'نعم، جميل!'), S('Graag! Is het ver?', 'I’d love to! Is it far?', 'بكل سرور! هل هي بعيدة؟')],
-      intents: [{ id: 'join', any: [...YES, 'ver', 'fiets'], next: 'ride', step: 'join', ideal: L('Ja, leuk!', 'Yes, great!', 'نعم، جميل!') }],
+      intents: [{ id: 'join', any: [...YES, 'ver', 'fiets'], next: 'ride', step: 'join', ideal: L('Ja, leuk!', 'Yes, great!', 'نعم، جميل!') }, butNo(NO, L('Nee? Kom op, het is niet ver!', 'No? Come on, it’s not far!', 'لا؟ هيا، المكان ليس بعيدًا!'))],
     }),
     node({
       id: 'ride',
@@ -103,14 +104,14 @@ export const HANG_DAAN: Scenario = {
       emotion: 'surprised',
       say: [say(L('Pas op, een tram! Rem maar even.', 'Watch out, a tram! Brake for a moment.', 'انتبه، ترام! اضغط على الفرامل قليلًا.'))],
       suggestions: [S('Ik rem!', 'I’m braking!', 'أضغط على الفرامل!'), S('Oei, dat was dichtbij!', 'Phew, that was close!', 'أوه، كان ذلك قريبًا!')],
-      intents: [{ id: 'brake', any: ['rem', 'pas op', 'oei', 'stop', 'wacht', 'dichtbij'], next: 'park' }],
+      intents: [{ id: 'brake', any: ['rem', 'pas op', 'oei', 'stop', 'wacht', 'dichtbij', 'ja$', 'oke', 'ok$', 'goed', 'is goed'], next: 'park' }],
     }),
     node({
       id: 'park',
       emotion: 'happy',
       say: [say(L('We zijn er! Zullen we op het gras zitten?', 'We’re here! Shall we sit on the grass?', 'وصلنا! هل نجلس على العشب؟'))],
       suggestions: [S('Ja, gezellig!', 'Yes, lovely!', 'نعم، جميل!'), S('Goed idee!', 'Good idea!', 'فكرة جيدة!')],
-      intents: [{ id: 'sit', any: [...YES, 'goed', 'idee'], next: 'chat' }],
+      intents: [{ id: 'sit', any: [...YES, 'goed', 'idee'], next: 'chat' }, butNo(NO, L('Nee? Het gras is droog, hoor!', 'No? The grass is dry, you know!', 'لا؟ العشب جاف!'))],
     }),
     node({
       id: 'chat',
@@ -151,7 +152,7 @@ export const HANG_NOOR: Scenario = {
       emotion: 'happy',
       say: [say(L('Hoi {name}! Mijn moeder is jarig. Kom je mee naar het feestje?', 'Hi {name}! It’s my mother’s birthday. Will you come to the party?', 'مرحبًا يا {name}! اليوم عيد ميلاد أمي. هل تأتي إلى الحفلة؟'))],
       suggestions: [S('Ja, gezellig!', 'Yes, lovely!', 'نعم، جميل!'), S('Graag! Wat moet ik zeggen?', 'I’d love to! What should I say?', 'بكل سرور! ماذا يجب أن أقول؟')],
-      intents: [{ id: 'join', any: [...YES, 'zeggen', 'moet'], next: 'tip', step: 'join', ideal: L('Ja, gezellig!', 'Yes, lovely!', 'نعم، جميل!') }],
+      intents: [{ id: 'join', any: [...YES, 'zeggen', 'moet'], next: 'tip', step: 'join', ideal: L('Ja, gezellig!', 'Yes, lovely!', 'نعم، جميل!') }, butNo(NO, L('Nee? Kom op, er is taart!', 'No? Come on, there’s cake!', 'لا؟ هيا، هناك كعك!'))],
     }),
     node({
       id: 'tip',
@@ -170,14 +171,14 @@ export const HANG_NOOR: Scenario = {
       id: 'cake',
       say: [say(L('Wil je een stukje taart en een kopje koffie?', 'Would you like a slice of cake and a cup of coffee?', 'هل تريد قطعة كعك وفنجان قهوة؟'))],
       suggestions: [S('Ja, graag!', 'Yes, please!', 'نعم، من فضلك!'), S('Een kopje thee, graag.', 'A cup of tea, please.', 'فنجان شاي من فضلك.')],
-      intents: [{ id: 'cake', any: [...YES, 'koffie', 'thee', 'taart', 'kopje'], next: 'well' }],
+      intents: [{ id: 'cake', any: [...YES, 'koffie', 'thee', 'taart', 'kopje'], next: 'well' }, { id: 'no', any: NO, next: 'well' }],
     }),
     node({
       id: 'well',
       emotion: 'happy',
       say: [say(L('Je doet het heel goed! Echt Nederlands!', 'You’re doing really well! Very Dutch!', 'أنت تبلي حسنًا جدًا! هولندي حقًا!'))],
       suggestions: [S('Dank je! Heel gezellig hier.', 'Thanks! It’s really nice here.', 'شكرًا! الجو لطيف جدًا هنا.'), S('Ik vind het een leuk feest!', 'I think it’s a lovely party!', 'أراها حفلة جميلة!')],
-      intents: [{ id: 'chat', any: ['dank', 'gezellig', 'leuk', 'fijn', 'feest', 'super', 'mooi'], next: 'end', step: 'chat', ideal: L('Dank je! Heel gezellig hier.', 'Thanks! It’s really nice here.', 'شكرًا! الجو لطيف جدًا هنا.') }],
+      intents: [{ id: 'chat', any: ['dank', 'gezellig', 'leuk', 'fijn', 'feest', 'super', 'mooi', 'ja$', 'oke', 'echt', 'bedankt'], next: 'end', step: 'chat', ideal: L('Dank je! Heel gezellig hier.', 'Thanks! It’s really nice here.', 'شكرًا! الجو لطيف جدًا هنا.') }],
     }),
     node({
       id: 'end',

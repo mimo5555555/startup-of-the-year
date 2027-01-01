@@ -31,7 +31,7 @@ export const ES_GIVE_GIFT = buildGiveGift({
     disliked: L('Ah. Bueno, gracias.', 'Oh. Well, thanks.', 'آه. حسنًا، شكرًا.'),
   },
   replyChips: [S('¡De nada!', 'You’re welcome!', 'عفوًا!'), S('¡Me alegro de que te guste!', 'I’m glad you like it!', 'يسعدني أنه أعجبك!')],
-  replyKeys: ['de nada', 'me alegro', 'nada', 'no hay de que', 'a ti', 'un placer', 'si', 'claro', 'espero'],
+  replyKeys: ['de nada', 'me alegro', 'nada', 'no hay de que', 'a ti', 'un placer', 'si', 'no', 'claro', 'espero'],
   thanks: L('¡Gracias, {name}! Eres un sol.', 'Thanks, {name}! You’re a sweetheart.', 'شكرًا يا {name}! أنت لطيف جدًا.'),
   thanksChips: [S('¡Hasta luego!', 'See you later!', 'إلى اللقاء!'), S('¡Chao!', 'Bye!', 'باي!')],
   bye: BYE,

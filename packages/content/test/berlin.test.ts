@@ -1,10 +1,10 @@
 // Berlin's German content: every word of every line, chip, reaction and slot option is in the German dictionary, lines keep their
 // spaces, a word is found whatever its letter case, and a Japanese line still tokenizes exactly as before.
 import { describe, expect, it } from 'vitest';
-import { BAKERY, BERLIN_CHARACTERS, BERLIN_SCENARIOS, CHARACTERS, DE_LEXICON, DE_REACTIONS, DE_SLOTS, LEXICON, scenarioById, plainText, readingText, resolveLine, segmentWords, tokenize } from '../src';
+import { BAKERY, BERLIN_CHARACTERS, BERLIN_SCENARIOS, CHARACTERS, DE_FRIENDLY, DE_LEXICON, DE_REACTIONS, DE_SLOTS, LEXICON, scenarioById, plainText, readingText, resolveLine, segmentWords, tokenize } from '../src';
 
 function allLines(): string[] {
-  const out: string[] = Object.values(DE_REACTIONS).map((l) => l.ja);
+  const out: string[] = [...Object.values(DE_REACTIONS), ...Object.values(DE_FRIENDLY)].map((l) => l.ja);
   for (const sc of BERLIN_SCENARIOS) {
     for (const n of Object.values(sc.nodes)) {
       for (const v of n.say) out.push(v.line.ja);

@@ -30,7 +30,7 @@ export const DE_GIVE_GIFT = buildGiveGift({
     disliked: L('Oh. Na ja, danke.', 'Oh. Well, thanks.', 'أوه. حسنًا، شكرًا.'),
   },
   replyChips: [S('Gern geschehen!', 'You’re welcome!', 'عفوًا!'), S('Das freut mich!', 'I’m glad!', 'يسعدني ذلك!')],
-  replyKeys: ['gern', 'gerne', 'freut', 'bitte', 'kein problem', 'schön', 'toll', 'super', 'ja', 'danke', 'hoffe'],
+  replyKeys: ['gern', 'gerne', 'freut', 'bitte', 'kein problem', 'schön', 'toll', 'super', 'ja', 'nein', 'danke', 'hoffe'],
   thanks: L('Danke, {name}! Das ist echt lieb von dir.', 'Thanks, {name}! That’s really sweet of you.', 'شكرًا يا {name}! هذا لطف كبير منك.'),
   thanksChips: [S('Bis bald!', 'See you soon!', 'إلى اللقاء قريبًا!'), S('Tschüss!', 'Bye!', 'باي!')],
   bye: BYE,

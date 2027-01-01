@@ -224,9 +224,10 @@ describe.each(TOWNS)('the favours in %s', (_, lang, pack, who, words) => {
     }
     for (const text of words.again) {
       const s = at(f.asks, 0, 1);
-      typed(s, text);
+      const { character } = typed(s, text);
       expect(s.nodeId, text).toBe('where');
-      expect(shown(s), text).toBe(line(f.asks, 'where'));
+      // (to 「No entiendo」 it is said again, slowly, after a word of its own)
+      expect((character.followUp ?? character.line).written, text).toBe(line(f.asks, 'where'));
     }
   });
 

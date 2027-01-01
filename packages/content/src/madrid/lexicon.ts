@@ -3,13 +3,14 @@
 // glossed but not offered for saving.
 import { Lexicon } from '../markup';
 import type { LexEntry } from '../types';
+import { countryWords } from '../townspeech/countries';
 
 /** a Spanish word */
 const d = (s: string, en: string, ar: string): LexEntry => ({ s, en, ar });
 /** a Spanish grammar word */
 const dg = (s: string, en: string, ar: string): LexEntry => ({ s, en, ar, g: true });
 
-export const ES_WORDS: LexEntry[] = [
+const OWN_WORDS: LexEntry[] = [
   // greetings and small words
   d('hola', 'hello', 'مرحبًا'),
   d('buenos', 'good (buenos días: good morning)', 'طيّب (buenos días: صباح الخير)'),
@@ -153,6 +154,7 @@ export const ES_WORDS: LexEntry[] = [
   d('barrio', 'neighbourhood', 'حيّ'),
   d('barra', 'bar; a baguette (barra de pan)', 'قضيب؛ رغيف طويل (barra de pan)'),
   d('pan', 'bread', 'خبز'),
+  d('fruta', 'fruit', 'فاكهة'),
   d('napolitana', 'napolitana (a chocolate pastry)', 'نابوليتانا (معجنات بالشوكولاتة)'),
   d('napolitanas', 'napolitanas (chocolate pastries)', 'نابوليتانا (معجنات بالشوكولاتة)'),
   d('cruasán', 'croissant', 'كرواسون'),
@@ -812,6 +814,18 @@ export const ES_WORDS: LexEntry[] = [
   d('perdona', 'excuse me, sorry (informal)', 'عفوًا (غير رسمي)'),
   d('conozco', 'I know (a person, a place)', 'أعرف (شخصًا، مكانًا)'),
   d('dime', 'tell me', 'قل لي'),
+  d('dígame', 'tell me; yes, how can I help? (polite)', 'تفضّل (بأدب)'),
+  d('dile', 'tell him, tell her', 'قل له، قل لها'),
+  d('hablamos', 'we talk', 'نتحدّث'),
+  d('anda', 'come on!; wow!', 'هيا!؛ يا سلام!'),
+  d('fácil', 'easy', 'سهل'),
+  d('hemos', 'we have (hemos ganado: we’ve won)', 'لقد، عن «نحن» (hemos ganado: لقد فزنا)'),
+  d('ganado', 'won (hemos ganado: we’ve won)', 'فوز (hemos ganado: لقد فزنا)'),
+  d('pequeño', 'small', 'صغير'),
+  d('invita', 'invites (invita la casa: it’s on the house)', 'يدعو (invita la casa: على حساب المحل)'),
+  dg('esos', 'those', 'تلك'),
+  d('papeles', 'papers', 'أوراق'),
+  d('hacerlo', 'do it', 'يفعل ذلك'),
   d('sabes', 'you know', 'تعرف'),
   d('recto', 'straight (todo recto: straight on)', 'مستقيم (todo recto: إلى الأمام)'),
   d('izquierda', 'left (side)', 'اليسار'),
@@ -892,6 +906,14 @@ export const ES_WORDS: LexEntry[] = [
   dg('toda', 'all, whole', 'كل'),
   d('vida', 'life (de toda la vida: a lifelong…)', 'حياة (de toda la vida: منذ زمن بعيد)'),
   d('espero', 'I wait (os espero: I’ll be waiting for you all)', 'أنتظر (os espero: أنا بانتظاركم)'),
+  // what a learner says in English or Arabic, put into the town's language (speech.ts)
+  d('entiendo', '(I) understand', 'أفهم'),
+  d('gustan', '(me gustan: I like, said of several things)', '(me gustan: أحب، لأكثر من شيء)'),
+  d('Toni', 'Toni (a name)', 'توني (اسم)'),
+  d('Carmen', 'Carmen (a name)', 'كارمن (اسم)'),
 ];
+
+/** with the names of the countries one can be from, or send a parcel to */
+export const ES_WORDS: LexEntry[] = [...OWN_WORDS, ...countryWords((c) => [c.es], new Set(OWN_WORDS.map((e) => e.s))).map((w) => d(w.word, w.en, w.ar))];
 
 export const ES_LEXICON = new Lexicon(ES_WORDS, { latin: true });

@@ -3,9 +3,10 @@
 // the Retiro with Nadia (asking a stranger for a photo, with usted). Each is a little thing done together in tú: helping, reacting,
 // choosing. They pay hearts (kind `hangout`, one every few days), never euros.
 import type { Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, butNo, node, say } from '../tokyo/dsl';
 
-const YES = ['si', 'claro', 'vale', 'genial', 'venga', 'vamos', 'por supuesto', 'me encanta', 'guay'];
+const YES = ['si', 'claro', 'vale', 'genial', 'venga', 'vamos', 'por supuesto', 'me encanta', 'guay', 'como no', 'por que no', 'sin problema', 'no hay problema'];
+const NO = ['no'];
 
 // ---------- Sunday's tortilla with Lucía ----------
 const flipNode = (id: string, line: ReturnType<typeof L>) =>
@@ -40,7 +41,7 @@ export const HANG_LUCIA: Scenario = {
       emotion: 'happy',
       say: [say(L('¡Hola, {name}! Hoy es domingo y hago una tortilla de patatas. ¿Me ayudas?', 'Hi, {name}! It’s Sunday and I’m making a potato tortilla. Will you help me?', 'أهلًا يا {name}! اليوم الأحد وأحضّر «تورتيا» البطاطا. هل تساعدني؟'))],
       suggestions: [S('¡Sí, claro! ¿Qué hago?', 'Yes, of course! What shall I do?', 'نعم، طبعًا! ماذا أفعل؟'), S('¡Qué rico! Te ayudo.', 'Yum! I’ll help you.', 'لذيذ! سأساعدك.')],
-      intents: [{ id: 'help', any: [...YES, 'ayudo', 'ayudar', 'que hago', 'rico'], next: 'potatoes', step: 'help', ideal: L('¡Sí, claro! ¿Qué hago?', 'Yes, of course! What shall I do?', 'نعم، طبعًا! ماذا أفعل؟') }],
+      intents: [{ id: 'help', any: [...YES, 'ayudo', 'ayudar', 'que hago', 'rico'], next: 'potatoes', step: 'help', ideal: L('¡Sí, claro! ¿Qué hago?', 'Yes, of course! What shall I do?', 'نعم، طبعًا! ماذا أفعل؟') }, butNo(NO, L('¿No? ¡Anda, que es muy fácil!', 'No? Come on, it’s very easy!', 'لا؟ هيا، إنها سهلة جدًا!'))],
     }),
     node({
       id: 'potatoes',
@@ -102,7 +103,7 @@ export const HANG_JAVI: Scenario = {
       emotion: 'excited',
       say: [say(L('¡Hola, {name}! Esta noche juega el Atleti. ¿Vemos el partido en el bar de Lola?', 'Hi, {name}! Atleti are playing tonight. Shall we watch the match at Lola’s bar?', 'أهلًا يا {name}! أتلتيكو يلعب الليلة. هل نشاهد المباراة في بار لولا؟'))],
       suggestions: [S('¡Sí, vamos!', 'Yes, let’s go!', 'نعم، هيا بنا!'), S('¡Claro! ¿A qué hora?', 'Sure! What time?', 'طبعًا! في أي ساعة؟')],
-      intents: [{ id: 'join', any: [...YES, 'a que hora', 'hora', 'partido'], next: 'order', step: 'join', ideal: L('¡Sí, vamos!', 'Yes, let’s go!', 'نعم، هيا بنا!') }],
+      intents: [{ id: 'join', any: [...YES, 'a que hora', 'hora', 'partido'], next: 'order', step: 'join', ideal: L('¡Sí, vamos!', 'Yes, let’s go!', 'نعم، هيا بنا!') }, butNo(NO, L('¿No? ¡Venga, que juega el Atleti!', 'No? Come on, Atleti are playing!', 'لا؟ هيا، أتلتيكو يلعب!'))],
     }),
     node({
       id: 'order',
@@ -115,21 +116,21 @@ export const HANG_JAVI: Scenario = {
       emotion: 'excited',
       say: [say(L('¡Corre, corre! ¡Gol! ¡Gol del Atleti!', 'Run, run! Goal! Atleti score!', 'اركض، اركض! هدف! هدف لأتلتيكو!'))],
       suggestions: [S('¡Gol! ¡Vamos, Atleti!', 'Goal! Come on, Atleti!', 'هدف! هيا يا أتلتيكو!'), S('¡Qué golazo!', 'What a goal!', 'يا له من هدف رائع!')],
-      intents: [{ id: 'cheer', any: ['gol', 'golazo', 'vamos', 'bien', 'increible', 'que bueno', 'aupa'], next: 'referee', step: 'cheer', ideal: L('¡Gol! ¡Vamos, Atleti!', 'Goal! Come on, Atleti!', 'هدف! هيا يا أتلتيكو!') }],
+      intents: [{ id: 'cheer', any: ['gol', 'golazo', 'vamos', 'bien', 'increible', 'que bueno', 'aupa', 'si', 'bravo', 'toma'], next: 'referee', step: 'cheer', ideal: L('¡Gol! ¡Vamos, Atleti!', 'Goal! Come on, Atleti!', 'هدف! هيا يا أتلتيكو!') }],
     }),
     node({
       id: 'referee',
       emotion: 'surprised',
       say: [say(L('¿Penalti? ¡No! ¡El árbitro no lo ha visto!', 'A penalty? No! The referee didn’t see it!', 'ضربة جزاء؟ لا! الحكم لم يرها!'))],
       suggestions: [S('¡Qué mala suerte!', 'What bad luck!', 'يا لسوء الحظ!'), S('¡Venga, árbitro!', 'Come on, referee!', 'هيا يا حكم!')],
-      intents: [{ id: 'groan', any: ['mala suerte', 'venga', 'arbitro', 'que pena', 'madre mia', 'no puede ser', 'vaya'], next: 'win' }],
+      intents: [{ id: 'groan', any: ['mala suerte', 'venga', 'arbitro', 'que pena', 'madre mia', 'no', 'si', 'vaya'], next: 'win' }],
     }),
     node({
       id: 'win',
       emotion: 'happy',
       say: [say(L('¡Final! ¡Ganamos uno a cero! ¿Te ha gustado el partido?', 'Full time! We won one-nil! Did you enjoy the match?', 'انتهت! فزنا بهدف نظيف! هل أعجبتك المباراة؟'))],
       suggestions: [S('¡Sí, me ha encantado!', 'Yes, I loved it!', 'نعم، أعجبتني كثيرًا!'), S('¡Qué partido más emocionante!', 'What an exciting match!', 'يا لها من مباراة مثيرة!')],
-      intents: [{ id: 'opinion', any: ['me ha encantado', 'emocionante', 'genial', 'si', 'me gusta', 'bonito', 'increible', 'buenisimo'], next: 'end', step: 'chat', ideal: L('¡Sí, me ha encantado!', 'Yes, I loved it!', 'نعم، أعجبتني كثيرًا!') }],
+      intents: [{ id: 'opinion', any: ['me ha encantado', 'emocionante', 'genial', 'si', 'me gusta', 'bonito', 'increible', 'buenisimo'], next: 'end', step: 'chat', ideal: L('¡Sí, me ha encantado!', 'Yes, I loved it!', 'نعم، أعجبتني كثيرًا!') }, butNo(NO, L('¿No? ¡Pero si hemos ganado!', 'No? But we won!', 'لا؟ لكننا فزنا!'))],
     }),
     node({
       id: 'end',
@@ -165,26 +166,26 @@ export const HANG_NADIA: Scenario = {
       emotion: 'happy',
       say: [say(L('¡Hola, {name}! Hace un día precioso. ¿Damos un paseo por el Retiro?', 'Hi, {name}! It’s a beautiful day. Shall we take a walk in the Retiro?', 'أهلًا يا {name}! اليوم جميل جدًا. هل نتمشى في حديقة «الريتيرو»؟'))],
       suggestions: [S('¡Sí, me encanta el Retiro!', 'Yes, I love the Retiro!', 'نعم، أحب «الريتيرو» كثيرًا!'), S('¡Vale! ¿Vamos en metro?', 'Okay! Shall we take the Metro?', 'حسنًا! هل نذهب بالمترو؟')],
-      intents: [{ id: 'join', any: [...YES, 'metro', 'retiro', 'paseo'], next: 'lake', step: 'join', ideal: L('¡Sí, me encanta el Retiro!', 'Yes, I love the Retiro!', 'نعم، أحب «الريتيرو» كثيرًا!') }],
+      intents: [{ id: 'join', any: [...YES, 'metro', 'retiro', 'paseo'], next: 'lake', step: 'join', ideal: L('¡Sí, me encanta el Retiro!', 'Yes, I love the Retiro!', 'نعم، أحب «الريتيرو» كثيرًا!') }, butNo(NO, L('¿No? ¡Venga, que hace un día precioso!', 'No? Come on, it’s a beautiful day!', 'لا؟ هيا، اليوم جميل جدًا!'))],
     }),
     node({
       id: 'lake',
       say: [say(L('Mira, el estanque y las barcas. ¡Qué bonito!', 'Look, the lake and the rowing boats. How lovely!', 'انظر، البحيرة والقوارب. ما أجملها!'))],
       suggestions: [S('¡Precioso! ¿Nos hacemos una foto?', 'Beautiful! Shall we take a photo?', 'جميل جدًا! هل نلتقط صورة؟'), S('Sí, es muy bonito.', 'Yes, it’s very pretty.', 'نعم، إنه جميل جدًا.')],
-      intents: [{ id: 'admire', any: ['precioso', 'bonito', 'foto', 'si', 'que bonito', 'me gusta', 'mira'], next: 'photo' }],
+      intents: [{ id: 'admire', any: ['precioso', 'bonito', 'foto', 'si', 'vale', 'claro', 'que bonito', 'me gusta', 'mira'], next: 'photo' }],
     }),
     node({
       id: 'photo',
       say: [say(L('¡Vamos a pedir una foto a ese señor! Pregúntale tú, con usted.', 'Let’s ask that man for a photo! You ask him, with usted.', 'لنطلب من ذلك السيد أن يلتقط لنا صورة! اسأله أنت، بصيغة الاحترام.'))],
       suggestions: [S('Perdone, ¿nos puede hacer una foto?', 'Excuse me, could you take a photo of us?', 'عفوًا، هل يمكنك أن تلتقط لنا صورة؟'), S('Disculpe, ¿nos hace una foto, por favor?', 'Excuse me, would you take a photo of us, please?', 'عذرًا، هل تلتقط لنا صورة من فضلك؟')],
-      intents: [{ id: 'ask_photo', any: ['foto', 'perdone', 'disculpe', 'puede', 'podria', 'nos hace'], next: 'icecream', step: 'ask', ideal: L('Perdone, ¿nos puede hacer una foto?', 'Excuse me, could you take a photo of us?', 'عفوًا، هل يمكنك أن تلتقط لنا صورة؟') }],
+      intents: [{ id: 'ask_photo', any: ['foto', 'perdone', 'disculpe', 'puede', 'podria', 'nos hace'], next: 'icecream', step: 'ask', ideal: L('Perdone, ¿nos puede hacer una foto?', 'Excuse me, could you take a photo of us?', 'عفوًا، هل يمكنك أن تلتقط لنا صورة؟') }, { id: 'how', plainYes: true, stay: true, reply: L('Dile: «Perdone, ¿nos puede hacer una foto?»', 'Say to him: “Perdone, ¿nos puede hacer una foto?”', 'قل له: «Perdone, ¿nos puede hacer una foto?»') }],
     }),
     node({
       id: 'icecream',
       emotion: 'happy',
       say: [say(L('¡Muy bien dicho! Y la foto ha salido preciosa. ¿Nos tomamos un helado?', 'Very well said! And the photo came out beautifully. Shall we have an ice cream?', 'أحسنت القول! والصورة جميلة جدًا. هل نتناول المثلجات؟'))],
       suggestions: [S('¡Sí! Yo, de chocolate.', 'Yes! Chocolate for me.', 'نعم! أنا بالشوكولاتة.'), S('Para mí, de fresa.', 'Strawberry for me.', 'لي بالفراولة.')],
-      intents: [{ id: 'flavour', any: ['chocolate', 'fresa', 'vainilla', 'limon', 'si', 'helado', 'para mi', 'yo'], next: 'chat' }],
+      intents: [{ id: 'flavour', any: ['chocolate', 'fresa', 'vainilla', 'limon', 'si', 'vale', 'claro', 'helado', 'para mi', 'yo', 'por que no'], next: 'chat' }, butNo(NO, L('¿No? ¡Venga, uno pequeño!', 'No? Come on, a small one!', 'لا؟ هيا، واحدة صغيرة!'))],
     }),
     node({
       id: 'chat',

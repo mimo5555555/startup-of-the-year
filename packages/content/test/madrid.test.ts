@@ -2,10 +2,10 @@
 // open a sentence without sticking to its first word, lines keep their spaces, a word is found whatever its letter case, accents tell
 // words apart (sí and si, qué and que), and the slots pick the longer key (café solo over café, medio kilo over kilo).
 import { describe, expect, it } from 'vitest';
-import { ES_LEXICON, ES_REACTIONS, ES_SLOTS, MADRID_CHARACTERS, MADRID_SCENARIOS, plainText, resolveLine, tokenize } from '../src';
+import { ES_FRIENDLY, ES_LEXICON, ES_REACTIONS, ES_SLOTS, MADRID_CHARACTERS, MADRID_SCENARIOS, plainText, resolveLine, tokenize } from '../src';
 
 function allLines(): string[] {
-  const out: string[] = Object.values(ES_REACTIONS).map((l) => l.ja);
+  const out: string[] = [...Object.values(ES_REACTIONS), ...Object.values(ES_FRIENDLY)].map((l) => l.ja);
   for (const sc of MADRID_SCENARIOS) {
     for (const n of Object.values(sc.nodes)) {
       for (const v of n.say) out.push(v.line.ja);

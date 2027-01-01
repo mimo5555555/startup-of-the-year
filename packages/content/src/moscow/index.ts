@@ -2,8 +2,9 @@
 // through the `RU` target language.
 export { RU_LEXICON, RU_WORDS } from './lexicon';
 export { RU_SLOTS } from './slots';
+export { RU_SPEECH } from './speech';
 export { DASHA, GALINA, MOSCOW_PRICES, MOS_BULOCHNAYA, MOS_KOFEINYA, MOS_METRO, MOS_STOLOVAYA, MOS_TSVETY, NINA, OLGA, RUSTAM } from './shops';
-export { ANYA, ANYA_MEET, LEILA, LEILA_MEET, MISHA, MISHA_MEET, RU_REACTIONS } from './friends';
+export { ANYA, ANYA_MEET, LEILA, LEILA_MEET, MISHA, MISHA_MEET, RU_FRIENDLY, RU_REACTIONS } from './friends';
 export { PAY_CHIPS_RU, askToPayRu, payIntentsRu } from './common';
 export { RU_GIVE_GIFT, RU_SMALLTALK, RU_SMALLTALK_CALLBACKS, RU_SMALLTALK_FRIENDS, RU_TOPICS } from './social';
 export { MOSCOW_SHOP_TALK, MOSCOW_TALK_TOPICS, withMoscowTalk } from './smalltalk';

@@ -24,6 +24,7 @@ export { JP_LANGUAGE, parseNumbers, parseJaNumber, setSpeechNormalizer, yenToJa 
 
 export * from './shifttalk';
 export { TOWN_COLOURS, TOWN_FITTING } from './townshops';
+export * from './townspeech';
 export * from './berlin';
 export * from './amsterdam';
 export * from './madrid';

@@ -4,8 +4,9 @@
 // registration at your address: the queue ticket, your passport and migration card, the street, the house and the flat, a signature).
 // The staff say вы, and so does the learner: ты to a pharmacist or a clerk is a slip.
 import type { Character, Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
-import { PAY_CHIPS_RU, askToPayRu, payIntentsRu, saleDoneRu, shortOfMoneyRu } from './common';
+import { L, S, asRecord, butNo, node, say } from '../tokyo/dsl';
+import { INSTEAD, anotherRound, noBeer, saidEarly, type PubLines } from '../townshops';
+import { BILL_RU, ENOUGH_RU, PAY_CHIPS_RU, QUESTIONS_RU, askToPayRu, payIntentsRu, saleDoneRu, shortOfMoneyRu } from './common';
 
 const person = (c: Omit<Character, 'speaking'> & { voice: 'f' | 'm'; pitch: number }): Character => {
   const { voice, pitch, ...rest } = c;
@@ -116,6 +117,21 @@ export const KOSTYA: Character = person({
   scenarioId: 'mos_kafebar',
 });
 
+const SNACK = { slot: 'zakuska', in: ['grenki', 'draniki'] };
+const WHAT_TO_DRINK = L('Хорошо! А что будете пить?', 'Good! And what will you have to drink?', 'حسنًا! وماذا تشرب؟');
+const PUB: PubLines = {
+  drinks: 'barDrink',
+  snacks: 'zakuska',
+  beer: 'pivo',
+  instead: 'mors',
+  noBeer: L('Извините, пиво только с восемнадцати лет. Может, морс?', 'Sorry, beer is only from eighteen. A mors, maybe?', 'آسف، البيرة من سن الثامنة عشرة فقط. ربما «مورس»؟'),
+  no: ['нет', 'не хочу', 'не надо'],
+  thenWhat: WHAT_TO_DRINK,
+  again: ['еще один', 'еще одну', 'еще одно', 'еще по', 'то же самое'],
+  notHere: ['вин', 'водк', 'коньяк', 'виски', 'коктейл', 'шампанск'],
+  onTheHouse: L('Сейчас! Это за счёт заведения. Что-нибудь ещё?', 'Right away! This one is on the house. Anything else?', 'حالًا! هذه على حساب المحل. شيء آخر؟'),
+};
+
 export const MOS_KAFEBAR: Scenario = {
   id: 'mos_kafebar',
   locationId: 'mos_kafebar',
@@ -140,37 +156,30 @@ export const MOS_KAFEBAR: Scenario = {
       emotion: 'happy',
       say: [say(L('Добрый вечер! Что будете пить?', 'Good evening! What will you have to drink?', 'مساء الخير! ماذا ستشرب؟'))],
       suggestions: [
+        { ...S('Да, пожалуйста.', 'Yes, please.', 'نعم، من فضلك.'), when: { flag: INSTEAD } },
         { ...S('Пиво, пожалуйста.', 'A beer, please.', 'بيرة من فضلك.'), when: { flag: 'adult' } },
         S('Морс, пожалуйста.', 'A mors, please.', '«مورس» من فضلك.'),
         S('Тархун, пожалуйста.', 'A tarkhun, please.', '«ترخون» من فضلك.'),
         S('А что такое морс?', 'And what is mors?', 'وما هو «المورس»؟'),
       ],
       intents: [
-        { id: 'order', slot: 'barDrink', slotOptions: ['mors', 'tarkhun'], none: ['что такое', 'что это'], slotRequired: true, alsoSlots: ['qty'], next: 'snack', step: 'order', request: true, ideal: L('Морс, пожалуйста.', 'A mors, please.', '«مورس» من فضلك.') },
-        { id: 'order_beer', when: { flag: 'adult' }, slot: 'barDrink', slotOptions: ['pivo'], none: ['что такое', 'что это'], slotRequired: true, alsoSlots: ['qty'], next: 'snack', step: 'order', request: true },
-        // a younger player: no beer here, kindly
-        {
-          id: 'beer_minor',
-          when: { flag: 'minor' },
-          slot: 'barDrink',
-          slotOptions: ['pivo'],
-          slotRequired: true,
-          stay: true,
-          boost: 20,
-          reply: L('Извините, пиво только с восемнадцати лет. Может, морс?', 'Sorry, beer is only from eighteen. A mors, maybe?', 'آسف، البيرة من سن الثامنة عشرة فقط. ربما «مورس»؟'),
-        },
+        { id: 'order', slot: 'barDrink', slotOptions: ['mors', 'tarkhun'], none: ['что такое', 'что это'], slotRequired: true, alsoSlots: ['qty', 'zakuska'], next: 'snack', step: 'order', unflag: INSTEAD, request: true, ideal: L('Морс, пожалуйста.', 'A mors, please.', '«مورس» من فضلك.') },
+        { id: 'order_beer', when: { flag: 'adult' }, slot: 'barDrink', slotOptions: ['pivo'], none: ['что такое', 'что это'], slotRequired: true, alsoSlots: ['qty', 'zakuska'], next: 'snack', step: 'order', request: true },
+        ...saidEarly(SNACK, { reply: WHAT_TO_DRINK, questions: QUESTIONS_RU, enough: ENOUGH_RU, next: 'toast' }),
+        ...noBeer(PUB, { next: 'snack', step: 'order' }),
         { id: 'what_tarkhun', any: ['что такое тархун', 'тархун это', 'что это за тархун'], stay: true, boost: 12, reply: L('Тархун — это зелёный лимонад с эстрагоном. Его все любят с детства!', 'Tarkhun is a green lemonade with tarragon. Everyone has loved it since childhood!', '«الترخون» عصير ليمون أخضر بالطرخون. يحبه الجميع منذ الطفولة!') },
         { id: 'what_mors', any: ['что такое', 'что это'], stay: true, boost: 10, reply: L('Морс — это холодный напиток из ягод. Очень освежает!', 'Mors is a cold drink made from berries. Very refreshing!', '«المورس» مشروب بارد من التوت. منعش جدًا!') },
       ],
     }),
     node({
       id: 'snack',
-      say: [say(L('Пожалуйста! Что-нибудь к напитку? Есть гренки с чесноком и драники.', 'Here you are! Anything to go with it? There are garlic croutons and draniki.', 'تفضّل! شيء مع المشروب؟ لدينا خبز محمّص بالثوم و«درانيكي».'))],
+      say: [say(L('Пожалуйста! Что-нибудь ещё?', 'Here you are! Anything else?', 'تفضّل! شيء آخر؟'), SNACK), say(L('Пожалуйста! Что-нибудь к напитку? Есть гренки с чесноком и драники.', 'Here you are! Anything to go with it? There are garlic croutons and draniki.', 'تفضّل! شيء مع المشروب؟ لدينا خبز محمّص بالثوم و«درانيكي».'))],
       suggestions: [S('Гренки, пожалуйста.', 'The croutons, please.', 'الخبز المحمّص من فضلك.'), S('А что такое драники?', 'And what are draniki?', 'وما هي «الدرانيكي»؟'), S('Нет, спасибо.', 'No, thank you.', 'لا، شكرًا.')],
       intents: [
         { id: 'what_draniki', any: ['что такое', 'что это'], stay: true, reply: L('Это картофельные оладьи со сметаной. Очень вкусно!', 'They’re potato pancakes with smetana. Very tasty!', 'إنها فطائر بطاطا مع القشدة الحامضة. لذيذة جدًا!') },
         { id: 'snack', slot: 'zakuska', none: ['что такое', 'что это'], slotRequired: true, next: 'toast', request: true, ideal: L('Гренки, пожалуйста.', 'The croutons, please.', 'الخبز المحمّص من فضلك.') },
-        { id: 'no_snack', any: ['нет', 'не надо', 'ничего', 'не буду'], next: 'toast' },
+        { id: 'no_snack', any: [...ENOUGH_RU, 'не буду'], next: 'toast' },
+        { id: 'bill', any: BILL_RU, next: 'pay', step: 'bill' },
       ],
     }),
     node({
@@ -188,7 +197,7 @@ export const MOS_KAFEBAR: Scenario = {
       id: 'later',
       say: [say(L('Что-нибудь ещё?', 'Anything else?', 'شيء آخر؟'))],
       suggestions: [S('Нет, спасибо. Счёт, пожалуйста.', 'No, thanks. The bill, please.', 'لا، شكرًا. الحساب من فضلك.'), S('Можно счёт?', 'Could I have the bill?', 'هل يمكنني الحصول على الحساب؟')],
-      intents: [{ id: 'bill', any: ['счет', 'рассчитайте', 'посчитайте', 'оплатить', 'заплатить', 'нет', 'все'], next: 'pay', step: 'bill', ideal: L('Счёт, пожалуйста.', 'The bill, please.', 'الحساب من فضلك.') }],
+      intents: [{ id: 'bill', any: [...BILL_RU, ...ENOUGH_RU], next: 'pay', step: 'bill', ideal: L('Счёт, пожалуйста.', 'The bill, please.', 'الحساب من فضلك.') }, ...anotherRound(PUB)],
     }),
     node({ id: 'pay', say: askToPayRu(), suggestions: PAY_CHIPS_RU, intents: payIntentsRu('bye') }),
     saleDoneRu(L('Спасибо! Хорошего вечера!', 'Thank you! Have a nice evening!', 'شكرًا! أمسية سعيدة!')),
@@ -268,7 +277,7 @@ export const MOS_MFC: Scenario = {
       suggestions: [S('Вот, пожалуйста.', 'Here you are.', 'تفضّلي.'), S('А зачем миграционная карта?', 'And why the migration card?', 'ولماذا بطاقة الهجرة؟')],
       intents: [
         { id: 'why', any: ['зачем', 'почему', 'для чего'], stay: true, reply: L('Там дата въезда в Россию. Без неё нельзя.', 'It has the date you entered Russia. It can’t be done without it.', 'فيها تاريخ دخولك إلى روسيا. لا يمكن بدونها.') },
-        { id: 'papers', any: ['вот', 'пожалуйста', 'держите', 'паспорт', 'карт'], none: ['зачем', 'почему', 'для чего'], next: 'address', step: 'papers', ideal: L('Вот, пожалуйста.', 'Here you are.', 'تفضّلي.') },
+        { id: 'papers', any: ['вот', 'пожалуйста', 'держите', 'паспорт', 'карт', 'да', 'конечно', 'хорошо'], none: ['зачем', 'почему', 'для чего'], next: 'address', step: 'papers', ideal: L('Вот, пожалуйста.', 'Here you are.', 'تفضّلي.') },
       ],
     }),
     node({
@@ -289,7 +298,8 @@ export const MOS_MFC: Scenario = {
       suggestions: [S('Да, всё правильно.', 'Yes, everything is right.', 'نعم، كل شيء صحيح.'), S('А где расписаться?', 'And where do I sign?', 'وأين أوقّع؟')],
       intents: [
         { id: 'where', any: ['где'], stay: true, reply: L('Вот здесь, внизу.', 'Right here, at the bottom.', 'هنا، في الأسفل.') },
-        { id: 'sign', any: ['да', 'правильно', 'верно', 'хорошо', 'готово', 'вот', 'расписал'], none: ['где', 'нет'], next: 'stamp', ideal: L('Да, всё правильно.', 'Yes, everything is right.', 'نعم، كل شيء صحيح.') },
+        { id: 'sign', any: ['да', 'правильно', 'верно', 'хорошо', 'готово', 'вот', 'расписал'], none: ['где', 'нет', 'не'], next: 'stamp', ideal: L('Да, всё правильно.', 'Yes, everything is right.', 'نعم، كل شيء صحيح.') },
+        butNo(['нет', 'не', 'ошибк'], L('Давайте проверим ещё раз. Теперь всё правильно?', 'Let’s check it again. Is everything right now?', 'لنتحقق مرة أخرى. هل كل شيء صحيح الآن؟')),
       ],
     }),
     node({
@@ -297,7 +307,7 @@ export const MOS_MFC: Scenario = {
       emotion: 'happy',
       say: [say(L('Готово! Вот ваша регистрация. Добро пожаловать в Москву, {name}!', 'All done! Here is your registration. Welcome to Moscow, {name}!', 'انتهينا! تفضّل تسجيلك. أهلًا بك في موسكو يا {name}!'))],
       suggestions: [S('Большое спасибо!', 'Thank you very much!', 'شكرًا جزيلًا!'), S('Спасибо! Всего доброго!', 'Thank you! All the best!', 'شكرًا! كل التوفيق!')],
-      intents: [{ id: 'thanks', any: ['спасибо', 'всего доброго', 'до свидания', 'благодарю'], next: 'end' }],
+      intents: [{ id: 'thanks', any: ['спасибо', 'всего доброго', 'до свидания', 'благодарю'], next: 'end' }, { id: 'okay', plainYes: true, next: 'end' }],
     }),
     node({ id: 'end', end: true, emotion: 'happy', say: [say(L('Всего доброго! До свидания.', 'All the best! Goodbye.', 'كل التوفيق! إلى اللقاء.'))], intents: [] }),
   ]),

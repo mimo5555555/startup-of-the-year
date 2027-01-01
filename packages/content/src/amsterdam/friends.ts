@@ -2,7 +2,7 @@
 // Daan from down the street (and his bike), Noor at the language café (taalcafé). Each asks your name, said back with 「Leuk je te
 // ontmoeten」; Sanne asks where you are from and what you like doing.
 import type { AvatarSpec, Character, IntentDef, Line, Scenario } from '../types';
-import { L, S, asRecord, nameAlone, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, butNo, nameAlone, node, say } from '../tokyo/dsl';
 
 /** what Amsterdam's characters say to the global intents (thanks, slow, a greeting, …) and when they did not understand */
 export const NL_REACTIONS = {
@@ -12,7 +12,23 @@ export const NL_REACTIONS = {
   how_are_you: L('Goed, dank u!', 'Fine, thank you!', 'بخير، شكرًا!'),
   slow: L('Natuurlijk. Ik praat wat langzamer.', 'Of course. I’ll speak a little more slowly.', 'بالطبع. سأتكلّم أبطأ قليلًا.'),
   goodbye: L('Tot ziens!', 'Goodbye!', 'إلى اللقاء!'),
+  go_ahead: L('Zegt u het maar.', 'Go ahead.', 'تفضّل.'),
+  price: L('Dat is {price}.', 'That’s {price}.', 'السعر {price}.'),
+  price_per: L('Dat is {price} per {unit}.', 'That’s {price} for {unit}.', 'السعر {price} مقابل {unit}.'),
+  which: L('Wat bedoelt u precies?', 'What exactly do you mean?', 'ماذا تقصد بالضبط؟'),
+  dear: L('Geen probleem!', 'No problem!', 'لا مشكلة!'),
   fallback: L('Sorry? Kunt u dat herhalen?', 'Sorry? Could you say that again?', 'عفوًا؟ هل يمكنك أن تعيد ذلك؟'),
+  give_up: L('We praten een andere keer verder. Tot ziens!', 'We’ll talk more another time. Goodbye!', 'نكمل حديثنا في وقت آخر. إلى اللقاء!'),
+} satisfies Record<string, Line>;
+/** what somebody who says je has other words for */
+export const NL_FRIENDLY = {
+  which: L('Wat bedoel je precies?', 'What exactly do you mean?', 'ماذا تقصد بالضبط؟'),
+  greet: L('Hoi!', 'Hi!', 'مرحبًا!'),
+  how_are_you: L('Goed, dank je!', 'Fine, thank you!', 'بخير، شكرًا!'),
+  goodbye: L('Doei!', 'Bye!', 'إلى اللقاء!'),
+  go_ahead: L('Zeg het maar!', 'Go ahead!', 'تفضّل!'),
+  fallback: L('Sorry? Kun je dat herhalen?', 'Sorry? Can you say that again?', 'عفوًا؟ هل يمكنك أن تعيد ذلك؟'),
+  give_up: L('We praten een andere keer verder. Doei!', 'We’ll talk more another time. Bye!', 'نكمل حديثنا في وقت آخر. إلى اللقاء!'),
 } satisfies Record<string, Line>;
 
 const tellName = (next: string): IntentDef => ({
@@ -120,7 +136,17 @@ export const DAAN_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('Hé! Woon jij ook in deze straat?', 'Hey! Do you live on this street too?', 'مرحبًا! هل تسكن في هذا الشارع أيضًا؟'))],
       suggestions: [S('Ja, ik woon op nummer twaalf.', 'Yes, I live at number twelve.', 'نعم، أسكن في الرقم اثني عشر.'), S('Ja, ik woon hier net.', 'Yes, I’ve just moved here.', 'نعم، انتقلت للسكن هنا للتوّ.')],
-      intents: [{ id: 'yes', any: ['ja', 'woon', 'net', 'klopt'], next: 'name', step: 'hello', ideal: L('Ja, ik woon op nummer twaalf.', 'Yes, I live at number twelve.', 'نعم، أسكن في الرقم اثني عشر.') }],
+      intents: [
+        { id: 'yes', any: ['ja', 'woon', 'net', 'klopt'], none: ['nee$', 'niet$'], next: 'name', step: 'hello', ideal: L('Ja, ik woon op nummer twaalf.', 'Yes, I live at number twelve.', 'نعم، أسكن في الرقم اثني عشر.') },
+        { id: 'no', any: ['nee$', 'niet$'], next: 'visitor', step: 'hello' },
+      ],
+    }),
+    node({
+      id: 'visitor',
+      emotion: 'happy',
+      say: [say(L('Nee? Dat maakt niet uit! Ik ben Daan. Hoe heet jij?', 'No? That doesn’t matter! I’m Daan. What’s your name?', 'لا؟ لا يهم! أنا دان. ما اسمك؟'))],
+      suggestions: NAME_CHIPS,
+      intents: [tellName('bike'), nameAlone('bike', 'name')],
     }),
     node({
       id: 'name',
@@ -174,7 +200,12 @@ export const NOOR_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('Hoi! Ben jij hier voor het taalcafé? Ik ben Noor.', "Hi! Are you here for the language café? I'm Noor.", 'مرحبًا! هل أنت هنا من أجل مقهى اللغات؟ أنا نور.'))],
       suggestions: [S('Ja! Ik ben {name}.', 'Yes! I’m {name}.', 'نعم! أنا {name}.'), S('Hoi Noor! Ik heet {name}.', 'Hi Noor! My name is {name}.', 'مرحبًا نور! اسمي {name}.')],
-      intents: [tellName('dutch'), nameAlone('dutch', 'name')],
+      intents: [
+        tellName('dutch'),
+        nameAlone('dutch', 'name'),
+        { id: 'yes', plainYes: true, stay: true, reply: L('Leuk! En hoe heet je?', 'Great! And what’s your name?', 'جميل! وما اسمك؟') },
+        butNo(['nee$'], L('Nee? Dat maakt niet uit! Hoe heet je?', 'No? That doesn’t matter! What’s your name?', 'لا؟ لا يهم! ما اسمك؟')),
+      ],
     }),
     node({
       id: 'dutch',

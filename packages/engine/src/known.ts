@@ -26,6 +26,8 @@ export interface TownWords {
   scenarios: readonly Scenario[];
   slots: Record<string, SlotOption[]>;
   globalIntents: readonly GlobalIntent[];
+  /** the words of a plain yes */
+  yes: readonly string[];
   /** the dictionary's own test */
   known: (word: string) => boolean;
   /** how the language compares a text: lower case, without its accents, one space between words */
@@ -34,9 +36,9 @@ export interface TownWords {
   latin?: boolean;
 }
 
-function listen({ scenarios, slots, globalIntents, fold }: TownWords): Heard {
+function listen({ scenarios, slots, globalIntents, yes, fold }: TownWords): Heard {
   const english = new Set<string>();
-  const keys = new Set<string>(globalIntents.flatMap((g) => g.any));
+  const keys = new Set<string>([...globalIntents.flatMap((g) => g.any), ...yes]);
   for (const options of Object.values(slots)) for (const o of options) o.keys.ja.forEach((k) => keys.add(k));
   for (const sc of scenarios)
     for (const node of Object.values(sc.nodes)) {
@@ -84,4 +86,10 @@ export function townWords(town: TownWords): (folded: string) => boolean {
     const known = words.filter((w) => (town.known(w) && !english(w)) || h.words.has(w) || beginsWith(w, h.stems)).length;
     return known > 0 && known * 2 >= words.length;
   };
+}
+
+/** Which conversations of a town are with strangers: those its pack does not call casual. */
+export function politeIn(pack: { scenarioMeta: ReadonlyArray<{ id: string; register: string }> }): (scenarioId: string) => boolean {
+  const casual = new Set(pack.scenarioMeta.filter((m) => m.register === 'casual').map((m) => m.id));
+  return (id) => !casual.has(id);
 }

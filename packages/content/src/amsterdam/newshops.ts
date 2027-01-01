@@ -122,7 +122,7 @@ export const AMS_KLEDING: Scenario = buildClothesShop({
   short: L('O jee, dat is niet genoeg. Zullen we iets goedkopers zoeken?', 'Oh dear, that’s not enough. Shall we look for something cheaper?', 'أوه، هذا لا يكفي. هل نبحث عن شيء أرخص؟'),
   shortChips: [S('Ja, iets anders graag.', 'Yes, something else please.', 'نعم، شيئًا آخر من فضلك.'), ANDERE_KEER],
   cheaperKeys: ['ja', 'iets anders', 'goedkoper', 'prima', 'graag'],
-  laterKeys: ['nee', 'nee dank', 'nee bedankt', 'andere keer', 'denk er', 'nadenken', 'later', 'niet leuk', 'niet mooi', 'tot ziens', 'doei', 'niets'],
+  laterKeys: ['nee', 'nee dank', 'nee bedankt', 'dat is alles', 'andere keer', 'denk er', 'nadenken', 'later', 'niet leuk', 'niet mooi', 'tot ziens', 'doei', 'niets'],
   leave: L('Natuurlijk, geen probleem! Tot de volgende keer!', 'Of course, no problem! See you next time!', 'بالطبع، لا مشكلة! إلى المرة القادمة!'),
 });
 

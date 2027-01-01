@@ -4,7 +4,8 @@
 // circle on the turnstile) and the flower kiosk (Rustam: flowers by the stem, and never an even number, which is for funerals).
 import type { AvatarSpec, Character, IntentDef, Scenario } from '../types';
 import { L, S, asRecord, node, say } from '../tokyo/dsl';
-import { PAY_CHIPS_RU, askToPayRu, payIntentsRu, saleDoneRu, shortOfMoneyRu } from './common';
+import { saidEarly } from '../townshops';
+import { BILL_RU, ENOUGH_RU, PAY_CHIPS_RU, QUESTIONS_RU, askToPayRu, payIntentsRu, saleDoneRu, shortOfMoneyRu } from './common';
 
 /** kopecks, by slot option (the flowers by the stem) */
 export const MOSCOW_PRICES: Record<string, number> = {
@@ -63,7 +64,7 @@ const shop = (id: string, characterId: string, level: 'A1' | 'A2', title: [strin
   start: 'start',
   nodes,
 });
-const NO_MORE = ['нет', 'ничего', 'все', 'больше ничего', 'это все', 'не надо'];
+const NO_MORE = [...ENOUGH_RU, ...BILL_RU];
 
 // ---------- the coffee shop 「Зерно」 ----------
 const orderCoffee: IntentDef = {
@@ -77,6 +78,8 @@ const orderCoffee: IntentDef = {
   request: true,
   ideal: L('Капучино, пожалуйста.', 'A cappuccino, please.', 'كابتشينو من فضلك.'),
 };
+const COFFEE_FOOD = { slot: 'coffeeFood', in: ['syrniki', 'kruassan'] };
+const foodFirst = saidEarly(COFFEE_FOOD, { reply: L('Хорошо! А что будете пить?', 'Good! And what will you have to drink?', 'حسنًا! وماذا تشرب؟'), step: 'food', questions: QUESTIONS_RU, enough: ENOUGH_RU, next: 'pay' });
 export const MOS_KOFEINYA = shop('mos_kofeinya', 'dasha', 'A1', ['A coffee at «Zerno»', 'قهوة في مقهى «زيرنو»'],
   ['The coffee shop 「Зерно」 (“coffee bean”) on the corner. Order a drink, maybe something to eat, and pay.', 'مقهى «زيرنو» («حبة البن») على الناصية: طلب مشروب، وربما شيء للأكل، ثم الدفع.'],
   [['order', 'Order a drink', 'طلب مشروب'], ['food', 'Something to eat?', 'شيء للأكل؟'], ['pay', 'Pay', 'الدفع']],
@@ -86,18 +89,18 @@ export const MOS_KOFEINYA = shop('mos_kofeinya', 'dasha', 'A1', ['A coffee at «
       emotion: 'happy',
       say: [say(L('Здравствуйте! Что будете заказывать?', 'Hello! What would you like to order?', 'مرحبًا! ماذا ستطلب؟'))],
       suggestions: [S('Капучино, пожалуйста.', 'A cappuccino, please.', 'كابتشينو من فضلك.'), S('Мне латте, пожалуйста.', 'A latte for me, please.', 'لي لاتيه من فضلك.'), S('А какой чай у вас есть?', 'And what tea do you have?', 'وما الشاي الذي لديكم؟')],
-      intents: [orderCoffee, { id: 'ask_tea', any: ['какой чай', 'какие чаи', 'что за чай'], next: 'tea', boost: 10 }],
+      intents: [orderCoffee, ...foodFirst, { id: 'ask_tea', any: ['какой чай', 'какие чаи', 'что за чай'], next: 'tea', boost: 10 }],
     }),
     node({
       id: 'tea',
       say: [say(L('Чёрный и зелёный. Какой вам?', 'Black and green. Which would you like?', 'أسود وأخضر. أيّهما تريد؟'))],
       suggestions: [S('Чёрный чай, пожалуйста.', 'Black tea, please.', 'شاي أسود من فضلك.'), S('Зелёный, пожалуйста.', 'Green, please.', 'الأخضر من فضلك.')],
-      intents: [{ ...orderCoffee, none: [] }],
+      intents: [{ ...orderCoffee, none: [] }, ...foodFirst],
     }),
     node({
       id: 'food',
       say: [
-        say(L('Отлично! Что-нибудь ещё?', 'Great! Anything else?', 'ممتاز! شيء آخر؟'), { slot: 'coffeeFood', in: ['syrniki', 'kruassan'] }),
+        say(L('Отлично! Что-нибудь ещё?', 'Great! Anything else?', 'ممتاز! شيء آخر؟'), COFFEE_FOOD),
         say(L('Что-нибудь ещё? У нас свежие сырники.', 'Anything else? We have fresh syrniki.', 'شيء آخر؟ لدينا «سيرنيكي» طازجة.')),
       ],
       suggestions: [S('Да, сырники, пожалуйста.', 'Yes, syrniki, please.', 'نعم، «سيرنيكي» من فضلك.'), S('А что такое сырники?', 'And what are syrniki?', 'وما هي «السيرنيكي»؟'), S('Нет, спасибо.', 'No, thank you.', 'لا، شكرًا.')],
@@ -118,13 +121,17 @@ const buyBread: IntentDef = {
   id: 'bread',
   slot: 'bread',
   slotRequired: true,
-  alsoSlots: ['qty'],
+  alsoSlots: ['qty', 'pirozhok', 'pryanik'],
   none: ['что такое', 'что это за'],
   next: 'more',
   step: 'bread',
   request: true,
   ideal: L('Батон, пожалуйста.', 'A white loaf, please.', 'رغيفًا أبيض من فضلك.'),
 };
+const PIROZHOK = { slot: 'pirozhok', in: ['kapusta', 'vishnya'] };
+const PRYANIK = { slot: 'pryanik', in: ['pryanik'] };
+const WHICH_BREAD = { reply: L('Хорошо. А какой хлеб?', 'Good. And which bread?', 'حسنًا. وأي خبز؟'), step: 'more', questions: QUESTIONS_RU, enough: ENOUGH_RU, next: 'pay' };
+const sweetsFirst = [...saidEarly(PIROZHOK, WHICH_BREAD), ...saidEarly(PRYANIK, WHICH_BREAD)];
 export const MOS_BULOCHNAYA = shop('mos_bulochnaya', 'galina', 'A1', ['Bread at the bulochnaya', 'خبز من المخبز'],
   ['The bulochnaya (bakery) next door. Buy a loaf, maybe a pirozhok, and pay.', 'المخبز المجاور: رغيف، وربما فطيرة، ثم الدفع.'],
   [['bread', 'Buy bread', 'شراء خبز'], ['more', 'Anything else?', 'شيء آخر؟'], ['pay', 'Pay', 'الدفع']],
@@ -134,18 +141,20 @@ export const MOS_BULOCHNAYA = shop('mos_bulochnaya', 'galina', 'A1', ['Bread at 
       emotion: 'neutral',
       say: [say(L('Здравствуйте. Что вам?', 'Hello. What can I get you?', 'مرحبًا. ماذا تريد؟'))],
       suggestions: [S('Батон, пожалуйста.', 'A white loaf, please.', 'رغيفًا أبيض من فضلك.'), S('Бородинский, пожалуйста.', 'A Borodinsky loaf, please.', 'رغيف «بوروديني» من فضلك.'), S('А что такое бородинский?', 'What is Borodinsky?', 'ما هو «البوروديني»؟')],
-      intents: [buyBread, { id: 'ask_borodinsky', any: ['что такое', 'что это за'], next: 'explain', boost: 10 }],
+      intents: [buyBread, ...sweetsFirst, { id: 'ask_borodinsky', any: ['что такое', 'что это за'], next: 'explain', boost: 10 }],
     }),
     node({
       id: 'explain',
       emotion: 'happy',
       say: [say(L('Это чёрный ржаной хлеб с кориандром. Очень вкусный и полезный!', 'It’s a dark rye bread with coriander. Very tasty and healthy!', 'إنه خبز جاودار أسود بالكزبرة. لذيذ جدًا ومفيد!'))],
       suggestions: [S('Тогда бородинский, пожалуйста.', 'Then a Borodinsky, please.', 'إذن «بوروديني» من فضلك.'), S('Батон, пожалуйста.', 'A white loaf, please.', 'رغيفًا أبيض من فضلك.')],
-      intents: [buyBread],
+      intents: [buyBread, ...sweetsFirst],
     }),
     node({
       id: 'more',
       say: [
+        say(L('Ещё что-нибудь?', 'Anything else?', 'شيء آخر؟'), PIROZHOK),
+        say(L('Ещё что-нибудь?', 'Anything else?', 'شيء آخر؟'), PRYANIK),
         say(
           L(
             'Ещё что-нибудь? Пирожки только из печи, а тульский пряник — хороший подарок.',
@@ -175,6 +184,8 @@ export const MOS_BULOCHNAYA = shop('mos_bulochnaya', 'galina', 'A1', ['Bread at 
 );
 
 // ---------- the stolovaya: первое, второе и компот ----------
+const MAIN = { slot: 'main', in: ['pelmeni', 'grechka'] };
+const FIRST_COURSE = L('Хорошо! А на первое? Борщ или куриный суп?', 'Good! And for the first course? Borscht or chicken soup?', 'حسنًا! والطبق الأول؟ بورش أم حساء الدجاج؟');
 export const MOS_STOLOVAYA = shop('mos_stolovaya', 'nina', 'A1', ['Lunch at the stolovaya', 'غداء في «الستولوفايا»'],
   ['A stolovaya, a canteen with home cooking. Choose the first course (a soup), the second, a drink, and pay at the till.', 'مطعم شعبي بطبخ منزلي: اختيار الطبق الأول (حساء)، ثم الثاني، ومشروب، ثم الدفع عند الصندوق.'],
   [['first', 'Choose the first course', 'اختيار الطبق الأول'], ['second', 'Choose the second course', 'اختيار الطبق الثاني'], ['pay', 'Pay', 'الدفع']],
@@ -185,8 +196,12 @@ export const MOS_STOLOVAYA = shop('mos_stolovaya', 'nina', 'A1', ['Lunch at the 
       say: [say(L('Здравствуйте! Что будете? На первое у нас борщ и куриный суп.', 'Hello! What will you have? For the first course we have borscht and chicken soup.', 'مرحبًا! ماذا ستأكل؟ لدينا للطبق الأول بورش وحساء الدجاج.'))],
       suggestions: [S('Борщ, пожалуйста.', 'Borscht, please.', 'بورش من فضلك.'), S('Куриный суп, пожалуйста.', 'Chicken soup, please.', 'حساء الدجاج من فضلك.'), S('Без первого, спасибо.', 'No first course, thanks.', 'بدون الطبق الأول، شكرًا.')],
       intents: [
-        { id: 'soup', slot: 'soup', slotRequired: true, none: ['без первого', 'без супа'], next: 'smetana', step: 'first', request: true, ideal: L('Борщ, пожалуйста.', 'Borscht, please.', 'بورش من فضلك.') },
+        { id: 'soup', slot: 'soup', slotRequired: true, alsoSlots: ['main'], none: ['без первого', 'без супа'], next: 'smetana', step: 'first', request: true, ideal: L('Борщ, пожалуйста.', 'Borscht, please.', 'بورش من فضلك.') },
         { id: 'no_soup', any: ['без первого', 'без супа', 'не надо', 'не буду', 'нет'], next: 'second', step: 'first' },
+        // the second course said first is kept, and not asked for again; a kompot is asked about in its turn
+        saidEarly(MAIN, { reply: FIRST_COURSE, step: 'second', questions: QUESTIONS_RU, enough: [], next: 'drink' })[0]!,
+        { id: 'no_soup_main', when: MAIN, any: ['без первого', 'без супа', 'не буду', ...ENOUGH_RU], next: 'drink', step: 'first', boost: 5 },
+        { id: 'kompot_early', any: ['компот'], none: QUESTIONS_RU, stay: true, reply: FIRST_COURSE, boost: -30 },
       ],
     }),
     node({
@@ -199,6 +214,8 @@ export const MOS_STOLOVAYA = shop('mos_stolovaya', 'nina', 'A1', ['Lunch at the 
       intents: [
         { id: 'without', any: ['нет', 'не надо', 'без'], next: 'second' },
         { id: 'with', any: ['да', 'конечно', 'давайте', 'со сметаной', 'пожалуйста', 'буду'], none: ['нет', 'без'], next: 'second' },
+        { id: 'without_main', when: MAIN, any: ['нет', 'не надо', 'без'], next: 'drink', step: 'second', boost: 5 },
+        { id: 'with_main', when: MAIN, any: ['да', 'конечно', 'давайте', 'со сметаной', 'пожалуйста', 'буду'], none: ['нет', 'без'], next: 'drink', step: 'second', boost: 5 },
       ],
     }),
     node({
@@ -208,6 +225,7 @@ export const MOS_STOLOVAYA = shop('mos_stolovaya', 'nina', 'A1', ['Lunch at the 
       intents: [
         { id: 'what_pelmeni', any: ['что такое', 'что это'], stay: true, boost: 10, reply: L('Это маленькие варёные пирожки с курицей. Наше любимое блюдо!', 'They’re little boiled dumplings with chicken. Our favourite dish!', 'إنها فطائر صغيرة مسلوقة بالدجاج. طبقنا المفضل!') },
         { id: 'main', slot: 'main', slotRequired: true, none: ['что такое'], next: 'drink', step: 'second', request: true, ideal: L('Пельмени, пожалуйста.', 'Pelmeni, please.', '«بيلميني» من فضلك.') },
+        { id: 'no_main', any: ['без второго', 'не надо', 'не буду', 'нет', 'ничего'], next: 'drink', step: 'second' },
       ],
     }),
     node({
@@ -216,7 +234,7 @@ export const MOS_STOLOVAYA = shop('mos_stolovaya', 'nina', 'A1', ['Lunch at the 
       suggestions: [S('Да, компот, пожалуйста.', 'Yes, a kompot, please.', 'نعم، «كومبوت» من فضلك.'), S('А что такое компот?', 'And what is kompot?', 'وما هو «الكومبوت»؟'), S('Нет, спасибо.', 'No, thank you.', 'لا، شكرًا.')],
       intents: [
         { id: 'what_kompot', any: ['что такое', 'что это'], stay: true, boost: 10, reply: L('Это сладкий напиток из ягод и фруктов. Очень вкусно!', 'It’s a sweet drink made from berries and fruit. Very tasty!', 'إنه مشروب حلو من التوت والفواكه. لذيذ جدًا!') },
-        { id: 'no_drink', any: ['нет', 'не надо', 'не буду'], next: 'pay' },
+        { id: 'no_drink', any: [...NO_MORE, 'не буду'], next: 'pay' },
         { id: 'kompot', slot: 'stolDrink', slotRequired: true, none: ['что такое', 'нет'], next: 'pay', request: true, ideal: L('Да, компот, пожалуйста.', 'Yes, a kompot, please.', 'نعم، «كومبوت» من فضلك.') },
       ],
     }),

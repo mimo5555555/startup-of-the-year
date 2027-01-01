@@ -18,13 +18,13 @@ const NUMBERS = { 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 's
 export const ES_SLOTS: Record<string, SlotOption[]> = {
   // the bar: a plain 「café」 is a café con leche, the breakfast coffee
   bar: [
-    opt('cafe', 'café con leche', ['cafe', 'con leche', 'cafes con leche'], ['milky coffee', 'coffee with milk', 'latte', 'coffee'], ['قهوة بالحليب', 'قهوة'], { en: 'milky coffee', ar: 'قهوة بالحليب' }),
+    opt('cafe', 'café con leche', ['cafe', 'con leche', 'cafes con leche'], ['milky coffee', 'coffee with milk', 'latte', 'coffee', 'cappuccino', 'white coffee', 'flat white'], ['قهوة بالحليب', 'قهوة', 'كابتشينو', 'لاتيه'], { en: 'milky coffee', ar: 'قهوة بالحليب' }),
     opt('cortado', 'cortado', ['cortados', 'cafe cortado'], ['cortado', 'small coffee with a dash of milk'], ['كورتادو'], { en: 'cortado (coffee with a dash of milk)', ar: '«كورتادو» (قهوة بقليل من الحليب)' }),
     opt('solo', 'café solo', ['solo', 'cafe solo', 'expreso', 'espresso'], ['black coffee', 'espresso'], ['قهوة سوداء', 'إسبريسو'], { en: 'black coffee', ar: 'قهوة سوداء' }),
     opt('zumo', 'zumo de naranja', ['zumo', 'zumo natural', 'zumos'], ['orange juice', 'juice'], ['عصير برتقال', 'عصير'], { en: 'orange juice', ar: 'عصير برتقال' }),
   ],
   barComida: [
-    opt('tostada', 'tostada con tomate', ['tostada', 'tostadas', 'pan con tomate'], ['toast', 'toast with tomato'], ['خبز محمّص', 'خبز بالطماطم'], { en: 'toast with tomato', ar: 'خبز محمّص بالطماطم' }),
+    opt('tostada', 'tostada con tomate', ['tostada', 'tostadas', 'pan con tomate'], ['toast', 'toast with tomato'], ['خبز محمّص', 'خبز بالطماطم', 'توست', 'توست بالطماطم'], { en: 'toast with tomato', ar: 'خبز محمّص بالطماطم' }),
     opt('tortilla', 'pincho de tortilla', ['tortilla', 'pincho', 'tortilla de patatas'], ['tortilla', 'spanish omelette', 'omelette'], ['تورتيا', 'عجة البطاطا'], { en: 'a slice of tortilla (potato omelette)', ar: 'قطعة «تورتيا» (عجة بالبطاطا)' }),
   ],
   pan: [
@@ -133,7 +133,7 @@ export const ES_SLOTS: Record<string, SlotOption[]> = {
     opt('refresco', 'refresco', ['refresco de limon', 'limon', 'coca cola', 'cola', 'fanta'], ['soft drink', 'soda', 'lemon soda'], ['مشروب غازي'], { en: 'soft drink', ar: 'مشروب غازي' }),
   ],
   racion: [
-    opt('bravas', 'patatas bravas', ['bravas', 'patatas', 'racion de bravas'], ['patatas bravas', 'spicy potatoes', 'fried potatoes'], ['بطاطا برافاس', 'بطاطا حارة'], { en: 'patatas bravas (spicy fried potatoes)', ar: '«بطاطا برافاس» (بطاطا مقلية حارّة)' }),
+    opt('bravas', 'patatas bravas', ['bravas', 'patatas', 'racion de bravas'], ['patatas bravas', 'bravas', 'spicy potatoes', 'fried potatoes', 'potatoes'], ['بطاطا برافاس', 'برافاس', 'بطاطا حارة', 'بطاطا'], { en: 'patatas bravas (spicy fried potatoes)', ar: '«بطاطا برافاس» (بطاطا مقلية حارّة)' }),
     opt('croquetas', 'ración de croquetas', ['croquetas', 'croqueta', 'racion de croquetas'], ['croquettes', 'croquetas'], ['كروكيت'], { en: 'a plate of croquetas', ar: 'طبق كروكيت' }),
   ],
   // the clothes shop (newshops.ts): the piece, its size (a letter of its own is a size), its colour, how it fits
@@ -183,7 +183,7 @@ export const ES_SLOTS: Record<string, SlotOption[]> = {
   postSpeed: [opt('urgent', 'urgente', ['express', 'exprés', 'rapido', 'lo antes posible'], ['express', 'urgent', 'fast'], ['مستعجل', 'سريع'])],
   // the ice-cream cart: a cone or a tub, the flavour, and the second scoop (one is no option: it is in the price)
   helado: [
-    opt('cone', 'cucurucho', ['cucuruchos', 'cono'], ['cone', 'ice cream cone'], ['بسكويت', 'قمع']),
+    opt('cone', 'cucurucho', ['cucuruchos', 'cono'], ['cone', 'ice cream cone', 'ice cream'], ['بسكويت', 'قمع', 'مثلجات']),
     opt('tub', 'tarrina', ['tarrinas', 'vaso'], ['tub', 'cup'], ['كوب']),
   ],
   sabor: [

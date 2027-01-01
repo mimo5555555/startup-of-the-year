@@ -190,6 +190,9 @@ export function createConvoGame(deps: ConvoGameDeps): ConvoGame {
     prev = { ...slots };
   };
 
+  /** what was asked for before the thing in hand (the baguette, once a croissant was asked for too) */
+  const counter: BasketLine[] = [];
+
   const basketOf = (slots: Record<string, string>): BasketLine[] | null => {
     if (!shopMeta) return null;
     seeChanges(slots);
@@ -206,6 +209,11 @@ export function createConvoGame(deps: ConvoGameDeps): ConvoGame {
     for (const x of extras) {
       if (EXCLUSIVE_EXTRAS.includes(x) && !newer.includes(x)) continue;
       lines.push({ itemId: itemOf(x)!, qty: 1 });
+    }
+    for (const c of counter) {
+      const same = lines.find((l) => l.itemId === c.itemId);
+      if (same) same.qty += c.qty;
+      else lines.push({ ...c });
     }
     // a cover charge (an izakaya's お通し) comes with whatever is ordered, one per person at the table
     if (lines.length && shopMeta.cover) lines.push({ itemId: shopMeta.cover.itemId, qty: shopMeta.cover.qty });
@@ -243,6 +251,21 @@ export function createConvoGame(deps: ConvoGameDeps): ConvoGame {
     return priced(qs) ? qs.reduce((a, q) => a + q.total, 0) : null;
   };
 
+  /** the basket's quotes for a line that says a price, null when it has none */
+  const spokenQuotes = (b: BasketLine[], method: PayMethod): Quote[] | null => {
+    let qs = quoteAll(b, method);
+    // a one-time item the player already owns is still quoted (the line would read "… in total"); the charge refuses it later with its own line
+    if (qs.some((q) => q.block === 'owned')) {
+      const owned = { ...deps.state().owned };
+      for (const l of b) delete owned[l.itemId];
+      // a piece that is paid for and on its way counts as held too (`pendingQty`): it is quoted the same way
+      const deliveries = (deps.state().deliveries ?? []).filter((d) => !b.some((l) => l.itemId === d.item));
+      const st = { ...deps.state(), owned, deliveries };
+      qs = b.map((l) => quote(pack, st, deps.view(), { shopId: shopMeta!.shopId, itemId: l.itemId, qty: l.qty, method, ...(split ? { split } : {}) }));
+    }
+    return priced(qs) ? qs : null;
+  };
+
   /** the slots as the session last reported them (every hook receives them): the fitting-room preview reads the piece and colour from here */
   let lastSlots: Record<string, string> = {};
 
@@ -267,28 +290,47 @@ export function createConvoGame(deps: ConvoGameDeps): ConvoGame {
       split = splitFor(slots);
       const v: Vars = remembered ? { last: remembered } : {};
       const b = basketOf(slots);
-      if (b) {
-        let qs = quoteAll(b, methodOf(slots));
-        // a one-time item the player already owns is still quoted (the line would read "… in total"); the charge refuses it later with its own line
-        if (qs.some((q) => q.block === 'owned')) {
-          const owned = { ...deps.state().owned };
-          for (const l of b) delete owned[l.itemId];
-          // a piece that is paid for and on its way counts as held too (`pendingQty`): it is quoted the same way
-          const deliveries = (deps.state().deliveries ?? []).filter((d) => !b.some((l) => l.itemId === d.item));
-          const st = { ...deps.state(), owned, deliveries };
-          qs = b.map((l) => quote(pack, st, deps.view(), { shopId: shopMeta!.shopId, itemId: l.itemId, qty: l.qty, method: methodOf(slots), ...(split ? { split } : {}) }));
-        }
-        if (priced(qs)) {
-          v.price = yenVar(qs[0].lines[0]?.unit ?? qs[0].total);
-          v.total = yenVar(qs.reduce((a, q) => a + q.total, 0));
-          // a car is first quoted at its body price (本体価格, no fees): the drive-away price is what the learner has to ask for (§4.4 rule 3)
-          const body = pack.items.find((i) => i.id === b[0].itemId)?.body;
-          if (body !== undefined) v.body = yenVar(body * b[0].qty);
-        }
+      const qs = b && spokenQuotes(b, methodOf(slots));
+      if (b && qs) {
+        v.price = yenVar(qs[0].lines[0]?.unit ?? qs[0].total);
+        v.total = yenVar(qs.reduce((a, q) => a + q.total, 0));
+        // a car is first quoted at its body price (本体価格, no fees): the drive-away price is what the learner has to ask for (§4.4 rule 3)
+        const body = pack.items.find((i) => i.id === b[0].itemId)?.body;
+        if (body !== undefined) v.body = yenVar(body * b[0].qty);
       }
       if (slots.place && pack.fares[slots.place] !== undefined) v.fare = yenVar(fareFor(pack, deps.state(), slots.place, 'ic'));
       return v;
     },
+
+    // 「How much is the toast?」 buys no toast: the things of this shop that are named, an amount of the one that was chosen, or what was chosen so far
+    ...(shopMeta
+      ? {
+          priceOf(asked: Record<string, string>, chosen: Record<string, string>) {
+            const { itemSlot, extraSlots = [], qtySlot, itemMap } = shopMeta;
+            const amount = qtySlot ? asked[qtySlot] : undefined;
+            const things = [itemSlot, ...extraSlots].filter((s): s is string => !!s && !!asked[s] && !!itemMap[asked[s]]);
+            const inHand = itemSlot ? itemMap[chosen[itemSlot]] : undefined;
+            let b: BasketLine[] | null = null;
+            if (things.length) b = things.map((s) => ({ itemId: itemMap[asked[s]], qty: s === itemSlot ? (QTY[amount ?? 'one'] ?? 1) : 1 }));
+            else if (amount && inHand) b = [{ itemId: inHand, qty: QTY[amount] ?? 1 }];
+            else if (!Object.keys(asked).length) b = basketOf(chosen);
+            const qs = b && spokenQuotes(b, methodOf(chosen));
+            if (!b || !qs) return null;
+            // what is sold by weight has a price for an amount (half a kilo, half a pound) as long as none was named
+            const weighed = qtySlot && qtySlot !== 'qty' && !amount && b.length === 1 && (things.length ? things[0] === itemSlot : inHand && !chosen[qtySlot]);
+            return { price: yenVar(qs.reduce((a, q) => a + q.total, 0)), ...(weighed ? { per: { slot: qtySlot, option: 'one' } } : {}) };
+          },
+
+          another(slot: string, slots: Record<string, string>) {
+            const itemId = shopMeta.itemMap[slots[slot]];
+            const amount = slot === shopMeta.itemSlot ? shopMeta.qtySlot : undefined;
+            // (nobody has said yet how much of the oranges: they are not taken, and the tomatoes come in their place)
+            if (!shopMeta.several || !itemId || (amount && amount !== 'qty' && !slots[amount])) return [];
+            counter.push({ itemId, qty: amount ? (QTY[slots[amount] ?? 'one'] ?? 1) : 1 });
+            return amount ? [amount] : [];
+          },
+        }
+      : {}),
 
     charge(slots) {
       lastSlots = { ...slots };

@@ -3,7 +3,8 @@
 // (the Anmeldung: an appointment, your papers, your new address). Staff say Sie, as everywhere on the street.
 import type { Character, Scenario } from '../types';
 import { L, S, asRecord, node, say } from '../tokyo/dsl';
-import { PAY_CHIPS, askToPay, payIntents, saleDone, shortOfMoney } from './common';
+import { INSTEAD, anotherRound, noBeer, saidEarly, type PubLines } from '../townshops';
+import { BILL_DE, ENOUGH_DE, PAY_CHIPS, QUESTIONS_DE, askToPay, payIntents, saleDone, shortOfMoney } from './common';
 
 const person = (c: Omit<Character, 'speaking'> & { voice: 'f' | 'm'; pitch: number }): Character => {
   const { voice, pitch, ...rest } = c;
@@ -131,6 +132,20 @@ export const UWE: Character = person({
   scenarioId: 'berlin_kneipe',
 });
 
+const SNACK = { slot: 'kneipeSnack', in: ['bulette'] };
+const PUB: PubLines = {
+  drinks: 'kneipe',
+  snacks: 'kneipeSnack',
+  beer: 'bier',
+  instead: 'spezi',
+  noBeer: L('Bier gibt es nur für Erwachsene. Wie wäre es mit einer Spezi?', 'Beer is for adults only. How about a Spezi?', 'البيرة للكبار فقط. ما رأيك بسبيتسي؟'),
+  no: ['nein', 'nicht$'],
+  thenWhat: L('Kein Problem. Was möchten Sie dann trinken?', 'No problem. What would you like to drink, then?', 'لا مشكلة. ماذا تشرب إذن؟'),
+  again: ['noch ein', 'das gleiche', 'dasselbe', 'runde'],
+  notHere: ['wein', 'schnaps', 'korn$', 'likör', 'sekt', 'whisky'],
+  onTheHouse: L('Kommt sofort! Das geht aufs Haus. Sonst noch etwas?', 'Coming right up! This one is on the house. Anything else?', 'حالًا! هذه على حساب المحل. شيء آخر؟'),
+};
+
 export const KNEIPE: Scenario = {
   id: 'berlin_kneipe',
   locationId: 'berlin_kneipe',
@@ -155,35 +170,29 @@ export const KNEIPE: Scenario = {
       emotion: 'neutral',
       say: [say(L('Guten Abend! Was darf es sein?', 'Good evening! What can I get you?', 'مساء الخير! ماذا تشرب؟'))],
       suggestions: [
+        { ...S('Ja, bitte.', 'Yes, please.', 'نعم، من فضلك.'), when: { flag: INSTEAD } },
         { ...S('Ein Bier, bitte.', 'A beer, please.', 'بيرة من فضلك.'), when: { flag: 'adult' } },
         S('Eine Spezi, bitte.', 'A Spezi (cola and orange), please.', 'سبيتسي (كولا وبرتقال) من فضلك.'),
         S('Eine Apfelschorle, bitte.', 'An apple spritzer, please.', 'عصير تفاح بالصودا من فضلك.'),
       ],
       intents: [
-        { id: 'order', slot: 'kneipe', slotOptions: ['spezi', 'schorle', 'cola'], none: ['was ist'], slotRequired: true, alsoSlots: ['qty'], next: 'snack', step: 'order', request: true, ideal: L('Eine Spezi, bitte.', 'A Spezi, please.', 'سبيتسي من فضلك.') },
-        { id: 'order_beer', when: { flag: 'adult' }, slot: 'kneipe', slotOptions: ['bier'], none: ['was ist'], slotRequired: true, alsoSlots: ['qty'], next: 'snack', step: 'order', request: true },
-        // a younger player: no beer here, kindly
-        {
-          id: 'beer_minor',
-          when: { flag: 'minor' },
-          slot: 'kneipe',
-          slotOptions: ['bier'],
-          slotRequired: true,
-          stay: true,
-          boost: 20,
-          reply: L('Bier gibt es nur für Erwachsene. Wie wäre es mit einer Spezi?', 'Beer is for adults only. How about a Spezi?', 'البيرة للكبار فقط. ما رأيك بسبيتسي؟'),
-        },
+        { id: 'order', slot: 'kneipe', slotOptions: ['spezi', 'schorle', 'cola'], none: ['was ist'], slotRequired: true, alsoSlots: ['qty', 'kneipeSnack'], next: 'snack', step: 'order', unflag: INSTEAD, request: true, ideal: L('Eine Spezi, bitte.', 'A Spezi, please.', 'سبيتسي من فضلك.') },
+        { id: 'order_beer', when: { flag: 'adult' }, slot: 'kneipe', slotOptions: ['bier'], none: ['was ist'], slotRequired: true, alsoSlots: ['qty', 'kneipeSnack'], next: 'snack', step: 'order', request: true },
+        ...saidEarly(SNACK, { reply: L('Gern. Und was möchten Sie trinken?', 'Sure. And what would you like to drink?', 'بكل سرور. وماذا تشرب؟'), questions: QUESTIONS_DE, enough: ENOUGH_DE, next: 'prost' }),
+        ...noBeer(PUB, { next: 'snack', step: 'order' }),
         { id: 'what_spezi', any: ['was ist spezi', 'was ist eine spezi', 'spezi?'], stay: true, reply: L('Spezi ist Cola mit Orangenlimonade. Lecker!', 'Spezi is cola with orange soda. Tasty!', '«سبيتسي» كولا مع صودا البرتقال. لذيذة!') },
       ],
     }),
     node({
       id: 'snack',
-      say: [say(L('Kommt sofort. Möchten Sie auch eine Bulette dazu?', 'Coming right up. Would you like a Bulette with it?', 'حالًا. هل تريد «بوليته» معه؟'))],
+      say: [say(L('Kommt sofort. Sonst noch etwas?', 'Coming right up. Anything else?', 'حالًا. شيء آخر؟'), SNACK), say(L('Kommt sofort. Möchten Sie auch eine Bulette dazu?', 'Coming right up. Would you like a Bulette with it?', 'حالًا. هل تريد «بوليته» معه؟'))],
       suggestions: [S('Ja, eine Bulette, bitte.', 'Yes, a Bulette, please.', 'نعم، «بوليته» من فضلك.'), S('Was ist eine Bulette?', 'What’s a Bulette?', 'ما هي «البوليته»؟'), S('Nein, danke.', 'No, thank you.', 'لا، شكرًا.')],
       intents: [
         { id: 'what_bulette', any: ['was ist'], stay: true, reply: L('Eine Bulette ist eine Frikadelle. So sagt man in Berlin.', 'A Bulette is a meatball. That’s what they say in Berlin.', '«البوليته» كرة لحم. هكذا يقولون في برلين.') },
         { id: 'snack', slot: 'kneipeSnack', none: ['was ist'], slotRequired: true, next: 'prost', request: true, ideal: L('Ja, eine Bulette, bitte.', 'Yes, a Bulette, please.', 'نعم، «بوليته» من فضلك.') },
-        { id: 'no_snack', any: ['nein', 'nicht', 'kein', 'nur'], next: 'prost' },
+        { id: 'yes_bulette', plainYes: true, gives: { kneipeSnack: 'bulette' }, next: 'prost', request: true },
+        { id: 'no_snack', any: [...ENOUGH_DE, 'nicht', 'kein'], next: 'prost' },
+        { id: 'bill', any: BILL_DE, next: 'pay', step: 'bill' },
       ],
     }),
     node({
@@ -197,7 +206,7 @@ export const KNEIPE: Scenario = {
       id: 'later',
       say: [say(L('So, möchten Sie noch etwas?', 'So, would you like anything else?', 'هل تريد شيئًا آخر؟'))],
       suggestions: [S('Nein, danke. Zahlen, bitte!', 'No, thanks. The bill, please!', 'لا، شكرًا. الحساب من فضلك!'), S('Ich möchte zahlen.', 'I’d like to pay.', 'أودّ أن أدفع.')],
-      intents: [{ id: 'bill', any: ['zahlen', 'rechnung', 'bezahlen', 'nein'], next: 'pay', step: 'bill', ideal: L('Zahlen, bitte!', 'The bill, please!', 'الحساب من فضلك!') }],
+      intents: [{ id: 'bill', any: [...BILL_DE, ...ENOUGH_DE], next: 'pay', step: 'bill', ideal: L('Zahlen, bitte!', 'The bill, please!', 'الحساب من فضلك!') }, ...anotherRound(PUB)],
     }),
     node({
       id: 'pay',
@@ -287,7 +296,7 @@ export const BUERGERAMT: Scenario = {
           stay: true,
           reply: L('Das ist ein Formular von Ihrem Vermieter. Er bestätigt, dass Sie dort wohnen.', 'It’s a form from your landlord. It confirms that you live there.', 'إنها استمارة من مؤجّرك. يؤكّد فيها أنك تسكن هناك.'),
         },
-        { id: 'papers', any: ['hier', 'bitte', 'pass', 'formular', 'bitteschön'], next: 'address', step: 'papiere', ideal: L('Hier, bitte.', 'Here you are.', 'تفضّل.') },
+        { id: 'papers', any: ['hier', 'bitte', 'pass', 'formular', 'bitteschön', 'ja$', 'klar', 'natürlich', 'okay'], none: ['nein', 'nicht$'], next: 'address', step: 'papiere', ideal: L('Hier, bitte.', 'Here you are.', 'تفضّل.') },
       ],
     }),
     node({
@@ -307,7 +316,7 @@ export const BUERGERAMT: Scenario = {
       emotion: 'happy',
       say: [say(L('Alles klar. Hier ist Ihre Meldebescheinigung. Willkommen in Berlin, {name}!', 'All right. Here is your registration certificate. Welcome to Berlin, {name}!', 'حسنًا. هذه شهادة تسجيلك. أهلًا بك في برلين يا {name}!'))],
       suggestions: [S('Vielen Dank!', 'Thank you very much!', 'شكرًا جزيلًا!'), S('Danke, schönen Tag noch!', 'Thanks, have a nice day!', 'شكرًا، يومًا سعيدًا!')],
-      intents: [{ id: 'thanks', any: ['danke', 'dank', 'schön', 'tag', 'wiedersehen'], next: 'end' }],
+      intents: [{ id: 'thanks', any: ['danke', 'dank', 'schön', 'tag', 'wiedersehen'], next: 'end' }, { id: 'okay', plainYes: true, next: 'end' }],
     }),
     node({ id: 'end', end: true, emotion: 'happy', say: [say(L('Auf Wiedersehen!', 'Goodbye!', 'إلى اللقاء!'))], intents: [] }),
   ]),

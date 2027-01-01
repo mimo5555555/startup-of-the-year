@@ -2,7 +2,7 @@
 // Kofi from the ground floor with his bike, Jonas at a language exchange (Sprach-Tandem) in a café. Each asks your name (said back
 // with 「Freut mich」); Lena asks where you are from and what you like doing.
 import type { Character, IntentDef, Scenario } from '../types';
-import { L, S, asRecord, nameAlone, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, butNo, nameAlone, node, say } from '../tokyo/dsl';
 
 /** giving your name: 「Ich heiße …」, 「Ich bin …」, 「Mein Name ist …」 */
 const tellName = (next: string): IntentDef => ({
@@ -168,7 +168,17 @@ export const KOFI_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('Hallo! Wohnst du auch hier im Haus?', 'Hi! Do you live in this building too?', 'مرحبًا! هل تسكن في هذا المبنى أيضًا؟'))],
       suggestions: [S('Ja, ich wohne im dritten Stock.', 'Yes, I live on the third floor.', 'نعم، أسكن في الطابق الثالث.'), S('Ja, ich bin neu hier.', 'Yes, I’m new here.', 'نعم، أنا جديد هنا.')],
-      intents: [{ id: 'yes', any: ['ja', 'wohne', 'neu', 'genau'], next: 'name', step: 'hello', ideal: L('Ja, ich wohne im dritten Stock.', 'Yes, I live on the third floor.', 'نعم، أسكن في الطابق الثالث.') }],
+      intents: [
+        { id: 'yes', any: ['ja', 'wohne', 'neu', 'genau'], none: ['nein', 'nicht$'], next: 'name', step: 'hello', ideal: L('Ja, ich wohne im dritten Stock.', 'Yes, I live on the third floor.', 'نعم، أسكن في الطابق الثالث.') },
+        { id: 'no', any: ['nein', 'nicht$'], next: 'visitor', step: 'hello' },
+      ],
+    }),
+    node({
+      id: 'visitor',
+      emotion: 'happy',
+      say: [say(L('Nein? Das macht nichts! Ich bin Kofi, aus dem Erdgeschoss. Wie heißt du?', 'No? That doesn’t matter! I’m Kofi, from the ground floor. What’s your name?', 'لا؟ لا بأس! أنا كوفي، من الطابق الأرضي. ما اسمك؟'))],
+      suggestions: NAME_CHIPS,
+      intents: [tellName('bike'), nameAlone('bike', 'name')],
     }),
     node({
       id: 'name',
@@ -225,7 +235,12 @@ export const JONAS_MEET: Scenario = {
       emotion: 'happy',
       say: [say(L('Hallo! Bist du hier für das Sprach-Tandem? Ich bin Jonas.', "Hi! Are you here for the language exchange? I'm Jonas.", 'مرحبًا! هل أنت هنا من أجل تبادل اللغة؟ أنا يوناس.'))],
       suggestions: [S('Ja! Ich bin {name}.', 'Yes! I’m {name}.', 'نعم! أنا {name}.'), S('Hallo Jonas! Ich heiße {name}.', 'Hi Jonas! My name is {name}.', 'مرحبًا يوناس! اسمي {name}.')],
-      intents: [tellName('german'), nameAlone('german', 'name')],
+      intents: [
+        tellName('german'),
+        nameAlone('german', 'name'),
+        { id: 'yes', plainYes: true, stay: true, reply: L('Schön! Und wie heißt du?', 'Lovely! And what’s your name?', 'جميل! وما اسمك؟') },
+        butNo(['nein'], L('Nein? Das macht nichts! Wie heißt du?', 'No? That doesn’t matter! What’s your name?', 'لا؟ لا بأس! ما اسمك؟')),
+      ],
     }),
     node({
       id: 'german',

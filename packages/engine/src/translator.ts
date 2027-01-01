@@ -11,6 +11,8 @@ export interface TranslationResult {
   confidence: number;
   exact: boolean;
   lang: L1;
+  /** what the line means, when it says something else than the learner did: 「a coffee」 may come back as a milky one */
+  meaning?: { en: string; ar: string };
 }
 
 export interface TranslatePort {

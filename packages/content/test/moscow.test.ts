@@ -2,10 +2,10 @@
 // and the dash — are punctuation, a hyphenated word (по-арабски) is one word, a word is found whatever its letter case, each word carries
 // its reading aid with the stress (привет → privét), and the slots, characters and scenarios hang together.
 import { describe, expect, it } from 'vitest';
-import { MOSCOW_CHARACTERS, MOSCOW_SCENARIOS, RU_LEXICON, RU_REACTIONS, RU_SLOTS, RU_WORDS, plainText, tokenize } from '../src';
+import { MOSCOW_CHARACTERS, MOSCOW_SCENARIOS, RU_FRIENDLY, RU_LEXICON, RU_REACTIONS, RU_SLOTS, RU_WORDS, plainText, tokenize } from '../src';
 
 function allLines(): string[] {
-  const out: string[] = Object.values(RU_REACTIONS).map((l) => l.ja);
+  const out: string[] = [...Object.values(RU_REACTIONS), ...Object.values(RU_FRIENDLY)].map((l) => l.ja);
   for (const sc of MOSCOW_SCENARIOS) {
     for (const n of Object.values(sc.nodes)) {
       for (const v of n.say) out.push(v.line.ja);

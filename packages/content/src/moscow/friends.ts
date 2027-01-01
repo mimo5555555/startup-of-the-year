@@ -3,7 +3,7 @@
 // Each asks your name and says 「Очень приятно!」; Anya asks where you are from (「Я из Египта」: the country after 「из」 in the genitive)
 // and what you like doing. No line asks the player for a word that shows their gender: no рад / рада, no приехал / приехала.
 import type { AvatarSpec, Character, IntentDef, Line, Scenario } from '../types';
-import { L, S, asRecord, nameAlone, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, butNo, nameAlone, node, say } from '../tokyo/dsl';
 
 /** what Moscow's characters say to the global intents (thanks, slow, a greeting, …) and when they did not understand */
 export const RU_REACTIONS = {
@@ -13,7 +13,20 @@ export const RU_REACTIONS = {
   how_are_you: L('Хорошо, спасибо.', 'Fine, thank you.', 'بخير، شكرًا.'),
   slow: L('Конечно. Говорю медленнее.', 'Of course. I’ll speak more slowly.', 'بالطبع. سأتكلّم أبطأ.'),
   goodbye: L('До свидания!', 'Goodbye!', 'إلى اللقاء!'),
+  go_ahead: L('Слушаю вас.', 'I’m listening.', 'تفضّل.'),
+  price: L('Это стоит {price}.', 'That’s {price}.', 'السعر {price}.'),
+  which: L('Что именно?', 'What exactly?', 'ماذا بالضبط؟'),
+  dear: L('Ничего страшного!', 'No problem!', 'لا بأس!'),
   fallback: L('Извините? Повторите, пожалуйста.', 'Sorry? Say it again, please.', 'عفوًا؟ كرّر من فضلك.'),
+  give_up: L('Поговорим в другой раз. До свидания!', 'Let’s talk another time. Goodbye!', 'لنتحدث في وقت آخر. إلى اللقاء!'),
+} satisfies Record<string, Line>;
+/** what somebody who says ты has other words for */
+export const RU_FRIENDLY = {
+  greet: L('Привет!', 'Hi!', 'مرحبًا!'),
+  goodbye: L('Пока!', 'Bye!', 'إلى اللقاء!'),
+  go_ahead: L('Слушаю тебя.', 'I’m listening.', 'تفضّل.'),
+  fallback: L('Что? Повтори, пожалуйста.', 'What? Say it again, please.', 'ماذا؟ كرّر من فضلك.'),
+  give_up: L('Поговорим в другой раз. Пока!', 'Let’s talk another time. Bye!', 'لنتحدث في وقت آخر. إلى اللقاء!'),
 } satisfies Record<string, Line>;
 
 const tellName = (next: string): IntentDef => ({
@@ -197,7 +210,7 @@ export const LEILA_MEET: Scenario = {
       emotion: 'excited',
       say: [say(L('Здорово! Давай меняться: ты учишь меня арабскому, а я тебя — русскому. Каждый четверг здесь, хорошо?', 'Great! Let’s swap: you teach me Arabic, and I teach you Russian. Every Thursday here, okay?', 'رائع! لنتبادل: تعلّمني العربية، وأعلّمك الروسية. كل خميس هنا، اتفقنا؟'))],
       suggestions: [S('Давай! Отличная идея.', 'Let’s! Great idea.', 'هيا! فكرة رائعة.'), S('Хорошо, до четверга!', 'Okay, see you on Thursday!', 'حسنًا، إلى اللقاء يوم الخميس!')],
-      intents: [{ id: 'agree', any: ['давай', 'хорошо', 'да', 'отлично', 'конечно', 'до четверга', 'договорились'], next: 'end', step: 'swap', ideal: L('Давай! Отличная идея.', 'Let’s! Great idea.', 'هيا! فكرة رائعة.') }],
+      intents: [{ id: 'agree', any: ['давай', 'хорошо', 'да', 'отлично', 'конечно', 'до четверга', 'договорились'], next: 'end', step: 'swap', ideal: L('Давай! Отличная идея.', 'Let’s! Great idea.', 'هيا! فكرة رائعة.') }, butNo(['нет', 'не могу', 'не хочу'], L('Нет? Ну давай, всего один час!', 'No? Come on, just one hour!', 'لا؟ هيا، ساعة واحدة فقط!'))],
     }),
     node({ id: 'end', end: true, emotion: 'happy', say: [say(L('Договорились! До четверга, {name}!', 'Deal! See you on Thursday, {name}!', 'اتفقنا! إلى اللقاء يوم الخميس يا {name}!'))], intents: [] }),
   ]),

@@ -3,8 +3,9 @@
 // 「¡Salud!」, 「¿Me cobras?」) and the citizens' office (getting on the padrón: cita previa, your papers, your new address with its floor and
 // door). Pilar and Concha say usted; Manolo, behind a Madrid bar, says tú.
 import type { Character, Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
-import { PAY_CHIPS_ES, askToPayEs, payIntentsEs, saleDoneEs, shortOfMoneyEs } from './common';
+import { L, S, asRecord, butNo, node, say } from '../tokyo/dsl';
+import { INSTEAD, anotherRound, noBeer, saidEarly, type PubLines } from '../townshops';
+import { BILL_ES, ENOUGH_ES, PAY_CHIPS_ES, QUESTIONS_ES, askToPayEs, payIntentsEs, saleDoneEs, shortOfMoneyEs } from './common';
 
 const person = (c: Omit<Character, 'speaking'> & { voice: 'f' | 'm'; pitch: number }): Character => {
   const { voice, pitch, ...rest } = c;
@@ -115,6 +116,20 @@ export const MANOLO: Character = person({
   scenarioId: 'mad_taberna',
 });
 
+const RACION = { slot: 'racion', in: ['bravas', 'croquetas'] };
+const PUB: PubLines = {
+  drinks: 'taberna',
+  snacks: 'racion',
+  beer: 'cana',
+  instead: 'mosto',
+  noBeer: L('Lo siento, la cerveza es solo para mayores de edad. ¿Te pongo un mosto?', 'Sorry, beer is only for adults. Shall I get you a grape juice?', 'آسف، البيرة للبالغين فقط. هل أحضر لك عصير عنب؟'),
+  no: ['no'],
+  thenWhat: L('Vale. ¿Y qué te pongo, entonces?', 'All right. So what can I get you?', 'حسنًا. إذن ماذا أحضر لك؟'),
+  again: ['otra', 'otro', 'una mas', 'uno mas', 'lo mismo'],
+  notHere: ['vino', 'copa', 'sangria', 'vermut', 'licor', 'chupito', 'whisky'],
+  onTheHouse: L('¡Marchando! A esta invita la casa. ¿Algo más?', 'Coming right up! This one is on the house. Anything else?', 'حالًا! هذه على حساب المحل. شيء آخر؟'),
+};
+
 export const MAD_TABERNA: Scenario = {
   id: 'mad_taberna',
   locationId: 'mad_taberna',
@@ -139,35 +154,28 @@ export const MAD_TABERNA: Scenario = {
       emotion: 'happy',
       say: [say(L('¡Buenas! ¿Qué va a ser?', 'Evening! What’ll it be?', 'أهلًا! ماذا ستطلب؟'))],
       suggestions: [
+        { ...S('Sí, por favor.', 'Yes, please.', 'نعم، من فضلك.'), when: { flag: INSTEAD } },
         { ...S('Una caña, por favor.', 'A small beer, please.', 'بيرة صغيرة من فضلك.'), when: { flag: 'adult' } },
         S('Un mosto, por favor.', 'A grape juice, please.', 'عصير عنب من فضلك.'),
         S('Un refresco de limón, por favor.', 'A lemon soda, please.', 'مشروبًا غازيًا بالليمون من فضلك.'),
       ],
       intents: [
-        { id: 'order', slot: 'taberna', slotOptions: ['mosto', 'refresco'], none: ['que es'], slotRequired: true, alsoSlots: ['qty'], next: 'tapa', step: 'order', request: true, ideal: L('Un mosto, por favor.', 'A grape juice, please.', 'عصير عنب من فضلك.') },
-        { id: 'order_beer', when: { flag: 'adult' }, slot: 'taberna', slotOptions: ['cana'], none: ['que es'], slotRequired: true, alsoSlots: ['qty'], next: 'tapa', step: 'order', request: true },
-        // a younger player: no beer here, kindly
-        {
-          id: 'beer_minor',
-          when: { flag: 'minor' },
-          slot: 'taberna',
-          slotOptions: ['cana'],
-          slotRequired: true,
-          stay: true,
-          boost: 20,
-          reply: L('Lo siento, la cerveza es solo para mayores de edad. ¿Te pongo un mosto?', 'Sorry, beer is only for adults. Shall I get you a grape juice?', 'آسف، البيرة للبالغين فقط. هل أحضر لك عصير عنب؟'),
-        },
+        { id: 'order', slot: 'taberna', slotOptions: ['mosto', 'refresco'], none: ['que es'], slotRequired: true, alsoSlots: ['qty', 'racion'], next: 'tapa', step: 'order', unflag: INSTEAD, request: true, ideal: L('Un mosto, por favor.', 'A grape juice, please.', 'عصير عنب من فضلك.') },
+        { id: 'order_beer', when: { flag: 'adult' }, slot: 'taberna', slotOptions: ['cana'], none: ['que es'], slotRequired: true, alsoSlots: ['qty', 'racion'], next: 'tapa', step: 'order', request: true },
+        ...saidEarly(RACION, { reply: L('¡Marchando! ¿Y para beber?', 'Coming right up! And to drink?', 'حالًا! وماذا تشرب؟'), questions: QUESTIONS_ES, enough: ENOUGH_ES, next: 'salud' }),
+        ...noBeer(PUB, { next: 'tapa', step: 'order' }),
         { id: 'what_mosto', any: ['que es un mosto', 'que es el mosto', 'que es mosto'], stay: true, boost: 10, reply: L('El mosto es zumo de uva. ¡Muy de Madrid!', 'Mosto is grape juice. Very Madrid!', '«موستو» عصير عنب. مدريدي جدًا!') },
       ],
     }),
     node({
       id: 'tapa',
-      say: [say(L('Aquí tienes, con su tapa: unas aceitunas. ¿Quieres una ración?', 'Here you are, with its tapa: some olives. Would you like a ración to share?', 'تفضّل، مع طبقه الصغير: بعض الزيتون. هل تريد طبقًا للمشاركة؟'))],
+      say: [say(L('Aquí tienes, con su tapa: unas aceitunas. ¿Algo más?', 'Here you are, with its tapa: some olives. Anything else?', 'تفضّل، مع طبقه الصغير: بعض الزيتون. شيء آخر؟'), RACION), say(L('Aquí tienes, con su tapa: unas aceitunas. ¿Quieres una ración?', 'Here you are, with its tapa: some olives. Would you like a ración to share?', 'تفضّل، مع طبقه الصغير: بعض الزيتون. هل تريد طبقًا للمشاركة؟'))],
       suggestions: [S('Sí, unas patatas bravas, por favor.', 'Yes, some patatas bravas, please.', 'نعم، «بطاطا برافاس» من فضلك.'), S('¿Qué son las bravas?', 'What are bravas?', 'ما هي «البرافاس»؟'), S('No, gracias.', 'No, thank you.', 'لا، شكرًا.')],
       intents: [
         { id: 'what_bravas', any: ['que son', 'que es'], stay: true, reply: L('Patatas fritas con salsa brava, un poco picante. ¡Las mejores de Lavapiés!', 'Fried potatoes with brava sauce, a little spicy. The best in Lavapiés!', 'بطاطا مقلية مع صلصة «برافا» حارّة قليلًا. الأفضل في لابابييس!') },
         { id: 'racion', slot: 'racion', none: ['que son', 'que es'], slotRequired: true, next: 'salud', request: true, ideal: L('Sí, unas patatas bravas, por favor.', 'Yes, some patatas bravas, please.', 'نعم، «بطاطا برافاس» من فضلك.') },
-        { id: 'no_racion', any: ['no', 'nada', 'solo', 'asi esta bien'], next: 'salud' },
+        { id: 'no_racion', any: [...ENOUGH_ES, 'asi esta bien'], next: 'salud' },
+        { id: 'bill', any: BILL_ES, next: 'pay', step: 'bill' },
       ],
     }),
     node({
@@ -181,7 +189,7 @@ export const MAD_TABERNA: Scenario = {
       id: 'later',
       say: [say(L('¿Algo más?', 'Anything else?', 'شيء آخر؟'))],
       suggestions: [S('No, gracias. ¿Me cobras?', 'No, thanks. Can I pay?', 'لا، شكرًا. هل تحاسبني؟'), S('La cuenta, por favor.', 'The bill, please.', 'الحساب من فضلك.')],
-      intents: [{ id: 'bill', any: ['me cobras', 'cobras', 'cobrar', 'la cuenta', 'cuenta', 'pagar', 'no'], next: 'pay', step: 'bill', ideal: L('¿Me cobras?', 'Can I pay?', 'هل تحاسبني؟') }],
+      intents: [{ id: 'bill', any: [...BILL_ES, ...ENOUGH_ES], next: 'pay', step: 'bill', ideal: L('¿Me cobras?', 'Can I pay?', 'هل تحاسبني؟') }, ...anotherRound(PUB)],
     }),
     node({ id: 'pay', say: askToPayEs(), suggestions: PAY_CHIPS_ES, intents: payIntentsEs('bye') }),
     saleDoneEs(L('¡Gracias! ¡Buenas noches!', 'Thanks! Good night!', 'شكرًا! تصبح على خير!')),
@@ -261,7 +269,8 @@ export const MAD_PADRON: Scenario = {
       suggestions: [S('Aquí tiene.', 'Here you are.', 'تفضّلي.'), S('¿Para qué es el contrato?', 'What is the contract for?', 'لماذا العقد؟')],
       intents: [
         { id: 'why', any: ['para que', 'por que'], stay: true, reply: L('Para comprobar que usted vive en esa casa.', 'To check that you live in that home.', 'للتأكد من أنك تسكن في ذلك البيت.') },
-        { id: 'papers', any: ['aqui tiene', 'aqui', 'pasaporte', 'contrato', 'tome'], next: 'address', step: 'papeles', ideal: L('Aquí tiene.', 'Here you are.', 'تفضّلي.') },
+        { id: 'papers', any: ['aqui tiene', 'aqui', 'pasaporte', 'contrato', 'tome', 'si', 'claro', 'por supuesto', 'como no', 'vale'], none: ['no'], next: 'address', step: 'papeles', ideal: L('Aquí tiene.', 'Here you are.', 'تفضّلي.') },
+        butNo(['no'], L('Sin esos papeles no puedo hacerlo. ¿Los tiene?', 'I can’t do it without those papers. Do you have them?', 'لا أستطيع ذلك من دون هذه الأوراق. هل هي معك؟')),
       ],
     }),
     node({
@@ -281,7 +290,7 @@ export const MAD_PADRON: Scenario = {
       emotion: 'happy',
       say: [say(L('Perfecto. Ya está todo. Aquí tiene su certificado de empadronamiento. ¡Le damos la bienvenida a Madrid, {name}!', 'Perfect. All done. Here is your padrón certificate. Welcome to Madrid, {name}!', 'ممتاز. انتهى كل شيء. تفضّل شهادة التسجيل في سجل السكان. أهلًا بك في مدريد يا {name}!'))],
       suggestions: [S('¡Muchas gracias!', 'Thank you very much!', 'شكرًا جزيلًا!'), S('Gracias, ¡que tenga un buen día!', 'Thanks, have a nice day!', 'شكرًا، أتمنى لك يومًا سعيدًا!')],
-      intents: [{ id: 'thanks', any: ['gracias', 'buen dia', 'adios', 'hasta luego'], next: 'end' }],
+      intents: [{ id: 'thanks', any: ['gracias', 'buen dia', 'adios', 'hasta luego'], next: 'end' }, { id: 'okay', plainYes: true, next: 'end' }],
     }),
     node({ id: 'end', end: true, emotion: 'happy', say: [say(L('Adiós, buenos días.', 'Goodbye, have a good day.', 'إلى اللقاء، يومًا سعيدًا.'))], intents: [] }),
   ]),

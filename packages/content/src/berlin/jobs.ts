@@ -66,7 +66,7 @@ export const JOBINTRO_SPAETI: Scenario = {
         ),
       ],
       suggestions: [S('Hallo!', 'Hi!', 'أهلًا!')],
-      intents: [{ id: 'greet', any: ['hallo', 'guten tag', 'guten abend', 'guten morgen', 'hi', 'moin', 'servus'], next: 'thanks', step: 'greet', ideal: L('Hallo!', 'Hi!', 'أهلًا!') }, later()],
+      intents: [{ id: 'greet', any: ['hallo', 'guten tag', 'guten abend', 'guten morgen', 'hi', 'moin', 'servus'], next: 'thanks', step: 'greet', ideal: L('Hallo!', 'Hi!', 'أهلًا!') }, { id: 'ready', plainYes: true, stay: true, reply: L('Na los: „Hallo!“', 'Go on: “Hallo!”', 'هيا: «Hallo!»') }, later()],
     }),
     node({
       id: 'thanks',
@@ -90,6 +90,7 @@ export const JOBINTRO_SPAETI: Scenario = {
           step: 'thanks',
           ideal: L('Danke schön! Schönen Abend noch!', 'Thank you! Have a nice evening!', 'شكرًا جزيلًا! أمسية سعيدة!'),
         },
+        { id: 'ready', plainYes: true, stay: true, reply: L('Na los: „Danke schön! Schönen Abend noch!“', 'Go on: “Danke schön! Schönen Abend noch!”', 'هيا: «Danke schön! Schönen Abend noch!»') },
         later(),
       ],
     }),

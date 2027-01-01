@@ -14,7 +14,9 @@ export const FR_REACTIONS = {
   how_are_you: L('Ça va bien, merci !', 'I’m fine, thanks!', 'بخير، شكرًا!'),
   slow: L('Bien sûr. Je parle plus lentement.', 'Of course. I’ll speak more slowly.', 'بالطبع. سأتكلّم ببطء أكثر.'),
   goodbye: L('Au revoir !', 'Goodbye!', 'مع السلامة!'),
+  go_ahead: L('Je vous écoute.', 'I’m listening.', 'تفضّل.'),
   fallback: L('Pardon ? Encore une fois ?', 'Sorry? Once more?', 'عفوًا؟ مرة أخرى؟'),
+  give_up: L('On en parle une autre fois. Au revoir !', 'Let’s talk about it another time. Goodbye!', 'لنتحدث في وقت آخر. مع السلامة!'),
 } satisfies Record<string, Line>;
 
 const tellName = (next: string): IntentDef => ({

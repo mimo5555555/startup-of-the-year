@@ -5,6 +5,7 @@
 import { ruToLatin } from '@lw/core';
 import { Lexicon } from '../markup';
 import type { LexEntry } from '../types';
+import { countryWords } from '../townspeech/countries';
 
 /** the word as written (no stress mark) and as stressed (the acute on its vowel) */
 const plain = (w: string) => w.replace(/\+/g, '');
@@ -15,12 +16,23 @@ const d = (w: string, en: string, ar: string): LexEntry => ({ s: plain(w), rom: 
 /** a Russian grammar word */
 const dg = (w: string, en: string, ar: string): LexEntry => ({ ...d(w, en, ar), g: true });
 
-export const RU_WORDS: LexEntry[] = [
+const OWN_WORDS: LexEntry[] = [
   // greetings and small words
   d('прив+ет', 'hi (informal)', 'مرحبًا (غير رسمي)'),
   d('здр+авствуйте', 'hello (polite)', 'مرحبًا (رسمي)'),
   d('спас+ибо', 'thank you', 'شكرًا'),
   d('пож+алуйста', 'please; you’re welcome; here you are', 'من فضلك؛ عفوًا؛ تفضّل'),
+  d('+именно', 'exactly', 'بالضبط'),
+  d('повтор+и', 'say it again', 'كرّر'),
+  d('поговор+им', 'we’ll talk', 'سنتحدّث'),
+  d('час', 'hour', 'ساعة'),
+  d('недалек+о', 'not far', 'ليس بعيدًا'),
+  d('в+есело', 'fun', 'ممتع'),
+  d('хот+я', 'although (хотя бы: at least)', 'مع أن (хотя бы: على الأقل)'),
+  dg('бы', 'would (хотя бы: at least)', 'أداة للتمنّي (хотя бы: على الأقل)'),
+  d('ч+ашку', 'cup', 'فنجان'),
+  d('завед+ения', 'of the place (за счёт заведения: on the house)', 'المحل (за счёт заведения: على حساب المحل)'),
+  d('пров+ерим', 'let’s check', 'لنتحقّق'),
   d('да', 'yes', 'نعم'),
   d('нет', 'no', 'لا'),
   dg('и', 'and', 'و'),
@@ -1084,6 +1096,18 @@ export const RU_WORDS: LexEntry[] = [
   d('встр+етимся', '(we) will meet', 'سنلتقي'),
   d('подск+ажете', '(вы не подскажете?: could you tell me?)', '(вы не подскажете?: هل يمكنك أن تدلّني؟)'),
   d('дво+их', 'two people (на двоих: for two)', 'شخصان (на двоих: لشخصين)'),
+  // what a learner says in English or Arabic, put into the town's language (speech.ts)
+  d('д+оброе', 'good (доброе утро: good morning)', 'الخير (доброе утро: صباح الخير)'),
+  d('+утро', 'morning', 'صباح'),
+  d('пробл+ем', '(без проблем: no problem)', '(без проблем: لا مشكلة)'),
+  d('поним+аю', '(I) understand', 'أفهم'),
+  d('пом+едленнее', 'a little slower', 'أبطأ قليلًا'),
+  d('пойдёмте', 'let’s go (politely, or to several people)', 'هيا بنا (بصيغة مهذبة أو لأكثر من شخص)'),
+  d('Г+оши', 'Gosha (у Гоши: at Gosha’s)', 'غوشا (у Гоши: عند غوشا)'),
+  d('Са+удовскую', 'Saudi (в Саудовскую Аравию: to Saudi Arabia)', 'السعودية (в Саудовскую Аравию: إلى السعودية)'),
 ];
+
+/** with the names of the countries one can be from, or send a parcel to */
+export const RU_WORDS: LexEntry[] = [...OWN_WORDS, ...countryWords((c) => [c.ru[0], c.ru[1]], new Set(OWN_WORDS.map((e) => e.s))).map((w) => d(w.word, w.en, w.ar))];
 
 export const RU_LEXICON = new Lexicon(RU_WORDS, { latin: true });

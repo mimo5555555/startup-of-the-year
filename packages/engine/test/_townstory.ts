@@ -99,7 +99,9 @@ export function everyStory(name: string, t: StoryTown): void {
             const s = start(t, id);
             s.nodeId = n.id;
             const r = say(asTown(t), s, word);
-            if ((r.character.kind === 'fallback') !== skip.includes(n.id)) odd.push(`${n.id}: 「${word}」 -> ${r.character.kind}`);
+            // (a yes that answers nothing gets 「Go ahead」, a no that answers nothing 「Sorry?」)
+            const answers = r.character.kind !== 'fallback' && !(r.learner.global && r.learner.intentId === 'yes');
+            if (answers === skip.includes(n.id)) odd.push(`${n.id}: 「${word}」 -> ${last(s)}`);
           }
         }
         expect(odd).toEqual([]);

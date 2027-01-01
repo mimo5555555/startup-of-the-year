@@ -74,6 +74,7 @@ export const JOBINTRO_MOS_KOFEINYA: Scenario = {
         // 「Привет!」 is for friends: Dasha whispers the вы form (the feedback notes it too: this node is said to a guest)
         { id: 'ty_slip', any: ['привет'], none: ['здравствуйте', 'добрый'], stay: true, reply: L('Ой, гостю лучше «Здравствуйте!»: с гостями мы на «вы».', 'Oops, to a guest, better “Здравствуйте!”: with guests we say вы.', 'أوه، للضيف الأفضل «Здравствуйте!»: مع الضيوف نقول «вы».') },
         { id: 'greet', any: ['здравствуйте', 'добрый день', 'добрый вечер', 'доброе утро'], next: 'thanks', step: 'greet', ideal: L('Здравствуйте!', 'Hello!', 'مرحبًا!') },
+        { id: 'ready', plainYes: true, stay: true, reply: L('Давай: «Здравствуйте!»', 'Go on: “Здравствуйте!”', 'هيا: «Здравствуйте!»') },
         later(),
       ],
       register: 'polite',
@@ -103,6 +104,7 @@ export const JOBINTRO_MOS_KOFEINYA: Scenario = {
         },
         // a 「Пока!」 beside the thanks is still the slip (the longer 「спасибо」 would win the match otherwise)
         { id: 'thanks', any: ['спасибо', 'приходите', 'до свидания', 'всего доброго', 'хорошего дня'], none: ['пока'], next: 'done', step: 'thanks', ideal: L('Спасибо! Приходите ещё!', 'Thank you! Come again!', 'شكرًا! زورونا مرة أخرى!') },
+        { id: 'ready', plainYes: true, stay: true, reply: L('Давай: «Спасибо! Приходите ещё!»', 'Go on: “Спасибо! Приходите ещё!”', 'هيا: «Спасибо! Приходите ещё!»') },
         later(),
       ],
       register: 'polite',

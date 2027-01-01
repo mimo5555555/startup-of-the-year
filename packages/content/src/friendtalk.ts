@@ -83,7 +83,7 @@ function topicNodes(c: SmalltalkLines, f: string, t: FriendTopic, others: string
       emotion: 'happy',
       say: follow,
       suggestions: c.reactChips,
-      intents: [{ id: 'react', any: c.reactKeys, next: 'close', step: 'react' }],
+      intents: [{ id: 'react', any: c.reactKeys, next: 'close', step: 'react' }, { id: 'react_yes', plainYes: true, next: 'close', step: 'react' }],
     }),
   ];
 }
@@ -95,7 +95,7 @@ export function buildSmalltalk(c: SmalltalkLines, f: string): Scenario {
   const first = 'weather';
   const nodes: SceneNode[] = topics.flatMap((t) => topicNodes(c, f, t, t.id === first ? ids.filter((i) => i !== first) : []));
   nodes.push(
-    node({ id: 'close', emotion: 'happy', say: [say(c.close)], suggestions: c.closeChips, intents: [{ id: 'bye', any: c.bye, next: 'end' }] }),
+    node({ id: 'close', emotion: 'happy', say: [say(c.close)], suggestions: c.closeChips, intents: [{ id: 'bye', any: c.bye, next: 'end' }, { id: 'bye_yes', plainYes: true, next: 'end' }] }),
     node({ id: 'end', emotion: 'happy', say: [say(c.end)], end: true, suggestions: c.endChips, intents: [] }),
   );
   return {
@@ -172,9 +172,9 @@ export function buildGiveGift(c: GiftLines): Scenario {
         emotion: 'happy',
         say: [...(Object.keys(c.react) as Array<keyof GiftLines['react']>).map((r) => say(c.react[r], { flag: `gift_${r}` })), say(c.react.neutral)],
         suggestions: c.replyChips,
-        intents: [{ id: 'reply', any: c.replyKeys, next: 'thanks', step: 'reply' }],
+        intents: [{ id: 'reply', any: c.replyKeys, next: 'thanks', step: 'reply' }, { id: 'reply_yes', plainYes: true, next: 'thanks', step: 'reply' }],
       }),
-      node({ id: 'thanks', emotion: 'happy', say: [say(c.thanks)], suggestions: c.thanksChips, intents: [{ id: 'bye', any: c.bye, next: 'end' }] }),
+      node({ id: 'thanks', emotion: 'happy', say: [say(c.thanks)], suggestions: c.thanksChips, intents: [{ id: 'bye', any: c.bye, next: 'end' }, { id: 'bye_yes', plainYes: true, next: 'end' }] }),
       node({ id: 'end', emotion: 'happy', say: [say(c.end)], end: true, suggestions: c.endChips, intents: [] }),
     ]),
   };

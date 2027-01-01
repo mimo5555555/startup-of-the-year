@@ -121,10 +121,10 @@ const map = (shop: string, options: string[]): Record<string, string> => Object.
 const shopMeta = (id: string, place: string, culture: string[], shop: NonNullable<ScenarioMeta['shop']>, register: ScenarioMeta['register'] = 'polite'): ScenarioMeta => ({ id, kind: 'shop', band: 'A1', register, pay: 'full', real: true, place, culture, shop });
 
 export const NL_SCENARIO_META: ScenarioMeta[] = [
-  shopMeta('ams_cafe', 'ams_cafe', ['cc_verkeerd', 'cc_pinnen'], { shopId: 'cafe', itemSlot: 'cafe', extraSlots: ['taart'], qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('cafe', ['koffie', 'verkeerd', 'thee', 'chocomel']), appeltaart: 'cafe:appeltaart' } }),
-  shopMeta('ams_kaas', 'ams_kaas', ['cc_proeven'], { shopId: 'kaas', itemSlot: 'kaas', qtySlot: 'gewicht', payStep: 'pay', itemMap: map('kaas', ['jong', 'belegen', 'oud', 'geit']) }),
-  shopMeta('ams_markt', 'ams_markt', ['cc_stroopwafel'], { shopId: 'markt', itemSlot: 'wafel', qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('markt', ['gewoon', 'choco']), blik: 'ams_wafel_blik' } }),
-  shopMeta('ams_snackbar', 'ams_snackbar', ['cc_patatje'], { shopId: 'snackbar', itemSlot: 'snack', qtySlot: 'qty', payStep: 'pay', itemMap: map('snackbar', ['patat', 'kroket', 'frikandel', 'kaassouffle']) }),
+  shopMeta('ams_cafe', 'ams_cafe', ['cc_verkeerd', 'cc_pinnen'], { shopId: 'cafe', several: true, itemSlot: 'cafe', extraSlots: ['taart'], qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('cafe', ['koffie', 'verkeerd', 'thee', 'chocomel']), appeltaart: 'cafe:appeltaart' } }),
+  shopMeta('ams_kaas', 'ams_kaas', ['cc_proeven'], { shopId: 'kaas', several: true, itemSlot: 'kaas', qtySlot: 'gewicht', payStep: 'pay', itemMap: map('kaas', ['jong', 'belegen', 'oud', 'geit']) }),
+  shopMeta('ams_markt', 'ams_markt', ['cc_stroopwafel'], { shopId: 'markt', several: true, itemSlot: 'wafel', qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('markt', ['gewoon', 'choco']), blik: 'ams_wafel_blik' } }),
+  shopMeta('ams_snackbar', 'ams_snackbar', ['cc_patatje'], { shopId: 'snackbar', several: true, itemSlot: 'snack', qtySlot: 'qty', payStep: 'pay', itemMap: map('snackbar', ['patat', 'kroket', 'frikandel', 'kaassouffle']) }),
   shopMeta('ams_gvb', 'ams_gvb', ['cc_inchecken'], { shopId: 'gvb', itemSlot: 'kaartje', qtySlot: 'qty', payStep: 'pay', itemMap: map('gvb', ['uur', 'dag']) }),
   { id: 'ams_sanne', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'ams_boot', friendId: 'sanne', culture: ['cc_gezellig'] },
   { id: 'ams_daan', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'ams_straat', friendId: 'daan', culture: ['cc_fiets'] },
@@ -148,7 +148,7 @@ export const NL_SCENARIO_META: ScenarioMeta[] = [
   ).map(([id, friendId, place]): ScenarioMeta => ({ id, kind: 'hangout', band: 'A1', register: 'casual', pay: 'none', real: true, heart: 3, place, friendId })),
   // Chapters 4-6 (places.ts): the drogist and the brown café sell; the registration costs nothing
   shopMeta('ams_drogist', 'ams_drogist', ['cc_drogist'], { shopId: 'drogist', itemSlot: 'klacht', payStep: 'pay', itemMap: map('drogist', ['keel', 'hoofd', 'verkouden', 'hoest']) }),
-  shopMeta('ams_kroeg', 'ams_kroeg', ['cc_bruin_cafe'], { shopId: 'bruincafe', itemSlot: 'kroeg', extraSlots: ['kroegSnack'], qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('bruincafe', ['bier', 'spa', 'cola']), bitterballen: 'bruincafe:bitterballen' } }),
+  shopMeta('ams_kroeg', 'ams_kroeg', ['cc_bruin_cafe'], { shopId: 'bruincafe', several: true, itemSlot: 'kroeg', extraSlots: ['kroegSnack'], qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('bruincafe', ['bier', 'spa', 'cola']), bitterballen: 'bruincafe:bitterballen' } }),
   { id: 'ams_gemeente', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'ams_gemeente', culture: ['cc_inschrijven'] },
   // Dutch step 7 (storytalks.ts): the party, the newcomer, the table. Like the first meetings they earn no money of their own: the chapter's
   // reward is theirs

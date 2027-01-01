@@ -124,9 +124,9 @@ const map = (shop: string, options: string[]): Record<string, string> => Object.
 const shopMeta = (id: string, culture: string[], shop: NonNullable<ScenarioMeta['shop']>): ScenarioMeta => ({ id, kind: 'shop', band: 'A1', register: 'polite', pay: 'full', real: true, place: id, culture, shop });
 
 export const RU_SCENARIO_META: ScenarioMeta[] = [
-  shopMeta('mos_kofeinya', ['cc_kofe', 'cc_kartoy'], { shopId: 'kofeinya', itemSlot: 'coffee', extraSlots: ['coffeeFood'], qtySlot: 'qty', payStep: 'pay', itemMap: map('kofeinya', ['kapuchino', 'latte', 'amerikano', 'chai', 'syrniki', 'kruassan']) }),
-  shopMeta('mos_bulochnaya', ['cc_khleb', 'cc_otchestvo'], { shopId: 'bulochnaya', itemSlot: 'bread', extraSlots: ['pirozhok', 'pryanik'], qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('bulochnaya', ['baton', 'borodinsky', 'kapusta', 'vishnya']), pryanik: 'mos_pryanik' } }),
-  shopMeta('mos_stolovaya', ['cc_stolovaya'], { shopId: 'stolovaya', itemSlot: 'soup', extraSlots: ['main', 'stolDrink'], payStep: 'pay', itemMap: map('stolovaya', ['borshch', 'sup', 'pelmeni', 'grechka', 'kompot']) }),
+  shopMeta('mos_kofeinya', ['cc_kofe', 'cc_kartoy'], { shopId: 'kofeinya', several: true, itemSlot: 'coffee', extraSlots: ['coffeeFood'], qtySlot: 'qty', payStep: 'pay', itemMap: map('kofeinya', ['kapuchino', 'latte', 'amerikano', 'chai', 'syrniki', 'kruassan']) }),
+  shopMeta('mos_bulochnaya', ['cc_khleb', 'cc_otchestvo'], { shopId: 'bulochnaya', several: true, itemSlot: 'bread', extraSlots: ['pirozhok', 'pryanik'], qtySlot: 'qty', payStep: 'pay', itemMap: { ...map('bulochnaya', ['baton', 'borodinsky', 'kapusta', 'vishnya']), pryanik: 'mos_pryanik' } }),
+  shopMeta('mos_stolovaya', ['cc_stolovaya'], { shopId: 'stolovaya', several: true, itemSlot: 'soup', extraSlots: ['main', 'stolDrink'], payStep: 'pay', itemMap: map('stolovaya', ['borshch', 'sup', 'pelmeni', 'grechka', 'kompot']) }),
   shopMeta('mos_metro', ['cc_metro'], { shopId: 'metro', itemSlot: 'troika', qtySlot: 'qty', payStep: 'pay', itemMap: map('metro', ['poezdka', 'karta', 'popolnenie']) }),
   shopMeta('mos_tsvety', ['cc_tsvety'], { shopId: 'tsvety', itemSlot: 'flower', qtySlot: 'qty', payStep: 'pay', itemMap: map('tsvety', ['rozy', 'tyulpany', 'khrizantemy']) }),
   { id: 'mos_anya', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mos_kvartira', friendId: 'anya', culture: ['cc_tapochki'] },
@@ -157,7 +157,7 @@ export const RU_SCENARIO_META: ScenarioMeta[] = [
   ).map(([id, friendId, place]): ScenarioMeta => ({ id, kind: 'hangout', band: 'A1', register: 'casual', pay: 'none', real: true, heart: 3, place, friendId })),
   // Chapters 4-6 (places.ts): the apteka and the café-bar sell; the registration at the MFC costs nothing
   shopMeta('mos_apteka', ['cc_apteka'], { shopId: 'apteka', itemSlot: 'simptom', payStep: 'pay', itemMap: map('apteka', ['gorlo', 'golova', 'kashel', 'nasmork']) }),
-  shopMeta('mos_kafebar', ['cc_tost'], { shopId: 'kafebar', itemSlot: 'barDrink', extraSlots: ['zakuska'], qtySlot: 'qty', payStep: 'pay', itemMap: map('kafebar', ['pivo', 'mors', 'tarkhun', 'grenki', 'draniki']) }),
+  shopMeta('mos_kafebar', ['cc_tost'], { shopId: 'kafebar', several: true, itemSlot: 'barDrink', extraSlots: ['zakuska'], qtySlot: 'qty', payStep: 'pay', itemMap: map('kafebar', ['pivo', 'mors', 'tarkhun', 'grenki', 'draniki']) }),
   // Russian step 6 (newshops.ts): clothes to wear, something to send, an ice cream by the pond
   shopMeta('mos_odezhda', ['cc_veshalka'], { shopId: 'odezhda', itemSlot: 'clothes', payStep: 'pay', itemMap: townClothesMap('mos') }),
   shopMeta('mos_pochta', ['cc_pochta'], { shopId: 'pochta', itemSlot: 'post', extraSlots: ['postSpeed'], payStep: 'pay', itemMap: map('pochta', ['parcel', 'postcard', 'letter', 'urgent']) }),

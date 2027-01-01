@@ -1,8 +1,9 @@
 // Amsterdam: Dutch content (Dutch step 1). Kept apart from Tokyo's and Berlin's registries: the engine reads it through the `NL` target language.
 export { NL_LEXICON, NL_WORDS } from './lexicon';
 export { NL_SLOTS } from './slots';
+export { NL_SPEECH } from './speech';
 export { AMSTERDAM_PRICES, AMS_CAFE, AMS_GVB, AMS_KAAS, AMS_MARKT, AMS_SNACKBAR, FEMKE, INGRID, JESSE, KEES, MO } from './shops';
-export { DAAN, DAAN_MEET, NL_REACTIONS, NOOR, NOOR_MEET, SANNE, SANNE_MEET } from './friends';
+export { DAAN, DAAN_MEET, NL_FRIENDLY, NL_REACTIONS, NOOR, NOOR_MEET, SANNE, SANNE_MEET } from './friends';
 export { AMSTERDAM_SHOP_TALK, AMSTERDAM_TALK_TOPICS, AMSTERDAM_TALK_TOPICS_JE, withAmsterdamTalk } from './smalltalk';
 export { NL_GIVE_GIFT, NL_SMALLTALK, NL_SMALLTALK_CALLBACKS, NL_SMALLTALK_FRIENDS, NL_TOPICS } from './social';
 export { HANG_DAAN, HANG_NOOR, HANG_SANNE, NL_HANGOUTS } from './hangouts';

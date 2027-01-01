@@ -3,7 +3,8 @@
 // Berlin bakeries) a card is politely refused and cash is asked for. Lines are German markup: words separated by spaces.
 import type { Character, IntentDef, Line, Scenario } from '../types';
 import { L, S, asRecord, node, say } from '../tokyo/dsl';
-import { PAY_CHIPS, askToPay, payIntents, saleDone, shortOfMoney } from './common';
+import { saidEarly } from '../townshops';
+import { BILL_DE, ENOUGH_DE, PAY_CHIPS, QUESTIONS_DE, askToPay, payIntents, saleDone, shortOfMoney } from './common';
 
 /** cents, by slot option */
 export const BAKERY_PRICES: Record<string, number> = { broetchen: 45, brezel: 120, croissant: 150, pfannkuchen: 180, kaffee: 250, kakao: 280 };
@@ -16,7 +17,20 @@ export const DE_REACTIONS = {
   how_are_you: L('Gut, danke!', 'Good, thanks!', 'بخير، شكرًا!'),
   slow: L('Gerne. Ich spreche langsamer.', 'Sure. I’ll speak more slowly.', 'بكل سرور. سأتكلّم أبطأ.'),
   goodbye: L('Auf Wiedersehen!', 'Goodbye!', 'مع السلامة!'),
+  go_ahead: L('Ja, bitte?', 'Yes, please?', 'نعم، تفضّل؟'),
+  price: L('Das kostet {price}.', 'That’s {price}.', 'السعر {price}.'),
+  which: L('Was genau meinen Sie?', 'What exactly do you mean?', 'ماذا تقصد بالضبط؟'),
+  dear: L('Kein Problem!', 'No problem!', 'لا مشكلة!'),
   fallback: L('Wie bitte? Noch einmal, bitte.', 'Sorry? Once more, please.', 'عفوًا؟ مرة أخرى من فضلك.'),
+  give_up: L('Reden wir ein andermal weiter. Auf Wiedersehen!', 'Let’s talk more another time. Goodbye!', 'لنكمل حديثنا في وقت آخر. مع السلامة!'),
+} satisfies Record<string, Line>;
+/** what somebody who says du has other words for */
+export const DE_FRIENDLY = {
+  which: L('Was genau meinst du?', 'What exactly do you mean?', 'ماذا تقصد بالضبط؟'),
+  excuse: L('Ja?', 'Yes?', 'نعم؟'),
+  goodbye: L('Tschüss!', 'Bye!', 'مع السلامة!'),
+  go_ahead: L('Ja? Was denn?', 'Yes? What is it?', 'نعم؟ ما الأمر؟'),
+  give_up: L('Reden wir ein andermal weiter. Tschüss!', 'Let’s talk more another time. Bye!', 'لنكمل حديثنا في وقت آخر. مع السلامة!'),
 } satisfies Record<string, Line>;
 
 export const JANA: Character = {
@@ -48,12 +62,15 @@ const order: IntentDef = {
   id: 'order',
   slot: 'bakery',
   slotRequired: true,
-  alsoSlots: ['qty'],
+  alsoSlots: ['qty', 'bakeryDrink'],
   next: 'more',
   step: 'order',
   request: true,
   ideal: L('Zwei Brötchen, bitte.', 'Two rolls, please.', 'خبزتان صغيرتان من فضلك.'),
 };
+
+const DRINK = { slot: 'bakeryDrink', in: ['kaffee', 'kakao'] };
+const drinkFirst = saidEarly(DRINK, { reply: L('Gerne. Und was möchten Sie essen?', 'Sure. And what would you like to eat?', 'بكل سرور. وماذا تأكل؟'), step: 'drink', questions: QUESTIONS_DE, enough: ENOUGH_DE, next: 'to_go' });
 
 const ORDER_CHIPS = [S('Zwei Brötchen, bitte.', 'Two rolls, please.', 'خبزتان صغيرتان من فضلك.'), S('Eine Brezel, bitte.', 'A pretzel, please.', 'بريتزل واحد من فضلك.')];
 
@@ -80,7 +97,7 @@ export const BAKERY: Scenario = {
       emotion: 'happy',
       say: [say(L('Guten Morgen! Was darf es sein?', 'Good morning! What can I get you?', 'صباح الخير! ماذا تريد؟'))],
       suggestions: [...ORDER_CHIPS, S('Was können Sie empfehlen?', 'What can you recommend?', 'بماذا تنصحني؟')],
-      intents: [order, { id: 'recommend', any: ['empfehlen', 'empfehlung', 'was ist gut', 'was ist frisch'], next: 'recommend' }],
+      intents: [order, ...drinkFirst, { id: 'recommend', any: ['empfehlen', 'empfehlung', 'was ist gut', 'was ist frisch'], next: 'recommend' }],
     }),
     node({
       id: 'recommend',
@@ -95,7 +112,7 @@ export const BAKERY: Scenario = {
         ),
       ],
       suggestions: [S('Dann einen Pfannkuchen, bitte.', 'Then a doughnut, please.', 'إذن دونات واحدة من فضلك.'), ORDER_CHIPS[0]!],
-      intents: [order],
+      intents: [order, ...drinkFirst],
     }),
     node({
       id: 'more',
@@ -107,7 +124,9 @@ export const BAKERY: Scenario = {
       ],
       intents: [
         { id: 'drink', slot: 'bakeryDrink', slotRequired: true, next: 'to_go', step: 'drink', request: true, ideal: L('Und einen Kaffee, bitte.', 'And a coffee, please.', 'وقهوة من فضلك.') },
-        { id: 'no_more', any: ['nein', 'das ist alles', 'das wars', 'sonst nichts', 'nichts mehr'], next: 'pay' },
+        { id: 'no_more', any: [...ENOUGH_DE, 'sonst nichts', ...BILL_DE], next: 'pay' },
+        // the coffee came with the rolls' order: is it to go?
+        { id: 'that_is_all', when: DRINK, any: ENOUGH_DE, next: 'to_go', step: 'drink', boost: 1 },
         { id: 'ask_price', any: ['was kostet', 'wie viel', 'wieviel', 'kostet', 'zahlen'], next: 'pay' },
       ],
     }),

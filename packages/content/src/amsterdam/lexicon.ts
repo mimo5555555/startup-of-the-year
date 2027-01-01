@@ -2,13 +2,14 @@
 // word (articles, pronouns, prepositions), shown and glossed but not offered for saving.
 import { Lexicon } from '../markup';
 import type { LexEntry } from '../types';
+import { countryWords } from '../townspeech/countries';
 
 /** a Dutch word */
 const d = (s: string, en: string, ar: string): LexEntry => ({ s, en, ar });
 /** a Dutch grammar word */
 const dg = (s: string, en: string, ar: string): LexEntry => ({ s, en, ar, g: true });
 
-export const NL_WORDS: LexEntry[] = [
+const OWN_WORDS: LexEntry[] = [
   d("hallo", "hello", "مرحبًا"),
   d("hoi", "hi", "هاي"),
   d("hé", "hey", "هاي"),
@@ -129,7 +130,7 @@ export const NL_WORDS: LexEntry[] = [
   d("markt", "market", "سوق"),
   d("taalcafé", "language café", "مقهى اللغات"),
   d("tram", "tram", "ترام"),
-  d("reis", "trip, journey", "رحلة"),
+  d("reis", "trip, journey; (I) travel", "رحلة؛ أسافر"),
   d("fiets", "bike", "درّاجة"),
   d("tweedehands", "second-hand", "مستعملة"),
   // small talk with the shopkeepers (smalltalk.ts): the seasons, the weekend, yes and no
@@ -150,6 +151,18 @@ export const NL_WORDS: LexEntry[] = [
   d("echt", "really", "حقًا"),
   d("wordt", "becomes, is getting", "يصبح"),
   d("heeft", "has (heeft u: do you have, polite)", "لديه (heeft u: هل لديك، بأدب)"),
+  d("bedoelt", "means (wat bedoelt u?: what do you mean?)", "يقصد (wat bedoelt u?: ماذا تقصد؟)"),
+  d("bedoel", "mean (wat bedoel je?: what do you mean?)", "أقصد (wat bedoel je?: ماذا تقصد؟)"),
+  d("precies", "exactly", "بالضبط"),
+  d("praten", "talk", "يتحدّث"),
+  d("neemt", "takes (welke neemt u?: which one will you take?)", "يأخذ (welke neemt u?: أيّها تأخذ؟)"),
+  d("papieren", "papers", "أوراق"),
+  d("maakt", "makes (dat maakt niet uit: that doesn’t matter)", "يصنع (dat maakt niet uit: لا يهم)"),
+  d("ach", "oh", "آه"),
+  d("staan", "stand", "يقف"),
+  d("meer", "more", "أكثر"),
+  d("droog", "dry", "جافّ"),
+  d("toe", "go on! (toe maar: go ahead)", "هيا! (toe maar: تفضّل)"),
   d("plannen", "plans", "خطط"),
   d("zie", "(I) see, meet", "أرى، ألتقي"),
   d("vrij", "free, off work", "حرّ، في إجازة"),
@@ -802,6 +815,16 @@ export const NL_WORDS: LexEntry[] = [
   d("anderen", "others", "آخرون"),
   d("kind", "child (kind aan huis: like one of the family)", "طفل (kind aan huis: كأنه من أهل البيت)"),
   d("afspreken", "to arrange to meet", "أن نلتقي (موعد)"),
+  // what a learner says in English or Arabic, put into the town's language (speech.ts)
+  d("goedenacht", "good night", "تصبحون على خير"),
+  d("aangenaam", "pleased to meet you", "تشرّفت"),
+  d("pardon", "excuse me", "عفوًا"),
+  d("begrijp", "(I) understand", "أفهم"),
+  d("zak", "bag", "كيس"),
+  d("lees", "(I) read", "أقرأ"),
 ];
+
+/** with the names of the countries one can be from, or send a parcel to */
+export const NL_WORDS: LexEntry[] = [...OWN_WORDS, ...countryWords((c) => [c.nl], new Set(OWN_WORDS.map((e) => e.s))).map((w) => d(w.word, w.en, w.ar))];
 
 export const NL_LEXICON = new Lexicon(NL_WORDS, { latin: true });

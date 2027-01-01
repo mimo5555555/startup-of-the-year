@@ -5,6 +5,12 @@ import { L, S, node, say } from '../tokyo/dsl';
 
 export const PAY_CHIPS_NL = [S('Pinnen, graag.', 'By card, please.', 'بالبطاقة من فضلك.'), S('Contant, graag.', 'Cash, please.', 'نقدًا من فضلك.')];
 
+/** 「nothing else」 in answer to a shop's question; a question about a thing, which is no order for it (townshops.ts `saidEarly`) */
+export const ENOUGH_NL = ['nee', 'niets', 'niet', 'alleen', 'dat is alles', 'dat was het'];
+export const QUESTIONS_NL = ['wat is', 'wat zijn', 'wat kost', 'hoeveel'];
+/** who asks for the bill wants nothing else */
+export const BILL_NL = ['rekening', 'afrekenen', 'betalen', 'hoeveel is het', 'hoeveel is dat', 'wat kost het', 'wat kost dat', 'wat is het samen', 'krijgt u van mij', 'u schuldig'];
+
 const CASH_REFUSED = L('Sorry, we accepteren alleen pin.', 'Sorry, we only take cards.', 'آسف، نقبل البطاقة فقط.');
 
 /**
@@ -20,10 +26,12 @@ export const payIntentsNl = (next: string, alwaysPin = false): IntentDef[] => [
     slot: 'payMethod',
     slotOptions: ['cash'],
     slotRequired: true,
+    forget: true,
     stay: true,
     boost: 20,
     reply: CASH_REFUSED,
   },
+  { id: 'pin_then', ...(alwaysPin ? {} : { when: { flag: 'pinOnly' } }), plainYes: true, gives: { payMethod: 'card' }, next },
   ...(alwaysPin ? [] : ([{ id: 'pay_ok', any: ['alstublieft', 'alsjeblieft', 'hier', 'klopt zo'], next }] as IntentDef[])),
 ];
 

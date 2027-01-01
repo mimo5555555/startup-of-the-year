@@ -69,6 +69,7 @@ export const JOBINTRO_MAD_CHURRERIA: Scenario = {
       suggestions: [S('¡Hola, buenos días!', 'Hello, good morning!', 'أهلًا، صباح الخير!')],
       intents: [
         { id: 'greet', any: ['hola', 'buenos dias', 'buenas tardes', 'buenas'], next: 'thanks', step: 'greet', ideal: L('¡Hola, buenos días!', 'Hello, good morning!', 'أهلًا، صباح الخير!') },
+        { id: 'ready', plainYes: true, stay: true, reply: L('Venga: «¡Hola, buenos días!»', 'Go on: “¡Hola, buenos días!”', 'هيا: «¡Hola, buenos días!»') },
         later(),
       ],
     }),
@@ -88,6 +89,7 @@ export const JOBINTRO_MAD_CHURRERIA: Scenario = {
       suggestions: [S('¡Muchas gracias! ¡Hasta luego!', 'Thank you very much! See you later!', 'شكرًا جزيلًا! إلى اللقاء!')],
       intents: [
         { id: 'thanks', any: ['gracias', 'hasta luego', 'que vaya bien', 'adios'], next: 'done', step: 'thanks', ideal: L('¡Muchas gracias! ¡Hasta luego!', 'Thank you very much! See you later!', 'شكرًا جزيلًا! إلى اللقاء!') },
+        { id: 'ready', plainYes: true, stay: true, reply: L('Venga: «¡Muchas gracias! ¡Hasta luego!»', 'Go on: “¡Muchas gracias! ¡Hasta luego!”', 'هيا: «¡Muchas gracias! ¡Hasta luego!»') },
         later(),
       ],
     }),

@@ -9,6 +9,7 @@ import {
   type Emotion,
   type IntentDef,
   type IntentEcon,
+  type Known,
   type L1,
   type Line,
   type ResolvedLine,
@@ -19,7 +20,8 @@ import {
   type Vars,
 } from '@lw/content';
 import type { ConversationFacts } from '@lw/game';
-import { matchGlobal, matchNodeIntent, targetLanguage, type GlobalIntent, type IntentHit, type TargetLanguage } from './matching';
+import { classifyInput, type InputKind } from './input';
+import { answersPrice, asksNext, asksPrice, matchGlobal, matchNodeIntent, namedIn, onlyAsksForHelp, says, takesIt, withoutYes, plainYes, targetLanguage, type GlobalIntent, type IntentHit, type Reactions, type TargetLanguage } from './matching';
 import {
   DEFAULT_SCORING_POLICY,
   addShown,
@@ -83,6 +85,13 @@ export interface ResolvedSuggestion extends ResolvedLine {
   source: Suggestion;
 }
 
+/** A price that was told, and the thing it is for (none: everything chosen so far); `which`: 「Which one?」, nothing was named. */
+interface Asked {
+  line: ResolvedLine;
+  thing?: Record<string, string>;
+  which?: true;
+}
+
 /**
  * The game's economy seam (docs/GAME_DESIGN.md §6.2). All optional: without it a scenario runs exactly as before.
  * The functions receive copies; nothing they do changes the session except the returned `Vars`.
@@ -94,6 +103,16 @@ export interface SessionGameHooks {
   charge(slotIds: Record<string, string>): { ok: boolean; vars?: Vars };
   /** called after an intent with `econ` matched. ok:false routes to intent.nextIfNo (and earns no goal step) */
   intent?(kind: IntentEcon, ctx: { slotIds: Record<string, string>; assisted: boolean; number?: number; numbers?: number[] }): { ok: boolean; vars?: Vars };
+  /**
+   * What something costs that the learner asks about, nothing bought: a thing that is for sale here (`asked`: slot -> option), an amount of what was
+   * chosen, or, when nothing is named, everything chosen so far (`chosen`). Null where that has no price. `per`: the amount the price is for
+   */
+  priceOf?(asked: Record<string, string>, chosen: Record<string, string>): { price: Vars[string]; per?: { slot: string; option: string } } | null;
+  /**
+   * Another thing of this kind is asked for. Where both can be had (a croissant after the baguette) the one in hand is put on the counter, to be paid
+   * with it, and the slots that said something of it alone (how many) are given back; elsewhere (a jersey after the T-shirt) the new one replaces it
+   */
+  another?(slot: string, slotIds: Record<string, string>): string[];
 }
 
 export interface SessionOptions {
@@ -138,9 +157,6 @@ export interface SubmitResult {
   stepsDone: string[];
 }
 
-/** The gentle end after `unmatchedEnd` misunderstandings in a row: no payout, no penalty (§3.2). */
-const GIVE_UP: Line = { ja: 'また|話しましょう。', en: "Let's talk again another time.", ar: 'لنتحدث مرة أخرى في وقت آخر.' };
-
 export class ConversationSession {
   readonly id: string;
   readonly turns: Turn[] = [];
@@ -152,6 +168,10 @@ export class ConversationSession {
   hintsUsed = 0;
   fallbacks = 0;
   fallbackStreak = 0;
+  /** how often in a row the learner said yes and no more where a yes is no answer */
+  private onlyYes = 0;
+  /** the price just told, until the next thing is said */
+  private asked: Asked | null = null;
   flags: Record<string, boolean>;
   /** what the app has shown the learner so far (the copy rule's input, D37) */
   readonly shown: ShownSet = createShownSet();
@@ -201,15 +221,24 @@ export class ConversationSession {
     return { ...this.baseVars, ...this.gameVars };
   }
 
-  private resolve(line: Line): ResolvedLine {
-    return resolveLine(line, this.lang.lexicon, this.vars);
+  private resolve(line: Line, more: Vars = {}): ResolvedLine {
+    return resolveLine(line, this.lang.lexicon, { ...this.vars, ...more });
+  }
+
+  /** What the character says to a move of no conversation in particular: a friend in a friend's words. */
+  private reaction(id: keyof Reactions, more?: Vars): ResolvedLine {
+    const friend = !!this.lang.say && !this.lang.say.polite(this.scenario.id);
+    return this.resolve((friend ? this.lang.friendly?.[id] : undefined) ?? this.lang.reactions[id] ?? this.lang.reactions.fallback, more);
+  }
+
+  private knows(what: Known): boolean {
+    return 'flag' in what ? !!this.flags[what.flag] : what.in.includes(this.slotIds[what.slot] ?? '');
   }
 
   private pickSay(node: SceneNode): Line {
     for (const v of node.say) {
       if (!v.when) return v.line;
-      const hit = 'flag' in v.when ? !!this.flags[v.when.flag] : v.when.in.includes(this.slotIds[v.when.slot] ?? '');
-      if (hit) return v.line;
+      if (this.knows(v.when)) return v.line;
     }
     return node.say[node.say.length - 1].line;
   }
@@ -295,7 +324,9 @@ export class ConversationSession {
     let line: ResolvedLine;
     const assisted = input.mode === 'assist' || input.mode === 'suggestion';
     if (input.translation) {
-      line = resolveLine({ ja: input.translation.ja, en: input.l1Text ?? '', ar: input.l1Text ?? '' }, this.lang.lexicon, { ...this.vars, ...input.translation.vars });
+      // what the line says, when that is not quite what the learner said
+      const { ja, meaning, vars } = input.translation;
+      line = resolveLine({ ja, en: meaning?.en ?? input.l1Text ?? '', ar: meaning?.ar ?? input.l1Text ?? '' }, this.lang.lexicon, { ...this.vars, ...vars });
     } else {
       const text = input.kana ?? input.text;
       const tokens = this.lang.segment(text);
@@ -324,28 +355,141 @@ export class ConversationSession {
     return input.mode === 'speech_ja' && (input.alternatives?.length ?? 0) > 1;
   }
 
-  /** The node's best intent for the utterance; a speech turn with alternatives tries every one and keeps the best hit (§12.4). */
-  /** The node as it can be answered now: an intent gated on a flag (`IntentDef.when`) only while that flag is on. */
+  /** The node as it can be answered now: an intent with a condition (`IntentDef.when`) only while it holds, a yes to an offer only until it is taken. */
   private get liveNode(): SceneNode {
-    const node = this.node;
-    if (!node.intents.some((i) => i.when)) return node;
-    return { ...node, intents: node.intents.filter((i) => !i.when || !!this.flags[i.when.flag]) };
+    return this.live(this.node);
   }
 
+  private live(node: SceneNode): SceneNode {
+    if (!node.intents.some((i) => i.when || i.gives)) return node;
+    const taken = (i: IntentDef) => !!i.gives && !i.when && Object.keys(i.gives).some((slot) => this.slotIds[slot]);
+    return { ...node, intents: node.intents.filter((i) => (!i.when || this.knows(i.when)) && !taken(i)) };
+  }
+
+  /** The node's best intent for the utterance; a speech turn with alternatives tries every one and keeps the best hit (§12.4). */
   private matchNode(input: SubmitInput, text: string): IntentHit | null {
     const node = this.liveNode;
     if (!this.hasAlternatives(input)) return matchNodeIntent(node, text, this.lang);
+    // (another guess at 「No entiendo」 is no answer either)
+    if (onlyAsksForHelp(node, text, this.lang)) return null;
     const alts = alternativesOf({ text: input.text, confidence: input.confidence ?? 1, alternatives: input.alternatives });
     return pickBestAlternative(alts, (t) => matchNodeIntent(node, t, this.lang), (h) => h.score)?.hit ?? null;
   }
 
   private matchManagement(input: SubmitInput, text: string): GlobalIntent | null {
-    if (!this.hasAlternatives(input)) return matchGlobal(text, this.lang);
+    const priced = /\d/.test(this.lastSay()?.line.written ?? '');
+    if (!this.hasAlternatives(input)) return matchGlobal(text, this.lang, priced);
     for (const a of alternativesOf({ text: input.text, confidence: input.confidence ?? 1, alternatives: input.alternatives })) {
-      const g = matchGlobal(a.text, this.lang);
+      const g = matchGlobal(a.text, this.lang, priced);
       if (g) return g;
     }
     return null;
+  }
+
+  /**
+   * What a question about a price gets, and buys nothing: 「How much is the toast?」 its price, 「How much is it?」 that of everything chosen so far, or
+   * 「Which one?」 when nothing was. Null when the text asks no price, when the conversation answers it itself (the flea market, the list of
+   * tickets, the till), and when what it names has none. `before`: what was asked a moment ago, 「And the omelette?」 goes on from there.
+   */
+  private priceAsked(text: string, hit: IntentHit | null, before: Asked | null): Asked | null {
+    const game = this.opts.game;
+    const asks = asksPrice(text, this.lang);
+    if (!game?.priceOf || !this.lang.reactions.price || hit?.intent.tellsPrice || !(asks || before?.which || (before && asksNext(text, this.lang)))) return null;
+    const chosen = { ...this.slotIds };
+    const kinds = new Set(Object.values(this.scenario.nodes).flatMap((n) => n.intents.flatMap((i) => i.slot ?? [])));
+    const named = namedIn(text, kinds, this.lang);
+    const bare = !Object.keys(named).length;
+    let cost = bare ? null : game.priceOf(named, chosen);
+    if (!asks && !cost) return null;
+    if (hit && asks && answersPrice(hit.intent, text, this.lang)) {
+      // (a till says the price of everything and 「I like it」 that of the piece in hand, and this was about another thing)
+      const till = !!hit.intent.next && this.scenario.nodes[hit.intent.next]!.intents.some((i) => i.slot === 'payMethod');
+      const other = Object.entries(named).some(([slot, id]) => chosen[slot] && chosen[slot] !== id);
+      if (!cost || !(till || other)) return null;
+    }
+    const thing = cost ? named : undefined;
+    if (!cost) {
+      // (right after the till said its price, 「how much?」 gets that once more)
+      if (hit || (bare && !before && /\d/.test(this.lastSay()?.line.written ?? ''))) return null;
+      cost = game.priceOf({}, chosen);
+      if (!cost) return bare ? { line: this.reaction('which'), which: true } : null;
+    }
+    const { price, per } = cost;
+    const unit = per && this.lang.slots[per.slot]?.find((o) => o.id === per.option);
+    return { line: unit ? this.reaction('price_per', { price, unit: { ja: unit.ja, gloss: unit.gloss } }) : this.reaction('price', { price }), thing };
+  }
+
+  /**
+   * 「2,50 €.」 「Good, I'll take it.」: that very thing is asked for, as if by its name. A mere yes is that only where nothing else was asked: it
+   * answers the question on the table first, and a till has one.
+   */
+  private take(input: SubmitInput, text: string, thing: Record<string, string>): IntentHit | null {
+    const name = Object.entries(thing).map(([slot, id]) => this.lang.slots[slot]!.find((o) => o.id === id)!.ja.replace(/[|+]/g, '')).join(' ');
+    const order = matchNodeIntent(this.liveNode, name, this.lang);
+    if (order?.option) return order;
+    const own = this.matchNode(input, text);
+    if (plainYes(text, this.lang) && (own || this.node.intents.some((i) => i.slot === 'payMethod'))) return own;
+    const other = this.another(name, null);
+    return other && other !== 'same' ? other : own;
+  }
+
+  /**
+   * Something else, named when the talk has gone on to what comes after it: 「Anything else?」 「A croissant, please.」, 「What size?」 「Rather the jersey.」
+   * The question that asks for that kind of thing knows what comes next, so its answer is taken. A croissant comes on top of the baguette, a jersey in
+   * place of the T-shirt (`SessionGameHooks.another` tells), and a 「rather」 always in place of it. 'same': it is what is in hand already, said once
+   * more. `hit`: what this question makes of the text.
+   */
+  private another(text: string, hit: IntentHit | null): IntentHit | 'same' | null {
+    const { counter, yes } = this.lang;
+    const first = this.scenario.nodes[this.scenario.start]!;
+    if (!counter || this.node === first || hit?.option) return null;
+    const rather = says(text, counter.rather, this.lang);
+    // (「A headache, please」 says no yes to 「These are good for the throat. Would you like them?」, and a 「Yes, please」 names nothing)
+    const thing = yes.some((k) => says(text, [k], this.lang)) ? withoutYes(text, this.lang) : text;
+    if (!rather && (says(text, counter.not, this.lang) || (hit && (!yes.length || matchNodeIntent(this.liveNode, thing, this.lang))))) return null;
+    let change: IntentHit | null = null;
+    for (const node of [first, ...Object.values(this.scenario.nodes).filter((n) => n !== first)]) {
+      const order = matchNodeIntent(this.live(node), thing, this.lang);
+      // (a question about the thing, asked at the counter)
+      if (order && !order.option && node === first) return null;
+      if (!order?.option || !order.intent.slot || !order.intent.next || order.intent.stay) continue;
+      const named = [[order.intent.slot, order.option.id], ...(order.also ?? []).map((x) => [x.slot, x.option.id])] as [string, string][];
+      const known = named.filter(([s]) => this.slotIds[s]).map(([s]) => s);
+      const sold = named.some(([s, id]) => this.opts.game?.priceOf?.({ [s]: id }, {}));
+      if (!(sold || (rather && known.length))) continue;
+      if (named.every(([s, id]) => this.slotIds[s] === id) && !says(text, counter.again, this.lang)) return 'same';
+      if (sold) {
+        if (!rather) for (const s of known) this.putAside(s);
+        return order;
+      }
+      // the colour, the day: the question that is about it knows best what comes next (the first one of all takes it only for want of that one)
+      change = { ...order, intent: { ...order.intent, next: this.onward(order.intent.next, named) } };
+      if (node !== first) break;
+    }
+    return change;
+  }
+
+  /** 「Rather for six people」, when the day and the hour are agreed: a question that has its answer is not put again. `named`: what is said just now. */
+  private onward(next: string, named: [string, string][]): string {
+    const said = { ...this.slotIds, ...Object.fromEntries(named) };
+    const seen = new Set<string>();
+    for (let id = next; ; ) {
+      seen.add(id);
+      const node = this.live(this.scenario.nodes[id]!);
+      const slot = node.intents.find((i) => i.slot && i.next && said[i.slot] && !named.some(([s]) => s === i.slot))?.slot;
+      const answer = slot && this.lang.slots[slot]?.find((o) => o.id === said[slot]);
+      const then = answer ? matchNodeIntent(node, answer.ja, this.lang) : null;
+      if (!then?.option || then.option.id !== said[slot!] || !then.intent.next || then.intent.stay || seen.has(then.intent.next)) return id;
+      id = then.intent.next;
+    }
+  }
+
+  /** What is in hand stays asked for while another thing of its kind takes its place in the talk; what was said of it alone (how many) goes with it. */
+  private putAside(slot: string) {
+    for (const s of this.opts.game?.another?.(slot, { ...this.slotIds }) ?? []) {
+      delete this.slotIds[s];
+      delete this.baseVars[s];
+    }
   }
 
   /** Classifies a learner turn against what the app has shown so far; the turn itself is not in the shown set yet. */
@@ -386,19 +530,36 @@ export class ConversationSession {
     this.hintArmed = false; // a Hint belongs to the submit that follows it
     const newSteps: string[] = [];
 
-    const hit = this.matchNode(input, text);
+    const asked = this.asked;
+    const takes = !!asked?.thing && takesIt(text, this.lang);
+    const own = takes ? this.take(input, text, asked.thing!) : this.matchNode(input, text);
+    this.asked = this.priceAsked(text, own, asked);
+    if (this.asked) {
+      this.fallbackStreak = 0;
+      this.onlyYes = 0;
+      learner.intentId = 'ask_price';
+      learner.global = true;
+      const character = this.characterTurn({ line: this.asked.line, kind: 'reaction', emotion: 'happy' });
+      this.finishLearnerTurn(learner, text, true, false, true);
+      return { learner, character, ended: false, stepsDone: [] };
+    }
+    const other = takes ? null : this.another(text, own);
+    const hit = other && other !== 'same' ? other : own;
     if (hit) {
       const it = hit.intent;
       this.fallbackStreak = 0;
+      this.onlyYes = 0;
       learner.intentId = it.id;
       learner.request = it.request;
       if (it.slot) {
         const fromKana = input.mode === 'typed_romaji' || !!input.kana;
-        this.setSlot(it.slot, hit.option, hit.rawCountry ? (fromKana ? toKatakana(hit.rawCountry) : hit.rawCountry) : undefined);
+        if (!it.forget) this.setSlot(it.slot, hit.option, hit.rawCountry ? (fromKana ? toKatakana(hit.rawCountry) : hit.rawCountry) : undefined);
       }
       for (const a of hit.also ?? []) this.setSlot(a.slot, a.option);
+      for (const [slot, id] of Object.entries(it.gives ?? {})) this.setSlot(slot, this.lang.slots[slot]?.find((o) => o.id === id));
       if (hit.rawName) this.baseVars.name = { ja: input.kana ? toKatakana(hit.rawName) : hit.rawName, raw: true };
       if (it.remember) this.remember(it.remember, hit);
+      if (it.flag) this.flags[it.flag] = true;
       if (it.unflag) this.flags[it.unflag] = false;
       if (it.ideal) learner.ideal = this.resolve(it.ideal);
       this.refreshVars();
@@ -427,13 +588,39 @@ export class ConversationSession {
       return { learner, character, ended: this.ended, stepsDone: newSteps };
     }
 
+    // 「Yes」, where what or which was asked (or the order said once more): that much is understood (before the thank-yous: 「Sí, gracias」 wants more)
+    if (takes || other === 'same' || plainYes(text, this.lang)) {
+      this.fallbackStreak = 0;
+      this.onlyYes++;
+      learner.intentId = 'yes';
+      learner.global = true;
+      this.refreshVars();
+      const character = this.characterTurn({ line: this.reaction('go_ahead'), kind: 'reaction', emotion: 'happy', needsHelp: this.onlyYes >= 2 });
+      this.finishLearnerTurn(learner, text, true, false, true);
+      return { learner, character, ended: false, stepsDone: [] };
+    }
+    this.onlyYes = 0;
+
     const global = this.matchManagement(input, text);
     if (global) {
       this.fallbackStreak = 0;
       learner.intentId = global.id;
       learner.global = true;
       this.refreshVars();
+      // (a price that was not caught is said again, and can still be taken)
+      if (asked && (global.id === 'repeat' || global.id === 'slow' || global.id === 'dont_understand')) this.asked = asked;
       const character = this.globalReaction(global);
+      this.finishLearnerTurn(learner, text, true, false, true);
+      return { learner, character, ended: false, stepsDone: [] };
+    }
+
+    if (this.opts.game?.priceOf && this.lang.reactions.dear && says(text, this.lang.counter?.dear ?? [], this.lang)) {
+      this.fallbackStreak = 0;
+      learner.intentId = 'dear';
+      learner.global = true;
+      this.refreshVars();
+      this.asked = asked;
+      const character = this.characterTurn({ line: this.reaction('dear'), kind: 'reaction', emotion: 'happy' });
       this.finishLearnerTurn(learner, text, true, false, true);
       return { learner, character, ended: false, stepsDone: [] };
     }
@@ -444,13 +631,14 @@ export class ConversationSession {
     this.refreshVars();
     this.finishLearnerTurn(learner, text, false, false, false);
     if (this.fallbackStreak >= this.policy.unmatchedEnd) {
+      // the gentle end after `unmatchedEnd` misunderstandings in a row: no payout, no penalty (§3.2)
       this.ended = true;
       this.endedBy = 'unmatched';
-      const character = this.characterTurn({ line: this.resolve(GIVE_UP), kind: 'reaction', emotion: 'neutral' });
+      const character = this.characterTurn({ line: this.reaction('give_up'), kind: 'reaction', emotion: 'neutral' });
       return { learner, character, ended: true, stepsDone: [] };
     }
     const character = this.characterTurn({
-      line: this.resolve(this.lang.reactions.fallback),
+      line: this.reaction('fallback'),
       kind: 'fallback',
       emotion: 'confused',
       needsHelp: this.fallbackStreak >= 2,
@@ -482,24 +670,24 @@ export class ConversationSession {
   }
 
   private globalReaction(g: GlobalIntent): Turn {
-    const last = this.lastSay();
+    const last = this.asked ? { line: this.asked.line, emotion: 'happy' as const } : this.lastSay();
     switch (g.id) {
       case 'repeat':
-        return this.characterTurn({ line: last ? last.line : this.resolve(this.lang.reactions.fallback), kind: 'repeat', emotion: last?.emotion });
+        return this.characterTurn({ line: last ? last.line : this.reaction('fallback'), kind: 'repeat', emotion: last?.emotion });
       case 'slow':
       case 'dont_understand':
-        return this.characterTurn({ line: this.resolve(this.lang.reactions.slow), kind: 'reaction', followUp: last?.line, slow: true, emotion: 'happy' });
+        return this.characterTurn({ line: this.reaction('slow'), kind: 'reaction', followUp: last?.line, slow: true, emotion: 'happy' });
       case 'thanks':
-        return this.characterTurn({ line: this.resolve(this.lang.reactions.thanks), kind: 'reaction', emotion: 'happy' });
+        return this.characterTurn({ line: this.reaction('thanks'), kind: 'reaction', emotion: 'happy' });
       case 'excuse':
-        return this.characterTurn({ line: this.resolve(this.lang.reactions.excuse), kind: 'reaction' });
+        return this.characterTurn({ line: this.reaction('excuse'), kind: 'reaction' });
       case 'how_are_you':
-        return this.characterTurn({ line: this.resolve(this.lang.reactions.how_are_you), kind: 'reaction', emotion: 'happy' });
+        return this.characterTurn({ line: this.reaction('how_are_you'), kind: 'reaction', emotion: 'happy' });
       case 'goodbye':
-        return this.characterTurn({ line: this.resolve(this.lang.reactions.goodbye), kind: 'reaction' });
+        return this.characterTurn({ line: this.reaction('goodbye'), kind: 'reaction' });
       case 'greet':
       default:
-        return this.characterTurn({ line: this.resolve(this.lang.reactions.greet), kind: 'reaction', emotion: 'happy' });
+        return this.characterTurn({ line: this.reaction('greet'), kind: 'reaction', emotion: 'happy' });
     }
   }
 
@@ -569,7 +757,17 @@ export class ConversationSession {
   takesName(text: string): boolean {
     const t = text.trim();
     if (!this.node.intents.some((it) => it.capture === 'name' && it.captureRequired)) return false;
-    return !/^(?:yes|no|yeah|help|what|hello|hi|hey|ok|okay|thanks|sorry|name|who|how|why|skip|please)[.!]?$/i.test(t) && /^\p{Lu}[\p{L}'-]*[.!]?$/u.test(t) && this.lang.captureName(t) !== null;
+    return !/^(?:yes|no|yeah|help|what|hello|hi|hey|ok|okay|thanks|sorry|name|who|how|why|skip|please|sure|great|nice|good|fine|cool|welcome|bye|goodbye|morning|maybe|again|repeat)[.!]?$/i.test(t) && /^\p{Lu}[\p{L}'-]*[.!]?$/u.test(t) && this.lang.captureName(t) !== null;
+  }
+
+  /**
+   * What the learner typed or said: the language being learned, to be answered, or their own, with the line that says it here and now (`classifyInput`).
+   * `polite`: the character is spoken to like a stranger; a node that is said to somebody else (`register`) knows better.
+   */
+  read(text: string, polite?: boolean): InputKind {
+    if (this.takesName(text)) return { kind: 'ja', text: text.trim() };
+    const { register } = this.node;
+    return classifyInput(text, this.lang, { scenario: this.scenario, nodeId: this.nodeId, flags: this.flags, vars: this.vars, polite: register ? register === 'polite' : polite, priced: !!this.asked });
   }
 
   /** Submit one of the offered suggestions by index. */

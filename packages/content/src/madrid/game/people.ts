@@ -124,10 +124,10 @@ const map = (shop: string, options: string[]): Record<string, string> => Object.
 const shopMeta = (id: string, register: ScenarioMeta['register'], culture: string[], shop: NonNullable<ScenarioMeta['shop']>): ScenarioMeta => ({ id, kind: 'shop', band: 'A1', register, pay: 'full', real: true, place: id, culture, shop });
 
 export const ES_SCENARIO_META: ScenarioMeta[] = [
-  shopMeta('mad_bar', 'casual', ['cc_que_te_pongo', 'cc_propina'], { shopId: 'bar', itemSlot: 'bar', extraSlots: ['barComida'], qtySlot: 'qty', payStep: 'pay', itemMap: map('bar', ['cafe', 'cortado', 'solo', 'zumo', 'tostada', 'tortilla']) }),
-  shopMeta('mad_panaderia', 'polite', ['cc_barra'], { shopId: 'panaderia', itemSlot: 'pan', extraSlots: ['dulce'], qtySlot: 'qty', payStep: 'pay', itemMap: map('panaderia', ['barra', 'napolitana', 'cruasan', 'magdalenas']) }),
-  shopMeta('mad_mercado', 'polite', ['cc_ultimo'], { shopId: 'mercado', itemSlot: 'fruta', extraSlots: ['aceite'], qtySlot: 'peso', payStep: 'pay', itemMap: { ...map('mercado', ['naranjas', 'tomates', 'fresas', 'platanos']), aceite: 'mad_aceite' } }),
-  shopMeta('mad_churreria', 'casual', ['cc_churros'], { shopId: 'churreria', itemSlot: 'churros', extraSlots: ['churroBebida'], qtySlot: 'qty', payStep: 'pay', itemMap: map('churreria', ['churros', 'porras', 'chocolate', 'cafe']) }),
+  shopMeta('mad_bar', 'casual', ['cc_que_te_pongo', 'cc_propina'], { shopId: 'bar', several: true, itemSlot: 'bar', extraSlots: ['barComida'], qtySlot: 'qty', payStep: 'pay', itemMap: map('bar', ['cafe', 'cortado', 'solo', 'zumo', 'tostada', 'tortilla']) }),
+  shopMeta('mad_panaderia', 'polite', ['cc_barra'], { shopId: 'panaderia', several: true, itemSlot: 'pan', extraSlots: ['dulce'], qtySlot: 'qty', payStep: 'pay', itemMap: map('panaderia', ['barra', 'napolitana', 'cruasan', 'magdalenas']) }),
+  shopMeta('mad_mercado', 'polite', ['cc_ultimo'], { shopId: 'mercado', several: true, itemSlot: 'fruta', extraSlots: ['aceite'], qtySlot: 'peso', payStep: 'pay', itemMap: { ...map('mercado', ['naranjas', 'tomates', 'fresas', 'platanos']), aceite: 'mad_aceite' } }),
+  shopMeta('mad_churreria', 'casual', ['cc_churros'], { shopId: 'churreria', several: true, itemSlot: 'churros', extraSlots: ['churroBebida'], qtySlot: 'qty', payStep: 'pay', itemMap: map('churreria', ['churros', 'porras', 'chocolate', 'cafe']) }),
   shopMeta('mad_metro', 'polite', ['cc_metro'], { shopId: 'metro', itemSlot: 'billete', qtySlot: 'qty', payStep: 'pay', itemMap: map('metro', ['sencillo', 'diez']) }),
   { id: 'mad_lucia', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mad_piso', friendId: 'lucia', culture: ['cc_dos_besos'] },
   { id: 'mad_javi', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mad_plaza', friendId: 'javi', culture: ['cc_futbol'] },
@@ -151,7 +151,7 @@ export const ES_SCENARIO_META: ScenarioMeta[] = [
   ).map(([id, friendId, place]): ScenarioMeta => ({ id, kind: 'hangout', band: 'A1', register: 'casual', pay: 'none', real: true, heart: 3, place, friendId })),
   // Chapters 4-6 (places.ts): the farmacia and the taberna sell; the padrón costs nothing
   shopMeta('mad_farmacia', 'polite', ['cc_farmacia'], { shopId: 'farmacia', itemSlot: 'sintoma', payStep: 'pay', itemMap: map('farmacia', ['garganta', 'cabeza', 'tos', 'resfriado']) }),
-  shopMeta('mad_taberna', 'casual', ['cc_tapas'], { shopId: 'taberna', itemSlot: 'taberna', extraSlots: ['racion'], qtySlot: 'qty', payStep: 'pay', itemMap: map('taberna', ['cana', 'mosto', 'refresco', 'bravas', 'croquetas']) }),
+  shopMeta('mad_taberna', 'casual', ['cc_tapas'], { shopId: 'taberna', several: true, itemSlot: 'taberna', extraSlots: ['racion'], qtySlot: 'qty', payStep: 'pay', itemMap: map('taberna', ['cana', 'mosto', 'refresco', 'bravas', 'croquetas']) }),
   // Spanish step 6 (newshops.ts): clothes to wear, something to send, an ice cream
   shopMeta('mad_ropa', 'casual', ['cc_ropa'], { shopId: 'ropa', itemSlot: 'clothes', payStep: 'pay', itemMap: townClothesMap('mad') }),
   shopMeta('mad_correos', 'polite', ['cc_correos'], { shopId: 'correos', itemSlot: 'post', extraSlots: ['postSpeed'], payStep: 'pay', itemMap: map('correos', ['parcel', 'postcard', 'letter', 'urgent']) }),

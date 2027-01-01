@@ -1,10 +1,10 @@
 // Amsterdam's Dutch content: every word of every line, chip, reaction and slot option is in the Dutch dictionary, lines keep their
 // spaces, slot keys are unique per slot, and no id is Tokyo's or Berlin's.
 import { describe, expect, it } from 'vitest';
-import { AMSTERDAM_CHARACTERS, AMSTERDAM_SCENARIOS, BERLIN_CHARACTERS, BERLIN_SCENARIOS, CHARACTERS, NL_LEXICON, NL_REACTIONS, NL_SLOTS, resolveLine, scenarioById, tokenize } from '../src';
+import { AMSTERDAM_CHARACTERS, AMSTERDAM_SCENARIOS, BERLIN_CHARACTERS, BERLIN_SCENARIOS, CHARACTERS, NL_FRIENDLY, NL_LEXICON, NL_REACTIONS, NL_SLOTS, resolveLine, scenarioById, tokenize } from '../src';
 
 function allLines(): string[] {
-  const out: string[] = Object.values(NL_REACTIONS).map((l) => l.ja);
+  const out: string[] = [...Object.values(NL_REACTIONS), ...Object.values(NL_FRIENDLY)].map((l) => l.ja);
   for (const sc of AMSTERDAM_SCENARIOS) {
     for (const n of Object.values(sc.nodes)) {
       for (const v of n.say) out.push(v.line.ja);

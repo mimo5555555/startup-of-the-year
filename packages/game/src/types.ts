@@ -376,6 +376,8 @@ export interface ScenarioMeta {
     /** other slots whose options sell something (the shared `giftItem` goods node, `ramenExtra`) */
     extraSlots?: string[];
     qtySlot?: string;
+    /** a second thing of the same kind comes on top of the first (a croissant after the baguette); without it, in its place (a jumper after the T-shirt) */
+    several?: true;
     payStep: string;
     /** slot option id -> menu / catalog item id (for every slot named above) */
     itemMap: Record<string, string>;

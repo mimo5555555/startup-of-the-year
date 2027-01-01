@@ -38,7 +38,7 @@ export const DE_SLOTS: Record<string, SlotOption[]> = {
     opt('pfannkuchen', 'Pfannkuchen', ['berliner', 'krapfen'], ['doughnut', 'donut', 'jam doughnut'], ['دونات', 'دونات محشوة']),
   ],
   bakeryDrink: [
-    opt('kaffee', 'Kaffee', ['kaffe', 'cafe'], ['coffee', 'a coffee'], ['قهوة']),
+    opt('kaffee', 'Kaffee', ['kaffe', 'cafe'], ['coffee', 'a coffee', 'cappuccino', 'latte'], ['قهوة', 'كابتشينو', 'لاتيه']),
     opt('kakao', 'Kakao', ['heisse schokolade', 'schokolade'], ['hot chocolate', 'cocoa'], ['كاكاو', 'شوكولاتة ساخنة']),
   ],
   spaeti: [
@@ -120,7 +120,7 @@ export const DE_SLOTS: Record<string, SlotOption[]> = {
     opt('pizza', 'Pizza', [], ['pizza'], ['بيتزا']),
     opt('doener', 'Döner', ['doner', 'kebab'], ['doner', 'kebab'], ['دونر']),
     opt('pasta', 'Pasta', ['nudeln', 'spaghetti'], ['pasta', 'noodles', 'spaghetti'], ['معكرونة']),
-    opt('currywurst', 'Currywurst', ['wurst'], ['currywurst', 'sausage'], ['كاري فورست']),
+    opt('currywurst', 'Currywurst', ['wurst'], ['currywurst', 'sausage'], ['كاري فورست'], { en: 'currywurst', ar: '«كاري فورست»' }),
     opt('kuchen', 'Kuchen', ['torte'], ['cake'], ['كعك', 'كيك']),
     opt('sushi', 'Sushi', [], ['sushi'], ['سوشي']),
     opt('falafel', 'Falafel', [], ['falafel'], ['فلافل']),
@@ -256,7 +256,7 @@ export const DE_SLOTS: Record<string, SlotOption[]> = {
   postSpeed: [opt('urgent', 'Express', ['per express', 'schnell', 'eilig', 'so schnell wie moglich'], ['express', 'urgent', 'fast'], ['مستعجل', 'سريع'])],
   // Enzo's cart: a cone or a cup, the flavour, and the second scoop
   eis: [
-    opt('waffel', 'Waffel', ['waffeln', 'eiswaffel', 'hornchen', 'tute'], ['cone', 'ice cream cone'], ['بسكويت', 'قمع']),
+    opt('waffel', 'Waffel', ['waffeln', 'eiswaffel', 'hornchen', 'tute'], ['cone', 'ice cream cone', 'ice cream'], ['بسكويت', 'قمع', 'مثلجات']),
     opt('becher', 'Becher', ['eisbecher', 'schale'], ['cup', 'tub'], ['كوب']),
   ],
   eissorte: [

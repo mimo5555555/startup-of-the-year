@@ -2,7 +2,7 @@
 // Built from the content's own data, the way lines-de.ts builds Berlin's: the canal's conversations, the reactions, the story beats, the
 // friends' facts, the culture phrases, the café's shift (guests and the staff's sentences), the notebook's starters and every dictionary word. A line with slot variables is recorded once per
 // option; a sentence with any other runtime variable ({name}, a price) is left to the device voice, its other sentences recorded.
-import { AMSTERDAM_PACK, AMSTERDAM_SCENARIOS, NL_GIVE_GIFT, NL_LEXICON, NL_REACTIONS, NL_SHIFT_TALK, NL_SLOTS, NL_SMALLTALK_FRIENDS, customerVoice, resolveLine, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
+import { AMSTERDAM_PACK, AMSTERDAM_SCENARIOS, NL_FRIENDLY, NL_GIVE_GIFT, NL_LEXICON, NL_REACTIONS, NL_SHIFT_TALK, NL_SLOTS, NL_SMALLTALK_FRIENDS, NL_SPEECH, customerVoice, resolveLine, speechLines, type Line, type Scenario, type ShiftTalk, type Vars } from '@lw/content';
 import type { GamePack } from '@lw/game';
 import { euroTextNl } from '@lw/core';
 import { NARRATOR } from '../../apps/mobile/src/voice/voices';
@@ -63,7 +63,9 @@ function addScenario(s: Scenario) {
       if (it.ideal) addLine(NARRATOR, it.ideal);
     }
   }
-  for (const r of Object.values(NL_REACTIONS) as Line[]) addLine(who, r);
+  // (a friend says some of them in a friend's words)
+  const friend = AMSTERDAM_PACK.scenarioMeta.find((m) => m.id === s.id)?.register === 'casual';
+  for (const r of Object.values({ ...NL_REACTIONS, ...(friend && NL_FRIENDLY) }) as Line[]) addLine(who, r);
 }
 
 /** the notebook's first five (apps/mobile/src/store.ts NL_STARTERS) */
@@ -102,6 +104,8 @@ export function voiceLinesNl(): VoiceLineNl[] {
   for (const c of AMSTERDAM_PACK.culture) addLine(NARRATOR, c.phrase);
   addShifts(AMSTERDAM_PACK, NL_SHIFT_TALK);
   for (const s of NL_STARTER_LINES) add(NARRATOR, s);
+  // what the learner says in English or Arabic, put into the town's language (packages/content/src/townspeech)
+  for (const ja of speechLines(NL_SPEECH)) addLine(NARRATOR, { ja, en: '', ar: '' });
   for (const e of NL_LEXICON.all()) add(NARRATOR, e.s);
   return out;
 }

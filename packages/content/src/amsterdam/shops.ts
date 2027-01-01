@@ -3,7 +3,9 @@
 // (「Zeg het maar!」, a patatje met), and the GVB desk (a tram ticket, card only, and 「in- en uitchecken」).
 import type { AvatarSpec, Character, IntentDef, Scenario } from '../types';
 import { L, S, asRecord, node, say } from '../tokyo/dsl';
-import { PAY_CHIPS_NL, askToPayNl, payIntentsNl, saleDoneNl, shortOfMoneyNl } from './common';
+import { saidEarly } from '../townshops';
+import { BILL_NL, ENOUGH_NL, PAY_CHIPS_NL, QUESTIONS_NL, askToPayNl, payIntentsNl, saleDoneNl, shortOfMoneyNl } from './common';
+import { NL_SLOTS } from './slots';
 
 /** cents, by slot option (the cheese by the half pond) */
 export const AMSTERDAM_PRICES: Record<string, number> = {
@@ -64,7 +66,9 @@ const shop = (id: string, characterId: string, level: 'A1' | 'A2', title: [strin
 });
 
 // ---------- Café De Gracht ----------
-const orderCafe: IntentDef = { id: 'order', slot: 'cafe', slotRequired: true, alsoSlots: ['qty'], next: 'extra', step: 'order', request: true, ideal: L('Een koffie verkeerd, graag.', 'A milky coffee, please.', 'قهوة بالحليب من فضلك.') };
+const orderCafe: IntentDef = { id: 'order', slot: 'cafe', slotRequired: true, alsoSlots: ['qty', 'taart'], next: 'extra', step: 'order', request: true, ideal: L('Een koffie verkeerd, graag.', 'A milky coffee, please.', 'قهوة بالحليب من فضلك.') };
+const PIE = { slot: 'taart', in: ['appeltaart'] };
+const pieFirst = saidEarly(PIE, { reply: L('Komt eraan. En wat wilt u drinken?', 'Coming up. And what would you like to drink?', 'حالًا. وماذا تشرب؟'), step: 'extra', questions: QUESTIONS_NL, enough: ENOUGH_NL, next: 'pay' });
 export const AMS_CAFE = shop('ams_cafe', 'femke', 'A1', ['Coffee and apple pie by the canal', 'قهوة وفطيرة تفاح عند القناة'],
   ['Café De Gracht, on the canal. Order a coffee, maybe a slice of the famous apple pie, and pay.', 'مقهى «دي خراخت» على القناة: طلب قهوة، وربما قطعة من فطيرة التفاح الشهيرة، ثم الدفع.'],
   [['order', 'Order a drink', 'طلب مشروب'], ['extra', 'Something with it?', 'شيء معه؟'], ['pay', 'Pay', 'الدفع']],
@@ -74,22 +78,25 @@ export const AMS_CAFE = shop('ams_cafe', 'femke', 'A1', ['Coffee and apple pie b
       emotion: 'happy',
       say: [say(L('Goedemorgen! Wat mag het zijn?', 'Good morning! What can I get you?', 'صباح الخير! ماذا تريد؟'))],
       suggestions: [S('Een koffie verkeerd, graag.', 'A milky coffee, please.', 'قهوة بالحليب من فضلك.'), S('Een thee, graag.', 'A tea, please.', 'شاي من فضلك.'), S('Wat raadt u aan?', 'What do you recommend?', 'بماذا تنصحين؟')],
-      intents: [orderCafe, { id: 'recommend', any: ['aanraden', 'raadt', 'aanrader', 'wat is lekker'], next: 'tip' }],
+      intents: [orderCafe, ...pieFirst, { id: 'recommend', any: ['aanraden', 'raadt', 'aanrader', 'wat is lekker'], next: 'tip' }],
     }),
     node({
       id: 'tip',
       emotion: 'excited',
       say: [say(L('Onze appeltaart is beroemd! En de koffie verkeerd is heerlijk.', 'Our apple pie is famous! And the koffie verkeerd is delicious.', 'فطيرة التفاح عندنا مشهورة! والقهوة بالحليب لذيذة.'))],
       suggestions: [S('Dan een koffie verkeerd, graag.', 'Then a milky coffee, please.', 'إذن قهوة بالحليب من فضلك.'), S('Een thee, graag.', 'A tea, please.', 'شاي من فضلك.')],
-      intents: [orderCafe],
+      intents: [orderCafe, ...pieFirst],
     }),
     node({
       id: 'extra',
-      say: [say(L('Komt eraan. Wilt u er iets bij? We hebben verse appeltaart.', 'Coming up. Would you like something with it? We have fresh apple pie.', 'حالًا. هل تريد شيئًا معه؟ لدينا فطيرة تفاح طازجة.'))],
+      say: [say(L('Komt eraan. Anders nog iets?', 'Coming up. Anything else?', 'حالًا. شيء آخر؟'), PIE), say(L('Komt eraan. Wilt u er iets bij? We hebben verse appeltaart.', 'Coming up. Would you like something with it? We have fresh apple pie.', 'حالًا. هل تريد شيئًا معه؟ لدينا فطيرة تفاح طازجة.'))],
       suggestions: [S('Ja, een stuk appeltaart, graag.', 'Yes, a slice of apple pie, please.', 'نعم، قطعة فطيرة تفاح من فضلك.'), S('Nee, dank u.', 'No, thank you.', 'لا، شكرًا.'), S('Wat kost dat?', 'How much is that?', 'كم سعر ذلك؟')],
       intents: [
         { id: 'pie', slot: 'taart', slotRequired: true, next: 'cream', step: 'extra', request: true, ideal: L('Ja, een stuk appeltaart, graag.', 'Yes, a slice of apple pie, please.', 'نعم، قطعة فطيرة تفاح من فضلك.') },
-        { id: 'no_more', any: ['nee', 'dat is alles', 'niets', 'verder niet', 'dat was het'], next: 'pay' },
+        { id: 'yes_pie', plainYes: true, gives: { taart: 'appeltaart' }, next: 'cream', step: 'extra', request: true },
+        { id: 'no_more', any: [...ENOUGH_NL, ...BILL_NL], next: 'pay' },
+        // the pie came with the coffee's order: it is the something with it
+        { id: 'that_is_all', when: PIE, any: ENOUGH_NL, next: 'pay', step: 'extra', boost: 1 },
         { id: 'ask_price', any: ['wat kost', 'hoeveel', 'kost'], next: 'pay' },
       ],
     }),
@@ -110,6 +117,8 @@ export const AMS_CAFE = shop('ams_cafe', 'femke', 'A1', ['Coffee and apple pie b
 
 // ---------- Kaashandel Bakker ----------
 const pickCheese: IntentDef = { id: 'pick', slot: 'kaas', slotRequired: true, next: 'weight', step: 'cheese', request: true, ideal: L('Een stuk oude kaas, graag.', 'A piece of old cheese, please.', 'قطعة من الجبن المعتّق من فضلك.') };
+/** 「a pound of old cheese」: how much is answered with it */
+const pickWeighed: IntentDef = { ...pickCheese, id: 'pick_weighed', all: [NL_SLOTS.gewicht!.flatMap((o) => o.keys.ja)], alsoSlots: ['gewicht'], next: 'pay' };
 export const AMS_KAAS = shop('ams_kaas', 'kees', 'A1', ['Tasting at the cheese shop', 'التذوّق في متجر الأجبان'],
   ['Kaashandel Bakker. Ask to taste, choose a Gouda (young, mature or old) and how much, then pay.', 'متجر باكر للأجبان: طلب التذوّق، ثم اختيار جبنة غاودا (طرية أو متوسطة أو معتّقة) والكمية، ثم الدفع.'],
   [['taste', 'Ask to taste', 'طلب التذوّق'], ['cheese', 'Choose a cheese', 'اختيار جبنة'], ['weight', 'Say how much', 'ذكر الكمية'], ['pay', 'Pay', 'الدفع']],
@@ -119,22 +128,22 @@ export const AMS_KAAS = shop('ams_kaas', 'kees', 'A1', ['Tasting at the cheese s
       emotion: 'happy',
       say: [say(L('Goedemiddag! Kan ik u helpen?', 'Good afternoon! Can I help you?', 'مساء الخير! هل أستطيع مساعدتك؟'))],
       suggestions: [S('Mag ik proeven?', 'May I have a taste?', 'هل أستطيع التذوّق؟'), S('Een stuk oude kaas, graag.', 'A piece of old cheese, please.', 'قطعة من الجبن المعتّق من فضلك.'), S('Ik zoek een jonge kaas.', 'I’m looking for a young cheese.', 'أبحث عن جبنة طرية.')],
-      intents: [{ id: 'taste', any: ['proeven', 'proef', 'mag ik even'], next: 'taste', step: 'taste', request: true, ideal: L('Mag ik proeven?', 'May I have a taste?', 'هل أستطيع التذوّق؟') }, pickCheese],
+      intents: [{ id: 'taste', any: ['proeven', 'proef', 'mag ik even'], next: 'taste', step: 'taste', request: true, ideal: L('Mag ik proeven?', 'May I have a taste?', 'هل أستطيع التذوّق؟') }, pickCheese, pickWeighed],
     }),
     node({
       id: 'taste',
       emotion: 'excited',
       say: [say(L('Natuurlijk! Proef maar. Dit is jonge kaas, en dit is oude. Pittig, hè?', 'Of course! Have a taste. This is young cheese, and this is old. Strong, isn’t it?', 'بالطبع! تذوّق. هذه جبنة طرية، وهذه معتّقة. قوية، أليس كذلك؟'))],
       suggestions: [S('Lekker! De oude kaas, graag.', 'Tasty! The old cheese, please.', 'لذيذة! الجبنة المعتّقة من فضلك.'), S('De jonge kaas, graag.', 'The young cheese, please.', 'الجبنة الطرية من فضلك.')],
-      intents: [pickCheese],
+      intents: [pickCheese, pickWeighed, { id: 'opinion', any: ['ja$', 'nee$', 'lekker', 'heerlijk', 'pittig', 'zacht', 'sterk', 'valt mee', 'inderdaad', 'zeker'], stay: true, boost: -5, reply: L('Welke neemt u: de jonge of de oude?', 'Which one will you take: the young or the old?', 'أيّهما تأخذ: الطرية أم المعتّقة؟') }],
     }),
     node({
       id: 'weight',
       say: [say(L('Prima keuze! Hoeveel mag het zijn?', 'Good choice! How much would you like?', 'اختيار ممتاز! كم تريد؟'))],
       suggestions: [S('Een half pond, graag.', 'Half a pound, please.', 'نصف رطل من فضلك.'), S('Een pond, graag.', 'A pound, please.', 'رطل من فضلك.')],
-      intents: [{ id: 'weigh', slot: 'gewicht', slotRequired: true, next: 'pay', step: 'weight', request: true, ideal: L('Een half pond, graag.', 'Half a pound, please.', 'نصف رطل من فضلك.') }],
+      intents: [{ id: 'weigh', slot: 'gewicht', slotRequired: true, alsoSlots: ['kaas'], next: 'pay', step: 'weight', request: true, ideal: L('Een half pond, graag.', 'Half a pound, please.', 'نصف رطل من فضلك.') }],
     }),
-    node({ id: 'pay', say: askToPayNl(), suggestions: PAY_CHIPS_NL, intents: payIntentsNl('bye') }),
+    node({ id: 'pay', step: 'weight', say: askToPayNl(), suggestions: PAY_CHIPS_NL, intents: payIntentsNl('bye') }),
     saleDoneNl(L('Dank u wel! Eet smakelijk!', 'Thank you! Enjoy!', 'شكرًا جزيلًا! بالهناء!')),
     shortOfMoneyNl(),
   ]),
@@ -201,7 +210,7 @@ export const AMS_SNACKBAR = shop('ams_snackbar', 'mo', 'A1', ['A snack at the sn
       say: [say(L('Komt eraan! Verder nog iets?', 'Coming up! Anything else?', 'حالًا! شيء آخر؟'))],
       suggestions: [S('Nee, dat was het.', 'No, that’s it.', 'لا، هذا كل شيء.'), S('Wat kost het?', 'How much is it?', 'كم السعر؟')],
       intents: [
-        { id: 'no_more', any: ['nee', 'dat was het', 'dat is alles', 'niets', 'verder niet'], next: 'pay' },
+        { id: 'no_more', any: [...ENOUGH_NL, ...BILL_NL], next: 'pay' },
         { id: 'ask_price', any: ['wat kost', 'hoeveel', 'kost'], next: 'pay' },
       ],
     }),

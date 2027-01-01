@@ -2,8 +2,9 @@
 // brown café ’t Hoekje (a drink at the bar, bitterballen, 「Proost!」, 「Mag ik afrekenen?」, cards only) and the stadsloket of the
 // gemeente (registering your address for a BSN: an appointment, your papers, your new address). Staff say u, as everywhere on the canal.
 import type { Character, Scenario } from '../types';
-import { L, S, asRecord, node, say } from '../tokyo/dsl';
-import { PAY_CHIPS_NL, askToPayNl, payIntentsNl, saleDoneNl, shortOfMoneyNl } from './common';
+import { L, S, asRecord, butNo, node, say } from '../tokyo/dsl';
+import { INSTEAD, anotherRound, noBeer, saidEarly, type PubLines } from '../townshops';
+import { BILL_NL, ENOUGH_NL, PAY_CHIPS_NL, QUESTIONS_NL, askToPayNl, payIntentsNl, saleDoneNl, shortOfMoneyNl } from './common';
 
 const person = (c: Omit<Character, 'speaking'> & { voice: 'f' | 'm'; pitch: number }): Character => {
   const { voice, pitch, ...rest } = c;
@@ -113,6 +114,20 @@ export const JOOP: Character = person({
   scenarioId: 'ams_kroeg',
 });
 
+const SNACK = { slot: 'kroegSnack', in: ['bitterballen'] };
+const PUB: PubLines = {
+  drinks: 'kroeg',
+  snacks: 'kroegSnack',
+  beer: 'bier',
+  instead: 'spa',
+  noBeer: L('Bier is alleen voor volwassenen. Wilt u een spa rood?', 'Beer is for adults only. Would you like a sparkling water?', 'البيرة للكبار فقط. هل تريد ماءً فوّارًا؟'),
+  no: ['nee$', 'niet$'],
+  thenWhat: L('Geen probleem. Wat wilt u dan drinken?', 'No problem. What would you like to drink, then?', 'لا مشكلة. ماذا تشرب إذن؟'),
+  again: ['nog een', 'nog eentje', 'hetzelfde', 'rondje'],
+  notHere: ['wijn', 'borrel', 'jenever', 'likeur', 'whisky'],
+  onTheHouse: L('Komt eraan! Deze is van het huis. Anders nog iets?', 'Coming up! This one is on the house. Anything else?', 'حالًا! هذه على حساب المحل. شيء آخر؟'),
+};
+
 export const AMS_KROEG: Scenario = {
   id: 'ams_kroeg',
   locationId: 'ams_kroeg',
@@ -137,35 +152,29 @@ export const AMS_KROEG: Scenario = {
       emotion: 'neutral',
       say: [say(L('Goedenavond! Wat mag het zijn?', 'Good evening! What can I get you?', 'مساء الخير! ماذا تشرب؟'))],
       suggestions: [
+        { ...S('Ja, graag!', 'Yes, please!', 'نعم، من فضلك!'), when: { flag: INSTEAD } },
         { ...S('Een biertje, graag.', 'A beer, please.', 'بيرة من فضلك.'), when: { flag: 'adult' } },
         S('Een spa rood, graag.', 'A sparkling water, please.', 'ماء فوّار من فضلك.'),
         S('Een cola, graag.', 'A cola, please.', 'كولا من فضلك.'),
       ],
       intents: [
-        { id: 'order', slot: 'kroeg', slotOptions: ['spa', 'cola'], none: ['wat is'], slotRequired: true, alsoSlots: ['qty'], next: 'snack', step: 'order', request: true, ideal: L('Een spa rood, graag.', 'A sparkling water, please.', 'ماء فوّار من فضلك.') },
-        { id: 'order_beer', when: { flag: 'adult' }, slot: 'kroeg', slotOptions: ['bier'], none: ['wat is'], slotRequired: true, alsoSlots: ['qty'], next: 'snack', step: 'order', request: true },
-        // a younger player: no beer here, kindly
-        {
-          id: 'beer_minor',
-          when: { flag: 'minor' },
-          slot: 'kroeg',
-          slotOptions: ['bier'],
-          slotRequired: true,
-          stay: true,
-          boost: 20,
-          reply: L('Bier is alleen voor volwassenen. Wilt u een spa rood?', 'Beer is for adults only. Would you like a sparkling water?', 'البيرة للكبار فقط. هل تريد ماءً فوّارًا؟'),
-        },
+        { id: 'order', slot: 'kroeg', slotOptions: ['spa', 'cola'], none: ['wat is'], slotRequired: true, alsoSlots: ['qty', 'kroegSnack'], next: 'snack', step: 'order', unflag: INSTEAD, request: true, ideal: L('Een spa rood, graag.', 'A sparkling water, please.', 'ماء فوّار من فضلك.') },
+        { id: 'order_beer', when: { flag: 'adult' }, slot: 'kroeg', slotOptions: ['bier'], none: ['wat is'], slotRequired: true, alsoSlots: ['qty', 'kroegSnack'], next: 'snack', step: 'order', request: true },
+        ...saidEarly(SNACK, { reply: L('Komt eraan. En wat wilt u drinken?', 'Coming up. And what would you like to drink?', 'حالًا. وماذا تشرب؟'), questions: QUESTIONS_NL, enough: ENOUGH_NL, next: 'proost' }),
+        ...noBeer(PUB, { next: 'snack', step: 'order' }),
         { id: 'what_spa', any: ['wat is spa', 'wat is een spa'], stay: true, reply: L('Spa rood is water met bubbels.', 'Spa rood is water with bubbles.', '«سبا رود» ماء فوّار.') },
       ],
     }),
     node({
       id: 'snack',
-      say: [say(L('Komt eraan. Wilt u er bitterballen bij?', 'Coming up. Would you like bitterballen with it?', 'حالًا. هل تريد «بِترْبالن» معه؟'))],
+      say: [say(L('Komt eraan. Anders nog iets?', 'Coming up. Anything else?', 'حالًا. شيء آخر؟'), SNACK), say(L('Komt eraan. Wilt u er bitterballen bij?', 'Coming up. Would you like bitterballen with it?', 'حالًا. هل تريد «بِترْبالن» معه؟'))],
       suggestions: [S('Ja, graag, bitterballen!', 'Yes, please, bitterballen!', 'نعم، من فضلك، «بِترْبالن»!'), S('Wat zijn bitterballen?', 'What are bitterballen?', 'ما هي «بِترْبالن»؟'), S('Nee, dank u.', 'No, thank you.', 'لا، شكرًا.')],
       intents: [
         { id: 'what_bitterballen', any: ['wat zijn', 'wat is'], stay: true, reply: L('Bitterballen zijn kleine, krokante balletjes met ragout. Met mosterd!', 'Bitterballen are small, crispy balls of ragout. With mustard!', '«بِترْبالن» كرات صغيرة مقرمشة محشوة بالراغو. مع الخردل!') },
         { id: 'snack', slot: 'kroegSnack', none: ['wat zijn', 'wat is'], slotRequired: true, next: 'proost', request: true, ideal: L('Ja, graag, bitterballen!', 'Yes, please, bitterballen!', 'نعم، من فضلك، «بِترْبالن»!') },
-        { id: 'no_snack', any: ['nee', 'niet', 'geen', 'alleen'], next: 'proost' },
+        { id: 'yes_bitterballen', plainYes: true, gives: { kroegSnack: 'bitterballen' }, next: 'proost', request: true },
+        { id: 'no_snack', any: [...ENOUGH_NL, 'geen'], next: 'proost' },
+        { id: 'bill', any: BILL_NL, next: 'pay', step: 'bill' },
       ],
     }),
     node({
@@ -179,7 +188,7 @@ export const AMS_KROEG: Scenario = {
       id: 'later',
       say: [say(L('Wilt u nog iets?', 'Would you like anything else?', 'هل تريد شيئًا آخر؟'))],
       suggestions: [S('Nee, dank u. Mag ik afrekenen?', 'No, thanks. Can I pay?', 'لا، شكرًا. هل أستطيع أن أدفع؟'), S('De rekening, graag.', 'The bill, please.', 'الحساب من فضلك.')],
-      intents: [{ id: 'bill', any: ['afrekenen', 'rekening', 'betalen', 'nee'], next: 'pay', step: 'bill', ideal: L('Mag ik afrekenen?', 'Can I pay?', 'هل أستطيع أن أدفع؟') }],
+      intents: [{ id: 'bill', any: [...BILL_NL, ...ENOUGH_NL], next: 'pay', step: 'bill', ideal: L('Mag ik afrekenen?', 'Can I pay?', 'هل أستطيع أن أدفع؟') }, ...anotherRound(PUB)],
     }),
     node({
       id: 'pay',
@@ -264,7 +273,8 @@ export const AMS_GEMEENTE: Scenario = {
       suggestions: [S('Alstublieft.', 'Here you are.', 'تفضّلي.'), S('Waarom het huurcontract?', 'Why the rental contract?', 'لماذا عقد الإيجار؟')],
       intents: [
         { id: 'why', any: ['waarom', 'wat is'], stay: true, reply: L('Daarmee ziet de gemeente dat u daar echt woont.', 'It shows the gemeente that you really live there.', 'به ترى البلدية أنك تسكن هناك فعلًا.') },
-        { id: 'papers', any: ['alstublieft', 'hier', 'paspoort', 'contract'], next: 'address', step: 'papieren', ideal: L('Alstublieft.', 'Here you are.', 'تفضّلي.') },
+        { id: 'papers', any: ['alstublieft', 'hier', 'paspoort', 'contract', 'ja$', 'zeker', 'natuurlijk', 'tuurlijk', 'prima'], none: ['nee$', 'niet$', 'geen$'], next: 'address', step: 'papieren', ideal: L('Alstublieft.', 'Here you are.', 'تفضّلي.') },
+        butNo(['nee$', 'niet$', 'geen$'], L('Zonder die papieren gaat het helaas niet. Heeft u ze bij u?', 'I’m afraid it can’t be done without those papers. Do you have them with you?', 'للأسف لا يمكن ذلك من دون هذه الأوراق. هل هي معك؟')),
       ],
     }),
     node({
@@ -284,7 +294,7 @@ export const AMS_GEMEENTE: Scenario = {
       emotion: 'happy',
       say: [say(L('Prima. U bent ingeschreven. Uw BSN krijgt u per post. Welkom in Amsterdam, {name}!', 'Fine. You are registered. Your BSN comes by post. Welcome to Amsterdam, {name}!', 'حسنًا. تمّ تسجيلك. سيصلك رقم الخدمة المدنية بالبريد. أهلًا بك في أمستردام يا {name}!'))],
       suggestions: [S('Dank u wel!', 'Thank you very much!', 'شكرًا جزيلًا!'), S('Dank u, fijne dag nog!', 'Thanks, have a nice day!', 'شكرًا، يومًا سعيدًا!')],
-      intents: [{ id: 'thanks', any: ['dank', 'bedankt', 'fijne', 'dag', 'ziens'], next: 'end' }],
+      intents: [{ id: 'thanks', any: ['dank', 'bedankt', 'fijne', 'dag', 'ziens'], next: 'end' }, { id: 'okay', plainYes: true, next: 'end' }],
     }),
     node({ id: 'end', end: true, emotion: 'happy', say: [say(L('Tot ziens!', 'Goodbye!', 'إلى اللقاء!'))], intents: [] }),
   ]),

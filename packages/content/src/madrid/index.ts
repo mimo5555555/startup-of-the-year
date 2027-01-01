@@ -2,8 +2,9 @@
 // `ES` target language.
 export { ES_LEXICON, ES_WORDS } from './lexicon';
 export { ES_SLOTS } from './slots';
+export { ES_SPEECH } from './speech';
 export { ANDRES, CARMEN, LOLA, MADRID_PRICES, MAD_BAR, MAD_CHURRERIA, MAD_MERCADO, MAD_METRO, MAD_PANADERIA, MARISA, RAFA } from './shops';
-export { ES_REACTIONS, JAVI, JAVI_MEET, LUCIA, LUCIA_MEET, NADIA, NADIA_MEET } from './friends';
+export { ES_FRIENDLY, ES_REACTIONS, JAVI, JAVI_MEET, LUCIA, LUCIA_MEET, NADIA, NADIA_MEET } from './friends';
 export { MADRID_SHOP_TALK, MADRID_TALK_TOPICS, MADRID_TALK_TOPICS_TU, withMadridTalk } from './smalltalk';
 export { ES_GIVE_GIFT, ES_SMALLTALK, ES_SMALLTALK_CALLBACKS, ES_SMALLTALK_FRIENDS, ES_TOPICS } from './social';
 export { ES_HANGOUTS, HANG_JAVI, HANG_LUCIA, HANG_NADIA } from './hangouts';

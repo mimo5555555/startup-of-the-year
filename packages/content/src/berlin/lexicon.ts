@@ -3,13 +3,14 @@
 // pronouns, prepositions), shown and glossed but not offered for saving.
 import { Lexicon } from '../markup';
 import type { LexEntry } from '../types';
+import { countryWords } from '../townspeech/countries';
 
 /** a German word */
 const d = (s: string, en: string, ar: string): LexEntry => ({ s, en, ar });
 /** a German grammar word */
 const dg = (s: string, en: string, ar: string): LexEntry => ({ s, en, ar, g: true });
 
-export const DE_WORDS: LexEntry[] = [
+const OWN_WORDS: LexEntry[] = [
   // greetings and small words
   d('hallo', 'hello', 'مرحبًا'),
   d('guten', 'good (in greetings)', 'طيّب (في التحيات)'),
@@ -58,6 +59,13 @@ export const DE_WORDS: LexEntry[] = [
   d('können', 'can', 'يستطيع'),
   d('empfehlen', 'recommend', 'ينصح'),
   d('sagen', 'say', 'يقول'),
+  d('meinen', 'mean (was meinen Sie?: what do you mean?)', 'يقصد (was meinen Sie?: ماذا تقصد؟)'),
+  d('meinst', 'mean (was meinst du?: what do you mean?)', 'تقصد (was meinst du?: ماذا تقصد؟)'),
+  d('reden', 'talk', 'يتحدّث'),
+  dg('aufs', 'on the (aufs Haus: on the house)', 'على الـ (aufs Haus: على حساب المحل)'),
+  d('leicht', 'easy; light', 'سهل؛ خفيف'),
+  d('Kühlschrank', 'fridge', 'ثلاجة'),
+  d('zweit', 'two (zu zweit: the two of us)', 'اثنان (zu zweit: اثنان معًا)'),
   d('kostet', 'costs', 'يكلّف'),
   d('macht', 'makes (das macht: that comes to)', 'يصنع (das macht: المجموع)'),
   d('nehmen', 'take', 'نأخذ، نقبل'),
@@ -904,6 +912,16 @@ export const DE_WORDS: LexEntry[] = [
   d('Teil', 'part', 'جزء'),
   d('Dönerladen', 'döner shop', 'محل الدونر'),
   d('Enzo', 'Enzo (a name)', 'إنزو (اسم)'),
+  // what a learner says in English or Arabic, put into the town's language (speech.ts)
+  d('geht’s', '(wie geht’s?: how are you?; los geht’s: here we go)', '(wie geht’s?: كيف الحال؟؛ los geht’s: هيا نبدأ)'),
+  d('verstehe', '(I) understand', 'أفهم'),
+  d('mache', '(I) do, (I) make', 'أفعل'),
+  d('reise', '(I) travel', 'أسافر'),
+  d('lese', '(I) read', 'أقرأ'),
+  d('Videospiele', 'video games', 'ألعاب الفيديو'),
 ];
+
+/** with the names of the countries one can be from, or send a parcel to */
+export const DE_WORDS: LexEntry[] = [...OWN_WORDS, ...countryWords((c) => [c.de], new Set(OWN_WORDS.map((e) => e.s))).map((w) => d(w.word, w.en, w.ar))];
 
 export const DE_LEXICON = new Lexicon(DE_WORDS, { latin: true });

@@ -32,7 +32,7 @@ export const RU_GIVE_GIFT = buildGiveGift({
     disliked: L('Ой. Ну, спасибо.', 'Oh. Well, thanks.', 'أوه. حسنًا، شكرًا.'),
   },
   replyChips: [S('Не за что!', 'You’re welcome!', 'عفوًا!'), S('Пожалуйста! Это от души.', 'You’re welcome! It’s from the heart.', 'عفوًا! إنها من القلب.')],
-  replyKeys: ['не за что', 'пожалуйста', 'от души', 'на здоровье', 'конечно', 'да', 'рад', 'рада'],
+  replyKeys: ['не за что', 'пожалуйста', 'от души', 'на здоровье', 'конечно', 'да', 'нет', 'рад', 'рада'],
   thanks: L('Спасибо, {name}! Ты золото.', 'Thanks, {name}! You’re a treasure.', 'شكرًا يا {name}! أنت كنز.'),
   thanksChips: [S('Пока!', 'Bye!', 'باي!'), S('До встречи!', 'See you!', 'إلى اللقاء!')],
   bye: BYE,

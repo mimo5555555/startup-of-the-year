@@ -131,7 +131,7 @@ export const MAD_ROPA: Scenario = buildClothesShop({
   short: L('Vaya, no llega. ¿Miramos algo más barato?', 'Oh, that’s not enough. Shall we look at something cheaper?', 'أوه، هذا لا يكفي. هل ننظر إلى شيء أرخص؟'),
   shortChips: [S('Sí, otra cosa, por favor.', 'Yes, something else, please.', 'نعم، شيئًا آخر من فضلك.'), OTRO_DIA],
   cheaperKeys: ['si', 'otra cosa', 'barato', 'mas barato', 'vale', 'claro'],
-  laterKeys: ['no', 'no gracias', 'otro dia', 'pensarlo', 'me lo pienso', 'hasta luego', 'no me gusta', 'nada'],
+  laterKeys: ['no', 'no gracias', 'eso es todo', 'otro dia', 'pensarlo', 'me lo pienso', 'hasta luego', 'no me gusta', 'nada'],
   leave: L('¡Claro, sin problema! ¡Hasta otro día!', 'Of course, no problem! See you another day!', 'بالطبع، لا مشكلة! إلى لقاء آخر!'),
 });
 
@@ -238,7 +238,7 @@ export const MAD_HELADOS: Scenario = buildStand({
   ],
   orderIdeal: L('Un cucurucho, por favor.', 'A cone, please.', 'بسكويتًا من فضلك.'),
   kindsKeys: ['que sabor', 'sabores', 'que hay', 'que tienes'],
-  vagueKeys: ['helado', 'helados'],
+  vagueKeys: ['helado', 'helados', 'bola'],
   vague: L('¡Marchando! ¿Cucurucho o tarrina?', 'Coming right up! A cone or a tub?', 'حالًا! بسكويت أم كوب؟'),
   kinds: L('Fresa, chocolate, vainilla, limón y turrón. ¿Cucurucho o tarrina?', 'Strawberry, chocolate, vanilla, lemon and nougat. A cone or a tub?', 'فراولة وشوكولاتة وفانيليا وليمون ونوغا. بسكويت أم كوب؟'),
   kindsHere: L('Fresa, chocolate, vainilla, limón y turrón. ¿Cuál quieres?', 'Strawberry, chocolate, vanilla, lemon and nougat. Which one would you like?', 'فراولة وشوكولاتة وفانيليا وليمون ونوغا. أيها تريد؟'),

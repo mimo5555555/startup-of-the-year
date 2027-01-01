@@ -5,6 +5,12 @@ import { L, S, node, say } from '../tokyo/dsl';
 
 export const PAY_CHIPS_RU = [S('Картой, пожалуйста.', 'By card, please.', 'بالبطاقة من فضلك.'), S('Наличными.', 'In cash.', 'نقدًا.')];
 
+/** 「nothing else」 in answer to a shop's question; a question about a thing, which is no order for it (townshops.ts `saidEarly`) */
+export const ENOUGH_RU = ['нет', 'ничего', 'все', 'больше ничего', 'это все', 'не надо', 'только'];
+export const QUESTIONS_RU = ['что такое', 'что это', 'сколько', 'почем'];
+/** who asks for the bill wants nothing else */
+export const BILL_RU = ['счет', 'рассчитайте', 'посчитайте', 'оплатить', 'заплатить', 'сколько с меня', 'сколько всего', 'сколько это стоит', 'сколько стоит все', 'сколько я долж'];
+
 /**
  * Card or cash (the slot `payMethod`, read by the game's charge); 「Вот, пожалуйста」 with the money in your hand is cash. With the flag
  * `cashOnly` a card is refused kindly and the conversation stays for the cash.
@@ -18,10 +24,12 @@ export const payIntentsRu = (next: string): IntentDef[] => [
     slot: 'payMethod',
     slotOptions: ['card'],
     slotRequired: true,
+    forget: true,
     stay: true,
     boost: 20,
     reply: L('Извините, только наличные.', 'Sorry, cash only.', 'آسف، نقدًا فقط.'),
   },
+  { id: 'cash_then', when: { flag: 'cashOnly' }, plainYes: true, gives: { payMethod: 'cash' }, next },
   { id: 'pay_ok', any: ['вот', 'держите'], next },
 ];
 

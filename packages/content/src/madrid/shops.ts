@@ -4,7 +4,8 @@
 // chocolate to dip them in) and the Metro ticket office (Marisa: a single ticket or ten journeys, then 「valide en los tornos」).
 import type { AvatarSpec, Character, IntentDef, Scenario } from '../types';
 import { L, S, asRecord, node, say } from '../tokyo/dsl';
-import { PAY_CHIPS_ES, askToPayEs, payIntentsEs, saleDoneEs, shortOfMoneyEs } from './common';
+import { saidEarly } from '../townshops';
+import { BILL_ES, ENOUGH_ES, PAY_CHIPS_ES, QUESTIONS_ES, askToPayEs, payIntentsEs, saleDoneEs, shortOfMoneyEs } from './common';
 
 /** cents, by slot option (the fruit by the half kilo: a kilo is two) */
 export const MADRID_PRICES: Record<string, number> = {
@@ -75,6 +76,8 @@ const orderBar: IntentDef = {
   request: true,
   ideal: L('Un café con leche, por favor.', 'A milky coffee, please.', 'قهوة بالحليب من فضلك.'),
 };
+const BAR_FOOD = { slot: 'barComida', in: ['tostada', 'tortilla'] };
+const foodFirst = saidEarly(BAR_FOOD, { reply: L('¡Marchando! ¿Y para beber?', 'Coming right up! And to drink?', 'حالًا! وماذا تشرب؟'), step: 'food', questions: QUESTIONS_ES, enough: ENOUGH_ES, next: 'pay' });
 export const MAD_BAR = shop('mad_bar', 'lola', 'A1', ['Breakfast at the bar', 'فطور في البار'],
   ['Bar El Rincón, on the corner of the plaza. Order a coffee, something to eat with it, and pay.', '«بار إل رينكون» على ناصية الساحة: طلب قهوة وشيء يؤكل معها، ثم الدفع.'],
   [['order', 'Order a drink', 'طلب مشروب'], ['food', 'Something to eat?', 'شيء للأكل؟'], ['pay', 'Pay', 'الدفع']],
@@ -84,25 +87,27 @@ export const MAD_BAR = shop('mad_bar', 'lola', 'A1', ['Breakfast at the bar', '�
       emotion: 'happy',
       say: [say(L('¡Buenos días! ¿Qué te pongo?', 'Good morning! What can I get you?', 'صباح الخير! ماذا أحضر لك؟'))],
       suggestions: [S('Un café con leche, por favor.', 'A milky coffee, please.', 'قهوة بالحليب من فضلك.'), S('Un cortado, por favor.', 'A cortado, please.', 'قهوة «كورتادو» من فضلك.'), S('¿Qué me recomiendas?', 'What do you recommend?', 'بماذا تنصحينني؟')],
-      intents: [orderBar, { id: 'recommend', any: ['recomiendas', 'recomienda', 'recomendar', 'que esta bueno', 'que me aconsejas'], next: 'tip' }],
+      intents: [orderBar, ...foodFirst, { id: 'recommend', any: ['recomiendas', 'recomienda', 'recomendar', 'que esta bueno', 'que me aconsejas'], next: 'tip' }],
     }),
     node({
       id: 'tip',
       emotion: 'excited',
       say: [say(L('La tostada con tomate es la mejor del barrio. ¡Y el café, claro!', 'The toast with tomato is the best in the neighbourhood. And the coffee, of course!', 'الخبز المحمّص بالطماطم هو الأفضل في الحيّ. والقهوة طبعًا!'))],
       suggestions: [S('Pues un café con leche, por favor.', 'Then a milky coffee, please.', 'إذن قهوة بالحليب من فضلك.'), S('Un zumo de naranja, por favor.', 'An orange juice, please.', 'عصير برتقال من فضلك.')],
-      intents: [orderBar],
+      intents: [orderBar, ...foodFirst],
     }),
     node({
       id: 'food',
       say: [
-        say(L('¡Marchando! ¿Algo más?', 'Coming right up! Anything else?', 'حالًا! شيء آخر؟'), { slot: 'barComida', in: ['tostada', 'tortilla'] }),
+        say(L('¡Marchando! ¿Algo más?', 'Coming right up! Anything else?', 'حالًا! شيء آخر؟'), BAR_FOOD),
         say(L('¡Marchando! ¿Y para comer? Tenemos tostadas y tortilla.', 'Coming right up! And to eat? We have toast and tortilla.', 'حالًا! وماذا تأكل؟ لدينا خبز محمّص و«تورتيا».')),
       ],
       suggestions: [S('Una tostada con tomate, por favor.', 'Toast with tomato, please.', 'خبز محمّص بالطماطم من فضلك.'), S('Un pincho de tortilla, por favor.', 'A slice of tortilla, please.', 'قطعة «تورتيا» من فضلك.'), S('No, nada más, gracias.', 'No, nothing else, thanks.', 'لا، لا شيء آخر، شكرًا.')],
       intents: [
         { id: 'food', slot: 'barComida', slotRequired: true, next: 'pay', step: 'food', request: true, ideal: L('Una tostada con tomate, por favor.', 'Toast with tomato, please.', 'خبز محمّص بالطماطم من فضلك.') },
-        { id: 'no_more', any: ['no', 'nada mas', 'nada', 'eso es todo', 'ya esta'], next: 'pay' },
+        { id: 'no_more', any: [...ENOUGH_ES, ...BILL_ES], next: 'pay' },
+        // the toast came with the coffee's order: it is the something to eat
+        { id: 'that_is_all', when: BAR_FOOD, any: ENOUGH_ES, next: 'pay', step: 'food', boost: 1 },
       ],
     }),
     node({ id: 'pay', say: askToPayEs(), suggestions: PAY_CHIPS_ES, intents: payIntentsEs('bye') }),
@@ -116,13 +121,15 @@ const buyBread: IntentDef = {
   id: 'buy',
   slot: 'pan',
   slotRequired: true,
-  alsoSlots: ['qty'],
+  alsoSlots: ['qty', 'dulce'],
   none: ['que es'],
   next: 'more',
   step: 'bread',
   request: true,
   ideal: L('Una barra de pan, por favor.', 'A baguette, please.', 'رغيف خبز من فضلك.'),
 };
+const SWEET = { slot: 'dulce', in: ['magdalenas'] };
+const sweetFirst = saidEarly(SWEET, { reply: L('Muy bien. ¿Qué pan quiere?', 'Very good. Which bread would you like?', 'حسنًا. أي خبز تريد؟'), step: 'more', questions: QUESTIONS_ES, enough: ENOUGH_ES, next: 'pay' });
 export const MAD_PANADERIA = shop('mad_panaderia', 'carmen', 'A1', ['Bread at the panadería', 'خبز من المخبز'],
   ['Carmen’s bakery smells of fresh bread. Buy a barra (a baguette) or something sweet, and pay.', 'مخبز كارمن تفوح منه رائحة الخبز الطازج: «بارّا» (رغيف طويل) أو شيء حلو، ثم الدفع.'],
   [['bread', 'Buy bread', 'شراء خبز'], ['more', 'Anything else?', 'شيء آخر؟'], ['pay', 'Pay', 'الدفع']],
@@ -134,6 +141,7 @@ export const MAD_PANADERIA = shop('mad_panaderia', 'carmen', 'A1', ['Bread at th
       suggestions: [S('Una barra de pan, por favor.', 'A baguette, please.', 'رغيف خبز من فضلك.'), S('Dos napolitanas de chocolate, por favor.', 'Two chocolate napolitanas, please.', 'اثنتان من «نابوليتانا» الشوكولاتة من فضلك.'), S('¿Qué es una napolitana?', 'What is a napolitana?', 'ما هي «النابوليتانا»؟')],
       intents: [
         buyBread,
+        ...sweetFirst,
         {
           id: 'ask_napolitana',
           all: [['que es', 'que son'], ['napolitana']],
@@ -147,15 +155,15 @@ export const MAD_PANADERIA = shop('mad_panaderia', 'carmen', 'A1', ['Bread at th
       emotion: 'excited',
       say: [say(L('Es un bollo de hojaldre con chocolate dentro. Están recién hechas, ¡muy ricas!', 'It’s a puff pastry with chocolate inside. They’re freshly made, delicious!', 'إنها معجنات هشّة محشوة بالشوكولاتة. طازجة، لذيذة جدًا!'))],
       suggestions: [S('Pues una napolitana, por favor.', 'Then a napolitana, please.', 'إذن «نابوليتانا» من فضلك.'), S('Una barra de pan, por favor.', 'A baguette, please.', 'رغيف خبز من فضلك.')],
-      intents: [buyBread],
+      intents: [buyBread, ...sweetFirst],
     }),
     node({
       id: 'more',
-      say: [say(L('¿Algo más? Las magdalenas están recién hechas.', 'Anything else? The magdalenas are freshly made.', 'شيء آخر؟ كعكات «المادالينا» طازجة.'))],
+      say: [say(L('¿Algo más?', 'Anything else?', 'شيء آخر؟'), SWEET), say(L('¿Algo más? Las magdalenas están recién hechas.', 'Anything else? The magdalenas are freshly made.', 'شيء آخر؟ كعكات «المادالينا» طازجة.'))],
       suggestions: [S('Sí, una bolsa de magdalenas, por favor.', 'Yes, a bag of magdalenas, please.', 'نعم، كيس من «المادالينا» من فضلك.'), S('No, nada más, gracias.', 'No, nothing else, thanks.', 'لا، لا شيء آخر، شكرًا.')],
       intents: [
         { id: 'sweet', slot: 'dulce', slotRequired: true, next: 'pay', step: 'more', request: true, ideal: L('Sí, una bolsa de magdalenas, por favor.', 'Yes, a bag of magdalenas, please.', 'نعم، كيس من «المادالينا» من فضلك.') },
-        { id: 'no_more', any: ['no', 'nada mas', 'nada', 'eso es todo', 'ya esta'], next: 'pay', step: 'more' },
+        { id: 'no_more', any: [...ENOUGH_ES, ...BILL_ES], next: 'pay', step: 'more' },
       ],
     }),
     node({ id: 'pay', say: askToPayEs(), suggestions: PAY_CHIPS_ES, intents: payIntentsEs('bye') }),
@@ -171,7 +179,7 @@ const pickWeighed: IntentDef = {
   id: 'pick_weighed',
   slot: 'peso',
   slotRequired: true,
-  alsoSlots: ['fruta'],
+  alsoSlots: ['fruta', 'aceite'],
   all: [FRUITS],
   next: 'extra',
   step: 'fruit',
@@ -179,7 +187,9 @@ const pickWeighed: IntentDef = {
   boost: 5,
   ideal: L('Un kilo de naranjas, por favor.', 'A kilo of oranges, please.', 'كيلو برتقال من فضلك.'),
 };
-const pickFruit: IntentDef = { id: 'pick', slot: 'fruta', slotRequired: true, next: 'weight', step: 'fruit', request: true, ideal: L('Naranjas, por favor.', 'Oranges, please.', 'برتقال من فضلك.') };
+const pickFruit: IntentDef = { id: 'pick', slot: 'fruta', slotRequired: true, alsoSlots: ['aceite'], next: 'weight', step: 'fruit', request: true, ideal: L('Naranjas, por favor.', 'Oranges, please.', 'برتقال من فضلك.') };
+const OIL = { slot: 'aceite', in: ['aceite'] };
+const oilFirst = saidEarly(OIL, { reply: L('Muy bien. ¿Y qué fruta quiere?', 'Very good. And which fruit would you like?', 'حسنًا. وأي فاكهة تريد؟'), questions: QUESTIONS_ES, enough: ENOUGH_ES, next: 'pay' });
 export const MAD_MERCADO = shop('mad_mercado', 'andres', 'A1', ['Fruit at the market', 'فاكهة من السوق'],
   ['The fruit stall at the neighbourhood market. Choose some fruit, say how much (a kilo, half a kilo), maybe take some of Andrés’s olive oil, and pay.', 'كشك الفاكهة في سوق الحيّ: اختيار فاكهة، ثم الكمية (كيلو، نصف كيلو)، وربما زيت زيتون أندريس، ثم الدفع.'],
   [['fruit', 'Choose some fruit', 'اختيار فاكهة'], ['weight', 'Say how much', 'ذكر الكمية'], ['pay', 'Pay', 'الدفع']],
@@ -189,7 +199,7 @@ export const MAD_MERCADO = shop('mad_mercado', 'andres', 'A1', ['Fruit at the ma
       emotion: 'happy',
       say: [say(L('¡Buenos días! ¿Qué le pongo?', 'Good morning! What can I get you?', 'صباح الخير! ماذا أعطيك؟'))],
       suggestions: [S('Un kilo de naranjas, por favor.', 'A kilo of oranges, please.', 'كيلو برتقال من فضلك.'), S('Medio kilo de fresas, por favor.', 'Half a kilo of strawberries, please.', 'نصف كيلو فراولة من فضلك.'), S('¿Están buenas las fresas?', 'Are the strawberries good?', 'هل الفراولة جيدة؟')],
-      intents: [pickWeighed, pickFruit, { id: 'taste', all: [['estan buenas', 'estan dulces', 'puedo probar', 'que tal']], next: 'taste', boost: 10 }],
+      intents: [pickWeighed, pickFruit, ...oilFirst, { id: 'taste', all: [['estan buenas', 'estan dulces', 'puedo probar', 'que tal']], next: 'taste', boost: 10 }],
     }),
     node({
       id: 'taste',
@@ -200,22 +210,33 @@ export const MAD_MERCADO = shop('mad_mercado', 'andres', 'A1', ['Fruit at the ma
         S('Pues fresas, por favor.', 'Strawberries, then, please.', 'إذن فراولة من فضلك.'),
         S('Mejor un kilo de naranjas.', 'A kilo of oranges instead.', 'بل كيلو برتقال.'),
       ],
-      intents: [pickWeighed, pickFruit],
+      intents: [
+        pickWeighed,
+        pickFruit,
+        ...oilFirst,
+        {
+          id: 'opinion',
+          any: ['si', 'vale', 'rica', 'ricas', 'buena', 'buenas', 'buenisima', 'buenisimas', 'deliciosa', 'deliciosas', 'dulce', 'dulces', 'gracias'],
+          stay: true,
+          boost: -5,
+          reply: L('¿Verdad que sí? Entonces, ¿fresas o naranjas?', 'Aren’t they? So, strawberries or oranges?', 'أليس كذلك؟ إذن، فراولة أم برتقال؟'),
+        },
+      ],
     }),
     node({
       id: 'weight',
       say: [say(L('Muy bien. ¿Cuánto le pongo?', 'Very good. How much shall I give you?', 'حسنًا. كم أعطيك؟'))],
       suggestions: [S('Un kilo, por favor.', 'A kilo, please.', 'كيلو من فضلك.'), S('Medio kilo, por favor.', 'Half a kilo, please.', 'نصف كيلو من فضلك.'), S('Dos kilos, por favor.', 'Two kilos, please.', 'كيلوان من فضلك.')],
-      intents: [{ id: 'weigh', slot: 'peso', slotRequired: true, next: 'extra', step: 'weight', request: true, ideal: L('Un kilo, por favor.', 'A kilo, please.', 'كيلو من فضلك.') }],
+      intents: [{ id: 'weigh', slot: 'peso', slotRequired: true, alsoSlots: ['fruta', 'aceite'], next: 'extra', step: 'weight', request: true, ideal: L('Un kilo, por favor.', 'A kilo, please.', 'كيلو من فضلك.') }],
     }),
     node({
       id: 'extra',
       step: 'weight',
-      say: [say(L('Aquí tiene. ¿Algo más? Tengo un aceite de oliva buenísimo.', 'Here you are. Anything else? I have a wonderful olive oil.', 'تفضّل. شيء آخر؟ عندي زيت زيتون رائع.'))],
+      say: [say(L('Aquí tiene. ¿Algo más?', 'Here you are. Anything else?', 'تفضّل. شيء آخر؟'), OIL), say(L('Aquí tiene. ¿Algo más? Tengo un aceite de oliva buenísimo.', 'Here you are. Anything else? I have a wonderful olive oil.', 'تفضّل. شيء آخر؟ عندي زيت زيتون رائع.'))],
       suggestions: [S('Sí, una lata de aceite, por favor.', 'Yes, a tin of oil, please.', 'نعم، علبة زيت من فضلك.'), S('No, nada más, gracias.', 'No, nothing else, thanks.', 'لا، لا شيء آخر، شكرًا.')],
       intents: [
         { id: 'oil', slot: 'aceite', slotRequired: true, next: 'pay', request: true, ideal: L('Sí, una lata de aceite, por favor.', 'Yes, a tin of oil, please.', 'نعم، علبة زيت من فضلك.') },
-        { id: 'no_more', any: ['no', 'nada mas', 'nada', 'eso es todo', 'ya esta'], next: 'pay' },
+        { id: 'no_more', any: [...ENOUGH_ES, ...BILL_ES], next: 'pay' },
       ],
     }),
     node({ id: 'pay', say: askToPayEs(), suggestions: PAY_CHIPS_ES, intents: payIntentsEs('bye') }),
@@ -236,6 +257,8 @@ const buyChurros: IntentDef = {
   request: true,
   ideal: L('Una ración de churros, por favor.', 'A portion of churros, please.', 'حصة «تشوروس» من فضلك.'),
 };
+const CHURRO_DRINK = { slot: 'churroBebida', in: ['chocolate', 'cafe'] };
+const drinkFirst = saidEarly(CHURRO_DRINK, { reply: L('¡Ahora mismo! ¿Churros o porras?', 'Right away! Churros or porras?', 'حالًا! «تشوروس» أم «بوراس»؟'), step: 'drink', questions: QUESTIONS_ES, enough: ENOUGH_ES, next: 'pay' });
 export const MAD_CHURRERIA = shop('mad_churreria', 'rafa', 'A1', ['Chocolate and churros', 'شوكولاتة و«تشوروس»'],
   ['The churrería on the corner, open from six in the morning. Order churros (or the thicker porras), a hot chocolate to dip them in, and pay.', 'محل «التشوروس» على الناصية، مفتوح من السادسة صباحًا: طلب «تشوروس» (أو «البوراس» الأسمك)، وشوكولاتة ساخنة للغمس، ثم الدفع.'],
   [['order', 'Order churros or porras', 'طلب «تشوروس» أو «بوراس»'], ['drink', 'Something to drink', 'شيء للشرب'], ['pay', 'Pay', 'الدفع']],
@@ -245,25 +268,26 @@ export const MAD_CHURRERIA = shop('mad_churreria', 'rafa', 'A1', ['Chocolate and
       emotion: 'happy',
       say: [say(L('¡Buenas! ¿Churros o porras?', 'Hi there! Churros or porras?', 'أهلًا! «تشوروس» أم «بوراس»؟'))],
       suggestions: [S('Una ración de churros, por favor.', 'A portion of churros, please.', 'حصة «تشوروس» من فضلك.'), S('¿Qué son las porras?', 'What are porras?', 'ما هي «البوراس»؟'), S('Una ración de porras, por favor.', 'A portion of porras, please.', 'حصة «بوراس» من فضلك.')],
-      intents: [buyChurros, { id: 'ask_porras', all: [['que son', 'que es'], ['porra', 'porras']], next: 'explain', boost: 10 }],
+      intents: [buyChurros, ...drinkFirst, { id: 'ask_porras', all: [['que son', 'que es'], ['porra', 'porras']], next: 'explain', boost: 10 }],
     }),
     node({
       id: 'explain',
       emotion: 'excited',
       say: [say(L('Las porras son churros más gordos. ¡Muy de Madrid! Con chocolate están buenísimas.', 'Porras are thicker churros. Very Madrid! They’re wonderful with chocolate.', '«البوراس» «تشوروس» أسمك. مدريدية جدًا! لذيذة جدًا مع الشوكولاتة.'))],
       suggestions: [S('Pues una ración de porras, por favor.', 'Then a portion of porras, please.', 'إذن حصة «بوراس» من فضلك.'), S('Mejor churros, por favor.', 'Churros instead, please.', 'بل «تشوروس» من فضلك.')],
-      intents: [buyChurros],
+      intents: [buyChurros, ...drinkFirst],
     }),
     node({
       id: 'drink',
       say: [
-        say(L('¡Ahora mismo! Los churros, recién hechos.', 'Right away! The churros, freshly made.', 'حالًا! «التشوروس» طازجة.'), { slot: 'churroBebida', in: ['chocolate', 'cafe'] }),
+        say(L('¡Ahora mismo! Los churros, recién hechos. ¿Algo más?', 'Right away! The churros, freshly made. Anything else?', 'حالًا! «التشوروس» طازجة. شيء آخر؟'), CHURRO_DRINK),
         say(L('¡Ahora mismo! ¿Y un chocolate para mojar?', 'Right away! And a hot chocolate to dip them in?', 'حالًا! وشوكولاتة ساخنة لتغمسها فيها؟')),
       ],
       suggestions: [S('Sí, un chocolate, por favor.', 'Yes, a hot chocolate, please.', 'نعم، شوكولاتة ساخنة من فضلك.'), S('Un café con leche, por favor.', 'A milky coffee, please.', 'قهوة بالحليب من فضلك.'), S('No, gracias.', 'No, thanks.', 'لا، شكرًا.')],
       intents: [
         { id: 'drink', slot: 'churroBebida', slotRequired: true, next: 'pay', step: 'drink', request: true, ideal: L('Sí, un chocolate, por favor.', 'Yes, a hot chocolate, please.', 'نعم، شوكولاتة ساخنة من فضلك.') },
-        { id: 'no_drink', any: ['no', 'nada', 'solo los churros', 'solo churros'], next: 'pay', step: 'drink' },
+        { id: 'yes_chocolate', plainYes: true, gives: { churroBebida: 'chocolate' }, next: 'pay', step: 'drink', request: true },
+        { id: 'no_drink', any: [...ENOUGH_ES, ...BILL_ES], next: 'pay', step: 'drink' },
       ],
     }),
     node({ id: 'pay', say: askToPayEs(), suggestions: PAY_CHIPS_ES, intents: payIntentsEs('bye') }),

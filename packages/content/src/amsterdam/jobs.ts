@@ -68,6 +68,7 @@ export const JOBINTRO_AMS_CAFE: Scenario = {
       suggestions: [S('Hallo, welkom!', 'Hello, welcome!', 'أهلًا، مرحبًا بك!')],
       intents: [
         { id: 'greet', any: ['welkom', 'hallo', 'goedemorgen', 'goedemiddag', 'goedenavond', 'hoi', 'dag'], next: 'thanks', step: 'greet', ideal: L('Hallo, welkom!', 'Hello, welcome!', 'أهلًا، مرحبًا بك!') },
+        { id: 'ready', plainYes: true, stay: true, reply: L('Toe maar: „Hallo, welkom!“', 'Go on: “Hallo, welkom!”', 'هيا: «Hallo, welkom!»') },
         later(),
       ],
     }),
@@ -87,6 +88,7 @@ export const JOBINTRO_AMS_CAFE: Scenario = {
       suggestions: [S('Dank u wel! Fijne dag nog!', 'Thank you! Have a nice day!', 'شكرًا جزيلًا! يومًا سعيدًا!')],
       intents: [
         { id: 'thanks', any: ['dank u', 'dank je', 'bedankt', 'fijne dag'], next: 'done', step: 'thanks', ideal: L('Dank u wel! Fijne dag nog!', 'Thank you! Have a nice day!', 'شكرًا جزيلًا! يومًا سعيدًا!') },
+        { id: 'ready', plainYes: true, stay: true, reply: L('Toe maar: „Dank u wel! Fijne dag nog!“', 'Go on: “Dank u wel! Fijne dag nog!”', 'هيا: «Dank u wel! Fijne dag nog!»') },
         later(),
       ],
     }),

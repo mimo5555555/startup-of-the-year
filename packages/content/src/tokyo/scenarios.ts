@@ -685,5 +685,7 @@ export const REACTIONS = {
   how_are_you: L('元気|です。|ありがとう！', "I'm well, thanks!", 'أنا بخير، شكرًا!'),
   slow: L('はい。|ゆっくり|言います|ね。', "Okay, I'll say it slowly.", 'حسنًا، سأقولها ببطء.'),
   goodbye: L('さようなら。', 'Goodbye.', 'مع السلامة.'),
+  go_ahead: L('はい、|どうぞ。', 'Yes, go ahead.', 'نعم، تفضّل.'),
+  give_up: L('また|話しましょう。', "Let's talk again another time.", 'لنتحدث مرة أخرى في وقت آخر.'),
   fallback: L('すみません。|もう一度|お願いします。', 'Sorry, could you say that again?', 'عذرًا، هل يمكنك أن تعيد ذلك؟'),
 } satisfies Record<string, Line>;

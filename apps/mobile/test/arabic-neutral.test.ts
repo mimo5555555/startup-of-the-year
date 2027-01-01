@@ -71,8 +71,9 @@ describe('the Arabic of the game never guesses the player’s gender', () => {
   });
 
   it('in the coaching, goal lists and rows that the code builds', () => {
-    // The strings modules and the content are checked above. The guide's word lists are what a player may type, not what the game says.
-    const texts = codeArabic(['packages/engine/src', 'packages/game/src', 'apps/mobile/src'], /^apps\/mobile\/src\/(strings\/|guide\/guideLogic\.ts$)/);
+    // The strings modules and the content are checked above. The word lists of the guide and of the reader of English and Arabic (sayit.ts) are
+    // what a player may type, not what the game says.
+    const texts = codeArabic(['packages/engine/src', 'packages/game/src', 'apps/mobile/src'], /^apps\/mobile\/src\/(strings\/|guide\/guideLogic\.ts$)|^packages\/engine\/src\/sayit\.ts$/);
     expect(Object.keys(texts).some((w) => w.startsWith('packages/engine/src/feedback.ts'))).toBe(true);
     expect(genderedWords(texts)).toEqual([]);
   });

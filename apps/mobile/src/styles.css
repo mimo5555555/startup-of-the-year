@@ -1263,6 +1263,10 @@ html[lang='ar'] .hint-card small {
   letter-spacing: 0;
   text-transform: none;
 }
+.assist-means {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
 .assist-actions {
   display: flex;
   gap: 8px;

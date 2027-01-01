@@ -165,8 +165,10 @@ describe('German or not', () => {
   it('tells German from English and Arabic', () => {
     for (const t of ['Kaffee, bitte', 'Zwei Brötchen', 'ich möchte eine Brezel', 'Danke!', 'zwei broetchen bitte', '2,50 €', 'Hallo']) expect(isGerman(t), t).toBe(true);
     for (const t of ['a coffee please', 'I would like two rolls', 'hello', 'قهوة من فضلك', 'コーヒーをください', '']) expect(isGerman(t), t).toBe(false);
-    expect(classifyInput('a coffee please', DE)).toMatchObject({ kind: 'l1', lang: 'en', translation: null });
-    expect(classifyInput('قهوة من فضلك', DE)).toMatchObject({ kind: 'l1', lang: 'ar' });
+    // the towns' reader has the line for it (sayit.ts), and none for what the town cannot say
+    expect(classifyInput('a coffee please', DE)).toMatchObject({ kind: 'l1', lang: 'en', translation: { ja: 'Einen Kaffee, bitte.' } });
+    expect(classifyInput('قهوة من فضلك', DE)).toMatchObject({ kind: 'l1', lang: 'ar', translation: { ja: 'Einen Kaffee, bitte.' } });
+    expect(classifyInput('my brother bought a new car yesterday', DE)).toMatchObject({ kind: 'l1', lang: 'en', translation: null });
   });
 });
 

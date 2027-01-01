@@ -1,7 +1,8 @@
 // Berlin: German content. Kept apart from Tokyo's registries: the engine reads it through the `DE` target language.
 export { DE_LEXICON, DE_WORDS } from './lexicon';
 export { DE_SLOTS } from './slots';
-export { BAKERY, BAKERY_PRICES, DE_REACTIONS, JANA } from './bakery';
+export { DE_SPEECH } from './speech';
+export { BAKERY, BAKERY_PRICES, DE_FRIENDLY, DE_REACTIONS, JANA } from './bakery';
 export { MURAT, SPAETI, SPAETI_PRICES } from './spaeti';
 export { DOENER, DOENER_PRICES, EMRE } from './doener';
 export { SABINE, TICKET_PRICES, UBAHN } from './ubahn';

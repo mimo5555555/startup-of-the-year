@@ -3,7 +3,7 @@
 // Arabic. Each asks your name, said back with 「¡Mucho gusto!」 (the same whoever says it: no encantado / encantada to guess); Lucía asks
 // where you are from and what you like doing.
 import type { AvatarSpec, Character, IntentDef, Line, Scenario } from '../types';
-import { L, S, asRecord, nameAlone, node, say } from '../tokyo/dsl';
+import { L, S, asRecord, butNo, nameAlone, node, say } from '../tokyo/dsl';
 
 /** what Madrid's characters say to the global intents (thanks, slow, a greeting, …) and when they did not understand */
 export const ES_REACTIONS = {
@@ -13,7 +13,17 @@ export const ES_REACTIONS = {
   how_are_you: L('Muy bien, gracias.', 'Very well, thank you.', 'بخير جدًا، شكرًا.'),
   slow: L('Claro. Hablo más despacio.', 'Of course. I’ll speak more slowly.', 'بالطبع. سأتكلّم أبطأ.'),
   goodbye: L('¡Hasta luego!', 'See you later!', 'إلى اللقاء!'),
+  go_ahead: L('Dígame.', 'Go ahead.', 'تفضّل.'),
+  price: L('Son {price}.', 'That’s {price}.', 'السعر {price}.'),
+  price_per: L('Son {price} el {unit}.', 'That’s {price} for {unit}.', 'السعر {price} مقابل {unit}.'),
+  which: L('¿Cuál?', 'Which one?', 'أيّها؟'),
+  dear: L('No pasa nada.', 'No problem.', 'لا بأس.'),
   fallback: L('¿Perdón? Otra vez, por favor.', 'Sorry? Once more, please.', 'عفوًا؟ مرة أخرى من فضلك.'),
+  give_up: L('Hablamos otro día. ¡Hasta luego!', 'Let’s talk another day. See you later!', 'لنتحدث في يوم آخر. إلى اللقاء!'),
+} satisfies Record<string, Line>;
+/** what somebody who says tú has other words for */
+export const ES_FRIENDLY = {
+  go_ahead: L('Dime.', 'Go ahead.', 'تفضّل.'),
 } satisfies Record<string, Line>;
 
 const tellName = (next: string): IntentDef => ({
@@ -207,7 +217,8 @@ export const NADIA_MEET: Scenario = {
       suggestions: [S('¡Sí, buena idea!', 'Yes, good idea!', 'نعم، فكرة جيدة!'), S('El jueves no puedo. ¿El viernes?', 'I can’t on Thursday. Friday?', 'لا أستطيع يوم الخميس. الجمعة؟')],
       intents: [
         { id: 'friday', any: ['viernes', 'no puedo', 'otro dia'], next: 'bye_friday', step: 'plan', boost: 5 },
-        { id: 'yes', any: ['si', 'buena idea', 'vale', 'claro', 'perfecto', 'genial', 'de acuerdo'], next: 'bye', step: 'plan', ideal: L('¡Sí, buena idea!', 'Yes, good idea!', 'نعم، فكرة جيدة!') },
+        { id: 'yes', any: ['si', 'buena idea', 'vale', 'claro', 'perfecto', 'genial', 'de acuerdo', 'como no', 'por que no'], next: 'bye', step: 'plan', ideal: L('¡Sí, buena idea!', 'Yes, good idea!', 'نعم، فكرة جيدة!') },
+        butNo(['no'], L('¿No? ¡Venga, solo una hora!', 'No? Come on, just an hour!', 'لا؟ هيا، ساعة واحدة فقط!')),
       ],
     }),
     node({ id: 'bye', end: true, emotion: 'happy', say: [say(L('¡Genial! Hasta el jueves, {name}. ¡Chao!', 'Great! See you on Thursday, {name}. Bye!', 'رائع! إلى الخميس يا {name}. باي!'))], intents: [] }),
