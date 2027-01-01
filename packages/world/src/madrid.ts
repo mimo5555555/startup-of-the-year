@@ -292,7 +292,7 @@ function buildMadridFronts(ctx: BuildCtx): void {
   // the portal of your building: a big wooden door, its number, the bells
   solid.boxB(-22, 0, SOUTH_Z - 0.05, 2.2, 3.2, 0.1, '#5b3a29');
   glow.boxB(-22, 3.25, SOUTH_Z - 0.08, 2.0, 0.5, 0.02, '#f5d58a');
-  signPlane('12', { bg: '#1f3d6b', fg: '#ffffff', round: 6 }, { x: -20.5, y: 2.4, z: SOUTH_Z - 0.1, w: 0.45, h: 0.35, ry: Math.PI });
+  signPlane('12', { bg: '#1f3d6b', fg: '#ffffff', round: 6 }, { x: -22, y: 3.44, z: SOUTH_Z - 0.11, w: 0.48, h: 0.36, ry: Math.PI }); // over the door: beside it, it shone through the goals of the conversation
   pickAt('portal', -22, 1.6, SOUTH_Z - 0.2, 1.2);
   markBuilt('piso');
   // the language-exchange bar: warm windows in a painted wooden front with its door, an awning, its name on the balconies, the terraza

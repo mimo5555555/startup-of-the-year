@@ -16,9 +16,15 @@ export function chromiumPath() {
   throw new Error('No Chromium found');
 }
 
+/**
+ * HEADED=1 (under `xvfb-run -a`) lets the browser put the page together with acceleration, as a phone does. Without it that happens in software,
+ * which has a flaw of its own: where an opaque box covers the lower part of the 3D canvas (the reply area on a phone), a strip as high as the
+ * box can be missing at the canvas's top. It is the browser's: the game's own picture (canvas.toDataURL) and an accelerated browser are whole.
+ */
 export async function launch({ width = 412, height = 860, dpr = 2, mobile = true, locale = 'en-US', colorScheme = 'light' } = {}) {
   const browser = await chromium.launch({
     executablePath: chromiumPath(),
+    headless: !process.env.HEADED,
     args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-gl=angle', '--enable-webgl'],
   });
   const context = await browser.newContext({
