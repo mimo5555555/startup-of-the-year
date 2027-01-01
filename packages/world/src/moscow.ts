@@ -16,6 +16,7 @@ import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
 import { MOSCOW_PARTY } from './parties';
+import { railing } from './railing';
 import { asphaltTexture, blobTexture, sidewalkTexture, skyMaterial } from './textures';
 import { clothesShop, iceCreamCart, letterBox, postOffice } from './townshops';
 
@@ -120,7 +121,7 @@ function dom(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: numbe
       // now and then a balcony with a painted railing
       if (R() < 0.12) {
         solid.boxB(x, y - 0.12, zFront + face * 0.3, 1.3, 0.1, 0.6, '#c9c2b6');
-        solid.boxB(x, y - 0.02, zFront + face * 0.6, 1.3, 0.85, 0.04, '#2f3a33');
+        railing(solid, x, y - 0.02, zFront, face, { w: 1.28, d: 0.58, h: 0.85, colour: '#2f3a33' });
       }
     }
   }

@@ -12,6 +12,7 @@ import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
 import { BERLIN_PARTY } from './parties';
+import { railing } from './railing';
 import { asphaltTexture, blobTexture, grassTexture, sidewalkTexture, skyMaterial } from './textures';
 import { clothesShop, iceCreamCart, letterBox, postOffice } from './townshops';
 
@@ -105,7 +106,7 @@ function altbau(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: nu
     if (((y - y0) / 3.1) % 2 < 1 && y > y0 + 2) {
       for (let x = x0 + 2.2; x + 1 <= x1; x += 4.6) {
         solid.boxB(x + 0.55, y - 0.3, zFront + face * 0.45, 1.9, 0.14, 0.9, '#9a9184');
-        solid.boxB(x + 0.55, y - 0.16, zFront + face * 0.88, 1.9, 0.75, 0.05, '#4a4f55');
+        railing(solid, x + 0.55, y - 0.16, zFront, face, { w: 1.86, d: 0.87, h: 0.8, colour: '#4a4f55' });
       }
     }
   }

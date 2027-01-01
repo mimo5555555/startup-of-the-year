@@ -15,6 +15,7 @@ import type { City } from './city';
 import type { District } from './district';
 import { FRONT_Z, shopRect, type NpcSpawn, type Rect, type ShopBox, type WalkerDef } from './layout';
 import { MADRID_PARTY } from './parties';
+import { railing } from './railing';
 import { asphaltTexture, blobTexture, sidewalkTexture, skyMaterial } from './textures';
 import { clothesShop, iceCreamCart, letterBox, postOffice } from './townshops';
 
@@ -97,9 +98,13 @@ export const MADRID_DISTRICT: District = {
 
 /**
  * A Madrid block over a ground floor that starts at `y0`: rows of tall French windows, each with a little wrought-iron balcony and two
- * shutters, a white band between the floors and a cornice on top; the front faces `face`.
+ * shutters, a white band between the floors and a cornice on top; the front faces `face`. `doors`: where something else stands at street
+ * level (a door, a bar's front), from x to x; no window there, or its balcony would stick out of the door.
  */
-function edificio(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: number, y0: number, top: number, colour: string, face: 1 | -1, R: () => number): void {
+function edificio(
+  ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: number, y0: number, top: number, colour: string, face: 1 | -1, R: () => number,
+  doors: ReadonlyArray<readonly [number, number]> = [],
+): void {
   const { solid, glow } = ctx;
   const w = x1 - x0;
   const cx = (x0 + x1) / 2;
@@ -114,6 +119,8 @@ function edificio(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: 
     solid.boxB(cx, y - 0.35, zFront + face * 0.04, w, 0.14, 0.1, TRIM);
     for (let i = 0; i < cols; i++) {
       const x = x0 + 0.3 + pitch * (i + 0.5);
+      const flowers = R() < 0.35 ? ['#e63946', '#ff8fab', '#f77f00'][Math.floor(R() * 3)]! : null;
+      if (y < 2 && doors.some(([a, b]) => x + 0.65 > a && x - 0.65 < b)) continue;
       const lit = (Math.round(x * 3 + y) & 3) === 0;
       glow.boxB(x, y, zWin, 0.9, 2.1, 0.02, lit ? '#f5d58a' : '#3a4450');
       solid.boxB(x, y + 2.1, zFront + face * 0.02, 1.2, 0.18, 0.08, TRIM); // the lintel
@@ -121,10 +128,9 @@ function edificio(ctx: BuildCtx, x0: number, x1: number, zFront: number, depth: 
       for (const s of [-1, 1]) solid.boxB(x + s * 0.68, y, zFront + face * 0.05, 0.42, 2.1, 0.05, shutter);
       // the little balcony: a slab and its iron railing
       solid.boxB(x, y - 0.12, zFront + face * 0.32, 1.3, 0.1, 0.62, '#b7ada0');
-      solid.boxB(x, y - 0.02, zFront + face * 0.62, 1.3, 0.9, 0.03, IRON);
-      for (const s of [-1, 1]) solid.boxB(x + s * 0.64, y - 0.02, zFront + face * 0.32, 0.03, 0.9, 0.6, IRON);
+      railing(solid, x, y - 0.02, zFront, face, { w: 1.28, d: 0.61, h: 0.9, colour: IRON });
       // a geranium on some balconies
-      if (R() < 0.35) solid.sphere(x + 0.35, y + 0.95, zFront + face * 0.45, 0.17, ['#e63946', '#ff8fab', '#f77f00'][Math.floor(R() * 3)]!, { ws: 6, hs: 5 });
+      if (flowers) solid.sphere(x + 0.35, y + 0.95, zFront + face * 0.45, 0.17, flowers, { ws: 6, hs: 5 });
     }
   }
   // the cornice and the tiled roof behind it
@@ -262,7 +268,8 @@ function buildMadridFronts(ctx: BuildCtx): void {
   MADRID_SHOPS.forEach((s) => edificio(ctx, s.cx - s.w / 2, s.cx + s.w / 2, FRONT_Z, s.d, s.h, 15 + Math.floor(R() * 3) * 1.2, pick(FACADE), 1, R));
   const northGaps: Array<[number, number]> = [[-25.5, -22], [-14, -10], [-2, 1.5], [10.5, 15], [43, 46], [55, 57], [66, 70]];
   northGaps.forEach(([x0, x1]) => {
-    edificio(ctx, x0, x1, FRONT_Z, 12, 0, 14 + Math.floor(R() * 3) * 1.1, pick(FACADE), 1, R);
+    const door: Array<[number, number]> = x1 - x0 > 3 ? [[x0 + 0.7, x0 + 2.1]] : [];
+    edificio(ctx, x0, x1, FRONT_Z, 12, 0, 14 + Math.floor(R() * 3) * 1.1, pick(FACADE), 1, R, door);
     // the street door of the block
     if (x1 - x0 > 3) {
       solid.boxB(x0 + 1.4, 0, FRONT_Z + 0.04, 1.4, 2.6, 0.08, pick(['#5b3a29', '#2f2a26', '#3e6b48']));
@@ -276,7 +283,8 @@ function buildMadridFronts(ctx: BuildCtx): void {
 
   // ---------- south side: your building, the language-exchange bar, the blocks between ----------
   const south: Array<[number, number]> = [[-46, -38], [-38, -30], [-30, -26], [-26, -18], [-18, -10], [-10, -2], [-2, 6], [6, 14], [14, 19], [19, 29], [29, 37], [37, 46], [46, 54], [54, 62], [62, 70]];
-  south.forEach(([x0, x1]) => edificio(ctx, x0, x1, SOUTH_Z, 12, 0, 13.5 + Math.floor(R() * 3) * 1.1, pick(FACADE), -1, R));
+  const fronts: Array<[number, number]> = [[-23.1, -20.9], [19.5, 28.5]]; // the portal of your building and the language-exchange bar
+  south.forEach(([x0, x1]) => edificio(ctx, x0, x1, SOUTH_Z, 12, 0, 13.5 + Math.floor(R() * 3) * 1.1, pick(FACADE), -1, R, fronts));
   collide(12, SOUTH_Z + 6, 116, 12);
   occlude({ x0: -46, x1: 70, z0: SOUTH_Z, z1: SOUTH_Z + 12 });
   mapRect({ x0: -46, x1: 70, z0: SOUTH_Z, z1: SOUTH_Z + 12 }, '#d9a25b');
@@ -286,10 +294,17 @@ function buildMadridFronts(ctx: BuildCtx): void {
   signPlane('12', { bg: '#1f3d6b', fg: '#ffffff', round: 6 }, { x: -20.5, y: 2.4, z: SOUTH_Z - 0.1, w: 0.45, h: 0.35, ry: Math.PI });
   pickAt('portal', -22, 1.6, SOUTH_Z - 0.2, 1.2);
   markBuilt('piso');
-  // the language-exchange bar: warm windows, an awning, its name, the terraza with tables and umbrellas
+  // the language-exchange bar: warm windows in a painted wooden front with its door, an awning, its name on the balconies, the terraza
   glow.boxB(24, 0.5, SOUTH_Z - 0.03, 9, 2.6, 0.04, '#f6d9a1');
+  const wood = '#264653';
+  solid.boxB(24, 0, SOUTH_Z - 0.06, 9.1, 0.62, 0.12, wood);
+  solid.boxB(24, 2.98, SOUTH_Z - 0.06, 9.1, 0.14, 0.12, wood);
+  solid.boxB(24, 2.3, SOUTH_Z - 0.06, 9.1, 0.07, 0.1, wood);
+  for (const x of [19.5, 21.3, 23.1, 24.9, 26.7, 28.5]) solid.boxB(x, 0, SOUTH_Z - 0.06, 0.13, 3.1, 0.13, wood);
+  solid.boxB(24, 0, SOUTH_Z - 0.065, 1.7, 1.0, 0.13, '#2f5a68'); // the door's lower half
+  solid.boxB(24.62, 1.05, SOUTH_Z - 0.14, 0.05, 0.4, 0.05, '#d4a24c'); // and its handle
   for (let i = 0; i < 10; i++) solid.boxB(19.95 + i * 0.9, 3.25, SOUTH_Z - 0.75, 0.9, 0.12, 1.5, i % 2 ? '#c46a45' : '#f6efe2', { rx: -0.25 });
-  signPlane('Intercambio de idiomas', { bg: '#264653', fg: '#f6efe2', round: 8 }, { x: 24, y: 3.85, z: SOUTH_Z - 0.1, w: 3.6, h: 0.6, ry: Math.PI, pickId: 'intercambio_sign' });
+  signPlane('Intercambio de idiomas', { bg: '#264653', fg: '#f6efe2', round: 8 }, { x: 24, y: 4.05, z: SOUTH_Z - 0.68, w: 3.6, h: 0.6, ry: Math.PI, pickId: 'intercambio_sign' });
   for (const tx of [19.2, 28.8]) {
     solid.cyl(tx, 0, 15.6, 0.05, 0.05, 0.72, '#3a3a3a', { seg: 6 });
     solid.cyl(tx, 0.72, 15.6, 0.45, 0.45, 0.04, '#e8e2d8', { seg: 14 });

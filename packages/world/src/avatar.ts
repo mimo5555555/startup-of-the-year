@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AvatarSpec, Emotion, HairStyle } from '@lw/content';
 import { Batch } from './batch';
+import { Face, LOOKS, type FaceLook } from './face';
 
 const BLUSH = '#ff9fa8';
 /** polar angle where a beanie ends (about 73 degrees from the crown): its edge clears the eyes and brows */
@@ -20,7 +21,6 @@ const UNDER_KIMONO = ['backpack', 'apron', 'tie', 'camera', 'skirt', 'coat'];
 const LEAF_COLOURS = ['#f2b33d', '#f07a2a', '#ffd27a', '#7a1f1a'];
 /** a flat five-pointed leaf: a five-sided cone pressed flat (its axis is turned to face out of the robe) */
 const LEAF = new THREE.ConeGeometry(1, 1, 5);
-const MOUTH = '#8a3b45';
 /** with the sun's shadows on, the blob shrinks to this: a contact shadow right under the feet, where the sun's own falls aside */
 const CONTACT_BLOB = 0.6;
 /** the bend of the knees when a jump lands, in seconds */
@@ -52,23 +52,6 @@ const ROPE_S = 1.3;
 const TOSS_S = 0.75;
 const damp = (current: number, target: number, rate: number, dt: number) => current + (target - current) * (1 - Math.exp(-rate * dt));
 
-interface EmotionLook {
-  eyeY: number;
-  mouthW: number;
-  mouthH: number;
-  blush: number;
-  tilt: number;
-}
-
-const LOOKS: Record<Emotion, EmotionLook> = {
-  neutral: { eyeY: 1, mouthW: 1, mouthH: 0.35, blush: 1, tilt: 0 },
-  happy: { eyeY: 0.7, mouthW: 1.35, mouthH: 0.5, blush: 1.4, tilt: 0.03 },
-  excited: { eyeY: 1.15, mouthW: 1.3, mouthH: 0.8, blush: 1.5, tilt: -0.03 },
-  surprised: { eyeY: 1.3, mouthW: 0.6, mouthH: 1.1, blush: 1, tilt: 0 },
-  confused: { eyeY: 1, mouthW: 0.7, mouthH: 0.3, blush: 0.8, tilt: 0.2 },
-  sad: { eyeY: 0.85, mouthW: 0.7, mouthH: 0.25, blush: 0.6, tilt: 0.1 },
-};
-
 export class Avatar {
   readonly root = new THREE.Group();
   private upper = new THREE.Group();
@@ -78,7 +61,7 @@ export class Avatar {
   private legL = new THREE.Group();
   private legR = new THREE.Group();
   private eyes!: THREE.Mesh;
-  private mouth!: THREE.Mesh;
+  private face!: Face;
   private blob: THREE.Mesh;
   private parts: THREE.Mesh[] = [];
   /** the body's width (spec.stocky), which the blob follows */
@@ -91,7 +74,7 @@ export class Avatar {
   private talkBlend = 0;
   private mouthLevel: number | null = null;
   private emotion: Emotion = 'neutral';
-  private look = { ...LOOKS.neutral };
+  private look: FaceLook = { ...LOOKS.neutral };
   private bowT = 1;
   private bowDepth = 0.55;
   private waveT = 0;
@@ -242,17 +225,17 @@ export class Avatar {
     const h = new Batch();
     const cy = 0.27;
     h.sphere(0, cy, 0, 0.3, skin, { sy: 0.97, ws: 22, hs: 16 });
-    h.sphere(-0.3, cy - 0.01, 0, 0.05, skinShade, { sx: 0.5, ws: 8, hs: 6 });
-    h.sphere(0.3, cy - 0.01, 0, 0.05, skinShade, { sx: 0.5, ws: 8, hs: 6 });
+    // the ears stand out of short hair; a bob and long hair hang over them
+    if (spec.hair.style !== 'bob' && spec.hair.style !== 'long') for (const s of [-1, 1]) h.sphere(s * 0.312, cy - 0.01, 0, 0.052, skinShade, { sx: 0.55, ws: 10, hs: 8 });
     h.sphere(0, cy - 0.05, 0.3, 0.02, shade(skin, 0.85), { ws: 6, hs: 4 });
     for (const s of [-1, 1]) {
       h.sphere(s * 0.175, cy - 0.065, 0.235, 0.05, BLUSH, { sy: 0.6, sz: 0.3, ws: 8, hs: 6 });
-      h.box(s * 0.115, cy + 0.09, 0.278, 0.075, 0.016, 0.012, shade(hairC, 0.7), { rz: s * -0.12 });
     }
     this.hair(h, spec.hair.style, hairC, cy, spec.accent, acc.has('cap') || acc.has('beanie') || acc.has('helmet'));
     if (acc.has('glasses')) {
-      for (const s of [-1, 1]) h.torus(s * 0.115, cy + 0.005, 0.282, 0.078, 0.011, '#2b2b36');
-      h.box(0, cy + 0.01, 0.285, 0.05, 0.012, 0.012, '#2b2b36');
+      // each rim is turned a little to follow the face: flat ones sank into it beside the nose
+      for (const s of [-1, 1]) h.torus(s * 0.117, cy + 0.005, 0.284, 0.076, 0.0105, '#2b2b36', { ry: s * 0.36 });
+      h.box(0, cy + 0.02, 0.311, 0.086, 0.013, 0.012, '#2b2b36', { jitter: 0 });
     }
     if (acc.has('headband')) {
       h.torus(0, cy + 0.12, 0, 0.3, 0.032, spec.accent, { rx: Math.PI / 2 });
@@ -301,17 +284,11 @@ export class Avatar {
       this.eyes = eyes;
     }
 
-    // mouth is its own mesh so it can open and close
-    const m = new Batch();
-    m.sphere(0, 0, 0, 0.052, MOUTH, { sy: 0.5, sz: 0.35, ws: 10, hs: 8 });
-    const mouth = this.mesh(m, material, false);
-    if (mouth && !acc.has('mask')) {
-      mouth.position.set(0, cy - 0.115, 0.285);
-      this.head.add(mouth);
-      this.mouth = mouth;
-    } else if (mouth) {
-      this.mouth = mouth;
-    }
+    // the brows and the mouth follow the mood and the words
+    this.face = new Face(material, shade(hairC, 0.7), { mouth: !acc.has('mask'), glasses: acc.has('glasses') });
+    this.face.mesh.position.set(0, cy, 0);
+    this.parts.push(this.face.mesh);
+    this.head.add(this.face.mesh);
     if (kimono) this.kimonoRobe(spec, material, stocky);
   }
 
@@ -578,7 +555,7 @@ export class Avatar {
 
     // face
     const target = LOOKS[this.emotion];
-    for (const k of Object.keys(target) as Array<keyof EmotionLook>) this.look[k] = damp(this.look[k], target[k], 8, dt);
+    for (const k of Object.keys(target) as Array<keyof FaceLook>) this.look[k] = damp(this.look[k], target[k], 8, dt);
     const nodAmp = 0.05 * this.talkBlend;
     this.head.rotation.x = Math.sin(t * 7.3) * nodAmp * (0.5 + this.gesture) + Math.sin(t * 1.3) * 0.015;
     this.head.rotation.z = Math.sin(t * 0.9) * 0.02 + this.look.tilt;
@@ -597,13 +574,10 @@ export class Avatar {
     }
     if (this.eyes) this.eyes.scale.set(1, this.look.eyeY * blink, 1);
 
-    if (this.mouth) {
-      let open: number;
-      if (this.mouthLevel !== null) open = this.mouthLevel;
-      else if (this.talking) open = Math.min(1, 0.15 + 0.85 * Math.abs(Math.sin(t * 12.5) * Math.sin(t * 4.7 + 1.3)) * 1.4);
-      else open = 0;
-      this.mouth.scale.set(this.look.mouthW * (1 - open * 0.15), Math.max(0.18, this.look.mouthH * 0.6 + open * 1.3), 1);
-    }
+    let open = 0;
+    if (this.mouthLevel !== null) open = this.mouthLevel;
+    else if (this.talking) open = Math.min(1, 0.15 + 0.85 * Math.abs(Math.sin(t * 12.5) * Math.sin(t * 4.7 + 1.3)) * 1.4);
+    this.face.draw(this.look, open);
   }
 
   dispose() {
