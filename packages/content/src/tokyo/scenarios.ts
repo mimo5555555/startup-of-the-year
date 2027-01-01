@@ -1,6 +1,6 @@
 import type { IntentDef, Line, SayVariant, Scenario } from '../types';
 
-import { L, S, say, node, asRecord, REPEAT_S } from './dsl';
+import { L, S, say, node, asRecord, iie, REPEAT_S } from './dsl';
 
 // The four shop-like scenarios are refitted for the game (docs/GAME_DESIGN.md §6.2, §6.6): prices come from `SessionGameHooks.vars`
 // ({price}, {total}, {fare}), a `charge` node ends the purchase and `short` / `leave` end it politely without one. Without game hooks
@@ -104,6 +104,9 @@ export const CAFE: Scenario = {
       intents: [
         { id: 'hot', any: ['ほっと', 'あつい', 'あたたかい', '熱い', '温かい', 'hotto'], next: 'anything_else', step: 'temp', request: true, ideal: L('ホット|を|ください。', 'Hot, please.', 'ساخن من فضلك.') },
         { id: 'iced', any: ['あいす', 'つめたい', '冷たい', 'ひえ', 'aisu', 'こおり'], next: 'anything_else', step: 'temp', request: true, ideal: L('アイス|を|お願いします。', 'Iced, please.', 'بارد من فضلك.') },
+        // (the twist asks 「アイスでいいですか？」)
+        { id: 'iced_ok', any: ['はい', 'いいです', 'だいじょうぶ', '大丈夫'], when: { flag: 'twist' }, next: 'anything_else', step: 'temp' },
+        iie({ when: { flag: 'twist' }, next: 'recommend' }),
       ],
     }),
     node({
@@ -185,6 +188,9 @@ const konbiniBuy: IntentDef[] = [
 const heatAnswers: IntentDef[] = [
   { id: 'heat_yes', any: ['あたためて', '温めて', 'あたためます'], stay: true, reply: L('はい、|温めます|ね。', 'Sure, I will heat it.', 'حسنًا، سأسخّنه.') },
   { id: 'heat_no', any: ['あたためなくて', '温めなくて', 'そのまま'], stay: true, reply: L('わかりました。', 'Understood.', 'حسنًا.') },
+  // 「温めますか？」 is asked about the bento only
+  { id: 'heat_ok', any: ['はい'], when: { slot: 'item', in: ['bento'] }, stay: true, reply: L('はい、|温めます|ね。', 'Sure, I will heat it.', 'حسنًا، سأسخّنه.') },
+  iie({ when: { slot: 'item', in: ['bento'] }, stay: true, reply: L('わかりました。', 'Understood.', 'حسنًا.') }),
 ];
 
 export const KONBINI: Scenario = {
@@ -435,9 +441,9 @@ const ramenBill: IntentDef[] = [
   { id: 'gochisosama', any: ['ごちそうさま'], next: 'price' },
 ];
 const itadakimasu: IntentDef = { id: 'itadakimasu', any: ['いただきます', 'itadakimasu'], next: 'tasting' };
-const delicious: IntentDef = { id: 'delicious', any: ['おいしい', 'うまい', '美味しい', 'おいしー'], next: 'bill_prompt', step: 'tasty' };
+const delicious: IntentDef = { id: 'delicious', any: ['おいしい', 'うまい', '美味しい', 'おいしー', 'はい'], next: 'bill_prompt', step: 'tasty' };
 const spicyIntents = (hot: string, mild: string): IntentDef[] => [
-  { id: 'not_spicy', any: ['からくない', 'からくなく', 'からいのはちょっと', 'まいるど', 'にがて', '苦手'], next: mild, step: 'spice' },
+  { id: 'not_spicy', any: ['からくない', 'からくなく', 'からいのはちょっと', 'まいるど', 'にがて', '苦手', 'いいえ'], next: mild, step: 'spice' },
   { id: 'spicy_ok', any: ['だいじょうぶ', '大丈夫', 'はい', 'だいすき', 'すき', 'からくてもいい'], none: ['からくない', 'にがて', '苦手'], next: hot, step: 'spice' },
 ];
 

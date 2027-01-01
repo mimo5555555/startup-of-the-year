@@ -69,6 +69,8 @@ function walk(id: string, l1: L1, flags: Record<string, boolean>) {
     for (const i of path) s.pickSuggestion(i);
     return s;
   };
+  // breadth first: every state by its shortest way
+  const queue: number[][] = [[]];
   const visit = (path: number[]) => {
     const s = replay(path);
     const key = `${s.nodeId}|${[...s.stepsDone].sort().join(',')}|${slotKey(s)}`;
@@ -95,10 +97,10 @@ function walk(id: string, l1: L1, flags: Record<string, boolean>) {
         problems.push(`${s.nodeId}/#${i} typed "${l1 === 'en' ? sg.en : sg.ar}": ${(e as Error).message}`);
       }
       if (r.ended) ended.add(`${s.nodeId}/#${i}`);
-      else if (r.learner.matched) visit([...path, i]);
+      else if (r.learner.matched) queue.push([...path, i]);
     });
   };
-  visit([]);
+  for (let path = queue.shift(); path; path = queue.shift()) visit(path);
   return { problems, visited, ended };
 }
 

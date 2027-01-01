@@ -1,5 +1,5 @@
 import type { IntentDef, Line, SayVariant, Scenario } from '../types';
-import { L, S, say, node, asRecord, REPEAT_S } from './dsl';
+import { L, S, say, node, asRecord, iie, REPEAT_S } from './dsl';
 import { yenToJa } from './game/jp-language';
 
 // Story scenes (docs/GAME_DESIGN.md §6.5 TripPanel, §7.2 Chapters 5 and 7). Release 2 wave C1 builds `trip_hikarigaoka`; wave C2 the festival
@@ -102,7 +102,7 @@ export const TRIP_HIKARIGAOKA: Scenario = {
         // asking or buying at once: the greeting is taken as given
         pickSouvenir('quote', 'greet'),
         ...askIntents('greet'),
-        { id: 'greet', any: ['こんにちは', 'はじめまして', 'でんしゃ', '電車', 'きました', 'はい', 'すみません'], next: 'town', step: 'greet', ideal: L('はい、|電車|で|来ました。', 'Yes, I came by train.', 'نعم، جئت بالقطار.') },
+        { id: 'greet', any: ['こんにちは', 'はじめまして', 'でんしゃ', '電車', 'きました', 'はい', 'いいえ', 'すみません'], next: 'town', step: 'greet', ideal: L('はい、|電車|で|来ました。', 'Yes, I came by train.', 'نعم، جئت بالقطار.') },
         justLooking,
         later(),
       ],
@@ -122,7 +122,7 @@ export const TRIP_HIKARIGAOKA: Scenario = {
       emotion: 'happy',
       say: [say(L('お菓子|と|お土産|が|おすすめ|です|よ。|お土産|は|いかが|です|か？', 'I recommend the sweets and the souvenirs. Would you like a souvenir?', 'أنصحك بالحلوى والهدايا التذكارية. هل تريد هدية تذكارية؟'))],
       suggestions: [SOUVENIR_S, JUST_LOOKING_S, THINK_S, REPEAT_S],
-      intents: [pickSouvenir('quote', 'souvenir'), askPrice, justLooking, later(), { id: 'again', any: ['もういちど'], next: 'reco' }],
+      intents: [pickSouvenir('quote', 'souvenir'), askPrice, justLooking, iie({ stay: true, reply: justLooking.reply }), later(), { id: 'again', any: ['もういちど'], next: 'reco' }],
     }),
     // where is something: right by the station, and the offer
     node({
@@ -135,6 +135,7 @@ export const TRIP_HIKARIGAOKA: Scenario = {
         { id: 'repeat_right', any: ['みぎ', '右', 'そうです'], stay: true, reply: L('はい、|そうです。', 'Yes, that is right.', 'نعم، هذا صحيح.') },
         askPrice,
         justLooking,
+        iie({ stay: true, reply: justLooking.reply }),
         later(),
         { id: 'again', any: ['もういちど'], next: 'where' },
       ],
@@ -211,7 +212,7 @@ const orderFood = (step?: string): IntentDef => ({
 const stallReco: IntentDef = { id: 'recommend', any: ['おすすめ', 'オススメ', 'なにがおいしい', 'なにがいい'], next: 'reco', request: true, ideal: L('おすすめ|は|何|です|か？', 'What do you recommend?', 'بماذا تنصح؟') };
 const enjoy: IntentDef = {
   id: 'enjoy',
-  any: ['たのしい', '楽しい', 'たのしんで', '楽しんで', 'たのしみ', 'すごい', 'きれい', 'はい', 'いいです', 'こんばんは', 'こんにちは'],
+  any: ['たのしい', '楽しい', 'たのしんで', '楽しんで', 'たのしみ', 'すごい', 'きれい', 'はい', 'いいえ', 'いいです', 'こんばんは', 'こんにちは'],
   none: ['ください', 'おすすめ'],
   next: 'menu',
   step: 'greet',

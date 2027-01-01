@@ -42,6 +42,8 @@ describe('job_konbini_intro: every chip is understood', () => {
         for (const i of path) s.pickSuggestion(i);
         return s;
       };
+      // breadth first: every state by its shortest way
+      const queue: number[][] = [[]];
       const visit = (path: number[]) => {
         const s = replay(path);
         const key = `${s.nodeId}|${[...s.stepsDone].sort().join(',')}`;
@@ -55,10 +57,10 @@ describe('job_konbini_intro: every chip is understood', () => {
           if (!r.learner.matched) problems.push(`${s.nodeId}/#${i} "${sg.written}" was not understood`);
           else if (r.character.kind === 'fallback') problems.push(`${s.nodeId}/#${i} "${sg.written}" got a fallback`);
           if (r.character.line.tokens.some((tk) => !tk.punct && !tk.raw && !tk.gloss)) problems.push(`${s.nodeId}/#${i}: Tanaka's answer has a token without gloss`);
-          if (r.learner.matched && !r.ended) visit([...path, i]);
+          if (r.learner.matched && !r.ended) queue.push([...path, i]);
         });
       };
-      visit([]);
+      for (let path = queue.shift(); path; path = queue.shift()) visit(path);
       expect(problems).toEqual([]);
       const seen = new Set([...visited].map((k) => k.split('|')[0]));
       for (const n of ['start', 'explain', 'accept', 'thanks']) expect(seen.has(n), n).toBe(true);

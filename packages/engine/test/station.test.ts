@@ -69,6 +69,8 @@ function walk(sc: Scenario, l1: L1, mk: () => Partial<SessionOptions> = () => ({
     for (const i of path) s.pickSuggestion(i);
     return s;
   };
+  // breadth first: every state by its shortest way
+  const queue: number[][] = [[]];
   const visit = (path: number[]) => {
     const s = replay(path);
     const key = `${s.nodeId}|${[...s.stepsDone].sort().join(',')}`;
@@ -84,10 +86,10 @@ function walk(sc: Scenario, l1: L1, mk: () => Partial<SessionOptions> = () => ({
       if (!r.learner.matched) problems.push(`${sc.id}/${s.nodeId}/#${i} "${sg.written}" was not understood`);
       else if (r.character.kind === 'fallback') problems.push(`${sc.id}/${s.nodeId}/#${i} "${sg.written}" got a fallback`);
       if (r.character.line.tokens.some((tk) => tk.s === '…')) problems.push(`${sc.id}/${s.nodeId}/#${i}: Sato's answer has an unresolved variable`);
-      if (r.learner.matched && !r.ended) visit([...path, i]);
+      if (r.learner.matched && !r.ended) queue.push([...path, i]);
     });
   };
-  visit([]);
+  for (let path = queue.shift(); path; path = queue.shift()) visit(path);
   return { problems, nodes: visited.size };
 }
 

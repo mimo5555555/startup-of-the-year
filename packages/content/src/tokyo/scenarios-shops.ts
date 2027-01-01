@@ -1,5 +1,5 @@
 import type { IntentDef, Line, SayVariant, Scenario } from '../types';
-import { L, S, say, node, asRecord, REPEAT_S } from './dsl';
+import { L, S, say, node, asRecord, iie, REPEAT_S } from './dsl';
 
 // Station scenarios (agent 2G, docs/GAME_DESIGN.md §6.3): `station_ic` buys and tops up the IC card (and pays a balance back) and
 // `sato_directions` asks the way inside the station. Both are Sato's; the info scenario `station` stays in scenarios.ts.
@@ -136,6 +136,7 @@ export const STATION_IC: Scenario = {
         { id: 'pay_cash', slot: 'payMethod', slotOptions: ['cash'], slotRequired: true, next: 'done' },
         { id: 'pay_ok', any: YES_KEYS, next: 'done' },
         CASH_ONLY,
+        iie({ stay: true, reply: CASH_ONLY.reply }),
         later(),
       ],
     }),

@@ -1,5 +1,5 @@
 import type { IntentDef, Line, SayVariant, Scenario, SceneNode } from '../types';
-import { L, S, say, node, asRecord, REPEAT_S } from './dsl';
+import { L, S, say, node, asRecord, iie, REPEAT_S } from './dsl';
 import { yenToJa } from './game/jp-language';
 
 // Fuku-Fuku's second-hand corner (Release 2 wave B2, docs/GAME_DESIGN.md §6.3 `fuku_home`, §5.2): Rin sells seven pieces of furniture.
@@ -191,6 +191,7 @@ export const FUKU_HOME: Scenario = {
         { id: 'take_carry', slot: 'delivery', slotOptions: ['carry'], slotRequired: true, next: 'quote_small', step: 'take', request: true, ideal: L('持ち帰り|で|お願いします。', 'I will carry it, please.', 'سأحملها من فضلك.') },
         { id: 'take_yes', any: ['はい', 'おねがい', 'わかりました', 'いいです'], none: ['はいそう', 'いいえ', 'かんがえ'], next: 'quote_small', step: 'take' },
         { id: 'take_deliver', slot: 'delivery', slotOptions: ['deliver'], slotRequired: true, stay: true, reply: L('小さい|ので、|持ち帰り|できます|よ。', 'It is small, so you can carry it home.', 'إنها صغيرة، لذا يمكنك حملها إلى البيت.') },
+        iie({ stay: true, reply: L('小さい|ので、|持ち帰り|できます|よ。', 'It is small, so you can carry it home.', 'إنها صغيرة، لذا يمكنك حملها إلى البيت.') }),
         later(),
       ],
     }),

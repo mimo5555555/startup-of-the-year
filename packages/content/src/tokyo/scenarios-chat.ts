@@ -223,7 +223,7 @@ export const CHAT_PLAN: Scenario = {
       ],
       intents: [
         { id: 'ask_time', any: ['なんじ', '何時', 'いつ', 'じかん'], next: 'time', step: 'reply' },
-        { id: 'no_polite', any: ['ごめん', 'すみません', 'ちょっと', 'むり', '無理', 'だめ', 'いけません', 'いけない', 'またこんど', 'また今度'], next: 'decline_ok', step: 'reply' },
+        { id: 'no_polite', any: ['いいえ', 'ううん', 'ごめん', 'すみません', 'ちょっと', 'むり', '無理', 'だめ', 'いけません', 'いけない', 'またこんど', 'また今度'], next: 'decline_ok', step: 'reply' },
         { id: 'yes', any: ['いいよ', 'いいです', 'はい', 'うん', 'いきます', '行きます', 'いく', '行く', 'もちろん', 'あいましょう', '会いましょう'], none: ['いいえ', 'ごめん', 'ちょっと', 'すみません'], next: 'time', step: 'reply' },
       ],
     }),

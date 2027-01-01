@@ -56,6 +56,8 @@ function walk(l1: L1, mk: () => Partial<SessionOptions>) {
     for (const i of path) s.pickSuggestion(i);
     return s;
   };
+  // breadth first: every state by its shortest way
+  const queue: number[][] = [[]];
   const visit = (path: number[]) => {
     const s = replay(path);
     const key = `${s.nodeId}|${[...s.stepsDone].sort().join(',')}|${variantOf(slots(s).clothes)}`;
@@ -72,10 +74,10 @@ function walk(l1: L1, mk: () => Partial<SessionOptions>) {
       else if (r.character.kind === 'fallback') problems.push(`${s.nodeId}/#${i} "${sg.written}" got a fallback`);
       if (r.character.line.tokens.some((tk) => tk.s === '…' && !tk.punct)) problems.push(`${s.nodeId}/#${i} "${sg.written}": Rin's answer has an unresolved variable`);
       if (r.character.line.tokens.some((tk) => !tk.punct && !tk.raw && !tk.gloss)) problems.push(`${s.nodeId}/#${i}: Rin's answer has a token without gloss`);
-      if (r.learner.matched && !r.ended) visit([...path, i]);
+      if (r.learner.matched && !r.ended) queue.push([...path, i]);
     });
   };
-  visit([]);
+  for (let path = queue.shift(); path; path = queue.shift()) visit(path);
   return { problems, nodes: visited.size, visited };
 }
 

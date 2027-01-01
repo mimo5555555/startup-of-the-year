@@ -1,5 +1,5 @@
 import type { IntentDef, Scenario } from '../types';
-import { L, S, say, node, asRecord } from './dsl';
+import { L, S, say, node, asRecord, iie } from './dsl';
 
 // 居酒屋「なごみ」 (Nagomi, the izakaya at the west end of the south row, Chapter 6). One conversation with Misaki, the server, for an evening
 // out with a friend:
@@ -179,6 +179,8 @@ export const IZAKAYA_DINNER: Scenario = {
       intents: [
         { id: 'split_half', slot: 'billSplit', slotOptions: ['half'], slotRequired: true, next: 'split', step: 'split', request: true, ideal: L('割り勘|で|お願いします。', 'We will split it, please.', 'سنقسّمه من فضلك.') },
         { id: 'together', any: ['いっしょ', '一緒', 'まとめて', 'はい'], none: ['わりかん', '割り勘', 'べつべつ', '別々', 'はんぶん', '半分'], next: 'pay', step: 'split' },
+        // 「ご一緒でよろしいですか？」 – 「いいえ」: then it is split
+        iie({ gives: { billSplit: 'half' }, next: 'split', step: 'split' }),
         later(),
       ],
     }),

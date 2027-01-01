@@ -470,6 +470,9 @@ export { toKatakana };
 /** Only digits (any width, with separators), optionally with ¥ in front or 円 / えん behind: a price or a quantity said as a number (§6.2). */
 export const JA_NUMERIC = /^[¥￥]?\s*[0-9０-９][0-9０-９,，]*\s*(?:円|えん)?$/;
 
+/** Written without spaces, 「いい」 (good) is in 「いいえ」 (no) and 「うん」 (yes) in 「ううん」 (no): a keyword is not looked for in there. */
+const JA_NO = ['いいえ', 'ううん'];
+
 /** Japanese, the first target language: everything above, read through the dictionary and folded as kana (§12.4). */
 export const JA: TargetLanguage = {
   id: 'ja',
@@ -481,7 +484,7 @@ export const JA: TargetLanguage = {
   yes: ['はい', 'ええ', 'うん', 'お願いします', 'ぜひ', 'もちろん', 'いいですね', 'いいね', 'いいよ', 'はい、ありがとう', 'はい、ありがとうございます'],
   matchForms: jaMatchForms,
   keyUsable: (f) => f.loose.length >= 2 || (f.loose.length === 1 && hasKanji(f.loose)),
-  contains: (text, key) => text.includes(key),
+  contains: (text, key) => (JA_NO.some((w) => key.includes(w)) ? text : JA_NO.reduce((s, w) => s.replaceAll(w, ' '), text)).includes(key),
   parseNumbers: (text) => parseNumbersIn(text),
   segment: (text) => segmentFree(text, LEXICON),
   captureName,

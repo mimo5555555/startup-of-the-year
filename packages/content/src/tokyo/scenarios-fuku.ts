@@ -1,5 +1,5 @@
 import type { IntentDef, Line, SayVariant, Scenario } from '../types';
-import { L, S, say, node, asRecord, REPEAT_S } from './dsl';
+import { L, S, say, node, asRecord, iie, REPEAT_S } from './dsl';
 
 // Fuku-Fuku, the clothes shop (docs/GAME_DESIGN.md §6.3, §6.2): Rin is polite staff (a quick, cheeky young clerk; her casual register at
 // friendship is not in this release). Prices only through Vars ({price}, {total}), supplied by the game's hooks (the price of `clothes`,
@@ -201,6 +201,7 @@ export const FUKU_CLOTHES: Scenario = {
       intents: [
         { id: 'pick_colour', slot: 'clothesColour', slotRequired: true, next: 'offer', request: true, ideal: L('{clothesColour}|を|お願いします。', '{clothesColour}, please.', '{clothesColour} من فضلك.') },
         { id: 'colour_ok', any: ['はい', 'おねがい', 'いいです', 'これ'], next: 'offer' },
+        iie({ next: 'shelves' }),
         // the price is read at the fitting-room offer that follows
         { id: 'ask_price', any: ['いくら', 'ねだん'], stay: true, reply: L('後で、|お値段|を|お知らせ|します。', 'I will tell you the price in a moment.', 'سأخبرك بالسعر بعد قليل.') },
         later(),

@@ -78,6 +78,8 @@ function walk(id: string, l1: L1, flags: Record<string, boolean>, startNode?: st
     unresolved: tokens.some((t) => t.s === '…' && !t.punct),
     noGloss: tokens.some((t) => !t.punct && !t.raw && !t.gloss),
   });
+  // breadth first: every state by its shortest way
+  const queue: number[][] = [[]];
   const visit = (path: number[]) => {
     const s = replay(path);
     const key = `${s.nodeId}|${[...s.stepsDone].sort().join(',')}`;
@@ -94,10 +96,10 @@ function walk(id: string, l1: L1, flags: Record<string, boolean>, startNode?: st
       if (c.unresolved) problems.push(`${s.nodeId}/#${i}: the friend's answer has an unresolved variable`);
       if (c.noGloss) problems.push(`${s.nodeId}/#${i}: the friend's answer has a token without gloss`);
       if (r.ended) endings++;
-      else if (r.learner.matched) visit([...path, i]);
+      else if (r.learner.matched) queue.push([...path, i]);
     });
   };
-  visit([]);
+  for (let path = queue.shift(); path; path = queue.shift()) visit(path);
   return { problems, visited, endings };
 }
 

@@ -1,5 +1,5 @@
 import type { IntentDef, Line, SayVariant, Scenario, SceneNode, Suggestion } from '../types';
-import { L, S, say, node, asRecord, REPEAT_S } from './dsl';
+import { L, S, say, node, asRecord, iie, REPEAT_S } from './dsl';
 
 // Hang-outs and home visits (Release 2 wave B1, docs/GAME_DESIGN.md §8.8). Everything here pays hearts and AP, never yen (`pay: 'none'`).
 //
@@ -367,6 +367,8 @@ interface HomeSpec {
   enter: SayVariant[];
   offer: SayVariant[];
   look: SayVariant[];
+  /** what else can be said to that */
+  lookMore?: IntentDef[];
   /** the nodes of the unique step: the first is entered from `look`, the last leaves for `leave` */
   unique: SceneNode[];
   leave: SayVariant[];
@@ -413,6 +415,7 @@ function homeVisit(h: HomeSpec): Scenario {
         intents: [
           { id: 'compliment', all: [['へや'], ['いい', 'きれい', 'すてき', 'ひろい', 'あたたかい', 'すごい']], next: first, step: 'look', ideal: L('いい|部屋|です|ね。', 'This is a nice room.', 'إنها غرفة جميلة.') },
           { id: 'ask_prop', any: ['なに', 'あれ', 'これ', 'それ'], none: ['へや'], next: first, step: 'look' },
+          ...(h.lookMore ?? []),
         ],
       }),
       ...h.unique,
@@ -447,6 +450,8 @@ export const HOME_MIO: Scenario = homeVisit({
   enter: reg(L('いらっしゃい！|上がって、|上がって！', 'Welcome! Come in, come in!', 'أهلًا! تفضّل بالدخول!'), L('いらっしゃい。|どうぞ、|上がって|ください。', 'Welcome. Please come in.', 'أهلًا. تفضّل بالدخول من فضلك.')),
   offer: reg(L('お茶、|飲む？|どうぞ、|座って！', 'Want some tea? Please sit down!', 'هل تريد شايًا؟ تفضّل بالجلوس!'), L('お茶|を|どうぞ。|座って|ください。', 'Please have some tea. Please sit down.', 'تفضّل الشاي. تفضّل بالجلوس.')),
   look: reg(L('どう？|せまい|でしょ？', 'How is it? It is small, right?', 'ما رأيك؟ إنها صغيرة، أليس كذلك؟'), L('どう|です|か？|せまい|です|よ|ね。', 'How is it? It is small, is it not?', 'ما رأيك؟ إنها صغيرة، أليس كذلك؟')),
+  // 「せまいですよね。」 – 「いいえ」 is a compliment
+  lookMore: [iie({ next: 'poster', step: 'look' })],
   unique: [
     node({
       id: 'poster',
@@ -456,7 +461,7 @@ export const HOME_MIO: Scenario = homeVisit({
         L('ありがとう|ございます。|あの|ポスター|が|気になります|か？|カメラ|も|あります|よ。', 'Thank you. Are you curious about that poster? I have a camera too.', 'شكرًا. هل أثار ذلك الملصق فضولك؟ لدي كاميرا أيضًا.'),
       ),
       suggestions: [S('その|ポスター|は|何|です|か？', 'What is that poster?', 'ما هذا الملصق؟'), S('その|カメラ|は|いい|です|ね。', 'That camera is nice.', 'هذه الكاميرا جميلة.'), S('カメラ|が|好き|です|か？', 'Do you like cameras?', 'هل تحبين الكاميرات؟')],
-      intents: [{ id: 'ask_poster', any: ['ポスター', 'カメラ', 'なに', 'すき'], next: 'photo', ideal: L('その|ポスター|は|何|です|か？', 'What is that poster?', 'ما هذا الملصق؟') }],
+      intents: [{ id: 'ask_poster', any: ['ポスター', 'カメラ', 'なに', 'すき', 'はい', 'うん'], next: 'photo', ideal: L('その|ポスター|は|何|です|か？', 'What is that poster?', 'ما هذا الملصق؟') }],
     }),
     node({
       id: 'photo',
@@ -501,7 +506,7 @@ export const HOME_AIKO: Scenario = homeVisit({
       emotion: 'happy',
       say: same(L('隣|の|部屋|も|見ます|か？|ここ|と|同じ、|畳|の|部屋|です。', 'Would you like to see the next room? It is a tatami room like this one.', 'هل تريد أن ترى الغرفة المجاورة؟ إنها غرفة حصير مثل هذه.')),
       suggestions: [S('はい、|見たい|です。', 'Yes, I would like to see it.', 'نعم، أريد أن أراها.'), S('見て|も|いい|です|か？', 'May I see it?', 'هل يمكنني رؤيتها؟'), S('広い|です|ね！', 'It is spacious!', 'إنها واسعة!')],
-      intents: [{ id: 'see_room', any: ['みたい', 'みて', 'はい', 'いい', 'ひろい'], next: 'leave', step: 'unique' }],
+      intents: [{ id: 'see_room', any: ['みたい', 'みて', 'はい', 'いい', 'ひろい'], next: 'leave', step: 'unique' }, iie({ next: 'leave' })],
     }),
   ],
   leave: same(L('もう|お帰り|です|か。|また|いつでも|どうぞ。', 'Are you leaving already? Please come any time.', 'هل ستغادر الآن؟ تعال في أي وقت من فضلك.')),
@@ -537,7 +542,7 @@ export const HOME_KENJI: Scenario = homeVisit({
       emotion: 'happy',
       say: reg(L('どう|だ？|うまい|か？', 'How is it? Is it good?', 'كيف هو؟ هل هو لذيذ؟'), L('どう|です|か？|おいしい|です|か？', 'How is it? Is it delicious?', 'كيف هو؟ هل هو لذيذ؟')),
       suggestions: [S('おいしい|です！', 'It is delicious!', 'إنه لذيذ!'), S('とても|おいしい|です。', 'It is very delicious.', 'إنه لذيذ جدًا.'), S('これ|は|おいしい|です|ね。', 'This is delicious.', 'هذا لذيذ.')],
-      intents: [{ id: 'compliment_food', any: ['おいしい', 'うまい', 'すごい', 'いい'], next: 'q_age' }],
+      intents: [{ id: 'compliment_food', any: ['おいしい', 'うまい', 'すごい', 'いい', 'はい', 'うん'], next: 'q_age' }],
     }),
     node({
       id: 'q_age',

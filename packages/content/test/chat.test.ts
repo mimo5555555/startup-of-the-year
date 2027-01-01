@@ -65,6 +65,8 @@ function walk(id: string, l1: L1, flags: Record<string, boolean>) {
     for (const i of path) s.pickSuggestion(i);
     return s;
   };
+  // breadth first: every state by its shortest way
+  const queue: number[][] = [[]];
   const visit = (path: number[]) => {
     const s = replay(path);
     const key = `${s.nodeId}|${[...s.stepsDone].sort().join(',')}`;
@@ -79,10 +81,10 @@ function walk(id: string, l1: L1, flags: Record<string, boolean>) {
       if (r.character.line.tokens.some((tk) => tk.s === '…' && !tk.punct)) problems.push(`${s.nodeId}/#${i}: the friend's answer has an unresolved variable`);
       if (r.character.line.tokens.some((tk) => !tk.punct && !tk.raw && !tk.gloss)) problems.push(`${s.nodeId}/#${i}: the friend's answer has a token without gloss`);
       if (r.ended) ended.add(`${s.nodeId}/#${i}`);
-      else if (r.learner.matched) visit([...path, i]);
+      else if (r.learner.matched) queue.push([...path, i]);
     });
   };
-  visit([]);
+  for (let path = queue.shift(); path; path = queue.shift()) visit(path);
   return { problems, visited, ended };
 }
 
@@ -338,6 +340,8 @@ describe('chat templates: typed Japanese, romaji, English and Arabic', () => {
     for (const id of IDS) {
       for (const l1 of ['en', 'ar'] as const) {
         const seen = new Set<string>();
+        // breadth first: every state by its shortest way
+        const queue: number[][] = [[]];
         const visit = (path: number[]) => {
           const s = open(id, l1, {});
           for (const i of path) s.pickSuggestion(i);
@@ -354,10 +358,10 @@ describe('chat templates: typed Japanese, romaji, English and Arabic', () => {
               errors.push(`${id}/${s.nodeId} ${l1}: "${text}" is not covered by the phrasebook`);
             }
             if (r && !r.learner.matched) errors.push(`${id}/${s.nodeId} ${l1}: "${text}" was not understood`);
-            visit([...path, i]);
+            queue.push([...path, i]);
           });
         };
-        visit([]);
+        for (let path = queue.shift(); path; path = queue.shift()) visit(path);
       }
     }
     expect(errors).toEqual([]);

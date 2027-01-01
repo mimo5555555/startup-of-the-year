@@ -1,5 +1,5 @@
 import type { IntentDef, Line, SayVariant, Scenario } from '../types';
-import { L, S, say, node, asRecord, REPEAT_S } from './dsl';
+import { L, S, say, node, asRecord, iie, REPEAT_S } from './dsl';
 import { yenToJa } from './game/jp-language';
 import { KYOTO_PRICES } from './game/journeys';
 
@@ -197,7 +197,7 @@ export const KYOTO_TEMPLE: Scenario = {
       emotion: 'happy',
       say: [say(L('ようこそ|お参り|くださいました。|何か|お探し|です|か？', 'Welcome to the temple. Are you looking for something?', 'أهلًا بك في المعبد. هل تبحث عن شيء؟'))],
       suggestions: [S('庭|は|どこ|です|か？', 'Where is the garden?', 'أين الحديقة؟'), S('お守り|を|ください。', 'An omamori, please.', 'تميمة من فضلك.'), REPEAT_S],
-      intents: [askGarden(), wantOmamori, later(), again('start')],
+      intents: [askGarden(), wantOmamori, iie({ next: 'leave' }), later(), again('start')],
     }),
     node({
       id: 'garden',
@@ -229,6 +229,7 @@ export const KYOTO_TEMPLE: Scenario = {
         wantGoshuin,
         { id: 'what_goshuin', any: ['なん', 'なに', '何'], stay: true, reply: L(`御朱印|は|お寺|の|しるし|です。|筆|で|書きます。|${yenToJa(KYOTO_PRICES.goshuin).markup}|で|ございます。`, 'A goshuin is the temple’s stamp, written with a brush. It is five hundred yen.', 'الغوشوين ختم المعبد، يُكتب بالفرشاة. سعره خمسمئة ين.') },
         { id: 'no_thanks', any: ['けっこう', 'いいえ', 'だいじょうぶ'], next: 'quote' },
+        { id: 'goshuin_ok', any: ['はい'], gives: { goshuin: 'goshuin' }, next: 'quote', step: 'goshuin' },
         { ...pickOmamori, id: 'change_omamori', next: 'goshuin' },
         later(),
         again('goshuin'),
@@ -330,6 +331,8 @@ export const KYOTO_MATCHA: Scenario = {
       intents: [
         order('order'),
         { id: 'ask_set', any: ['セット', 'せっと', 'なに', '何'], stay: true, reply: L('抹茶|と|秋|の|和菓子|の|セット|です。|今日|は|栗きんとん|です|よ。', 'Matcha with an autumn wagashi. Today it is kuri kinton, a chestnut sweet.', 'ماتشا مع حلوى خريفية. اليوم هي كوري كينتون، حلوى الكستناء.') },
+        // 「お決まりですか？」 – 「いいえ」: what there is
+        iie({ stay: true, reply: L('抹茶|と|秋|の|和菓子|の|セット|です。|今日|は|栗きんとん|です|よ。', 'Matcha with an autumn wagashi. Today it is kuri kinton, a chestnut sweet.', 'ماتشا مع حلوى خريفية. اليوم هي كوري كينتون، حلوى الكستناء.') }),
         later(),
       ],
     }),
@@ -350,7 +353,7 @@ export const KYOTO_MATCHA: Scenario = {
       emotion: 'happy',
       say: [say(L('ありがとうございます。|ほか|に|何か|ございます|か？', 'Thank you. Is there anything else?', 'شكرًا. هل من شيء آخر؟'))],
       suggestions: [S('おすすめ|の|お土産|は|何|です|か？', 'What souvenir do you recommend?', 'أي هدية تذكارية تنصحين بها؟'), S('お会計|を|お願いします。', 'The bill, please.', 'الحساب من فضلك.'), REPEAT_S],
-      intents: [askReco('reco', 'reco'), bill, again('more')],
+      intents: [askReco('reco', 'reco'), bill, iie({ next: 'quote' }), again('more')],
     }),
     node({
       id: 'reco',

@@ -57,6 +57,8 @@ function walk(mk: () => ConversationSession) {
     for (const i of path) s.pickSuggestion(i);
     return s;
   };
+  // breadth first: every state by its shortest way
+  const queue: number[][] = [[]];
   const visit = (path: number[]) => {
     const s = replay(path);
     const key = `${s.nodeId}|${[...s.stepsDone].sort().join(',')}`;
@@ -68,10 +70,10 @@ function walk(mk: () => ConversationSession) {
       else if (r.character.kind === 'fallback') problems.push(`${s.nodeId}/#${i} "${sg.written}" got a fallback`);
       if (r.character.line.tokens.some((tk) => tk.s === '…')) problems.push(`${s.nodeId}/#${i}: unresolved variable in "${r.character.line.written}"`);
       if (r.character.line.tokens.some((tk) => !tk.punct && !tk.raw && !tk.gloss)) problems.push(`${s.nodeId}/#${i}: a word without gloss in "${r.character.line.written}"`);
-      if (r.learner.matched && !r.ended) visit([...path, i]);
+      if (r.learner.matched && !r.ended) queue.push([...path, i]);
     });
   };
-  visit([]);
+  for (let path = queue.shift(); path; path = queue.shift()) visit(path);
   return { problems, nodes: new Set([...seen].map((k) => k.split('|')[0])) };
 }
 

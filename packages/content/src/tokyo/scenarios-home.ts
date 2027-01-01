@@ -1,5 +1,5 @@
 import type { IntentDef, Line, SayVariant, Scenario, SceneNode, Suggestion } from '../types';
-import { L, S, say, node, asRecord, REPEAT_S } from './dsl';
+import { L, S, say, node, asRecord, iie, REPEAT_S } from './dsl';
 
 // The player's own room, the Ono-sō part (Release 2 wave B2, docs/GAME_DESIGN.md D12, D28, §6.3, §8.8): Aiko shows the room (`aiko_viewing`),
 // the learner signs for it (`aiko_contract`, 18+) and a friend comes to the housewarming (`home_own_guest`, the learner is the host).
@@ -90,7 +90,7 @@ const answerNode = (round: 1 | 2 | 3, q: ViewQ): SceneNode => {
       : ASK_CHIPS,
     intents: last
       ? [{ id: 'thanks', any: ['ありがとう', 'いい', 'すてき', 'すき', 'きにいり', 'よかった', 'きれい', 'ひろい'], next: 'end', step: 'thanks' }, later()]
-      : [...ask((round + 1) as 2 | 3, (x) => `a${round + 1}_${x}`), later()],
+      : [...ask((round + 1) as 2 | 3, (x) => `a${round + 1}_${x}`), iie({ stay: true, reply: LEAVE_LINE }), later()],
   });
 };
 
@@ -221,6 +221,8 @@ export const AIKO_CONTRACT: Scenario = {
           econ: 'in_stock',
           nextIfNo: 'not_yet',
         },
+        { id: 'decide_yes', any: ['はい', 'いいです'], gives: { room: 'ono' }, next: 'deposit', step: 'decide', econ: 'in_stock', nextIfNo: 'not_yet' },
+        iie({ next: 'leave' }),
         later(),
       ],
     }),

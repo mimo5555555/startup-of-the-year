@@ -54,6 +54,8 @@ function walk(id: string, l1: L1, mk: () => Partial<SessionOptions>, key: (s: Co
     for (const i of path) s.pickSuggestion(i);
     return s;
   };
+  // breadth first: every state by its shortest way
+  const queue: number[][] = [[]];
   const visit = (path: number[]) => {
     const s = replay(path);
     const k = `${s.nodeId}|${[...s.stepsDone].sort().join(',')}|${key(s)}`;
@@ -72,10 +74,10 @@ function walk(id: string, l1: L1, mk: () => Partial<SessionOptions>, key: (s: Co
       else if (r.character.kind === 'fallback') problems.push(`${s.nodeId}/#${i} "${sg.written}" got a fallback`);
       if (r.character.line.tokens.some((tk) => tk.s === '…' && !tk.punct)) problems.push(`${s.nodeId}/#${i} "${sg.written}": the answer has an unresolved variable`);
       if (r.character.line.tokens.some((tk) => !tk.punct && !tk.raw && !tk.gloss)) problems.push(`${s.nodeId}/#${i}: the answer has a token without gloss`);
-      if (r.learner.matched && !r.ended) visit([...path, i]);
+      if (r.learner.matched && !r.ended) queue.push([...path, i]);
     });
   };
-  visit([]);
+  for (let path = queue.shift(); path; path = queue.shift()) visit(path);
   return { problems, nodes: visited.size, visited, lines };
 }
 
@@ -531,6 +533,8 @@ describe('home_own_guest: every chip is understood', () => {
             for (const i of path) s.pickSuggestion(i);
             return s;
           };
+          // breadth first: every state by its shortest way
+          const queue: number[][] = [[]];
           const visit = (path: number[]) => {
             const s = replay(path);
             if (visited.has(s.nodeId) || s.ended) return;
@@ -540,10 +544,10 @@ describe('home_own_guest: every chip is understood', () => {
               const x = t.pickSuggestion(i);
               if (!x.learner.matched || x.character.kind === 'fallback') problems.push(`${s.nodeId}/#${i} "${sg.written}" was not understood`);
               if (sg.tokens.some((tk) => !tk.punct && !tk.raw && !tk.gloss)) problems.push(`${s.nodeId}/#${i}: token without gloss`);
-              if (x.learner.matched && !x.ended) visit([...path, i]);
+              if (x.learner.matched && !x.ended) queue.push([...path, i]);
             });
           };
-          visit([]);
+          for (let path = queue.shift(); path; path = queue.shift()) visit(path);
           return { problems, visited };
         })();
         expect(r.problems).toEqual([]);

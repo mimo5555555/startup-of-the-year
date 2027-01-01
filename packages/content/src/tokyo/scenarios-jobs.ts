@@ -1,5 +1,5 @@
 import type { IntentDef, Scenario } from '../types';
-import { L, S, say, node, asRecord, REPEAT_S } from './dsl';
+import { L, S, say, node, asRecord, iie, REPEAT_S } from './dsl';
 
 // Job intro scenarios (agent 4D, docs/GAME_DESIGN.md §9.1): "a normal conversation with the boss", the first step of the Shift screen. Tanaka
 // offers the konbini job, the learner says yes and says the two phrases of the counter (いらっしゃいませ, ありがとうございました), then the shift
@@ -40,6 +40,7 @@ export const JOB_KONBINI_INTRO: Scenario = {
       ],
       intents: [
         { id: 'accept', any: YES, none: ['どんな', 'またきます'], next: 'accept', step: 'accept', ideal: L('はい、|やります。', 'Yes, I will do it.', 'نعم، سأفعل.') },
+        iie({ next: 'leave' }),
         { id: 'ask_what', any: ['どんな', 'なに', 'しごと'], next: 'explain' },
         later(),
       ],
@@ -50,6 +51,7 @@ export const JOB_KONBINI_INTRO: Scenario = {
       suggestions: [S('はい、|やります。', 'Yes, I will do it.', 'نعم، سأفعل.'), S('考えます。', 'I will think about it.', 'سأفكّر في الأمر.'), REPEAT_S],
       intents: [
         { id: 'accept', any: YES, none: ['かんがえ', 'またきます'], next: 'accept', step: 'accept', ideal: L('はい、|やります。', 'Yes, I will do it.', 'نعم، سأفعل.') },
+        iie({ next: 'leave' }),
         { id: 'again', any: ['もういちど', 'もうひとこと'], next: 'explain' },
         later(),
       ],
@@ -120,6 +122,7 @@ export const JOBINTRO_CAFE: Scenario = {
       ],
       intents: [
         { id: 'accept', any: YES, none: ['どんな', 'またきます'], next: 'accept', step: 'accept', ideal: L('はい、|やります。', 'Yes, I will do it.', 'نعم، سأفعل.') },
+        iie({ next: 'leave' }),
         { id: 'ask_what', any: ['どんな', 'なに', 'しごと'], next: 'explain' },
         later(),
       ],
@@ -130,6 +133,7 @@ export const JOBINTRO_CAFE: Scenario = {
       suggestions: [S('はい、|やります。', 'Yes, I will do it.', 'نعم، سأفعل.'), S('考えます。', 'I will think about it.', 'سأفكّر في الأمر.'), REPEAT_S],
       intents: [
         { id: 'accept', any: YES, none: ['かんがえ', 'またきます'], next: 'accept', step: 'accept', ideal: L('はい、|やります。', 'Yes, I will do it.', 'نعم، سأفعل.') },
+        iie({ next: 'leave' }),
         { id: 'again', any: ['もういちど', 'もうひとこと'], next: 'explain' },
         later(),
       ],
@@ -200,6 +204,7 @@ export const JOBINTRO_STATION: Scenario = {
       ],
       intents: [
         { id: 'accept', any: YES, none: ['どんな', 'またきます'], next: 'accept', step: 'accept', ideal: L('はい、|やります。', 'Yes, I will do it.', 'نعم، سأفعل.') },
+        iie({ next: 'leave' }),
         { id: 'ask_what', any: ['どんな', 'なに', 'しごと'], next: 'explain' },
         later(),
       ],
@@ -210,6 +215,7 @@ export const JOBINTRO_STATION: Scenario = {
       suggestions: [S('はい、|やります。', 'Yes, I will do it.', 'نعم، سأفعل.'), S('考えます。', 'I will think about it.', 'سأفكّر في الأمر.'), REPEAT_S],
       intents: [
         { id: 'accept', any: YES, none: ['かんがえ', 'またきます'], next: 'accept', step: 'accept', ideal: L('はい、|やります。', 'Yes, I will do it.', 'نعم، سأفعل.') },
+        iie({ next: 'leave' }),
         { id: 'again', any: ['もういちど', 'もうひとこと'], next: 'explain' },
         later(),
       ],

@@ -92,7 +92,10 @@ export const SENTO_DESK: Scenario = {
           request: true,
           ideal: L('タオル|を|借りたい|です。', 'I would like to rent a towel.', 'أريد أن أستأجر منشفة.'),
         },
-        { id: 'no_towel', any: ['ません', 'ないです'], none: ['いりません', '要りません'], stay: true, reply: L('じゃあ、|貸しタオル|は|どう|です|か？|百|円|です。', 'Then how about a rental towel? It is 100 yen.', 'إذن ما رأيك بمنشفة مستأجرة؟ إنها بـ 100 ين.') },
+        // 「タオルは持っていますか？貸しタオルは百円です。」: 「はい」 has one, 「はい、お願いします」 rents one
+        { id: 'towel_yes', any: ['はい'], none: ['ません', 'ないです', 'おねがい'], next: 'manners', step: 'towel' },
+        { id: 'towel_please', any: ['おねがい'], none: ['いりません', '要りません', 'いいえ'], gives: { towel: 'rent' }, next: 'manners', step: 'towel', request: true },
+        { id: 'no_towel', any: ['ません', 'ないです', 'いいえ'], none: ['いりません', '要りません'], stay: true, reply: L('じゃあ、|貸しタオル|は|どう|です|か？|百|円|です。', 'Then how about a rental towel? It is 100 yen.', 'إذن ما رأيك بمنشفة مستأجرة؟ إنها بـ 100 ين.') },
         later(),
       ],
     }),
@@ -174,8 +177,8 @@ export const SENTO_AFTER: Scenario = {
       say: [say(L('おっ、|上がりました|ね。|いい|お湯|でした|か？', 'Oh, you are out. Was the bath nice?', 'أوه، خرجت. هل كان الحمّام لطيفًا؟'))],
       suggestions: [S('いい|お湯|でした！', 'It was a lovely bath!', 'كان حمّامًا رائعًا!'), S('気持ち|よかった|です。', 'It felt great.', 'كان شعورًا رائعًا.'), S('ちょっと|熱かった|です。', 'It was a bit hot.', 'كان ساخنًا قليلًا.')],
       intents: [
-        { id: 'good_bath', any: ['いいおゆ', 'いいお湯', 'きもちよかった', '気持ちよかった', 'さっぱり', 'よかった'], next: 'milk', step: 'bath', ideal: L('いい|お湯|でした！', 'It was a lovely bath!', 'كان حمّامًا رائعًا!') },
-        { id: 'too_hot', any: ['あつかった', '熱かった', 'あつい', '熱い'], stay: true, reply: L('はは、|うち|の|お湯|は|四十二度|です|から|ね。', 'Ha ha, our water is 42 degrees, you see.', 'ها ها، ماؤنا بدرجة 42، كما ترى.') },
+        { id: 'good_bath', any: ['いいおゆ', 'いいお湯', 'きもちよかった', '気持ちよかった', 'さっぱり', 'よかった', 'はい'], next: 'milk', step: 'bath', ideal: L('いい|お湯|でした！', 'It was a lovely bath!', 'كان حمّامًا رائعًا!') },
+        { id: 'too_hot', any: ['あつかった', '熱かった', 'あつい', '熱い', 'いいえ'], stay: true, reply: L('はは、|うち|の|お湯|は|四十二度|です|から|ね。', 'Ha ha, our water is 42 degrees, you see.', 'ها ها، ماؤنا بدرجة 42، كما ترى.') },
         later(),
       ],
     }),
