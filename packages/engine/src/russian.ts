@@ -1,7 +1,8 @@
 // Russian as a target language (Russian step 1): Moscow's dictionary, slots and reactions, compared the Russian way. A session learns
 // Russian with `new ConversationSession({ ..., language: RU })`, or every session does after `setTargetLanguage(RU)`.
-import { RU_LEXICON, RU_REACTIONS, RU_SLOTS, RU_WORDS, segmentWords } from '@lw/content';
+import { MOSCOW_SCENARIOS, RU_LEXICON, RU_REACTIONS, RU_SLOTS, RU_WORDS, segmentWords } from '@lw/content';
 import { captureRussianCountry, captureRussianDestination, captureRussianName, hasArabic, hasCyrillic, hasJapanese, parseRussianNumbers, ruContains, ruFoldWord, ruMatchForms } from '@lw/core';
+import { townWords } from './known';
 import type { GlobalIntent, TargetLanguage } from './matching';
 
 /** The things a learner says anywhere in a conversation, in Russian (or typed in Latin letters); keys are compared from the start of a word. */
@@ -18,22 +19,19 @@ export const RU_GLOBAL_INTENTS: GlobalIntent[] = [
 
 /** every dictionary word in its folded form: a typed 「privet」 or 「vse」 is a Russian word */
 const KNOWN = new Set(RU_WORDS.map((e) => ruFoldWord(e.s)));
-const PRICE = /^\s*\d+(?:[\s.,]\d+)*\s*(?:₽|р\.?|руб\.?|рубл\S*)?\s*$/i;
+const fold = (text: string): string => ruMatchForms(text).folded;
+const inMoscow = townWords({ scenarios: MOSCOW_SCENARIOS, slots: RU_SLOTS, globalIntents: RU_GLOBAL_INTENTS, known: (w) => KNOWN.has(w), fold, latin: true });
+const PRICE = /^\s*\d+(?:[\s.,:]\d+)*\s*(?:₽|€|р\.?|руб\.?|рубл\S*)?\s*$/i;
 
 /**
  * Is a line Russian (to be answered) rather than English or Arabic (to be helped with)? Arabic or Japanese script never is; Cyrillic always
- * is; a bare number or price is; a line in Latin letters is Russian typed without a Russian keyboard when at least half of its words,
- * read as Cyrillic, are Russian dictionary words (「spasibo」, 「kapuchino pozhaluysta」; 「a coffee please」 is not).
+ * is; a bare number, price or time is; a line in Latin letters is Russian typed without a Russian keyboard when its words, read as Cyrillic,
+ * are (known.ts: 「spasibo」, 「tochno」, 「kapuchino pozhaluysta」; 「a coffee please」 is not).
  */
 export function isRussian(text: string): boolean {
   const t = text.normalize('NFKC').trim();
   if (!t || hasArabic(t) || hasJapanese(t)) return false;
-  if (hasCyrillic(t)) return true;
-  if (PRICE.test(t)) return true;
-  const words = ruMatchForms(t).folded.split(' ').filter((w) => w && !/^\d/.test(w));
-  if (!words.length) return false;
-  const known = words.filter((w) => KNOWN.has(w)).length;
-  return known > 0 && known * 2 >= words.length;
+  return hasCyrillic(t) || PRICE.test(t) || inMoscow(fold(t));
 }
 
 export const RU: TargetLanguage = {

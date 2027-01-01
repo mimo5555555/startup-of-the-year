@@ -1,7 +1,8 @@
 // French as a target language (French step 1): Paris's dictionary, slots and reactions, compared the French way. A session learns French
 // with `new ConversationSession({ ..., language: FR })`, or every session does after `setTargetLanguage(FR)`.
-import { FR_LEXICON, FR_REACTIONS, FR_SLOTS, FR_WORDS, segmentWords } from '@lw/content';
+import { FR_LEXICON, FR_REACTIONS, FR_SLOTS, FR_WORDS, PARIS_SCENARIOS, segmentWords } from '@lw/content';
 import { captureFrenchCountry, captureFrenchName, frContains, frFoldWord, frMatchForms, hasArabic, hasJapanese, parseFrenchNumbers } from '@lw/core';
+import { townWords } from './known';
 import type { GlobalIntent, TargetLanguage } from './matching';
 
 /**
@@ -25,21 +26,19 @@ const KNOWN = new Set(FR_WORDS.flatMap((e) => frFoldWord(e.s).split(' ')));
 /** an elided word typed onto the next without its apostrophe (sil, laddition, jaime): the word after it is what counts */
 const GLUED = /^(?:qu|[cdjlmnst])(?=[aeiouyh])/;
 const isKnown = (w: string): boolean => KNOWN.has(w) || (GLUED.test(w) && KNOWN.has(w.replace(GLUED, '')));
-const PRICE = /^\s*€?\s*\d+(?:[\s.,]\d+)*\s*(?:€|euros?|centimes?)?\s*$/i;
+const PRICE = /^\s*€?\s*\d+(?:[\s.,:h]\d+)*\s*(?:€|euros?|centimes?|h)?\s*$/i;
+const fold = (text: string): string => frMatchForms(text).folded;
+const inParis = townWords({ scenarios: PARIS_SCENARIOS, slots: FR_SLOTS, globalIntents: FR_GLOBAL_INTENTS, known: isKnown, fold });
 
 /**
  * Is a line French (to be answered) rather than English or Arabic (to be helped with)? Arabic or Japanese script never is; a bare number
- * or price always is; otherwise at least half of its words must be French dictionary words, typed with accents and apostrophes or
- * without (「Un café, s’il vous plaît」 and 「un cafe sil vous plait」 are; 「a coffee please」 is not).
+ * price or time always is; otherwise its words tell, typed with accents and apostrophes or without (known.ts: 「Un café, s’il vous plaît」
+ * and 「un cafe sil vous plait」 are; 「a coffee please」 is not).
  */
 export function isFrench(text: string): boolean {
   const t = text.normalize('NFKC').trim();
   if (!t || hasArabic(t) || hasJapanese(t)) return false;
-  if (PRICE.test(t)) return true;
-  const words = frMatchForms(t).folded.split(' ').filter((w) => w && !/^\d/.test(w));
-  if (!words.length) return false;
-  const known = words.filter(isKnown).length;
-  return known > 0 && known * 2 >= words.length;
+  return PRICE.test(t) || inParis(fold(t));
 }
 
 export const FR: TargetLanguage = {

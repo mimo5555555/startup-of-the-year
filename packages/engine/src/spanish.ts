@@ -1,7 +1,8 @@
 // Spanish as a target language (Spanish step 1): Madrid's dictionary, slots and reactions, compared the Spanish way. A session learns
 // Spanish with `new ConversationSession({ ..., language: ES })`, or every session does after `setTargetLanguage(ES)`.
-import { ES_LEXICON, ES_REACTIONS, ES_SLOTS, ES_WORDS, segmentWords } from '@lw/content';
+import { ES_LEXICON, ES_REACTIONS, ES_SLOTS, ES_WORDS, MADRID_SCENARIOS, segmentWords } from '@lw/content';
 import { captureSpanishCountry, captureSpanishDestination, captureSpanishName, esContains, esFoldWord, esMatchForms, hasArabic, hasJapanese, parseSpanishNumbers } from '@lw/core';
+import { BARE_NUMBER, townWords } from './known';
 import type { GlobalIntent, TargetLanguage } from './matching';
 
 /** The things a learner says anywhere in a conversation, in Spanish; keys are compared from the start of a word, accents or not. */
@@ -18,21 +19,17 @@ export const ES_GLOBAL_INTENTS: GlobalIntent[] = [
 
 /** every dictionary word in its folded form: a typed 「cafe」 or 「espanol」 is a Spanish word */
 const KNOWN = new Set(ES_WORDS.map((e) => esFoldWord(e.s)));
-const PRICE = /^\s*€?\s*\d+(?:[.,]\d{1,2})?\s*(?:€|euros?|centimos?|céntimos?)?\s*$/i;
+const fold = (text: string): string => esMatchForms(text).folded;
+const inMadrid = townWords({ scenarios: MADRID_SCENARIOS, slots: ES_SLOTS, globalIntents: ES_GLOBAL_INTENTS, known: (w) => KNOWN.has(w), fold });
 
 /**
- * Is a line Spanish (to be answered) rather than English or Arabic (to be helped with)? Arabic or Japanese script never is; a bare number
- * or price always is; otherwise at least half of its words must be Spanish dictionary words (「un café, por favor」 is, 「a coffee please」
- * is not).
+ * Is a line Spanish (to be answered) rather than English or Arabic (to be helped with)? Arabic or Japanese script never is; a bare number,
+ * price or time always is; otherwise its words tell (known.ts: 「un café, por favor」 and 「exacto」 are, 「a coffee please」 is not).
  */
 export function isSpanish(text: string): boolean {
   const t = text.normalize('NFKC').trim();
   if (!t || hasArabic(t) || hasJapanese(t)) return false;
-  if (PRICE.test(t)) return true;
-  const words = esMatchForms(t).folded.split(' ').filter((w) => w && !/^\d/.test(w));
-  if (!words.length) return false;
-  const known = words.filter((w) => KNOWN.has(w)).length;
-  return known > 0 && known * 2 >= words.length;
+  return BARE_NUMBER.test(t) || inMadrid(fold(t));
 }
 
 export const ES: TargetLanguage = {

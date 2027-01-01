@@ -1,7 +1,8 @@
 // German as a target language (German step 1): Berlin's dictionary, slots and reactions, compared the German way. A session
 // learns German with `new ConversationSession({ ..., language: DE })`, or every session does after `setTargetLanguage(DE)`.
-import { DE_LEXICON, DE_REACTIONS, DE_SLOTS, DE_WORDS, segmentWords } from '@lw/content';
+import { BERLIN_SCENARIOS, DE_LEXICON, DE_REACTIONS, DE_SLOTS, DE_WORDS, segmentWords } from '@lw/content';
 import { captureGermanCountry, captureGermanDestination, captureGermanName, deContains, deFoldWord, deMatchForms, hasArabic, hasGermanLetters, hasJapanese, parseGermanNumbers } from '@lw/core';
+import { BARE_NUMBER, townWords } from './known';
 import type { GlobalIntent, TargetLanguage } from './matching';
 
 /** The things a learner says anywhere in a conversation, in German; keys are compared from the start of a word. */
@@ -18,21 +19,17 @@ export const DE_GLOBAL_INTENTS: GlobalIntent[] = [
 
 /** every dictionary word in its folded form: a typed 「brotchen」 or 「broetchen」 is a German word */
 const KNOWN = new Set(DE_WORDS.map((e) => deFoldWord(e.s)));
-const PRICE = /^\s*€?\s*\d+(?:[.,]\d{1,2})?\s*(?:€|euro|cent)?\s*$/i;
+const fold = (text: string): string => deMatchForms(text).folded;
+const inBerlin = townWords({ scenarios: BERLIN_SCENARIOS, slots: DE_SLOTS, globalIntents: DE_GLOBAL_INTENTS, known: (w) => KNOWN.has(w), fold });
 
 /**
- * Is a line German (to be answered) rather than English or Arabic (to be helped with)? Arabic or Japanese script never is; ä/ö/ü/ß
- * or a bare number or price always is; otherwise at least half of its words must be German dictionary words (「Kaffee, bitte」 is,
- * 「a coffee please」 is not).
+ * Is a line German (to be answered) rather than English or Arabic (to be helped with)? Arabic or Japanese script never is; ä/ö/ü/ß or a bare
+ * number, price or time always is; otherwise its words tell (known.ts: 「Kaffee, bitte」 and 「verstanden」 are, 「a coffee please」 is not).
  */
 export function isGerman(text: string): boolean {
   const t = text.normalize('NFKC').trim();
   if (!t || hasArabic(t) || hasJapanese(t)) return false;
-  if (hasGermanLetters(t) || PRICE.test(t)) return true;
-  const words = deMatchForms(t).folded.split(' ').filter((w) => w && !/^\d/.test(w));
-  if (!words.length) return false;
-  const known = words.filter((w) => KNOWN.has(w)).length;
-  return known > 0 && known * 2 >= words.length;
+  return hasGermanLetters(t) || BARE_NUMBER.test(t) || inBerlin(fold(t));
 }
 
 export const DE: TargetLanguage = {
