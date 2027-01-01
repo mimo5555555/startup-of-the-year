@@ -24,6 +24,11 @@ const L = t.arabic
 const jp = (s) => (s ?? '').replace(/[^\u3040-\u30ff\u3400-\u9fff々]/g, '');
 const text = (sel) => page.evaluate((s) => document.querySelector(s)?.textContent ?? null, sel);
 const next = () => page.locator('.lesson .panel-foot .btn.primary').click();
+/** the quiz option with exactly this meaning (a part of it is not enough: "No" is in "Good afternoon" too); the first one when there is none */
+const option = async (meaning) => {
+  const all = await page.$$eval('.lesson .option .opt-text', (es) => es.map((e) => e.textContent.trim()));
+  return page.locator('.lesson .option').nth(Math.max(0, all.indexOf(meaning)));
+};
 const SIZES = [[320, 568], [360, 780], [640, 360], [768, 1024], [1280, 800], [1440, 900]];
 
 /** The contrast of an element's text on its own background (both opaque here), WCAG 2. */
@@ -120,7 +125,7 @@ await t.sleep(150);
 
 t.step('a right pick says so, in words and to a screen reader');
 const ja2 = jp(await text('.lesson-card .ja'));
-await page.locator('.lesson .option', { hasText: meaningOf.get(ja2) }).first().click();
+await (await option(meaningOf.get(ja2))).click();
 await t.sleep(200);
 assert.ok((await text('.lesson .verdict.right'))?.includes(L.quizRight));
 assert.ok((await text('.lesson [role=status]'))?.includes(L.quizRight));
@@ -128,9 +133,7 @@ await next();
 await t.sleep(150);
 for (let n = 0; n < 12 && !(await page.locator('.lesson input.say').count()); n++) {
   const ja = jp(await text('.lesson-card .ja'));
-  const want = meaningOf.get(ja);
-  const opt = want ? page.locator('.lesson .option', { hasText: want }).first() : page.locator('.lesson .option').first();
-  await opt.click();
+  await (await option(meaningOf.get(ja))).click();
   await t.sleep(120);
   await next();
   await t.sleep(150);

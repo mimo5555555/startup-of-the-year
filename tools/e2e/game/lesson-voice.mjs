@@ -122,8 +122,8 @@ const text = (t, sel) => t.page.locator(sel).first().textContent();
   t.step('the quiz (right answers) to the typing step');
   for (let n = 0; n < 14 && !(await t.page.locator('.lesson input.say').count()); n++) {
     const ja = jp(await text(t, '.lesson-card .ja'));
-    const want = meaningOf.get(ja);
-    await (want ? t.page.locator('.lesson .option', { hasText: want }).first() : t.page.locator('.lesson .option').first()).click();
+    const all = await t.page.$$eval('.lesson .option .opt-text', (es) => es.map((e) => e.textContent.trim()));
+    await t.page.locator('.lesson .option').nth(Math.max(0, all.indexOf(meaningOf.get(ja)))).click(); // the whole answer: "No" is in "Good afternoon" too
     await t.sleep(150);
     await next(t);
     await t.sleep(150);
