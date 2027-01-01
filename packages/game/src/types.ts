@@ -789,8 +789,36 @@ export interface GamePack {
   storyPace?: 'free';
   /** the street party one chapter of the story is about (party.ts); absent: none (Sakura-chō's festival has rules of its own) */
   party?: PartyDef;
+  /** the favours the friends ask for, one a day (favours.ts); absent: none */
+  favours?: FavoursDef;
   /** Goen (ご縁, docs/GOEN.md): the catalog, the seasons, the Journeys and the omikuji wording; absent = a pack without Goen */
   goen?: GoenPackDef;
+}
+
+/** Something a friend asks for (favours.ts): the player buys it in a shop by talking, brings it and says what it cost. */
+export interface FavourDef {
+  /** unique in the pack */
+  id: string;
+  /** who asks (a friend of the pack) */
+  friend: string;
+  /** what: the id of a MenuItem */
+  item: string;
+  /** the conversations of that friend: the one in which it is asked for, and the one in which it is handed over */
+  asks: string;
+  takes: string;
+  /** what the goal card says while it is to be bought, and while it is to be handed over */
+  buy: Gloss;
+  bring: Gloss;
+}
+
+export interface FavoursDef {
+  /** friend id -> what the goal card says before they have asked */
+  ask: Record<string, Gloss>;
+  list: FavourDef[];
+  /** no favours before this chapter: the first one is for arriving */
+  fromChapter: number;
+  /** what a friend adds to the price, in minor units */
+  tip: number;
 }
 
 /** The street party of a story chapter (Chapter 7 of the European towns): who is there, and when it comes back. `partyOn` says when it is on. */
@@ -964,6 +992,7 @@ export type LedgerKind =
   | 'topup'
   | 'refund'
   | 'gift'
+  | 'favour'
   | 'perk';
 
 export interface LedgerEntry {
@@ -1073,6 +1102,20 @@ export interface StatsState {
   perksUsed: string[];
   /** PerkDef id of a `daily_free` perk with `every` -> qualifying purchases so far */
   perkBuys: Record<string, number>;
+}
+
+/** The favour of the day (favours.ts). */
+export interface FavourState {
+  /** dayIndex it was drawn on (or, once done, handed over on) */
+  day: number;
+  /** FavourDef id */
+  id: string;
+  /** 0 not asked for yet, 1 promised, 2 bought, 3 handed over */
+  step: 0 | 1 | 2 | 3;
+  /** favours done in all */
+  done: number;
+  /** the ones drawn, newest first: they do not come again soon */
+  recent: string[];
 }
 
 export interface OwnedEntry {
@@ -1437,6 +1480,8 @@ export interface GameState {
   karaoke: { booked: number; sung: number };
   /** the Mini-theatre: episode or song id -> the best number of questions answered right (a song: 1 once sung along) */
   media: Record<string, number>;
+  /** the favour of the day (`GamePack.favours`); absent until the first one is asked for */
+  favour?: FavourState;
   /** the characters who know the player's name: a shopkeeper who asked (「お名前は？」) and was told greets the player by name afterwards */
   named: string[];
   /** unknown ids and fields are kept here, never dropped (§14.7) */
@@ -1681,6 +1726,10 @@ export type DerivedEvent =
   | { t: 'goen_changed'; delta: number; balance: number; reason: GoenReason; ref?: string }
   /** a catalog item was bought (granted at once) */
   | { t: 'goen_owned'; itemId: string }
+  /** a favour went on: promised (1, it is to be bought now), or bought (2, it is to be handed over now) */
+  | { t: 'favour_step'; id: string; step: 1 | 2 }
+  /** a favour was handed over: what the friend gave for it (0 when the player wanted nothing) */
+  | { t: 'favour_done'; id: string; friendId: string; paid: number; treat: boolean }
   /** a held omamori kept the streak alive; `left` are still held */
   | { t: 'charm_used'; left: number }
   | { t: 'season_task_done'; season: string; task: string }
@@ -1880,7 +1929,7 @@ export interface ApResult extends ReduceResult {
   /** AP actually added after caps */
   ap: number;
   /** per source, before the daily cap, for the debrief friends strip */
-  parts: Array<{ source: 'met' | 'talk' | 'share' | 'callback' | 'chat' | 'hangout' | 'event' | 'quiz' | 'manner'; ap: number }>;
+  parts: Array<{ source: 'met' | 'talk' | 'share' | 'callback' | 'chat' | 'hangout' | 'event' | 'quiz' | 'manner' | 'favour'; ap: number }>;
   hearts: { from: number; to: number };
 }
 
@@ -1943,8 +1992,8 @@ export interface DreamProgress {
 }
 
 export interface NextGoal {
-  /** 'objective': the story's; 'bonus': a bonus goal of this chapter or an earlier one */
-  kind: 'objective' | 'bonus' | 'dream' | 'daily' | 'review' | 'practice' | 'lesson' | 'wait';
+  /** 'objective': the story's; 'bonus': a bonus goal of this chapter or an earlier one; 'favour': what a friend needs today */
+  kind: 'objective' | 'bonus' | 'favour' | 'dream' | 'daily' | 'review' | 'practice' | 'lesson' | 'wait';
   /** objective / step / goal / scenario / lesson id */
   id: string;
   text: Gloss;

@@ -3,6 +3,7 @@
 // Every table is Madrid's own; the age profiles are the game's.
 import type { GamePack } from '@lw/game';
 import { JP_AGE_PROFILES } from '../../tokyo/game/economy';
+import { ES_FAVOURS } from '../favours';
 import { ES_ITEMS, ES_MENU, ES_SHOPS } from './catalog';
 import { ES_ECONOMY, ES_LANGUAGE, ES_RULES, ES_TAX, EUR_ES } from './economy';
 import { ES_FRIENDS, ES_INTERACTIONS, ES_SCENARIO_META } from './people';
@@ -44,4 +45,5 @@ export const MADRID_PACK: GamePack = {
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
   party: ES_PARTY,
+  favours: ES_FAVOURS.def,
 };

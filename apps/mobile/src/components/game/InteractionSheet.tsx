@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import type { Character, Gloss } from '@lw/content';
 import { useT } from '../../hooks';
 import { openScreen, startConversation } from '../../game/bridge';
+import { FAVOUR_ROW_ID } from '../../game/favourLogic';
 import { type OptionRow, type Plan } from '../../game/worldSync';
 import { displayName } from '../../content';
 import { useStore } from '../../store';
@@ -69,7 +70,7 @@ function iconOf(row: OptionRow): IconName {
     case 'window':
       return 'eye';
     default:
-      return it.id.endsWith('_shop') ? 'bag' : it.id.endsWith('_hang') ? 'heart' : it.id.endsWith('_invite') ? 'home' : 'message';
+      return it.id.endsWith('_shop') ? 'bag' : it.id.endsWith('_hang') || it.id === FAVOUR_ROW_ID ? 'heart' : it.id.endsWith('_invite') ? 'home' : 'message';
   }
 }
 

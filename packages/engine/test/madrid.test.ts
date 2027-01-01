@@ -3,7 +3,7 @@
 // EN and AR; each shop has a typed route that charges the menu price; the friends take a name, a country and a hobby as they are said;
 // Spanish is told from English; tú in a polite setting gets a soft note with usted (never in the bar), usted with a friend a soft one.
 import { describe, expect, it } from 'vitest';
-import { MADRID_PRICES, MADRID_SCENARIOS, MADRID_SHOP_TALK, MADRID_TALK_TOPICS, MADRID_TALK_TOPICS_TU, madridCharacterById, madridScenarioById, type L1, type Vars } from '@lw/content';
+import { MADRID_PACK, MADRID_PRICES, MADRID_SCENARIOS, MADRID_SHOP_TALK, MADRID_TALK_TOPICS, MADRID_TALK_TOPICS_TU, madridCharacterById, madridScenarioById, type L1, type Vars } from '@lw/content';
 import { euroTextEs } from '@lw/core';
 import { ConversationSession, ES, classifyInput, evaluateSession, isSpanish, targetLanguage, type SessionGameHooks, type SessionOptions, type SubmitResult } from '../src';
 
@@ -110,6 +110,8 @@ describe('the Madrid street: every chip is understood', () => {
       'mad_fiesta',
       'mad_direccion',
       'mad_reserva',
+      // the favours of the day (favours.test.ts)
+      ...MADRID_PACK.favours!.list.flatMap((f) => [f.asks, f.takes]),
     ]);
     expect(targetLanguage().id).toBe('ja');
   });

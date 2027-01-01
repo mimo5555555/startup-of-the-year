@@ -26,6 +26,7 @@ import { useStore } from '../store';
 import { applyAvatar, avatarSpecFor } from './avatarFx';
 import { cooldownDays, doorsOpen } from './homeLogic';
 import { furnitureOpen, inviteStatus, ownDoors } from './ownLogic';
+import { FAVOUR_ROW_ID, favourRow } from './favourLogic';
 import { heartsOf } from './selectors';
 import { currentWorld, festivalPickOf, festivalRowHidden, festivalRowOf, syncFestival, FESTIVAL, type FestivalPick } from './festivalSync';
 import { TOWN, shopOf, spawnOf } from './town';
@@ -177,6 +178,9 @@ export function interactionRows(env: InteractionEnv, characterId: string): Optio
   // a conversation of the story comes first while it waits to be played; locked, or once it has been played, it comes after everything else
   const place = ({ it, lock }: OptionRow): number => (!it.story ? 1 : lock || env.state.runs[it.scenarioId!]?.count ? 2 : 0);
   rows.sort((a, b) => place(a) - place(b));
+  // what this friend needs today comes after the story's own conversations, and before everything else
+  const favour = favourRow(env.pack, env.state, characterId);
+  if (favour && env.scenarios.has(favour.it.scenarioId!)) rows.splice(rows.filter((r) => place(r) === 0).length, 0, favour);
   const invite = inviteRow(env, characterId);
   if (invite) rows.push(invite);
   if (characterId === 'hanako' && letterOpen(env.state)) rows.push({ it: LETTER_ROW, lock: null });
@@ -346,6 +350,8 @@ export function npcBadge(env: InteractionEnv, c: Character, completed: Record<st
   if (open.length === 0 && (env.pack.interactions[c.id] ?? []).length > 0) return 'locked';
   const first = open[0]?.it;
   if (first?.kind === 'lesson' || (!first && c.lessonId)) return lessonsDone.includes(first?.lessonId ?? c.lessonId!) ? 'done' : 'lesson';
+  // (a favour may be one the friend has asked for before: it is new every time)
+  if (first?.id === FAVOUR_ROW_ID) return 'new';
   const sid = first?.scenarioId ?? c.scenarioId;
   if (!sid) return 'none';
   return completed[sid] || env.state.runs[sid]?.count ? 'done' : 'new';
@@ -451,6 +457,7 @@ export function goalTarget(goal: NextGoal | null): GoalTarget {
     case 'dream':
       return { t: 'screen', screen: 'quests', tab: 'dream' };
     case 'daily':
+    case 'favour':
       return { t: 'screen', screen: 'quests', tab: 'today' };
     default:
       return { t: 'screen', screen: 'quests', tab: 'story' };
@@ -466,6 +473,13 @@ export function approachPoint(npcId: string): { x: number; z: number } | null {
   if (!spawn) return null;
   const d = spawn.radius * 0.62;
   return { x: spawn.x + Math.sin(spawn.face) * d, z: spawn.z + Math.cos(spawn.face) * d };
+}
+
+/** From any screen: back to the street, and on the way to somebody. */
+export function walkTo(id: string): void {
+  const p = approachPoint(id);
+  useStore.getState().go('world');
+  if (p) currentWorld()?.walkTo(p.x, p.z);
 }
 
 /** The map pin of a goal: an NPC dot or a point. */

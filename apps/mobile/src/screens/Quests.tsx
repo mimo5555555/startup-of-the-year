@@ -4,6 +4,7 @@ import { ChapterCard, ChapterTeaser } from '../components/game/ChapterCard';
 import { DailyList } from '../components/game/DailyList';
 import { EarsCard } from './Ears';
 import { DreamPanel, DreamPicker } from '../components/game/DreamPicker';
+import { FavourCard } from '../components/game/Favour';
 import { ObjectiveRow } from '../components/game/ObjectiveRow';
 import { JourneyCard } from '../components/game/KyotoPanel';
 import { SeasonLink } from './Season';
@@ -90,6 +91,7 @@ export function Quests() {
       <div className="panel-body qst-body">
         <GuideNote screen="quests" />
         {here === 'story' && <StoryTab />}
+        {here === 'today' && <FavourCard />}
         {here === 'today' && <DailyList state={game} streakDays={view.streakDays} onSwap={(goalId) => dispatch({ t: 'daily_swap', goalId })} />}
         {/* 耳トレ is open from the start: on the Story tab until the Today tab (the daily goals) is unlocked */}
         {(here === 'today' || (here === 'story' && !disc.dailyGoals)) && <EarsCard />}
@@ -205,6 +207,7 @@ function StoryTab() {
     return (
       <div className="stack" data-pane="story">
         {free}
+        <FavourCard />
         <BonusCard />
       </div>
     );

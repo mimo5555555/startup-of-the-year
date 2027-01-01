@@ -4,6 +4,7 @@
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
 import { townClothesMap } from '../../townshops';
+import { RU_FAVOURS } from '../favours';
 
 export const RU_FRIENDS: FriendDef[] = [
   {
@@ -162,6 +163,8 @@ export const RU_SCENARIO_META: ScenarioMeta[] = [
   shopMeta('mos_pochta', ['cc_pochta'], { shopId: 'pochta', itemSlot: 'post', extraSlots: ['postSpeed'], payStep: 'pay', itemMap: map('pochta', ['parcel', 'postcard', 'letter', 'urgent']) }),
   shopMeta('mos_morozhenoe', ['cc_plombir'], { shopId: 'morozhenoe', itemSlot: 'morozhenoe', extraSlots: ['shariki'], payStep: 'pay', itemMap: map('morozhenoe', ['rozhok', 'stakanchik', 'two']) }),
   { id: 'mos_mfc', kind: 'story', band: 'A2', register: 'polite', pay: 'none', real: true, place: 'mos_mfc', culture: ['cc_registratsiya'] },
+  // the favours (favours.ts): hearts, and the friend pays the shopping back
+  ...RU_FAVOURS.meta,
   // Dasha hires you (jobs.ts): a normal conversation with the boss that opens the coffee-shop shift and pays once. Polite: she says вы until
   // you say yes, and then every line you say goes to a guest
   { id: 'jobintro_mos_kofeinya', kind: 'jobintro', band: 'A1', register: 'polite', pay: 'full', real: true, place: 'mos_kofeinya', culture: ['cc_rabota'] },

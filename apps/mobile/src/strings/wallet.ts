@@ -125,6 +125,7 @@ export const en = {
   'wallet.kind.topup': 'IC card top-up',
   'wallet.kind.refund': 'IC card refund',
   'wallet.kind.gift': 'Gift',
+  'wallet.kind.favour': 'Favour',
   'wallet.kind.perk': 'Friend perk',
 } as const;
 
@@ -253,5 +254,6 @@ export const ar: Record<keyof typeof en, string> = {
   'wallet.kind.topup': 'شحن بطاقة IC',
   'wallet.kind.refund': 'استرداد بطاقة IC',
   'wallet.kind.gift': 'هدية',
+  'wallet.kind.favour': 'خدمة',
   'wallet.kind.perk': 'ميزة الصديق',
 };

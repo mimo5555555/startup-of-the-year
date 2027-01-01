@@ -56,6 +56,14 @@ export const en = {
   'quests.dailyLater': 'Daily goals start after your first chapter.',
   'quests.dailyNone': 'No goals left today. Enjoy the town!',
 
+  // the favour of the day (game/favourLogic.ts)
+  'favour.title': 'A favour for {name}',
+  'favour.news': '{name} needs something today.',
+  'favour.paid': 'The shopping is paid back, with a little on top: +¥{n}',
+  'favour.treat': 'A present for {name}. That will not be forgotten!',
+  'favour.todayDone': 'Done for today. Tomorrow a friend will need something new.',
+  'favour.total': 'Favours so far: {n}',
+
   // Friends and Culture tabs
   'quests.friendsNone': 'Friends appear from Chapter 3.',
   'quests.friendsOpen': 'Open Friends',
@@ -140,6 +148,12 @@ export const ar: Record<keyof typeof en, string> = {
   'quests.swapDone': 'بدّلت اليوم',
   'quests.dailyLater': 'تبدأ الأهداف اليومية بعد فصلك الأول.',
   'quests.dailyNone': 'لا أهداف متبقية اليوم. وقت الاستمتاع بالحيّ!',
+  'favour.title': 'خدمة من أجل {name}',
+  'favour.news': '{name} بحاجة إلى شيء اليوم.',
+  'favour.paid': 'عاد ثمن المشتريات وفوقه القليل: +¥{n}',
+  'favour.treat': 'هدية إلى {name}، ولن تُنسى!',
+  'favour.todayDone': 'انتهت خدمة اليوم. غدًا طلب جديد من أحد الأصدقاء.',
+  'favour.total': 'الخدمات حتى الآن: {n}',
 
   'quests.friendsNone': 'يظهر الأصدقاء من الفصل 3.',
   'quests.friendsOpen': 'فتح الأصدقاء',

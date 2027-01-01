@@ -4,6 +4,7 @@
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
 import { townClothesMap } from '../../townshops';
+import { ES_FAVOURS } from '../favours';
 
 export const ES_FRIENDS: FriendDef[] = [
   {
@@ -162,6 +163,8 @@ export const ES_SCENARIO_META: ScenarioMeta[] = [
   { id: 'mad_fiesta', kind: 'talk', band: 'A1', register: 'casual', pay: 'none', real: true, place: 'mad_plaza', friendId: 'nadia', culture: ['cc_verbena'] },
   { id: 'mad_direccion', kind: 'story', band: 'A2', register: 'casual', pay: 'none', real: true, place: 'mad_plaza_nueva', culture: ['cc_direcciones'] },
   { id: 'mad_reserva', kind: 'story', band: 'A2', register: 'casual', pay: 'none', real: true, place: 'mad_taberna', culture: ['cc_reserva'] },
+  // the favours (favours.ts): hearts, and the friend pays the shopping back
+  ...ES_FAVOURS.meta,
   // Rafa hires you (jobs.ts): a normal conversation with the boss that opens the churrería shift and pays once
   { id: 'jobintro_mad_churreria', kind: 'jobintro', band: 'A1', register: 'casual', pay: 'full', real: true, place: 'mad_churreria', culture: ['cc_tu_usted'] },
 ];

@@ -28,6 +28,7 @@ import { DE_HANGOUTS } from './hangouts';
 import { ANKE, APOTHEKE, BUERGERAMT, KNEIPE, KRAUSE, UWE } from './places';
 import { JOBINTRO_SPAETI } from './jobs';
 import { DE_NEWSHOPS, DE_NEWSHOP_PEOPLE } from './newshops';
+import { DE_FAVOURS } from './favours';
 import { DE_STORY_PEOPLE, DE_STORY_TALKS } from './storytalks';
 
 /** things on the Berlin street to tap and read (the world's pick id -> the dictionary word), like Tokyo's signs */
@@ -73,6 +74,7 @@ export const BERLIN_SCENARIOS: Scenario[] = [
   JOBINTRO_SPAETI,
   ...DE_NEWSHOPS.map(withBerlinTalk),
   ...DE_STORY_TALKS,
+  ...DE_FAVOURS.scenarios,
 ];
 export const BERLIN_CHARACTERS: Character[] = [JANA, MURAT, EMRE, SABINE, GRETA, LENA, KOFI, JONAS, ANKE, UWE, KRAUSE, ...DE_NEWSHOP_PEOPLE, ...DE_STORY_PEOPLE];
 export const berlinScenarioById = (id: string): Scenario | undefined => BERLIN_SCENARIOS.find((s) => s.id === id);

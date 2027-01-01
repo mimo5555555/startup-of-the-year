@@ -22,6 +22,7 @@ import { RU_HANGOUTS } from './hangouts';
 import { BORIS, KOSTYA, MOS_APTEKA, MOS_KAFEBAR, MOS_MFC, SVETLANA } from './places';
 import { JOBINTRO_MOS_KOFEINYA } from './jobs';
 import { RU_NEWSHOPS, RU_NEWSHOP_PEOPLE } from './newshops';
+import { RU_FAVOURS } from './favours';
 import { RU_STORY_PEOPLE, RU_STORY_TALKS } from './storytalks';
 
 /** things on the Moscow street to tap and read (the world's pick id -> the dictionary word), like Tokyo's signs */
@@ -75,6 +76,7 @@ export const MOSCOW_SCENARIOS: Scenario[] = [
   JOBINTRO_MOS_KOFEINYA,
   ...RU_NEWSHOPS.map(withMoscowTalk),
   ...RU_STORY_TALKS,
+  ...RU_FAVOURS.scenarios,
 ];
 export const MOSCOW_CHARACTERS: Character[] = [DASHA, GALINA, NINA, OLGA, RUSTAM, ANYA, MISHA, LEILA, BORIS, KOSTYA, SVETLANA, ...RU_NEWSHOP_PEOPLE, ...RU_STORY_PEOPLE];
 export const moscowScenarioById = (id: string): Scenario | undefined => MOSCOW_SCENARIOS.find((s) => s.id === id);

@@ -113,6 +113,8 @@ export const BALANCE = deepFreeze({
     event: 10,
     /** a manner that fits its line (a bow with ありがとうございます), once per friend per day */
     manner: 4,
+    /** a favour handed over (once a day); more when the player wants nothing for it */
+    favour: { done: 12, treat: 20 },
     /** every source together, per friend per day */
     dailyCap: 60,
     /** a remembered-fact quiz answered correctly */

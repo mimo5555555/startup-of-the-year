@@ -12,6 +12,7 @@ import { dedupe, localDateString, markActive, observeClock, payForDay } from './
 import { applyOutfit, arriveDeliveries, grantItem, hasFeature, placeItem } from './inventory';
 import { applyLedger, dayKey, LEDGER_IDS, ledgerHas, refundIc, topUp } from './ledger';
 import { walletLimits } from './money';
+import { drawFavour, favourBought, favourTalk } from './favours';
 import { acceptEasier, chapterDef, closingBeat, closingPlayed, evaluateAll, nextChapterN, storyObjectives } from './objectives';
 import { applyEcho, applySettlement, echoPassMark, settleLoop } from './payout';
 import { commitPurchase, fareFor } from './pricing';
@@ -362,6 +363,7 @@ function onConversation(a: Acc, facts: ConversationFacts, ctx: ReduceCtx): void 
   // a hang-out below its heart or a visit below ♥4 pays nothing at all: no AP, no keepsake, no visit filed (judged before this talk adds AP)
   const heartOk = !isFriend || contactOpen(a.s, friendId, talkKind(meta), facts.scenarioId);
   if (isFriend) absorb(a, applyTalk(a.s, friendId, facts, talkKind(meta), ctx));
+  absorb(a, favourTalk(a.s, facts, ctx));
   fileFlags(a, facts.flags, friendId, pack);
 
   // inventory and story: what the scenario hands over on its first completion, tickets, homes visited
@@ -642,6 +644,7 @@ function onPurchase(a: Acc, ev: Extract<InputEvent, { t: 'purchase' }>, ctx: Red
     return;
   }
   absorb(a, r);
+  absorb(a, favourBought(pack, a.s, ev.itemId));
   const shop = pack.shops.find((s) => s.id === ev.shopId);
   // a karaoke room paid at the desk is booked for today: the room's scenario with a friend uses it
   if (pack.karaoke?.rooms.includes(ev.itemId)) a.s = { ...a.s, karaoke: { ...(a.s.karaoke ?? { booked: -1, sung: 0 }), booked: a.s.clock.dayIndex } };
@@ -1068,6 +1071,8 @@ export function reduce(state: GameState, ev: InputEvent, ctx: ReduceCtx): Reduce
   absorb(a, daily);
   // a goal's yen can complete a wallet objective: judge once more (idempotent when nothing changed)
   if (paidToday) absorb(a, evaluateAll(a.s, c));
+  // what a friend needs today (a town with favours)
+  a.s = drawFavour(c.pack, a.s);
   // Goen: earned from what the stages above did, the season's tasks and tiers, the owned Journeys (never the wallet, the chapter or the hearts)
   absorb(a, updateGoen(a.s, a.effective ? ev : null, a.derived, c));
 

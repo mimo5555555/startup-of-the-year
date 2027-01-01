@@ -2,6 +2,7 @@
 // the age profiles are the game's.
 import type { GamePack } from '@lw/game';
 import { JP_AGE_PROFILES } from '../../tokyo/game/economy';
+import { NL_FAVOURS } from '../favours';
 import { NL_ITEMS, NL_MENU, NL_SHOPS } from './catalog';
 import { EUR_NL, NL_ECONOMY, NL_LANGUAGE, NL_RULES, NL_TAX } from './economy';
 import { NL_FRIENDS, NL_INTERACTIONS, NL_SCENARIO_META } from './people';
@@ -43,4 +44,5 @@ export const AMSTERDAM_PACK: GamePack = {
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
   party: NL_PARTY,
+  favours: NL_FAVOURS.def,
 };

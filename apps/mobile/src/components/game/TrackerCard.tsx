@@ -20,6 +20,8 @@ export function TrackerCard({ goal, onGo }: { goal: NextGoal; onGo: () => void }
   const { def: chapter } = useChapter();
   const who = goal.pin?.friend ? characterById(goal.pin.friend) : undefined;
   const ownPin = goal.kind === 'objective' && !!chapter?.objectives.find((o) => o.id === goal.id)?.pin;
+  // a favour's goal names the friend already; while the shopping is to be done it leads to the shopkeeper, whom it does not name
+  const named = ownPin || (goal.kind === 'favour' && !goal.id.endsWith(':1'));
   const buy = goal.buy && { item: (itemById(goal.buy.item) ?? menuItemById(goal.buy.item))?.name[lang], shop: shopById(goal.buy.shop)?.name[lang] };
   const showDream = goal.kind === 'dream' && !!dream;
   const missing = dream ? Math.max(0, dream.remainingCost - dream.cash) : 0;
@@ -38,7 +40,7 @@ export function TrackerCard({ goal, onGo }: { goal: NextGoal; onGo: () => void }
       <span className="next-text">
         <small>{t('hud.nextUp')}</small>
         <strong dir="auto">{goal.text[lang]}</strong>
-        {who && !ownPin && <em dir="auto">{displayName(who, lang)}</em>}
+        {who && !named && <em dir="auto">{displayName(who, lang)}</em>}
         {buy?.item && buy.shop && (
           <span className="hud-con" data-con="buy">
             <Icon name="gift" size={14} />

@@ -20,6 +20,7 @@ import { NL_HANGOUTS } from './hangouts';
 import { AMS_DROGIST, AMS_GEMEENTE, AMS_KROEG, ILSE, JOOP, MIRJAM } from './places';
 import { JOBINTRO_AMS_CAFE } from './jobs';
 import { NL_NEWSHOPS, NL_NEWSHOP_PEOPLE } from './newshops';
+import { NL_FAVOURS } from './favours';
 import { NL_STORY_PEOPLE, NL_STORY_TALKS } from './storytalks';
 
 /** things on the Amsterdam street to tap and read (the world's pick id -> the dictionary word), like Tokyo's and Berlin's signs */
@@ -67,6 +68,7 @@ export const AMSTERDAM_SCENARIOS: Scenario[] = [
   JOBINTRO_AMS_CAFE,
   ...NL_NEWSHOPS.map(withAmsterdamTalk),
   ...NL_STORY_TALKS,
+  ...NL_FAVOURS.scenarios,
 ];
 export const AMSTERDAM_CHARACTERS: Character[] = [FEMKE, KEES, JESSE, MO, INGRID, SANNE, DAAN, NOOR, MIRJAM, JOOP, ILSE, ...NL_NEWSHOP_PEOPLE, ...NL_STORY_PEOPLE];
 export const amsterdamScenarioById = (id: string): Scenario | undefined => AMSTERDAM_SCENARIOS.find((s) => s.id === id);

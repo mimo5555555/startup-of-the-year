@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { TokyoWorld } from '@lw/world';
 import { BALANCE } from '@lw/game';
 import { MapList, type GoalPin } from '../components/game/MapList';
 import { PhoneFrame, type PhoneTab } from '../components/game/PhoneFrame';
@@ -11,7 +10,7 @@ import { canMessage } from '../game/friendsLogic';
 import { useGameState, useTracker } from '../game/hooks';
 import { PACK } from '../game/pack';
 import { chatFlags, mapPins, openerLine, runnableThreads, threadRows, totalUnread, type ThreadRow } from '../game/phoneLogic';
-import { approachPoint, goalTarget } from '../game/worldSync';
+import { goalTarget, walkTo } from '../game/worldSync';
 import { useT } from '../hooks';
 import { useStore } from '../store';
 import { useUi } from '../ui';
@@ -44,13 +43,6 @@ export function Phone() {
   const openWho = openRow ? characterById(openRow.friendId) : undefined;
 
   const reply = (friendId: string, template: string) => startConversation({ scenarioId: template, characterId: friendId, channel: 'chat' });
-  const walk = (friendId: string) => {
-    const p = approachPoint(friendId);
-    const world = (window as unknown as { __world?: TokyoWorld }).__world;
-    go('world');
-    if (p && world) world.walkTo(p.x, p.z);
-  };
-
   const target = goalTarget(goal);
   const goalPin: GoalPin | null = goal && target?.t === 'npc' && characterById(target.id) ? { friendId: target.id, title: goal.text[lang] } : null;
 
@@ -94,7 +86,7 @@ export function Phone() {
     >
       <GuideNote screen="phone" />
       {tab === 'map' ? (
-        <MapList pins={mapPins(PACK, game)} goal={goalPin} onWalk={walk} />
+        <MapList pins={mapPins(PACK, game)} goal={goalPin} onWalk={walkTo} />
       ) : (
         <ul className="ph-list" data-thread-list>
           {rows.map((r) => (

@@ -64,7 +64,7 @@ const intMap = (v: unknown, min = 0): Record<string, number> =>
   Object.fromEntries(Object.entries(rec(v)).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1])).map(([k, n]) => [k, Math.max(min, Math.trunc(n))]));
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const LEDGER_KINDS: readonly string[] = ['loop', 'shift', 'goal', 'streak', 'chapter', 'star', 'phrase', 'echo', 'purchase', 'fare', 'topup', 'refund', 'gift', 'perk'];
+const LEDGER_KINDS: readonly string[] = ['loop', 'shift', 'goal', 'streak', 'chapter', 'star', 'phrase', 'echo', 'purchase', 'fare', 'topup', 'refund', 'gift', 'favour', 'perk'];
 const COUNTERS: readonly string[] = ['conv_distinct', 'indep_lines', 'new_intents', 'purchase', 'shift_good', 'friend_contact', 'places_distinct', 'review_checked', 'lesson', 'culture_new', 'ears'];
 const SLOTS: readonly string[] = ['speak', 'do', 'review'];
 
@@ -531,6 +531,10 @@ export function migrate(persisted: unknown, from: number, pack: GamePack): GameS
       const e = isRec(src.arcade) ? src.arcade : {};
       return { plays: int(e.plays, 0, 0, 999), tries: int(e.tries, 0, 0), won: Math.min(int(e.won, 0, 0), int(e.tries, 0, 0)) };
     })(),
+    // the favour of the day: which one, how far (one the pack no longer has is replaced by the next draw)
+    ...(isRec(src.favour) && typeof src.favour.id === 'string'
+      ? { favour: { day: int(src.favour.day, 0, 0, dayIndex), id: src.favour.id, step: int(src.favour.step, 0, 0, 3) as 0 | 1 | 2 | 3, done: int(src.favour.done, 0, 0), recent: uniq(strs(src.favour.recent, 100)) } }
+      : {}),
     ears: (() => {
       const e = isRec(src.ears) ? src.ears : {};
       return { day: int(e.day, -1, -1), days: int(e.days, 0, 0), heard: int(e.heard, 0, 0), right: Math.min(int(e.right, 0, 0), int(e.heard, 0, 0)) };

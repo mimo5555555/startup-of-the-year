@@ -3,7 +3,7 @@
 // or not, EN and AR; each shop has a typed route that charges the menu price in rubles; the flower kiosk teaches the odd number; a
 // learner may type in Latin letters; Russian is told from English; ты to staff gets a note with вы, вы to a friend a soft one.
 import { describe, expect, it } from 'vitest';
-import { MOSCOW_PRICES, MOSCOW_SCENARIOS, MOSCOW_SHOP_TALK, MOSCOW_TALK_TOPICS, moscowCharacterById, moscowScenarioById, type L1, type Vars } from '@lw/content';
+import { MOSCOW_PACK, MOSCOW_PRICES, MOSCOW_SCENARIOS, MOSCOW_SHOP_TALK, MOSCOW_TALK_TOPICS, moscowCharacterById, moscowScenarioById, type L1, type Vars } from '@lw/content';
 import { rubleText } from '@lw/core';
 import { ConversationSession, RU, classifyInput, evaluateSession, isRussian, targetLanguage, type SessionGameHooks, type SessionOptions, type SubmitResult } from '../src';
 
@@ -109,6 +109,8 @@ describe('the Moscow street: every chip is understood', () => {
       'mos_prazdnik',
       'mos_doroga',
       'mos_stolik',
+      // the favours of the day (favours.test.ts)
+      ...MOSCOW_PACK.favours!.list.flatMap((f) => [f.asks, f.takes]),
     ]);
     expect(targetLanguage().id).toBe('ja');
   });

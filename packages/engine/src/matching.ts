@@ -195,6 +195,20 @@ export function captureCountry(text: string): string | null {
   return v;
 }
 
+/**
+ * Whether the numbers of a line say this price (2.5): as one number (「2,50」, 「dos cincuenta」), or as the whole part and the cents after it
+ * (「twee vijftig」, 「1 con 10」, 「un euro y diez céntimos」, which is read as 1 and 0.1).
+ */
+export function saysAmount(numbers: readonly number[], amount: number): boolean {
+  const cents = Math.round(amount * 100);
+  return numbers.some((n, i) => {
+    if (Math.round(n * 100) === cents) return true;
+    const after = numbers[i + 1];
+    if (after === undefined || !Number.isInteger(n) || after >= 100) return false;
+    return Math.round(n * 100 + (Number.isInteger(after) ? after : after < 1 ? after * 100 : NaN)) === cents;
+  });
+}
+
 function evalIntent(it: IntentDef, norm: MatchForms, raw: string, lang: TargetLanguage): IntentHit | null {
   if (it.none?.some((k) => keyHit(norm, k, lang))) return null;
   let score = 0;
@@ -212,6 +226,12 @@ function evalIntent(it: IntentDef, norm: MatchForms, raw: string, lang: TargetLa
     const hits = it.any.map((k) => keyHit(norm, k, lang)).filter(Boolean);
     if (!hits.length) return null;
     score += 5 + Math.max(...hits);
+    matchedSomething = true;
+  }
+  if (it.amount !== undefined) {
+    const { numbers } = lang.parseNumbers(raw.normalize('NFKC'));
+    if (!numbers.length || (it.amount !== 'other' && !saysAmount(numbers, it.amount))) return null;
+    score += it.amount === 'other' ? 12 : 16;
     matchedSomething = true;
   }
   let option: SlotOption | undefined;

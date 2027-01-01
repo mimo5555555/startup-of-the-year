@@ -1420,7 +1420,7 @@ Deterministic priority (no scoring model):
 
 1. an unfinished objective of the current chapter: first those with a pin of their own, then the others with the person the goal leads to
    (a "buy three things" goal: the shopkeeper talked to least; a present to give with an empty bag: whoever sells what the friend likes);
-2. the dream's next visible step;
+2. in the other towns what a friend needs today (the favour of the day, below); then the dream's next visible step;
 3. an unfinished daily goal;
 4. a story goal that nothing more can be done for today (a friend's hearts);
 5. a bonus goal;
@@ -1457,6 +1457,18 @@ applies automatically.
   (`packages/content/src/townstory.ts`): inviting, celebrating, giving directions, booking.
 - **A finished story goes on**: a save in Free Walk moves to the first chapter it has never begun, when the story has got longer since
   (`resumeAt` in `packages/game/src/persist.ts`; only with `storyPace: 'free'`).
+- **A favour a day** (`GamePack.favours`, `packages/game/src/favours.ts`): from Chapter 2, one friend a day needs something from a shop. Two
+  short conversations with the friend and one real purchase between them: promise it (or say not now, or ask the way), buy it at the
+  counter by talking, hand it over and say what it cost. The friend pays it back with a little on top (who wants nothing for it gets more
+  hearts instead).
+  * The story comes first. When it is over, this is what the goal card leads to, day after day.
+  * Fifteen in each town (five for each of the three friends; `packages/content/src/<town>/favours.ts`, one shape in
+    `packages/content/src/favours.ts`). The day decides which: somebody else than the last time, none of the last seven.
+  * A promise never runs out. One nobody asked for by the evening is replaced by the next day's.
+  * What was bought for a friend is the friend's from the till on: it never lies in the player's bag. The price is the shop's own, so what
+    the player hears there is the answer to the friend's question; a wrong amount is asked about again, never charged.
+  * It shows as a word on the street in the morning, the goal card, a row in the friend's Talk list, a card in Quests (Today, and Story once
+    the story is over), a line in the debrief and a line in the Wallet. What it cost is not said before the till has said it.
 - The reason: Chapter 1 used to ask for five saved words and three words typed by the player. A player who taps the reply options stood
   still after breakfast, and the tracker said "Practise again".
 - Everything about places (the tracker's walk, the pins, the bubbles over people, the goods lists) reads the street of the language being
@@ -1464,7 +1476,9 @@ applies automatically.
 - Tests: `packages/content/test/story-day.test.ts` plays all eight chapters of each town on one day by the tracker alone, with tapped
   suggestions only; `apps/mobile/test/town-goals.test.ts` checks that every goal walks to somebody on the street;
   `tools/e2e/game/story.mjs` does it in the real UI on a PC and on a phone; `tools/e2e/game/town-party.mjs` plays the party from a save that
-  had finished the shorter story.
+  had finished the shorter story. The favours: `packages/content/test/favours.test.ts` (a month of them, day by day),
+  `packages/engine/test/favours.test.ts` (every reply option, every price in digits and in words), `apps/mobile/test/favours.test.ts` and
+  `tools/e2e/game/favours.mjs` (typed lines, from the word on the street to the money in the wallet).
 
 ### 11.8 Adaptive support (two cards, not a system)
 

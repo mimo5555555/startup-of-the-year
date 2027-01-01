@@ -724,6 +724,25 @@ game, a bigger city with better conversations, and the same game for German, Dut
     are Tokyo's. Each town has its own now, and a town without one stays as it is.
   * Two trees filled the screen in front of the first friend in Madrid and in front of Leila in Moscow; they stand aside now, and a test looks
     at everybody in all five towns.
+- **A favour a day** (done, GAME_DESIGN §11.7): in Madrid, Amsterdam, Berlin and Moscow there is something to do every day, also when the
+  story is over.
+  * From Chapter 2, one friend a day needs something from a shop: a loaf, a cough syrup, a ticket. Promise it, buy it at the counter by
+    talking, bring it and say what it cost. The friend pays it back with a little on top, and hearts (more hearts for who wants nothing
+    for it).
+  * Fifteen in each town, with voices. The goal card, the friend's list, Quests and the debrief lead from one step to the next.
+  * Prices are understood in digits and in words, the ways people say them (「dos euros y medio」, 「sechseinhalb」, 「een vijfenzestig」).
+- **What a typed line is taken for** (done): short answers and times (「Exacto」, 「Tuurlijk」, 「Verstanden」, 「20:00」) were taken for English in
+  the towns, and the player got help translating them. A line is the town's language now when a conversation there listens for it, or
+  when half its words are the town's (`packages/engine/src/known.ts`); Russian typed in Latin letters counts too.
+- **The towns speak for themselves** (done): receipts, a shut door and the ear training still had Japanese words in the other towns; they
+  have the town's own now, and a test keeps them so. Eleven people of the Moscow street had Cyrillic names in the English screens: Latin
+  letters there, both scripts over their heads.
+- **Amounts and lines** (done): in Arabic, an amount in rubles came apart (「3 323 ₽」 read 「323 3」), and a plus sign stood behind its number.
+  One helper writes them all now (`components/Ltr.tsx`), and every browser test of the towns looks for loose ones. A line never begins with
+  the 「!」 of the line before. With the readings on, 「、」 and 「。」 stand beside their words and no longer hang at the height of the readings.
+- **Older iPhones** (done): on iOS 16.3 and before (an iPhone 7 stays on 15) the page stayed blank. Nine patterns in the text code were
+  written in a way their Safari cannot read, and one is enough to stop the whole script. They are written otherwise now, and a test keeps
+  the code free of them (`packages/engine/test/old-iphones.test.ts`). Not tried on such a phone: there is none here.
 - **Faces** (done): since the first version, everybody's hair (and hats) hung over the face down to the cheeks, in every town. The hair sits
   back now, so eyes, brows and cheeks can be seen; a test measures it on every hairstyle and hat.
 - **Jumping, a real chat with friends, and voices that fade with distance** (done, docs/SHARED_WORLD.md):

@@ -132,6 +132,11 @@ export interface IntentDef {
   capture?: 'name' | 'country' | 'destination';
   /** with `capture: 'name'`: matched only when the line really gives a name (「サムです」, 「サムと申します」) */
   captureRequired?: boolean;
+  /**
+   * a price in the line, as the town says it (「dos euros con cincuenta」, 「zwei fünfzig」, 「2,50 €」): this one, in the currency's main unit (2.5), or any
+   * number at all (`other`; this one wins over it)
+   */
+  amount?: number | 'other';
   next?: string;
   step?: string;
   /** answer without changing node */

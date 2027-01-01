@@ -6,6 +6,7 @@ import { bootShared, useShared, voiceStats } from '../net/shared';
 import {
   BALANCE,
   awayDays,
+  favourNow,
   needsFlush,
   reduce,
   seedFromLegacy,
@@ -29,12 +30,14 @@ import { applyImplicitReview } from './srsHooks';
 import { noteRewards } from './homeLogic';
 import { REAL_TRY_BEAT, REAL_TRY_DONE, capstoneMode, holdForTry, isCapstone, realTryDue, realTryFor, takeHeld } from './realTry';
 import { FESTIVAL, currentWorld, festivalNews, isFestivalScenario } from './festivalSync';
+import { favourDrawn, firstName } from './favourLogic';
 import { tripOf, tripPaid, tripQuote } from './tripLogic';
 import { autoWearOutfit } from './avatarFx';
 import { gameView } from './selectors';
 import { KYOTO, RIDE_PAINT, goenReason, goenToastVars, ridePaintColours } from './goenLogic';
 import { useShrine } from './goenStore';
 import { useGuide } from '../guide/guideStore';
+import { characterById } from '../content';
 import { LEXICON, scenarioById } from '../target';
 
 /** The beat Hanako plays when the player comes back after BALANCE.nextGoal.awayDays or more (§11.7; no streak scolding). */
@@ -75,6 +78,15 @@ export function dispatch(event: InputEvent): ReduceResult {
   // toast slot then goes to an effect or a delivery of the same day, which say more)
   const festival = festivalNews(PACK, before, result.state);
   if (festival) sayOnStreet(() => (festival === 'saturday' ? translate(useStore.getState().uiLang, 'story.festivalSaturday') : festival[useStore.getState().uiLang]));
+  // a new day, and a friend needs something (unless the player has heard it from the friend before the street had a moment to say so)
+  const asks = favourDrawn(PACK, before, result.state);
+  const who = asks ? characterById(asks) : undefined;
+  if (who) {
+    sayOnStreet(() => {
+      const lang = useStore.getState().uiLang;
+      return favourNow(PACK, getGame())?.step === 0 ? translate(lang, 'favour.news', { name: firstName(who, lang) }) : null;
+    });
+  }
   const toastBefore = useStore.getState().toast?.id;
   routeEffects(result.effects);
   queueHeartBeats(result.derived);
@@ -107,16 +119,18 @@ function announceGoen(derived: DerivedEvent[], toastBefore: number | undefined):
 
 /**
  * News of the street (its festival has begun, or is back) waits for the street: the first event of a session comes while the 3D world is still being
- * built, and the goal that brings a party is often done in a conversation. It comes when the street is in sight, after the toasts already there.
+ * built, and the goal that brings a party is often done in a conversation. It comes when the street is in sight, after the toasts already there; no
+ * text by then: it is not news any more.
  */
-function sayOnStreet(text: () => string): void {
+function sayOnStreet(text: () => string | null): void {
   const inSight = () => !!currentWorld() && useStore.getState().screen === 'world' && !useUi.getState().convo && !useStore.getState().toast;
   let calm = 0;
   const wait = setInterval(() => {
     calm = inSight() ? calm + 1 : 0;
     if (calm < 3) return;
     clearInterval(wait);
-    useStore.getState().say(text(), 'good');
+    const now = text();
+    if (now) useStore.getState().say(now, 'good');
   }, 400);
 }
 

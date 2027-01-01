@@ -21,6 +21,7 @@ import { ES_HANGOUTS } from './hangouts';
 import { CONCHA, MAD_FARMACIA, MAD_PADRON, MAD_TABERNA, MANOLO, PILAR } from './places';
 import { JOBINTRO_MAD_CHURRERIA } from './jobs';
 import { ES_NEWSHOPS, ES_NEWSHOP_PEOPLE } from './newshops';
+import { ES_FAVOURS } from './favours';
 import { ES_STORY_PEOPLE, ES_STORY_TALKS } from './storytalks';
 
 /** things on the Madrid street to tap and read (the world's pick id -> the dictionary word), like Tokyo's signs */
@@ -73,6 +74,7 @@ export const MADRID_SCENARIOS: Scenario[] = [
   JOBINTRO_MAD_CHURRERIA,
   ...ES_NEWSHOPS.map(withMadridTalk),
   ...ES_STORY_TALKS,
+  ...ES_FAVOURS.scenarios,
 ];
 export const MADRID_CHARACTERS: Character[] = [LOLA, CARMEN, ANDRES, RAFA, MARISA, LUCIA, JAVI, NADIA, PILAR, MANOLO, CONCHA, ...ES_NEWSHOP_PEOPLE, ...ES_STORY_PEOPLE];
 export const madridScenarioById = (id: string): Scenario | undefined => MADRID_SCENARIOS.find((s) => s.id === id);

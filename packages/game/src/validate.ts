@@ -980,6 +980,32 @@ function partyChecks(pack: GamePack, out: Out): void {
     add(out, 4, 'party_row', `interactions.${p.host}`, `one row of ${p.host} opens ${p.scenario} from chapter ${p.chapter} on, gated by the party`);
 }
 
+/** The favours (favours.ts): each is a friend's, for something on the menu of a shop one can talk to; the friend has a conversation and a goal for it. */
+function favourChecks(pack: GamePack, out: Out): void {
+  const f = pack.favours;
+  if (!f) return;
+  checkIds(out, 1, 'favours.list', f.list.map((x) => x.id));
+  if (!isInt(f.tip) || f.tip < 1) add(out, 1, 'favour_tip', 'favours.tip', 'the tip is a whole number of minor units, at least 1');
+  const friends = new Set(pack.friends.map((x) => x.id));
+  f.list.forEach((x, i) => {
+    const path = `favours.list[${i}]`;
+    gloss(out, 1, `${path}.buy`, x.buy);
+    gloss(out, 1, `${path}.bring`, x.bring);
+    if (!friends.has(x.friend)) add(out, 3, 'favour_friend', `${path}.friend`, `${x.id}: ${x.friend} is not a friend of the pack`);
+    for (const id of [x.asks, x.takes]) {
+      const talk = pack.scenarioMeta.find((m) => m.id === id);
+      if (!talk || talk.friendId !== x.friend || talk.pay !== 'none') add(out, 3, 'favour_talk', `${path}.asks`, `${x.id}: "${id}" is not a conversation with ${x.friend} that pays hearts only`);
+    }
+    const menu = pack.menu.find((m) => m.id === x.item);
+    const meta = menu && pack.scenarioMeta.find((m) => m.shop?.shopId === menu.shop && Object.values(m.shop.itemMap).includes(menu.id));
+    if (!meta || !Object.values(pack.interactions).some((list) => list.some((it) => it.scenarioId === meta.id))) add(out, 3, 'favour_item', `${path}.item`, `${x.id}: nobody sells ${x.item} by talking`);
+  });
+  for (const who of new Set(f.list.map((x) => x.friend))) {
+    if (f.ask[who]) gloss(out, 1, `favours.ask.${who}`, f.ask[who]!);
+    else add(out, 3, 'favour_ask', `favours.ask.${who}`, `${who} has no goal text for the favours`);
+  }
+}
+
 function goenChecks(pack: GamePack, out: Out, index?: ContentIndex): void {
   const g = pack.goen;
   if (!g) return;
@@ -1089,6 +1115,7 @@ export function validatePack(pack: GamePack, opts: { level: ValidationLevel; ind
   goenChecks(pack, out, opts.index);
   arcadeChecks(pack, out);
   partyChecks(pack, out);
+  favourChecks(pack, out);
   releaseChecks(pack, out);
   // unresolved ids and predicate requirements are only reported once their level is asked for
   return out.filter((i) => i.level <= opts.level);

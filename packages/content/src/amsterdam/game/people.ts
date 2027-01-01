@@ -3,6 +3,7 @@
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
 import { townClothesMap } from '../../townshops';
+import { NL_FAVOURS } from '../favours';
 
 export const NL_FRIENDS: FriendDef[] = [
   {
@@ -159,6 +160,8 @@ export const NL_SCENARIO_META: ScenarioMeta[] = [
   shopMeta('ams_kleding', 'ams_kleding', ['cc_kleding'], { shopId: 'kleding', itemSlot: 'clothes', payStep: 'pay', itemMap: townClothesMap('ams') }, 'casual'),
   shopMeta('ams_post', 'ams_post', ['cc_post'], { shopId: 'post', itemSlot: 'post', extraSlots: ['postSpeed'], payStep: 'pay', itemMap: map('post', ['parcel', 'postcard', 'letter', 'urgent']) }),
   shopMeta('ams_bloemen', 'ams_bloemen', ['cc_tulpen'], { shopId: 'tulpen', itemSlot: 'bloem', payStep: 'pay', itemMap: map('tulpen', ['tulpen', 'rozen', 'bollen']) }, 'casual'),
+  // the favours (favours.ts): hearts, and the friend pays the shopping back
+  ...NL_FAVOURS.meta,
   // Femke hires you (jobs.ts): a normal conversation with the boss that opens the café shift and pays once
   { id: 'jobintro_ams_cafe', kind: 'jobintro', band: 'A1', register: 'polite', pay: 'full', real: true, place: 'ams_cafe', culture: ['cc_je_u'] },
 ];

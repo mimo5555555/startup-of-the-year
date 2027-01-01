@@ -338,6 +338,14 @@ export function applyManner(state: GameState, itemId: string, friendId: string, 
   return finish(state, ctx, def, { ...f, mannerDay: day }, [{ source: 'manner', ap: BALANCE.ap.manner }]);
 }
 
+/** A favour done for a friend (favours.ts): hearts, through the same caps as everything else. */
+export function applyFavour(state: GameState, friendId: string, ap: number, ctx: ReduceCtx): ApResult {
+  const def = defOf(ctx.pack, friendId);
+  const f = friendNow(state, friendId);
+  const h = heartsForAp(f.ap);
+  return def ? finish(state, ctx, def, f, [{ source: 'favour', ap }]) : { state, derived: [], effects: [], ap: 0, parts: [], hearts: { from: h, to: h } };
+}
+
 export function applyHeartEvent(state: GameState, friendId: string, level: number, ctx: ReduceCtx): ApResult {
   const def = defOf(ctx.pack, friendId);
   const f = friendNow(state, friendId);

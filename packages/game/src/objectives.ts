@@ -7,6 +7,7 @@ import { giftInfo } from './inventory';
 import { applyLedger, dayKey, LEDGER_IDS } from './ledger';
 import { walletLimits } from './money';
 import { dreamProgress, effectiveDream, evaluateDream } from './dreams';
+import { favourNow, favourText } from './favours';
 import { isPartyGoal, partyNeeds, partyOn } from './party';
 import type {
   ChapterDef,
@@ -888,6 +889,13 @@ function whereTo(pack: GamePack, state: GameState, view: GameView, pred: Pred): 
   }
 }
 
+/** Who sells a thing off a shop's menu, when that shop's conversation can be started now. */
+function sellerOf(pack: GamePack, state: GameState, view: GameView, menuId: string): string | null {
+  const shop = pack.menu.find((m) => m.id === menuId)?.shop;
+  const meta = shop && pack.scenarioMeta.find((x) => x.shop?.shopId === shop && Object.values(x.shop.itemMap).includes(menuId));
+  return meta ? holderOf(pack, state, view, meta.id) : null;
+}
+
 /**
  * A present to give with nothing in the bag that could be one: what to buy first, the friend's favourite where a shop that is open sells it, and
  * who sells it. Null when there is a present to hand over already, or none to be had.
@@ -898,8 +906,7 @@ function presentToBuy(pack: GamePack, state: GameState, view: GameView, friend: 
   const rank = { loved: 0, liked: 1, neutral: 2, disliked: 3 } as const;
   const options = pack.menu.flatMap((m) => {
     if (!isPresent(m.id) || !isOpen(pack, state, 'shop', m.shop)) return [];
-    const meta = pack.scenarioMeta.find((x) => x.shop?.shopId === m.shop && Object.values(x.shop.itemMap).includes(m.id));
-    const who = meta ? holderOf(pack, state, view, meta.id) : null;
+    const who = sellerOf(pack, state, view, m.id);
     return who ? [{ who, item: m.id, shop: m.shop, rank: friend ? rank[reactionFor(pack, friend, m.id)] : 2 }] : [];
   });
   const best = options.sort((a, b) => a.rank - b.rank)[0];
@@ -945,7 +952,13 @@ function rankedGoals(pack: GamePack, state: GameState, view: GameView): RankedGo
   }
   for (const o of open) if (o.pin && waits(o)) add(1, { kind: 'objective', id: o.id, text: o.text, pin: o.pin });
 
-  // (2) the dream's next visible step
+  // (2) what a friend needs today (asked for, bought, handed over), then the dream's next visible step
+  const favour = favourNow(pack, state);
+  if (favour) {
+    const { def: f, step } = favour;
+    const who = step === 1 ? sellerOf(pack, state, view, f.item) : f.friend;
+    if (who) add(2, { kind: 'favour', id: `${f.id}:${step}`, text: favourText(pack, favour), pin: { friend: who } });
+  }
   const dream = effectiveDream(pack, state, view);
   if (dream && !state.dream.done) {
     const dp = dreamProgress(state, ctx, dream);

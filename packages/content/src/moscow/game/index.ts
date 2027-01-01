@@ -2,6 +2,7 @@
 // Moscow's own; the age profiles are the game's.
 import type { GamePack } from '@lw/game';
 import { JP_AGE_PROFILES } from '../../tokyo/game/economy';
+import { RU_FAVOURS } from '../favours';
 import { RU_ITEMS, RU_MENU, RU_SHOPS } from './catalog';
 import { RU_ECONOMY, RU_LANGUAGE, RU_RULES, RU_TAX, RUB } from './economy';
 import { RU_FRIENDS, RU_INTERACTIONS, RU_SCENARIO_META } from './people';
@@ -44,4 +45,5 @@ export const MOSCOW_PACK: GamePack = {
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
   party: RU_PARTY,
+  favours: RU_FAVOURS.def,
 };

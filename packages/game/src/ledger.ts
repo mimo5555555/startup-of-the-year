@@ -20,6 +20,7 @@ export const LEDGER_IDS = {
   gift: (sessionId: string) => `gift:${sessionId}`,
   perk: (id: string) => `perk:${id}`,
   bonus: (objectiveId: string) => `bonus:${objectiveId}`,
+  favour: (day: string, favourId: string) => `favour:${day}:${favourId}`,
   /** transfers and fares (not in §14.9; same style): `<id>` is a panel/session id */
   topup: (id: string) => `topup:${id}`,
   refund: (id: string) => `refund:${id}`,

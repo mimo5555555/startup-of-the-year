@@ -245,6 +245,25 @@
   margin: 6px 0 0;
 }
 
+/* ---------- the favour of the day ---------- */
+.fav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fav-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fav-head .h2,
+.fav-card p {
+  margin: 0;
+}
+.fav-walk {
+  align-self: stretch;
+}
+
 /* ---------- friends and culture panes ---------- */
 .qst-friend {
   display: flex;

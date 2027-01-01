@@ -79,6 +79,7 @@ const KIND_ICON: Record<ReceiptKind, IconName> = {
   topup: 'card',
   refund: 'card',
   gift: 'gift',
+  favour: 'heart',
   perk: 'heart',
 };
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { build } from 'esbuild';
 import { launch } from '../browser.mjs';
-import { assertNoConsoleErrors, assertNoHScroll, liveGame, openBlank } from './_common.mjs';
+import { assertAmounts, assertNoConsoleErrors, assertNoHScroll, liveGame, openBlank } from './_common.mjs';
 
 export const BASE = process.env.BASE ?? 'http://127.0.0.1:5173/';
 export const SAVES = { es: 'lw.game.es.v1', nl: 'lw.game.nl.v1', de: 'lw.game.de.v1', ru: 'lw.game.ru.v1' };
@@ -55,6 +55,7 @@ export async function openTown(name, L, { ar = false, phone = false, now } = {})
     go: (s) => page.evaluate((x) => window.__lw.useStore.getState().go(x), s),
     async check(where) {
       await assertNoHScroll(page, where);
+      await assertAmounts(page, where);
       assertNoConsoleErrors(logs);
     },
     /** closes what opens by itself: story beats (no diary), culture cards */
@@ -117,6 +118,31 @@ export async function openTown(name, L, { ar = false, phone = false, now } = {})
     async meet(who) {
       await page.evaluate((id) => window.__world.teleportNear(id), who);
       await page.waitForFunction((id) => window.__world.nearby === id, who, { timeout: 15000 });
+    },
+    /** types these lines into the conversation on screen; each must be understood (an answer to a line that was not has the mark `fb`) */
+    async type(lines) {
+      await page.waitForSelector('.prep, .convo', { timeout: 25000 });
+      if (await page.locator('.prep').count()) await page.locator('.prep-foot .prep-link').click();
+      await page.waitForSelector('.convo', { timeout: 25000 });
+      await page.waitForFunction(() => document.querySelectorAll('.sg').length > 0 && !document.querySelector('.bubble.typing'), null, { timeout: 40000 });
+      for (const text of lines) {
+        const n = await page.locator('.msg.char').count();
+        await page.fill('#say', text);
+        await page.locator('.send').click();
+        await page.waitForFunction((k) => (document.querySelectorAll('.msg.char').length > k || !!document.querySelector('.done-card')) && !document.querySelector('.bubble.typing'), n, { timeout: 40000 });
+        const answer = await page.evaluate(() => {
+          const e = [...document.querySelectorAll('.msg.char')].at(-1);
+          return { fb: e.classList.contains('fb'), line: e.innerText.replace(/\s+/g, ' ') };
+        });
+        assert.equal(answer.fb, false, `「${text}」 is understood (answer: ${answer.line})`);
+      }
+    },
+    /** from the card of a finished conversation to its feedback */
+    async feedback() {
+      await page.waitForSelector('.done-card', { timeout: 40000 });
+      await page.locator('.done-card .btn.primary').click();
+      await page.waitForSelector('.feedback .dbf-card', { timeout: 25000 });
+      await sleep(200);
     },
     /** plays the conversation on screen with the first reply option not said yet until it is done, and closes its feedback */
     async converse({ onDone } = {}) {

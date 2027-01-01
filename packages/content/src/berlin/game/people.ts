@@ -3,6 +3,7 @@
 import type { FriendDef, Interaction, ScenarioMeta } from '@lw/game';
 import { L } from '../../tokyo/dsl';
 import { townClothesMap } from '../../townshops';
+import { DE_FAVOURS } from '../favours';
 
 export const DE_FRIENDS: FriendDef[] = [
   {
@@ -149,6 +150,8 @@ export const DE_SCENARIO_META: ScenarioMeta[] = [
     culture: ['cc_pfand'],
     shop: { shopId: 'spaeti', itemSlot: 'spaeti', qtySlot: 'qty', payStep: 'pay', itemMap: itemMap('spaeti', ['clubmate', 'wasser', 'schorle', 'cola'], 'spaeti') },
   },
+  // the favours (favours.ts): hearts, and the friend pays the shopping back
+  ...DE_FAVOURS.meta,
   // Murat hires you (jobs.ts): a normal conversation with the boss that opens the Späti shift and pays once
   { id: 'jobintro_spaeti', kind: 'jobintro', band: 'A1', register: 'polite', pay: 'full', real: true, place: 'berlin_spaeti', culture: ['cc_sie_du'] },
   {

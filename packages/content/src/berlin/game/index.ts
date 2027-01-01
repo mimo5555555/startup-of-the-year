@@ -2,6 +2,7 @@
 // age profiles are the game's.
 import type { GamePack } from '@lw/game';
 import { JP_AGE_PROFILES } from '../../tokyo/game/economy';
+import { DE_FAVOURS } from '../favours';
 import { DE_ITEMS, DE_MENU, DE_SHOPS } from './catalog';
 import { DE_ECONOMY, DE_LANGUAGE, DE_RULES, DE_TAX, EUR } from './economy';
 import { DE_FRIENDS, DE_INTERACTIONS, DE_SCENARIO_META } from './people';
@@ -43,4 +44,5 @@ export const BERLIN_PACK: GamePack = {
   // no waiting days: the story goes on as soon as a chapter's goals are done
   storyPace: 'free',
   party: DE_PARTY,
+  favours: DE_FAVOURS.def,
 };

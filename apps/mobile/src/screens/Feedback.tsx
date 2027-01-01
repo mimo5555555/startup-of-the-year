@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon';
 import { JaText, type Mark } from '../components/JaText';
 import { Portrait } from '../components/Portrait';
 import { DebriefPay, DebriefProgress, FriendsStrip, KeepThese, KeepsakesStrip, NextGoalButton, useDebriefFor } from '../components/game/DebriefGame';
+import { FavourStrip } from '../components/game/Favour';
 import { useStore } from '../store';
 import { useT } from '../hooks';
 import { characterById, displayName } from '../content';
@@ -139,6 +140,7 @@ export function Feedback() {
         {debrief && (
           <>
             <DebriefPay data={debrief} />
+            <FavourStrip data={debrief} />
             <FriendsStrip data={debrief} />
             <KeepsakesStrip data={debrief} />
           </>
