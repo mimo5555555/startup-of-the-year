@@ -199,6 +199,29 @@ export function townRules(id: TownId, w: Words): void {
       expect(deaf).toEqual([]);
     });
 
+    it('everything that is sold can be ordered in English and in Arabic, one of it or two', () => {
+      const plural = (s: string): string => (/s$/.test(s) ? s : /(?:sh|ch|x)$/.test(s) ? `${s}es` : /[^aeiou]y$/.test(s) ? `${s.slice(0, -1)}ies` : `${s}s`);
+      const wrong: string[] = [];
+      for (const { sc } of shops(t))
+        for (const [slot, option] of costLines(t, sc.id)) {
+          const { en, ar } = t.lang.slots[slot]!.find((o) => o.id === option)!.keys;
+          const names = (line: string): boolean =>
+            Object.values(sc.nodes).some((n) => {
+              const hit = matchNodeIntent(n, line, t.lang);
+              return [...(hit?.option ? [`${hit.intent.slot}/${hit.option.id}`] : []), ...(hit?.also ?? []).map((a) => `${a.slot}/${a.option.id}`)].includes(`${slot}/${option}`);
+            });
+          for (const text of [`a ${en[0]} please`, `two ${plural(en[0]!)} please`, `can I have some ${plural(en[0]!)}?`, `${ar[0]} من فضلك`, `أريد ${ar[0]}`, `اثنين ${ar[0]}`]) {
+            const got = read(t, `${sc.id}/${sc.start}`, text, { flags: { adult: true } });
+            if (!names(got.replace(/^~ /, ''))) wrong.push(`${sc.id}: ${text} → ${got}`);
+            // (a beer is put into the town's words for a grown-up only)
+            const beer = Object.values(sc.nodes).some((n) => n.intents.some((i) => i.id === 'beer_minor' && i.slotOptions?.includes(option)));
+            const minor = read(t, `${sc.id}/${sc.start}`, text, { flags: { minor: true } });
+            if (names(minor.replace(/^~ /, '')) === beer) wrong.push(`${sc.id}, a minor: ${text} → ${minor}`);
+          }
+        }
+      expect(wrong).toEqual([]);
+    });
+
     it('「Anything else?」 is over with the bill, with 「that is all」 and with the money; 「how much is it?」 is told', () => {
       const stuck: string[] = [];
       let asked = 0;

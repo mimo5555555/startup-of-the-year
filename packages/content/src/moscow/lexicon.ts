@@ -793,6 +793,8 @@ const OWN_WORDS: LexEntry[] = [
   d('подсказ+ать', 'to give a hint, to help find (вам подсказать?: can I help you?)', 'أن يدلّ، أن يساعد (вам подсказать?: هل أساعدك؟)'),
   d('ищ+у', 'I am looking for', 'أبحث عن'),
   d('+ищете', 'you are looking for (polite)', 'تبحث عن (رسمي)'),
+  d('+ищешь', 'you are looking for (to a friend)', 'تبحث عن (لصديق)'),
+  d('соб+ой', 'oneself (с собой: to take away)', 'النفس (с собой: للأخذ)'),
   d('футб+олка', 'T-shirt', 'قميص تي شيرت'),
   d('футб+олку', 'T-shirt (ищу футболку: I’m looking for a T-shirt)', 'قميص تي شيرت (ищу футболку: أبحث عن قميص)'),
   d('футб+олки', 'T-shirts', 'قمصان تي شيرت'),

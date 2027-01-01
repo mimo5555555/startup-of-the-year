@@ -9,6 +9,8 @@ const of = (slot: string) => ES_SLOTS[slot]!;
 
 export const ES_SPEECH: TownSpeech = {
   says: {
+    can_help: ['¿Te ayudo?', '¿Le ayudo?'],
+    looking_for: ['¿Qué buscas?', '¿Qué busca?'],
     hello: '¡Hola!',
     day: 'Buenas tardes.',
     morning: 'Buenos días.',
@@ -75,6 +77,7 @@ export const ES_SPEECH: TownSpeech = {
     pan: { cruasan: L('Un cruasán, por favor.', 'A croissant, please.', 'كرواسون من فضلك.'), napolitana: L('Una napolitana, por favor.', 'A napolitana, please.', '«نابوليتانا» من فضلك.') },
     dulce: { magdalenas: L('Una bolsa de magdalenas, por favor.', 'A bag of magdalenas, please.', 'كيس من «المادالينا» من فضلك.') },
     fruta: {
+      naranjas: L('Naranjas, por favor.', 'Oranges, please.', 'برتقال من فضلك.'),
       fresas: L('Fresas, por favor.', 'Strawberries, please.', 'فراولة من فضلك.'),
       platanos: L('Plátanos, por favor.', 'Bananas, please.', 'موز من فضلك.'),
       tomates: L('Tomates, por favor.', 'Tomatoes, please.', 'طماطم من فضلك.'),

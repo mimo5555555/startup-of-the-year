@@ -52,7 +52,13 @@ const AR_NUMBERS = table(
 const AR_HOURS = table('h1=واحده h2=ثانيه,تانيه h3=ثالثه,تالته h4=رابعه h5=خامسه h6=سادسه h7=سابعه h8=ثامنه,تامنه h9=تاسعه h10=عاشره h11=حاديه');
 /** one word for the ways in which Arabic is spoken from Cairo to the Gulf */
 const AR_SAME = table(
-  'مايه=ماء,ميه,مويه,مي,مياه شي=شيء,شييا,شيا,حاجه ماذا=ايش,شو,ايه,وش,اش اين=وين,فين غدا=بكره,بكرا اليوم=النهارده,انهارده الان=دلوقتي,هلا,الحين,هلق,هسه الاثنين=الاتنين الثلاثاء=التلات,الثلاثا,التلاتاء الاربعاء=الاربع,الاربعا جيد=كويس,منيح,زين كثير=كتير احب=بحب,حب عيش=خبز صديق=صاحب ليس=مش,مو,موش الذي=اللي الم=يولمني,يوجعني,بيوجعني,بتوجعني,توجعني,تولمني,وجع,الام راس=راسي حلق=حلقي,زوري بطن=بطني نصف=نص جبن=جبنه بطاطا=بطاطس يوميه=ليوم دونر=دونير',
+  'مايه=ماء,ميه,مويه,مي,مياه شي=شيء,شييا,شيا,حاجه ماذا=ايش,شو,ايه,وش,اش اين=وين,فين غدا=بكره,بكرا اليوم=النهارده,انهارده الان=دلوقتي,هلا,الحين,هلق,هسه الاثنين=الاتنين الثلاثاء=التلات,الثلاثا,التلاتاء الاربعاء=الاربع,الاربعا جيد=كويس,منيح,زين كثير=كتير احب=بحب,حب عيش=خبز صديق=صاحب ليس=مش,مو,موش الذي=اللي الم=يولمني,وجعاني,واجعني,يوجعني,بيوجعني,بتوجعني,توجعني,تولمني,وجع,الام راس=راسي,دماغ,دماغي حلق=حلقي,زوري,زور بطن=بطني نصف=نص جبن=جبنه بطاطا=بطاطس يوميه=ليوم دونر=دونير'
+    // at the counter
+    + ' كوب=كوبايه,كبايه,كاسه,كاس حليب=لبن برتقال=برتقان,بردقان برتقالي=برتقاني طماطم=بندوره,قوطه,طماطه فراوله=فريز حساء=شوربه,شربه,شوربا دجاج=فراخ,جاج,فرخه مقليه=محمره,مقلي كعك=كيك,كيكه,كعكه,تورته,جاتوه فطيره=تارت,تارته,فطير طاوله=ترابيزه,طربيزه,تربيزه تذكره=تيكت,تذاكر رساله=جواب,خطاب,مكتوب طرد=باكدج,باكيج هديه=كادو سعال=كحه زكام=رشح,انفلونزا التهاب=ملتهب,محتقن,احتقان كره=كوره,بوله,سكوب بسكويت=بسكوت,كونو,كون زهور=ورود,ازهار'
+    + ' نقدا=نقدي,نقد,كاش بطاقه=كارت,كرت,كارد,فيزا كم=كام,قديش,شقد سعر=ثمن,تمن سعره=ثمنه,تمنه سعرها=ثمنها,تمنها'
+    // what one wears, and its colours and sizes
+    + ' حذاء=جزمه,جزم,كوتشي,كوتش,شوز,احذيه معطف=بالطو,كوت جاكيت=جاكت,جاكته,جكيت بنطال=بنطلون,سروال كنزه=بلوفر,سويتر,هودي قبعه=كاب,طاقيه,برنيطه,كاسكيت وشاح=شال,كوفيه,سكارف,لفحه,ايشارب مقاس=مقاسي,مقاسك,سايز وسط=متوسط,ميديم,ميديوم كبير=لارج صغير=سمول,زغير احمر=حمراء,حمرا ازرق=زرقاء,زرقا اخضر=خضراء,خضرا اصفر=صفراء,صفرا اسود=سوداء,سودا,ساده ابيض=بيضاء,بيضا بنفسجي=موف,ليلكي'
+    + ' مصباح=لمبه,اباجوره دراجه=عجله,بسكليت,بسكليته كيف=ازاي,شلون ثم=وبعدين,وبعدها نصف=ونصف,ونص,والنصف,والنص باقه=بوكيه متي=امتي,ايمتي لماذا=ليه,ليش هنا=هون اخذ=اخد اصدقاء=اصحاب,صحاب عمل=شغل الاحد=الحد',
 );
 
 const words = (s: string): string[] => s.split(' ').filter(Boolean);
@@ -81,6 +87,11 @@ export function tidyEn(input: string): string {
     .replace(/\bo'? ?clock\b/g, 'oclock')
     .replace(/\b([ap])\.? ?m\b\.?/g, '$1m')
     .replace(/\bt[- ]?shirt(s?)\b/g, 'tshirt$1')
+    .replace(/\bfrench fries\b/g, 'fries')
+    // the way, said in one way: 「go straight ahead」, 「turn left」, 「the first street on your right」
+    .replace(/\b(?:(?:go|walk|keep|keep going|continue|carry|head) )?straight(?: (?:on|ahead|forward|along))?\b/g, 'straight on')
+    .replace(/\b(?:(?:turn|go|take|make|walk|head|bear|keep) (?:(?:to |on )?(?:the |your |a ))?|(?:to|on) (?:the|your) )(left|right)(?: (?:hand )?side)?\b(?! (?:now|away|here|there|ahead))/g, 'on the $1')
+    .replace(/\b(?:(?:take|at|in|into) )?(?:the )?(?:first|second|third|next) (?:street|road|turn|turning|corner|lane) (?=on the (?:left|right)\b)/g, '')
     // 「too large」 is how it fits, and 「a large, please」 the size
     .replace(/\btoo large\b/g, 'too big')
     .replace(/\b(?:an?|in|size) (?:size )?(s|m|l|small|medium|large)(?= size$| please$| one$|$)/g, (_, size: string) => `size ${size[0]}`)
@@ -110,11 +121,29 @@ export function tidyEn(input: string): string {
   return out.join(' ');
 }
 
+/** the word it is known by, also with 「the」 or 「and」 written onto it (الماء، والخبز) and with the ending of an object (خبزًا) */
+function sameAr(word: string): string {
+  if (AR_SAME[word]) return AR_SAME[word];
+  const [, before, bare] = /^((?:[وفبك]?ال|[ول]?لل|[وبلف])?)(.+)$/.exec(word)!;
+  const same = AR_SAME[bare] ?? (bare.length > 3 && bare.endsWith('ا') ? AR_SAME[bare.slice(0, -1)] : undefined);
+  return same && (bare.length > 2 || before.endsWith('ال')) ? `${before}${same}` : word;
+}
+
 /** Arabic as it is compared: no vowel signs, one form of each letter, one word for what the dialects call differently; numbers are digits. */
 export function tidyAr(input: string): string {
-  return words(normAr(input).replace(/(^| )(?:ال|لل|بال|ل|و)?صداع(?= |$)/g, '$1راس الم').replace(/(^| )(ال|لل|ب|و)?(?:ايس ?كريم|بوظه|جيلاتي)(?= |$)/g, '$1$2مثلجات'))
+  const text = normAr(input)
+    .replace(/(^| )(?:ال|لل|بال|ل|و)?صداع(?= |$)/g, '$1راس الم')
+    .replace(/(^| )(ال|لل|ب|و)?(?:ايس ?كريم|بوظه|جيلاتي)(?= |$)/g, '$1$2مثلجات')
+    .replace(/(^| )(ال|لل|ب|و)?(?:تي ?شي?رت|تيشرت)(?= |$)/g, '$1$2تيشيرت')
+    .replace(/(^| )(ال|لل|ب|و)?(?:كارت |كرت )?(?:بوستال|بوست كارد)(?= |$)/g, '$1$2بطاقه بريديه')
+    .replace(/(^| )(?:نزله|دور|عندي|واخد|خدت|اخدت) برد(?= |$)/g, '$1زكام')
+    // the way, as it is told in Cairo and as it is written
+    .replace(/(^| )(?:(?:امشي|روح|كمل|اذهب|سر|استمر|خليك) )?(?:علي طول|طوالي|دغري|للامام|لقدام|الي الامام)(?= |$)/g, '$1الي الامام')
+    .replace(/(^| )(و?)(?:(?:لف|حود|خش|ادخل|اتجه|انعطف|اذهب|روح|خد) )?(?:(?:علي|الي|ناحيه|جهه) )?(?:ال|عال)?(شمال|يسار|يمين)(?: (?:ايدك|يدك))?(?= |$)/g, (_, before: string, and: string, side: string) => `${before}${and}علي ال${side === 'يمين' ? side : 'يسار'}`)
+    .replace(/(^| )(?:(?:خد|خذ) )?(?:اول|ثاني|تاني|ثالث|تالت) (?:شارع|طريق|لفه|مفرق) (?=علي ال(?:يسار|يمين))/g, '$1');
+  return words(text)
     .map((raw) => {
-      const w = AR_SAME[raw] ?? raw;
+      const w = sameAr(raw);
       if (AR_NUMBERS[w]) return AR_NUMBERS[w];
       // 「لأربعة」 for four, 「وثلاثة」 and three; 「الاثنين」 is a day
       const few = /^([ول])(.+)$/.exec(w);
@@ -144,19 +173,19 @@ const EN_FRAMES: RegExp[] = [
   /^for (?:me|us) /,
 ];
 const AR_WANT = '(?:اريد|نريد|اود|نود|ارغب|بدي|بدنا|عايز|عايزه|عايزين|عاوز|عاوزه|عاوزين|ابغي|ابي|نبغي|حاب|حابب|حابه|محتاج|محتاجه|احتاج)';
-const AR_TAKE = '(?:اخذ|اطلب|اشتري|احصل علي|الحصول علي|اشرب|اكل|ناخذ|نطلب|نشتري|شراء|طلب|تناول)';
+const AR_TAKE = '(?:اخذ|اطلب|اشتري|اشوف|اري|احصل علي|الحصول علي|اشرب|اكل|ناخذ|نطلب|نشتري|شراء?|طلب|تناول)';
 const AR_FRAMES: RegExp[] = [
-  new RegExp(`^(?:انا )?${AR_WANT}(?: ان| الي)?(?: ${AR_TAKE})? `),
+  new RegExp(`^(?:انا )?(?:كنت )?${AR_WANT}(?: ان| الي)?(?: ${AR_TAKE})? `),
   new RegExp(`^(?:هل )?(?:يمكنني|يمكن|يمكننا|ممكن|بامكاني|اقدر|ينفع)(?: ان)? ${AR_TAKE} `),
   /^(?:هل )?(?:يمكنك|ممكن|تقدر)(?: ان)? (?:تعطيني|تعطينا|تديني|تجيب لي|تجيبلي|اعطايي) /,
   /^(?:ساخذ|ساطلب|ساشتري|سناخذ|باخذ|هاخد|هاخذ|رح اخذ|اخذ|خليني اخذ) /,
-  /^(?:اعطني|اعطيني|اديني|هات|هاتي|جيب لي|جيبلي|ناولني) /,
-  /^ابحث عن /,
+  /^(?:اعطني|اعطيني|اديني|هات|هاتي|هات لي|هاتي لي|هاتلي|جيب لي|جيبلي|ناولني|ارني|وريني|فرجيني|ورجيني) /,
+  /^(?:انا )?(?:ابحث عن|بدور علي|ادور علي|نفسي في) /,
   /^ممكن /,
 ];
 const POLITE: Record<L1, RegExp> = {
   en: /(?:^| )(?:please|kindly|if possible|if you please)(?= |$)/g,
-  ar: /(?:^| )(?:من فضلك|من فضلكم|لو سمحت|لو سمحتي|لو سمحتم|اذا سمحت|رجا|ارجوك|بليز|بعد اذنك|ان امكن)(?= |$)/g,
+  ar: /(?:^| )(?:من فضلك|من فضلكم|لو سمحت|لو سمحتي|لو سمحتم|اذا سمحت|رجا|ارجوك|بليز|بعد اذنك|ان امكن|معلش|لو تسمح|لو تسمحي|لو تكرمت|الله يخليك|الله يخليكي|لو ممكن)(?= |$)/g,
 };
 const FILLERS: Record<L1, RegExp> = {
   en: /^(?:well|so|then|um|uh|uhm|oh|ah|hmm|and|also|maybe just|just|only) (?=\S)/,
@@ -170,11 +199,11 @@ const LITTLE: Record<L1, ReadonlySet<string>> = {
     'i me my mine you your we us our he she they them it this that these those is am are be been was were do does did to of in on at for with and or but so very really just also too there here any have has had will would can could may might shall should then than as by from about if 1 oclock pm am people person persons next coming not pain piece slice bit cup glass bottle plate portion bunch bag pair something',
   ),
   ar: list(
-    'انا انت انتي نحن احنا هو هي هم هذا هذه ده دي هاد هاي هذي ذلك في من الي علي عن مع ل ب و او يا هل قد كان ان انه لي لك عندي لدي عندنا لدينا بس فقط ايضا كمان 1 الساعه ساعه يوم القادم القادمه الجاي الجايه اشخاص شخص افراد لا ما ليس لم لن اذن اذا جدا الم قطعه كوب فنجان كاس زجاجه طبق باقه كيس زوج شي دواء',
+    'انا انت انتي نحن احنا هو هي هم هذا هذه ده دي هاد هاي هذي ذلك في من الي علي عن مع ل ب و او يا هل قد كان ان انه لي لك عندي لدي عندنا لدينا بس فقط ايضا كمان 1 الساعه ساعه يوم القادم القادمه الجاي الجايه اشخاص شخص افراد لا ما ليس لم لن اذن اذا جدا الم قطعه كوب فنجان زجاجه طبق باقه كيس زوج شي دواء كده برضه بقي خالص اوي قوي شويه شوي قليلا عليا دول بتاع بتاعت معايا معي ليا ثم ابعت ارسل ابعث اشحن ارسال',
   ),
 };
 const EN_SAME = table(
-  'like=love,loves,enjoy,adore beautiful=pretty,lovely,gorgeous,nice bill=check,cheque football=soccer delicious=tasty,yummy,yum film=movie,movies,films buy=purchase flat=apartment taxi=cab metro=subway,underground jumper=sweater,pullover,hoodie trainers=sneakers milk=milky photo=picture,pictures,pic,pics,photos fast=quick,quickly,urgent mother=mum,mom father=dad,daddy warm=hot speak=talk autumn=fall',
+  'like=love,loves,enjoy,adore loaf=loaves beautiful=pretty,lovely,gorgeous,nice bill=check,cheque football=soccer delicious=tasty,yummy,yum film=movie,movies,films buy=purchase flat=apartment taxi=cab metro=subway,underground jumper=sweater,pullover,hoodie trainers=sneakers milk=milky photo=picture,pictures,pic,pics,photos fast=quick,quickly,urgent mother=mum,mom father=dad,daddy warm=hot speak=talk autumn=fall',
 );
 const NO_PLURAL = list('yes this is was does has us bus gas news jeans always glasses perhaps');
 const NO_ING = list('morning evening something nothing anything everything during string spring bring thing king ring');
@@ -185,7 +214,7 @@ const LOSES_E = list('tak mak com hav liv leav danc writ driv mov gam cycl bak r
 function stemEn(word: string): string {
   let w = EN_SAME[word] ?? word;
   if (/^[\d{]/.test(w) || w.length < 4) return w;
-  if (/[^s]s$/.test(w) && !NO_PLURAL.has(w)) w = w.endsWith('ies') ? `${w.slice(0, -3)}y` : /(?:sh|ch|x|ss|z|to)es$/.test(w) ? w.slice(0, -2) : w.slice(0, -1);
+  if (/[^s]s$/.test(w) && !NO_PLURAL.has(w)) w = /..ies$/.test(w) ? `${w.slice(0, -3)}y` : /(?:sh|ch|x|ss|z|to)es$/.test(w) ? w.slice(0, -2) : w.slice(0, -1);
   if (w.length > 4 && w.endsWith('ing') && !NO_ING.has(w)) {
     const verb = w.slice(0, -3);
     w = LOSES_E.has(verb) ? `${verb}e` : verb.replace(/([bdglmnprt])\1$/, '$1');
@@ -268,7 +297,7 @@ const NEXT: Record<L1, RegExp[]> = {
 };
 const SEEKS: Record<L1, RegExp> = {
   en: /^(?:do you (?:have|sell)|have you got|is there|are there|you have) (?:any |also )?/,
-  ar: /^(?:هل )?(?:عندك|عندكم|لديك|لديكم|يوجد|هناك|في عندكم|في عندك) /,
+  ar: /^(?:هل )?(?:عندك|عندكم|لديك|لديكم|يوجد|هناك|في عندكم|في عندك|فيه عندكم|فيه عندك|فيه|معاك|معاكم) /,
 };
 
 /** a text taken apart; `raw` still has its punctuation */
@@ -420,6 +449,11 @@ const ALIKE = new Map([
 const ONLY_ASKED = list(
   'qty bolas kugeln shariki guests hour country fit way size payMethod postSpeed toast bring contents peso gewicht klacht sintoma beschwerde simptom giftItem giftFood helado sabor eis eissorte morozhenoe vkus bloemKleur clothesColour eatery',
 );
+/** what somebody likes to eat is no order: 「cheese, please」 */
+const LIKES: Record<L1, RegExp> = {
+  en: /(?:^| )(?:like|likes|love|loves|enjoy|adore|prefer|eat|eating|favou?rites?)(?= |$)/,
+  ar: /(?:^| )و?(?:احب|نحب|اعشق|افضل|المفضل|المفضله|المفضلات|مفضلي|يعجبني|تعجبني|بيعجبني|بتعجبني|اكل|باكل)(?= |$)/,
+};
 const PERSONAL = /\b(?:you|your|yours|here|help|come|look|let|excuse|sorry|hi|hello|bye|see|wait|hey|me too)\b/i;
 const GOES_ON = /^(?:and|then)\b|\b(?:instead|then)[,.]/i;
 const VAR = /\{(\w+)\}/g;
@@ -742,7 +776,7 @@ class TownReader {
     const matches: Array<{ key: Key; from: number; rank: number; vague: boolean }> = [];
     for (const key of this.keys) {
       const rank = here.has(key.slot) ? 0 : talk.has(key.slot) ? 1 : 2;
-      if ((rank === 2 && ONLY_ASKED.has(key.slot)) || (rank > 0 && /^(?:guests|hour|qty)$/.test(key.slot)) || (key.slot === 'qty' && key.option === 'one' && !(first.has('qty') && r.tokens.length === 1))) continue;
+      if ((rank === 2 && ONLY_ASKED.has(key.slot)) || (rank > 0 && (/^(?:guests|hour|qty)$/.test(key.slot) || (key.slot === 'chatfood' && !LIKES[this.l1].test(r.body)))) || (key.slot === 'qty' && key.option === 'one' && !(first.has('qty') && r.tokens.length === 1))) continue;
       const vague = key.stems.every((s) => title.has(s));
       for (let i = 0; i + key.stems.length <= stems.length; i++) if (key.stems.every((s, j) => s === stems[i + j])) matches.push({ key, from: i, rank, vague });
     }
@@ -822,8 +856,8 @@ class TownReader {
   private order(r: Read, stems: string[], found: Found[], at: Moment, here: ReadonlySet<string>, talk: ReadonlySet<string>, first: ReadonlySet<string>): Hit | null {
     if (!found.length || found.length > 4) return null;
     // the thing first, then its colour, its size, and how much of it
-    const late = (f: Found): number => (/colour|kleur|size|^(?:qty|peso|gewicht|bolas|kugeln|shariki)$/i.test(f.slot) ? 1 : 0);
-    found.sort((a, b) => late(a) - late(b) || a.from - b.from);
+    const late = (slot: string): number => (/colour|kleur|size|^(?:qty|peso|gewicht|bolas|kugeln|shariki)$/i.test(slot) ? 1 : 0);
+    found.sort((a, b) => late(a.slot) - late(b.slot) || a.from - b.from);
     const wordsOf = (list: Found[]): Set<number> => new Set(list.flatMap((f) => Array.from({ length: f.to - f.from }, (_, i) => f.from + i)));
     // what is left of the text may be a sentence of its own: 「I would like to book a table」
     const taken = wordsOf(found);
@@ -849,16 +883,21 @@ class TownReader {
       const slot = name.split('/')[0];
       near = Math.min(near, here.has(slot) ? NODE : talk.has(slot) ? TALK : ELSEWHERE);
     }
-    if (!lines.length) return null;
+    // (「two」 is no answer for who said 「two apple pies」)
+    const thing = (names: string[]): boolean => names.some((n) => !late(n.split('/')[0]));
+    if (!lines.length || (thing(wanted) && !thing(ids))) return null;
 
     // a word is covered when it names one of the things said, or when the line has it too (「I like」 video games); some go without saying
     const gloss = new Map(lines.flatMap((l) => [...read(l[this.l1], this.l1).stems]));
     const named = wordsOf(found.filter((f) => said.has(`${f.slot}/${f.option}`)));
     const given = near === ELSEWHERE ? new Set<string>() : this.given(at);
+    const abroad = !!at.scenario && Object.values(at.scenario.nodes).some((n) => n.intents.some((i) => i.capture === 'destination'));
     const weights = new Map<string, { w: number; covered: boolean }>();
     r.tokens.forEach((token, i) => {
       if (LITTLE[this.l1].has(token) && !named.has(i)) return;
-      weights.set(stems[i], { w: this.weight(stems[i], true), covered: named.has(i) || gloss.has(stems[i]) || !!weights.get(stems[i])?.covered });
+      // (how many, or where the letter goes, is asked in its turn)
+      const aside = /^\d+$/.test(token) || (abroad && this.countries.some((c) => c.names.has(token)));
+      weights.set(stems[i], { w: aside ? 0.3 : this.weight(stems[i], true), covered: named.has(i) || gloss.has(stems[i]) || !!weights.get(stems[i])?.covered });
     });
     const share = (list: Array<[string, { w: number; covered: boolean }]>): number => {
       const sum = (l: typeof list): number => l.reduce((n, [, { w }]) => n + w, 0);
@@ -877,7 +916,7 @@ class TownReader {
     const sure = (all || both || told > 0.999) && !r.seeks;
     const mine = [...r.stems].filter(([, much]) => much).map(([s]) => s);
     const theirs = [...gloss].filter(([, much]) => much).map(([s]) => s);
-    const exact = all && sure && mine.length === theirs.length && mine.every((s) => gloss.has(s));
+    const exact = all && sure && mine.length === theirs.length && mine.every((s) => gloss.has(s) || gloss.has(`h${s}`));
     const score = (sure ? 0.94 : r.seeks ? Math.min(0.7, told) : 0.5 + 0.4 * told) + near;
     const answer = r.lead && !whole ? this.saying.get(r.lead)?.[0] : undefined;
     return { ids: [...(answer ? [answer.id] : []), ...ids], lines: [...(answer ? [answer.line] : []), ...lines], vars: (both && around?.vars) || {}, score, near, sure, exact };
@@ -989,13 +1028,24 @@ class TownReader {
 
   /** the word that was meant: 「a cofee」. One letter more, less or other, in a word of five letters or more, and only one word that it can be */
   private spelled(raw: string): string {
-    if (this.l1 === 'ar') return raw;
+    if (this.l1 === 'ar') return raw.replace(/[\u0621-\u065f\u0670]{5,}/g, (word) => this.pair(normAr(word)) ?? word);
     return raw.replace(/[\p{L}'’-]+/gu, (word) => {
       const w = word.toLowerCase();
       if (!/^[a-z]{5,}$/.test(w) || this.english.has(w) || this.stemmed.has(stemEn(w)) || tidyEn(w) !== w) return word;
       const near = [...this.vocabulary].filter((v) => v[0] === w[0] && v.length > 3 && oneApart(v, w));
       return near.length === 1 ? near[0] : word;
     });
+  }
+
+  /** two of a thing are one word in Arabic (قهوتين): 「two coffee」, when the town knows the one and not the two */
+  private pair(word: string): string | null {
+    const known = (w: string): boolean => this.stemmed.has(stemAr(tidyAr(w)));
+    if (/\d/.test(tidyAr(word)) || known(word)) return null;
+    for (const [, before, one] of [/^()(?:ال)?(.{3,})(?:ين|ان)$/.exec(word), /^([وبلف])(?:ال)?(.{3,})(?:ين|ان)$/.exec(word)].filter((m) => !!m)) {
+      const single = [one.replace(/ت$/, 'ه'), one].find(known);
+      if (single) return `${before}${before && ' '}اثنين ${single}`;
+    }
+    return null;
   }
 
   /** a thing the conversation has a name for: 「I have a scarf for you」 is 「I have {gift} for you」 */
@@ -1143,7 +1193,7 @@ class TownReader {
     let only = false;
     for (const token of (name?.text.replace('{name}', '') ?? raw).split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))) {
       if (!token || /^\d/.test(token)) continue;
-      const english = words(tidyEn(token)).every((w) => /^\d+$/.test(w) || this.english.has(w) || LITTLE.en.has(w));
+      const english = words(tidyEn(token)).every((w) => /^\d+$/.test(w) || this.english.has(w) || LITTLE.en.has(w) || this.stemmed.has(stemEn(w)));
       const town = this.lang.isTarget(token);
       if (english) {
         known++;
@@ -1205,7 +1255,7 @@ export function isEnglish(text: string, lang: TargetLanguage): boolean {
 export function sayIt(text: string, l1: L1, lang: TargetLanguage, at: SayAt = {}): TranslationResult | null {
   const hits = readerOf(lang, l1)?.say(text, at);
   if (!hits?.length) return null;
-  const lines = hits.flatMap((h) => h.lines).filter((l, i, all) => l.ja !== all[i - 1]?.ja);
+  const lines = hits.flatMap((h) => h.lines).filter((l, i, all) => all.findIndex((x) => x.ja === l.ja) === i);
   const vars = Object.assign({}, ...hits.map((h) => h.vars).reverse()) as Vars;
   const fill = (gloss: 'en' | 'ar'): string => lines.map((l) => l[gloss]).join(' ').replace(VAR, (_, v: string) => vars[v]?.gloss?.[gloss] ?? vars[v]?.ja ?? '');
   const meaning = { en: fill('en'), ar: fill('ar') };

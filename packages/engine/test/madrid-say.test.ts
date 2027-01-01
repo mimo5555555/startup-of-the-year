@@ -381,6 +381,60 @@ I caught a cold → Tengo un resfriado.
 mad_bar/food
 to go please → Para llevar, por favor.
 سفري → Para llevar, por favor.
+
+mad_bar/start
+two coffees and a toast please → ~ Un café con leche, por favor. Una tostada con tomate, por favor.
+can I have some tortillas? → Un pincho de tortilla, por favor.
+a glass of water please → Agua, por favor.
+what do you have? → ~ ¿Qué me recomiendas?
+صباح الخير، عايز قهوة بلبن → Buenos días. Un café con leche, por favor.
+قهوتين من فضلك → ~ Un café con leche, por favor.
+أريد خبزًا محمصًا بالطماطم → Una tostada con tomate, por favor.
+الماء من فضلك → Agua, por favor.
+كباية مية لو سمحت → Agua, por favor.
+عايز عصير برتقان → Un zumo de naranja, por favor.
+عندكم إيه؟ → ~ ¿Qué me recomiendas?
+
+mad_bar/food bar=cafe
+آه لو سمحت → Sí, por favor.
+لأ كده كفاية → Nada más, gracias.
+كام الحساب؟ → ¿Cuánto es?
+بكام التورتيا؟ → ¿Cuánto cuesta el pincho de tortilla?
+حاضر → Vale.
+
+mad_bar/pay bar=cafe
+هدفع كاش → En efectivo.
+بالفيزا → Con tarjeta, por favor.
+
+mad_panaderia/start
+three croissants → ~ Un cruasán, por favor.
+two loaves of bread → ~ Una barra de pan, por favor.
+رغيفين من فضلك → ~ Una barra de pan, por favor.
+
+mad_mercado/start
+two kilos of oranges → Naranjas, por favor. Dos kilos, por favor.
+five oranges → ~ Naranjas, por favor.
+اثنين كيلو برتقال → ~ Naranjas, por favor. Dos kilos, por favor.
+بندورة من فضلك → Tomates, por favor.
+
+mad_lucia/start
+أنا كويس الحمد لله → Bien, gracias.
+اسمي سام وأنا من مصر → Me llamo {سام}. Soy de Egipto.
+
+mad_direccion/start
+how can I help? → ¿Te ayudo?
+what are you looking for? → ¿Qué buscas?
+أقدر أساعدك؟ → ¿Te ayudo?
+بتدور على إيه؟ → ¿Qué buscas?
+
+mad_direccion/where
+turn left → A la izquierda.
+go straight on → Todo recto.
+go straight and then turn left → Todo recto y luego a la izquierda.
+the first street on your right → A la derecha.
+على طول → Todo recto.
+على طول وبعدين شمال → Todo recto y luego a la izquierda.
+أول شارع يمين → A la derecha.
 `,
   );
 });

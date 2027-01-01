@@ -14,6 +14,8 @@ const LIKES: Record<string, string> = {
 
 export const DE_SPEECH: TownSpeech = {
   says: {
+    can_help: ['Kann ich dir helfen?', 'Kann ich Ihnen helfen?'],
+    looking_for: ['Was suchst du?', 'Was suchen Sie?'],
     hello: 'Hallo!',
     day: 'Guten Tag!',
     morning: 'Guten Morgen!',

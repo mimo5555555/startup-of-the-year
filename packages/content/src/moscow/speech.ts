@@ -11,6 +11,9 @@ const plain = (w: string): string => w.replace(/\+/g, '');
 
 export const RU_SPEECH: TownSpeech = {
   says: {
+    can_help: ['Тебе помочь?', 'Вам помочь?'],
+    looking_for: ['Что ты ищешь?', 'Что вы ищете?'],
+    flowers: 'Цветы, пожалуйста.',
     hello: ['Привет!', 'Здравствуйте!'],
     day: 'Добрый день!',
     morning: 'Доброе утро!',

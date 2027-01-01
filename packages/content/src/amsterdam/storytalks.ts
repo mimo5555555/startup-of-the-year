@@ -167,7 +167,7 @@ export const AMS_WEG: Scenario = buildDirections({
     S('Ja, zeg het maar.', 'Yes, tell me.', 'نعم، تفضّل.'),
     S('Sorry, ik heb geen tijd.', 'Sorry, I have no time.', 'عفوًا، ليس لديّ وقت.'),
   ],
-  helpKeys: ['wat zoek', 'zeg het maar', 'zeg maar', 'vertel', 'ik help'],
+  helpKeys: ['wat zoek', 'zeg het maar', 'zeg maar', 'vertel', 'ik help', 'helpen'],
   helpIdeal: L('Natuurlijk! Wat zoek je?', 'Of course! What are you looking for?', 'بالطبع! عمّ تبحث؟'),
   please: L('Het duurt maar een minuut!', 'It only takes a minute!', 'دقيقة واحدة فقط!'),
   where: L('Dank je! Ik zoek het postkantoor. Weet je waar dat is?', 'Thank you! I’m looking for the post office. Do you know where it is?', 'شكرًا! أبحث عن مكتب البريد. هل تعرف أين هو؟'),

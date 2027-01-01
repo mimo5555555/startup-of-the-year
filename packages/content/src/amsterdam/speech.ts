@@ -13,6 +13,9 @@ const LIKES: Record<string, string> = {
 
 export const NL_SPEECH: TownSpeech = {
   says: {
+    can_help: ['Kan ik je helpen?', 'Kan ik u helpen?'],
+    looking_for: ['Wat zoek je?', 'Wat zoekt u?'],
+    flowers: 'Bloemen, graag.',
     hello: 'Hallo!',
     day: 'Goedemiddag!',
     morning: 'Goedemorgen!',

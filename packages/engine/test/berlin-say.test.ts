@@ -377,6 +377,53 @@ I caught a cold → ~ Ich habe Schnupfen.
 
 berlin_bakery/more
 to go please → Zum Mitnehmen, bitte.
+
+berlin_bakery/start
+two pretzels and three rolls → ~ Eine Brezel, bitte. Ein Brötchen, bitte.
+رغيف من فضلك → ~ Ein Brötchen, bitte.
+
+berlin_doener/start
+two doners please → ~ Einen Döner, bitte.
+can I have some falafels? → Eine Falafel, bitte.
+
+berlin_post/start
+I want to send a letter to Egypt → ~ Einen Brief, bitte.
+عايز أبعت جواب لمصر → ~ Einen Brief, bitte.
+عايز أبعت كارت بوستال → Ich möchte eine Postkarte verschicken.
+
+berlin_post/how post=parcel
+مش مستعجل → Normal, bitte.
+
+berlin_reservieren/start
+عايز أحجز ترابيزة لأربعة → ~ Ich möchte einen Tisch reservieren. Für vier Personen.
+
+berlin_reservieren/people
+إحنا أربعة → Für vier Personen.
+
+berlin_reservieren/day guests=p4
+يوم الحد → Am Sonntag.
+بكرة → Morgen.
+
+berlin_reservieren/hour guests=p4 day=friday
+تمانية ونص → Um halb neun.
+على تمانية → Um acht Uhr.
+
+berlin_einladen/start
+I'm having a party on Saturday, will you come? → Kommst du zum Kiezfest?
+عندي حفلة يوم السبت، هتيجي؟ → Kommst du zum Kiezfest?
+عايز أعزمك على حفلة → Kommst du zum Kiezfest?
+
+berlin_eis/start
+كورة شوكولاتة → ~ Schokolade, bitte.
+
+berlin_flohmarkt/start
+بكام اللمبة؟ → Was kostet die Lampe?
+بكام العجلة؟ → Was kostet das Fahrrad?
+ده غالي أوي → Das ist ein bisschen teuer.
+
+berlin_weg/where
+turn right → Rechts.
+خليك على طول → Geradeaus.
 `,
   );
 });

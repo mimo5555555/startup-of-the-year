@@ -168,7 +168,7 @@ export const MOS_DOROGA: Scenario = buildDirections({
     S('Да, конечно.', 'Yes, of course.', 'نعم، بالطبع.'),
     S('Извините, у меня нет времени.', 'Sorry, I have no time.', 'عفوًا، ليس لديّ وقت.'),
   ],
-  helpKeys: ['что вы ищете', 'что ищете', 'куда вам', 'помогу', 'слушаю', 'чем помочь'],
+  helpKeys: ['что вы ищете', 'что ищете', 'что ты ищешь', 'куда вам', 'помогу', 'слушаю', 'помочь'],
   helpIdeal: L('Конечно! Что вы ищете?', 'Of course! What are you looking for?', 'بالطبع! عمّ تبحث؟'),
   please: L('Это всего одна минута!', 'It’s only a minute!', 'دقيقة واحدة فقط!'),
   where: L('Спасибо! Я ищу почту. Вы знаете, где она?', 'Thank you! I’m looking for the post office. Do you know where it is?', 'شكرًا! أبحث عن مكتب البريد. هل تعرف أين هو؟'),

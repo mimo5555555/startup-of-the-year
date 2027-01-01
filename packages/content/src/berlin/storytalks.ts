@@ -167,7 +167,7 @@ export const BERLIN_WEG: Scenario = buildDirections({
     S('Ja, klar.', 'Yes, sure.', 'نعم، بالتأكيد.'),
     S('Tut mir leid, ich habe keine Zeit.', 'Sorry, I have no time.', 'عفوًا، ليس لديّ وقت.'),
   ],
-  helpKeys: ['was suchst', 'wohin', 'erzähl', 'ich helfe', 'worum gehts'],
+  helpKeys: ['was suchst', 'was suchen', 'wohin', 'erzähl', 'ich helfe', 'helfen', 'worum gehts'],
   helpIdeal: L('Natürlich! Was suchst du?', 'Of course! What are you looking for?', 'بالطبع! عمّ تبحثين؟'),
   please: L('Es dauert nur eine Minute!', 'It only takes a minute!', 'دقيقة واحدة فقط!'),
   where: L('Danke! Ich suche die Post. Weißt du, wo die ist?', 'Thank you! I’m looking for the post office. Do you know where it is?', 'شكرًا! أبحث عن مكتب البريد. هل تعرف أين هو؟'),

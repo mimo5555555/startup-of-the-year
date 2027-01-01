@@ -236,6 +236,7 @@ const NOT_A_NAME = new Set([
   'egipcia', 'marroqui', 'sirio', 'siria', 'saudi', 'aleman', 'alemana', 'ingles', 'inglesa', 'espanol', 'espanola', 'arabe', 'japones',
   'japonesa', 'americano', 'americana', 'vegetariano', 'vegetariana', 'casado', 'casada', 'soltero', 'soltera', 'ok', 'vale',
   'perfecto', 'genial', 'claro', 'bueno', 'nada', 'gracias', 'hola', 'adios', 'perdon', 'perdona', 'espera', 'mi', 'quien',
+  'exacto', 'correcto', 'entiendo', 'entendido', 'comprendo', 'comprendido', 'estupendo', 'seguro', 'cierto',
 ]);
 
 /** Pulls a name out of 「Me llamo Sam」, 「Soy Sam」, 「Mi nombre es Sam」, 「A nombre de Sam」 or a bare 「Sam.」 (the answer to 「¿Cómo te llamas?」). */

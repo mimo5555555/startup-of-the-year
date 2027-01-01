@@ -149,6 +149,11 @@ describe('a name, a country', () => {
     expect(captureRussianName('Я студент.')).toBeNull();
     expect(captureRussianName('Я тоже.')).toBeNull();
     expect(captureRussianName('Я люблю кофе.')).toBeNull();
+    expect(captureRussianName('Я новенький.')).toBeNull();
+    expect(captureRussianName('Я новенькая.')).toBeNull();
+  });
+  it('never takes a plain yes for a name', () => {
+    for (const yes of ['Понятно.', 'Точно.', 'Конечно!', 'Хорошо.', 'Да.']) expect(captureRussianName(yes), yes).toBeNull();
   });
   it('takes the country after 「из」, as said', () => {
     expect(captureRussianCountry('Я из Египта.')).toBe('Египта');

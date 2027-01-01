@@ -167,7 +167,7 @@ export const MAD_DIRECCION: Scenario = buildDirections({
     S('Sí, dime.', 'Yes, tell me.', 'نعم، تفضّلي.'),
     S('No tengo tiempo, lo siento.', 'I don’t have time, sorry.', 'ليس لديّ وقت، معذرة.'),
   ],
-  helpKeys: ['que buscas', 'dime', 'te ayudo', 'ayudar', 'adonde'],
+  helpKeys: ['que buscas', 'que busca', 'dime', 'te ayudo', 'le ayudo', 'ayudar', 'adonde'],
   helpIdeal: L('¡Claro! ¿Qué buscas?', 'Of course! What are you looking for?', 'بالطبع! عمّ تبحثين؟'),
   please: L('¡Es solo un minuto, por favor!', 'It’s only a minute, please!', 'دقيقة واحدة فقط، من فضلك!'),
   where: L('¡Gracias! Busco la oficina de Correos. ¿Sabes dónde está?', 'Thank you! I’m looking for the post office. Do you know where it is?', 'شكرًا! أبحث عن مكتب البريد. هل تعرف أين هو؟'),

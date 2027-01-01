@@ -92,6 +92,7 @@ describe('a name, a country', () => {
     expect(captureSpanishName('A nombre de Sam, por favor.')).toBe('Sam');
     expect(captureSpanishName('A mi nombre.')).toBeNull();
     expect(captureSpanishName('Gracias.')).toBeNull();
+    for (const yes of ['Exacto.', 'Entiendo.', 'Entendido.', 'Correcto.', 'Claro.']) expect(captureSpanishName(yes), yes).toBeNull();
     expect(captureSpanishName('Soy estudiante.')).toBeNull();
     expect(captureSpanishName('Soy de Egipto.')).toBeNull();
     expect(captureSpanishName('soy egipcio')).toBeNull();

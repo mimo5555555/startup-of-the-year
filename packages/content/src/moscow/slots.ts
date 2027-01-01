@@ -45,7 +45,7 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
   // the bakery
   bread: [
     opt('baton', 'батон', ['батона', 'белый хлеб', 'белый'], ['white loaf', 'baton', 'white bread', 'bread', 'loaf of bread'], ['رغيف أبيض', 'خبز أبيض', 'خبز'], { en: 'white loaf (baton)', ar: 'رغيف أبيض' }),
-    opt('borodinsky', 'бородинский', ['бородин', 'черный хлеб', 'ржаной'], ['borodinsky', 'rye bread', 'black bread'], ['خبز بوروديني', 'خبز الجاودار'], { en: 'Borodinsky (dark rye bread)', ar: '«بوروديني» (خبز جاودار أسود)' }),
+    opt('borodinsky', 'бородинский', ['бородин', 'черный хлеб', 'ржаной'], ['borodinsky', 'rye bread', 'black bread', 'brown bread'], ['خبز بوروديني', 'خبز الجاودار', 'خبز أسود', 'خبز أسمر', 'خبز بني'], { en: 'Borodinsky (dark rye bread)', ar: '«بوروديني» (خبز جاودار أسود)' }),
   ],
   pirozhok: [
     opt('kapusta', 'пирожок с капустой', ['капуст'], ['cabbage pirozhok', 'with cabbage', 'cabbage'], ['فطيرة بالملفوف', 'ملفوف'], { en: 'pirozhok with cabbage', ar: 'فطيرة بالملفوف' }),
@@ -65,7 +65,7 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
   stolDrink: [opt('kompot', 'компот', ['компота', 'да', 'давайте', 'конечно'], ['kompot', 'fruit drink'], ['كومبوت', 'مشروب الفواكه'], { en: 'kompot (fruit drink)', ar: '«كومبوت» (مشروب الفواكه)' })],
   // the Metro ticket office
   troika: [
-    opt('poezdka', 'одна поездка', ['поездк', 'билет', 'разовый'], ['single ticket', 'one journey', 'a ticket'], ['تذكرة واحدة', 'رحلة واحدة'], { en: 'one journey', ar: 'رحلة واحدة' }),
+    opt('poezdka', 'одна поездка', ['поездк', 'билет', 'разовый'], ['single ticket', 'one journey', 'a ticket'], ['تذكرة واحدة', 'رحلة واحدة', 'تذكرة'], { en: 'one journey', ar: 'رحلة واحدة' }),
     opt('karta', 'карта «Тройка»', ['тройк', 'карту тройка', 'карта тройка'], ['troika card', 'travel card', 'troika'], ['بطاقة ترويكا', 'بطاقة نقل'], { en: 'Troika card', ar: 'بطاقة «ترويكا»' }),
     opt('popolnenie', 'пополнение на пятьсот рублей', ['пополн', 'положите', 'пятьсот', '500'], ['top up', 'top-up', '500 rubles'], ['شحن', 'خمسمئة روبل'], { en: 'a top-up of 500 rubles', ar: 'شحن بخمسمئة روبل' }),
   ],

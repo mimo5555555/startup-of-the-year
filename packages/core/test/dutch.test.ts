@@ -73,6 +73,7 @@ describe('a name, a country', () => {
     expect(captureDutchName('Op naam van Sam, graag.')).toBe('Sam');
     expect(captureDutchName('Op mijn naam.')).toBeNull();
     expect(captureDutchName('Prima.')).toBeNull();
+    for (const yes of ['Natuurlijk.', 'Precies.', 'Duidelijk.', 'Begrepen.', 'Klopt.']) expect(captureDutchName(yes), yes).toBeNull();
     expect(captureDutchName('Ik ben moe.')).toBeNull();
     expect(captureDutchName('Ik ben nieuw.')).toBeNull();
     // a word in lower case after the name is the sentence going on

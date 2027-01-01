@@ -163,6 +163,7 @@ const NOT_A_NAME = new Set([
   'auch', 'aus', 'da', 'dran', 'fertig', 'gut', 'hier', 'hungrig', 'krank', 'mude', 'müde', 'neu', 'nicht', 'noch', 'okay', 'ok', 'schon', 'so',
   'student', 'studentin', 'sehr', 'ein', 'eine', 'der', 'die', 'das', 'ja', 'nein', 'zu', 'bei', 'in', 'im', 'am', 'heute', 'jetzt',
   'genau', 'super', 'klar', 'perfekt', 'danke', 'bitte', 'hallo', 'moment', 'welchen', 'wen',
+  'natürlich', 'verstanden', 'prima', 'stimmt', 'richtig', 'sicher', 'jawohl', 'gerne',
 ]);
 
 /**

@@ -31,7 +31,7 @@ const TOGETHER: Record<number, string> = { 2: 'zu zweit', 3: 'zu dritt', 4: 'zu 
 export const DE_SLOTS: Record<string, SlotOption[]> = {
   bakery: [
     // Berliners say Schrippe; the rest of Germany says Brötchen (or Semmel in the south)
-    opt('broetchen', 'Brötchen', ['schrippe', 'schrippen', 'semmel', 'semmeln'], ['roll', 'rolls', 'bread roll', 'bread'], ['خبز صغير', 'خبز', 'خبزة']),
+    opt('broetchen', 'Brötchen', ['schrippe', 'schrippen', 'semmel', 'semmeln'], ['roll', 'rolls', 'bread roll', 'bread'], ['خبز صغير', 'خبز', 'خبزة', 'رغيف', 'رغيف خبز']),
     opt('brezel', 'Brezel', ['brezeln', 'breze'], ['pretzel', 'pretzels'], ['بريتزل', 'بريتزل مملح']),
     opt('croissant', 'Croissant', ['croissants'], ['croissant', 'croissants'], ['كرواسون', 'كرواسان']),
     // in Berlin a Pfannkuchen is the jam doughnut that the rest of Germany calls a Berliner

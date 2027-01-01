@@ -362,6 +362,36 @@ I caught a cold → ~ У меня насморк.
 mos_kofeinya/food
 to go please → С собой, пожалуйста.
 سفري من فضلك → С собой, пожалуйста.
+
+mos_kofeinya/start
+two lattes please → ~ Мне латте, пожалуйста.
+can I have some syrniki? → Сырники, пожалуйста.
+
+mos_bulochnaya/start
+black bread please → ~ Бородинский, пожалуйста.
+خبز أسود → ~ Бородинский, пожалуйста.
+two pies with cherry → ~ Пирожок с вишней, пожалуйста.
+
+mos_metro/start
+two tickets please → ~ Одну поездку, пожалуйста.
+تذكرتين لو سمحت → ~ Одну поездку, пожалуйста.
+عايز كارت ترويكا → Карту «Тройка», пожалуйста.
+
+mos_stolovaya/start
+two kompots please → ~ Компот, пожалуйста.
+شوربة فراخ → Куриный суп, пожалуйста.
+
+mos_tsvety/start
+flowers please → Цветы, пожалуйста.
+زهور من فضلك → Цветы, пожалуйста.
+
+mos_doroga/start
+can I help you? → Вам помочь?
+رايح فين؟ → Что вы ищете?
+
+mos_doroga/where
+turn left → Слева.
+على الشمال → Слева.
 `,
   );
 });

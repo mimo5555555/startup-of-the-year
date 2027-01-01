@@ -439,6 +439,7 @@ const OWN_WORDS: LexEntry[] = [
   d('refresca', 'it’s getting cooler', 'بدأ الجو يبرد'),
   d('demasiado', 'too, too much', 'أكثر من اللازم'),
   d('fuerte', 'strong; tough', 'قوي؛ قاسٍ'),
+  d('llevar', 'to take (para llevar: to take away)', 'أخذ (para llevar: للأخذ)'),
   d('lleva', '(se lleva mejor: it’s easier to bear)', '(se lleva mejor: يصبح أسهل)'),
   d('semana', 'week (fin de semana: weekend)', 'أسبوع (fin de semana: عطلة نهاية الأسبوع)'),
   d('domingo', 'Sunday', 'الأحد'),

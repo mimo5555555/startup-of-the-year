@@ -343,7 +343,7 @@ we are six → Voor zes.
 ams_reserveren/hour
 7:30 → ja
 at seven thirty → ~ Om half acht.
-الساعة سبعة ونص → ~ Om half acht.
+الساعة سبعة ونص → Om half acht.
 
 ams_reserveren/name
 it's for Sam Smith → Op naam van {Sam Smith}.
@@ -368,6 +368,57 @@ I've caught a cold → Ik ben verkouden.
 
 ams_snackbar/anything
 to go please → Om mee te nemen, graag.
+
+ams_cafe/start
+two hot chocolates please → ~ Een chocolademelk, graag.
+can I have some apple pies? → Een stuk appeltaart, graag.
+كوباية شاي → Een thee, graag.
+شايين لو سمحت → ~ Een thee, graag.
+
+ams_kaas/start
+cheese please → ~ Ik zoek een jonge kaas.
+جبنة قديمة → ~ Een stuk oude kaas, graag.
+
+ams_snackbar/start
+french fries please → ~ Een patatje met, graag.
+two krokets → ~ Een kroket, graag.
+
+ams_bloemen/start
+flowers please → Bloemen, graag.
+I want to buy some flowers → Bloemen, graag.
+زهور من فضلك → Bloemen, graag.
+عايز بوكيه ورد → Een bos rozen, graag.
+توليب أحمر → Een bos tulpen, graag. Rood, graag.
+
+ams_kleding/start
+عايز تيشيرت أزرق → ~ Ik zoek een T-shirt. In het blauw, graag.
+بدور على جاكيت → ~ Ik zoek een jas.
+بتفرج بس → Ik kijk even rond.
+
+ams_kleding/size clothes=tee
+ميديم → ~ Maat M, graag.
+مقاسي لارج → ~ Maat L.
+
+ams_kleding/fitting clothes=tee size=medium clothesColour=blue
+ضيق شوية → Het is te klein.
+واسع عليا → Het is te groot.
+المقاس مظبوط → Het zit goed.
+عايز مقاس أكبر → ~ Het is te klein.
+
+ams_kleding/offer clothes=tee size=medium clothesColour=blue
+هاخده → Ik neem het.
+غالي أوي → Het is een beetje duur.
+ممكن أقيسه؟ → Mag ik dit passen?
+
+ams_drogist/start
+زوري ملتهب → Ik heb keelpijn.
+دماغي وجعاني → Ik heb hoofdpijn.
+عندي برد → Ik ben verkouden.
+
+ams_weg/where
+take the second street on the left → Links.
+walk straight ahead → Rechtdoor.
+شمال → Links.
 `,
   );
 });

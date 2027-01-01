@@ -170,6 +170,7 @@ const NOT_A_NAME = new Set([
   'ook', 'uit', 'er', 'klaar', 'goed', 'hier', 'moe', 'nieuw', 'niet', 'nog', 'al', 'zo', 'student', 'studente', 'heel', 'een', 'de', 'het',
   'ja', 'nee', 'te', 'bij', 'in', 'op', 'vandaag', 'nu', 'blij', 'ziek', 'jarig', 'thuis', 'okay', 'ok', 'oké',
   'prima', 'perfect', 'leuk', 'graag', 'bedankt', 'hallo', 'hoi', 'sorry', 'wie', 'mij',
+  'natuurlijk', 'tuurlijk', 'precies', 'exact', 'duidelijk', 'begrepen', 'klopt', 'inderdaad', 'zeker', 'super',
 ]);
 
 /** Pulls a name out of 「Ik heet Sam」, 「Ik ben Sam」, 「Mijn naam is Sam」, 「Op naam van Sam」 or a bare 「Sam.」 (the answer to 「Hoe heet je?」). */
