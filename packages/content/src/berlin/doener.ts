@@ -71,9 +71,9 @@ export const DOENER: Scenario = {
         S('Nicht scharf, bitte.', 'Not spicy, please.', 'غير حار من فضلك.'),
       ],
       intents: [
-        { id: 'everything', any: ['mit allem', 'alles', 'ja', 'scharf'], next: 'to_go', step: 'extras', request: true, ideal: L('Ja, mit allem und scharf, bitte.', 'Yes, with everything and spicy, please.', 'نعم، مع كل شيء وحار من فضلك.') },
-        { id: 'no_onions', any: ['ohne zwiebel', 'keine zwiebel', 'ohne die zwiebel'], next: 'to_go', step: 'extras', request: true, ideal: L('Mit allem, aber ohne Zwiebeln, bitte.', 'With everything, but no onions, please.', 'مع كل شيء، لكن بدون بصل من فضلك.') },
-        { id: 'not_spicy', any: ['nicht scharf', 'ohne scharf', 'nicht so scharf', 'kein scharf'], next: 'to_go', step: 'extras', request: true, ideal: L('Nicht scharf, bitte.', 'Not spicy, please.', 'غير حار من فضلك.') },
+        { id: 'everything', early: ['mit allem', 'mit alles'], any: ['mit allem', 'alles', 'ja', 'scharf'], next: 'to_go', step: 'extras', request: true, ideal: L('Ja, mit allem und scharf, bitte.', 'Yes, with everything and spicy, please.', 'نعم، مع كل شيء وحار من فضلك.') },
+        { id: 'no_onions', early: ['ohne zwiebel', 'keine zwiebel'], any: ['ohne zwiebel', 'keine zwiebel', 'ohne die zwiebel'], next: 'to_go', step: 'extras', request: true, ideal: L('Mit allem, aber ohne Zwiebeln, bitte.', 'With everything, but no onions, please.', 'مع كل شيء، لكن بدون بصل من فضلك.') },
+        { id: 'not_spicy', early: ['nicht scharf', 'ohne scharf', 'nicht so scharf'], any: ['nicht scharf', 'ohne scharf', 'nicht so scharf', 'kein scharf'], next: 'to_go', step: 'extras', request: true, ideal: L('Nicht scharf, bitte.', 'Not spicy, please.', 'غير حار من فضلك.') },
         butNo(['nein'], L('Ohne Zwiebeln? Oder nicht scharf?', 'No onions? Or not spicy?', 'بدون بصل؟ أم غير حار؟')),
       ],
     }),
@@ -82,8 +82,8 @@ export const DOENER: Scenario = {
       say: [say(L('Alles klar. Hier essen oder zum Mitnehmen?', 'All right. Eat here or to go?', 'تمام. تأكل هنا أم للأخذ؟'))],
       suggestions: [S('Zum Mitnehmen, bitte.', 'To go, please.', 'للأخذ من فضلك.'), S('Hier, bitte.', 'Here, please.', 'هنا من فضلك.')],
       intents: [
-        { id: 'to_go', any: ['mitnehmen', 'to go', 'mit'], next: 'pay', request: true, ideal: L('Zum Mitnehmen, bitte.', 'To go, please.', 'للأخذ من فضلك.') },
-        { id: 'for_here', any: ['hier'], next: 'pay', request: true, ideal: L('Hier, bitte.', 'Here, please.', 'هنا من فضلك.') },
+        { id: 'to_go', early: ['mitnehmen', 'to go'], any: ['mitnehmen', 'to go', 'mit'], next: 'pay', request: true, ideal: L('Zum Mitnehmen, bitte.', 'To go, please.', 'للأخذ من فضلك.') },
+        { id: 'for_here', early: ['für hier', 'hier essen'], any: ['hier'], next: 'pay', request: true, ideal: L('Hier, bitte.', 'Here, please.', 'هنا من فضلك.') },
       ],
     }),
     node({ id: 'pay', say: askToPay(), suggestions: PAY_CHIPS, intents: payIntents('bye') }),

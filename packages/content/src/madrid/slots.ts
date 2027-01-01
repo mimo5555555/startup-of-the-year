@@ -18,7 +18,7 @@ const NUMBERS = { 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 's
 export const ES_SLOTS: Record<string, SlotOption[]> = {
   // the bar: a plain 「café」 is a café con leche, the breakfast coffee
   bar: [
-    opt('cafe', 'café con leche', ['cafe', 'con leche', 'cafes con leche'], ['milky coffee', 'coffee with milk', 'latte', 'coffee', 'cappuccino', 'white coffee', 'flat white'], ['قهوة بالحليب', 'قهوة', 'كابتشينو', 'لاتيه'], { en: 'milky coffee', ar: 'قهوة بالحليب' }),
+    opt('cafe', 'café con leche', ['cafe', 'con leche', 'cafes con leche', 'capuchino', 'cappuccino', 'latte'], ['milky coffee', 'coffee with milk', 'latte', 'coffee', 'cappuccino', 'white coffee', 'flat white'], ['قهوة بالحليب', 'قهوة', 'كابتشينو', 'لاتيه'], { en: 'milky coffee', ar: 'قهوة بالحليب' }),
     opt('cortado', 'cortado', ['cortados', 'cafe cortado'], ['cortado', 'small coffee with a dash of milk'], ['كورتادو'], { en: 'cortado (coffee with a dash of milk)', ar: '«كورتادو» (قهوة بقليل من الحليب)' }),
     opt('solo', 'café solo', ['solo', 'cafe solo', 'expreso', 'espresso'], ['black coffee', 'espresso'], ['قهوة سوداء', 'إسبريسو'], { en: 'black coffee', ar: 'قهوة سوداء' }),
     opt('zumo', 'zumo de naranja', ['zumo', 'zumo natural', 'zumos'], ['orange juice', 'juice'], ['عصير برتقال', 'عصير'], { en: 'orange juice', ar: 'عصير برتقال' }),
@@ -148,9 +148,9 @@ export const ES_SLOTS: Record<string, SlotOption[]> = {
   ],
   // the numbers are shoe sizes, for the trainers
   size: [
-    opt('small', 'S', ['la ese', 'pequena', '36', '37', '38'], ['small', 'size s'], ['صغير', 'مقاس S'], { en: 'S (small)', ar: 'S (صغير)' }),
+    opt('small', 'S', ['la ese', 'pequena', 'la pequena', 'talla pequena', '36', '37', '38'], ['small', 'size s'], ['صغير', 'مقاس S'], { en: 'S (small)', ar: 'S (صغير)' }),
     opt('medium', 'M', ['la eme', 'mediana', 'medio', '39', '40', '41', '42'], ['medium', 'size m'], ['وسط', 'مقاس M'], { en: 'M (medium)', ar: 'M (وسط)' }),
-    opt('large', 'L', ['la ele', 'grande', 'xl', '43', '44', '45', '46'], ['large', 'size l'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
+    opt('large', 'L', ['la ele', 'grande', 'la grande', 'talla grande', 'xl', '43', '44', '45', '46'], ['large', 'size l', 'big'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
   ],
   clothesColour: [
     opt('black', 'negro', ['negra', 'negros', 'negras'], ['black'], ['أسود']),

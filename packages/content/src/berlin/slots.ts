@@ -38,7 +38,7 @@ export const DE_SLOTS: Record<string, SlotOption[]> = {
     opt('pfannkuchen', 'Pfannkuchen', ['berliner', 'krapfen'], ['doughnut', 'donut', 'jam doughnut'], ['دونات', 'دونات محشوة']),
   ],
   bakeryDrink: [
-    opt('kaffee', 'Kaffee', ['kaffe', 'cafe'], ['coffee', 'a coffee', 'cappuccino', 'latte'], ['قهوة', 'كابتشينو', 'لاتيه']),
+    opt('kaffee', 'Kaffee', ['kaffe', 'cafe', 'cappuccino', 'latte'], ['coffee', 'a coffee', 'cappuccino', 'latte'], ['قهوة', 'كابتشينو', 'لاتيه']),
     opt('kakao', 'Kakao', ['heisse schokolade', 'schokolade'], ['hot chocolate', 'cocoa'], ['كاكاو', 'شوكولاتة ساخنة']),
   ],
   spaeti: [
@@ -74,8 +74,8 @@ export const DE_SLOTS: Record<string, SlotOption[]> = {
     opt('jordan', 'Jordanien', [], ['jordan'], ['الأردن']),
     opt('lebanon', 'Libanon', ['dem libanon'], ['lebanon'], ['لبنان']),
     opt('iraq', 'Irak', ['dem irak'], ['iraq'], ['العراق']),
-    opt('uae', 'Emiraten', ['vae', 'den emiraten', 'vereinigten arabischen emiraten'], ['uae', 'emirates'], ['الإمارات']),
-    opt('england', 'England', ['großbritannien', 'uk'], ['england', 'uk', 'britain'], ['إنجلترا', 'بريطانيا']),
+    opt('uae', 'Emiraten', ['vae$', 'den emiraten', 'vereinigten arabischen emiraten'], ['uae', 'emirates'], ['الإمارات']),
+    opt('england', 'England', ['großbritannien', 'uk$'], ['england', 'uk', 'britain'], ['إنجلترا', 'بريطانيا']),
     opt('usa', 'USA', ['amerika', 'den usa', 'vereinigten staaten'], ['usa', 'america', 'the us'], ['أمريكا', 'الولايات المتحدة']),
     opt('turkey', 'Türkei', ['der turkei'], ['turkey', 'türkiye'], ['تركيا']),
     opt('japan', 'Japan', [], ['japan'], ['اليابان']),
@@ -223,7 +223,7 @@ export const DE_SLOTS: Record<string, SlotOption[]> = {
   size: [
     opt('small', 'S', ['small', 'klein', '36', '37', '38'], ['small', 'size s'], ['صغير', 'مقاس S'], { en: 'S (small)', ar: 'S (صغير)' }),
     opt('medium', 'M', ['medium', 'mittel', '39', '40', '41', '42'], ['medium', 'size m'], ['وسط', 'مقاس M'], { en: 'M (medium)', ar: 'M (وسط)' }),
-    opt('large', 'L', ['large', 'gross$', 'xl', '43', '44', '45', '46'], ['large', 'size l'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
+    opt('large', 'L', ['large', 'gross$', 'xl', '43', '44', '45', '46'], ['large', 'size l', 'big'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
   ],
   clothesColour: [
     opt('black', 'schwarz', [], ['black'], ['أسود']),

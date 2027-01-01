@@ -557,6 +557,8 @@ const OWN_WORDS: LexEntry[] = [
   dg('+этот', 'this (masculine)', 'هذا'),
   dg('+эти', 'these', 'هذه، هؤلاء'),
   d('цвет', 'colour', 'لون'),
+  d('цвет+а', 'colours', 'ألوان'),
+  d('р+азные', 'different, various', 'مختلفة'),
   d('стен+ы', 'wall (для стены: for the wall)', 'الجدار (для стены: للجدار)'),
   d('жёлтый', 'yellow', 'أصفر'),
   d('р+озовый', 'pink', 'وردي'),

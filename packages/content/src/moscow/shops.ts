@@ -131,7 +131,9 @@ const buyBread: IntentDef = {
 const PIROZHOK = { slot: 'pirozhok', in: ['kapusta', 'vishnya'] };
 const PRYANIK = { slot: 'pryanik', in: ['pryanik'] };
 const WHICH_BREAD = { reply: L('Хорошо. А какой хлеб?', 'Good. And which bread?', 'حسنًا. وأي خبز؟'), step: 'more', questions: QUESTIONS_RU, enough: ENOUGH_RU, next: 'pay' };
-const sweetsFirst = [...saidEarly(PIROZHOK, WHICH_BREAD), ...saidEarly(PRYANIK, WHICH_BREAD)];
+const whichPie: IntentDef = { id: 'which_pie', any: ['пирожок', 'пирожки', 'пирожка'], stay: true, reply: L('С капустой или с вишней?', 'With cabbage or with cherries?', 'بالملفوف أم بالكرز؟') };
+// (below the pies themselves: `saidEarly` has a boost of -30)
+const sweetsFirst = [...saidEarly(PIROZHOK, WHICH_BREAD), ...saidEarly(PRYANIK, WHICH_BREAD), { ...whichPie, boost: -40 }];
 export const MOS_BULOCHNAYA = shop('mos_bulochnaya', 'galina', 'A1', ['Bread at the bulochnaya', 'خبز من المخبز'],
   ['The bulochnaya (bakery) next door. Buy a loaf, maybe a pirozhok, and pay.', 'المخبز المجاور: رغيف، وربما فطيرة، ثم الدفع.'],
   [['bread', 'Buy bread', 'شراء خبز'], ['more', 'Anything else?', 'شيء آخر؟'], ['pay', 'Pay', 'الدفع']],
@@ -173,7 +175,7 @@ export const MOS_BULOCHNAYA = shop('mos_bulochnaya', 'galina', 'A1', ['Bread at 
         { id: 'pie', slot: 'pirozhok', slotRequired: true, next: 'pay', step: 'more', request: true, ideal: L('Пирожок с капустой, пожалуйста.', 'A pirozhok with cabbage, please.', 'فطيرة بالملفوف من فضلك.') },
         // the present to take home (the dream 「Подарок из Москвы」)
         { id: 'gingerbread', slot: 'pryanik', slotRequired: true, next: 'pay', step: 'more', request: true, ideal: L('Тульский пряник, пожалуйста.', 'A Tula gingerbread, please.', 'كعكة «تولا» بالعسل من فضلك.') },
-        { id: 'which_pie', any: ['пирожок', 'пирожки'], stay: true, reply: L('С капустой или с вишней?', 'With cabbage or with cherries?', 'بالملفوف أم بالكرز؟') },
+        whichPie,
         { id: 'no_more', any: NO_MORE, next: 'pay', step: 'more' },
       ],
     }),

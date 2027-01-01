@@ -5,6 +5,7 @@ import type { Character, Scenario } from '../types';
 import { L, S, asRecord, butNo, node, say } from '../tokyo/dsl';
 import { INSTEAD, anotherRound, noBeer, saidEarly, type PubLines } from '../townshops';
 import { BILL_NL, ENOUGH_NL, PAY_CHIPS_NL, QUESTIONS_NL, askToPayNl, payIntentsNl, saleDoneNl, shortOfMoneyNl } from './common';
+import { JUST_LOOKING } from './shops';
 
 const person = (c: Omit<Character, 'speaking'> & { voice: 'f' | 'm'; pitch: number }): Character => {
   const { voice, pitch, ...rest } = c;
@@ -59,7 +60,7 @@ export const AMS_DROGIST: Scenario = {
       emotion: 'neutral',
       say: [say(L('Goedemiddag! Kan ik u ergens mee helpen?', 'Good afternoon! Can I help you with anything?', 'مساء الخير! هل أستطيع مساعدتك بشيء؟'))],
       suggestions: [S('Ik heb keelpijn.', 'I have a sore throat.', 'عندي التهاب في الحلق.'), S('Ik heb hoofdpijn.', 'I have a headache.', 'عندي صداع.'), S('Ik ben verkouden.', 'I have a cold.', 'عندي زكام.')],
-      intents: [{ id: 'symptom', slot: 'klacht', slotRequired: true, next: 'advice', step: 'symptom', ideal: L('Ik heb keelpijn.', 'I have a sore throat.', 'عندي التهاب في الحلق.') }],
+      intents: [{ id: 'symptom', slot: 'klacht', slotRequired: true, next: 'advice', step: 'symptom', ideal: L('Ik heb keelpijn.', 'I have a sore throat.', 'عندي التهاب في الحلق.') }, JUST_LOOKING],
     }),
     node({
       id: 'advice',

@@ -22,6 +22,7 @@ export const RU_GLOBAL_INTENTS: GlobalIntent[] = [
     priority: 8,
   },
   { id: 'repeat', any: ['сколько', 'какая цена', 'цена$', 'почем'], priority: 7, afterPrice: true },
+  { id: 'repeat', any: ['счёт$', 'рассчитайте', 'расплатиться$', 'оплатить$', 'заплатить$'], priority: 7, afterPrice: true, bill: true },
   {
     id: 'dont_understand',
     any: [
@@ -30,9 +31,10 @@ export const RU_GLOBAL_INTENTS: GlobalIntent[] = [
     ],
     priority: 8,
   },
+  { id: 'understood', any: [], alone: ['понимаю', 'я понимаю', 'понял', 'поняла', 'я понял', 'я поняла', 'ясно'], priority: 1 },
   { id: 'how_are_you', any: ['как дела', 'как вы', 'как ты'], priority: 5 },
   { id: 'thanks', any: ['спасибо', 'большое спасибо', 'благодарю'], priority: 5 },
-  { id: 'goodbye', any: ['до свидания', 'пока', 'всего доброго', 'до встречи'], priority: 5 },
+  { id: 'goodbye', any: ['до свидания', 'пока$', 'всего доброго', 'до встречи', 'до завтра', 'увидимся'], priority: 5 },
   { id: 'greet', any: ['здравствуйте', 'привет', 'добрый день', 'доброе утро', 'добрый вечер'], priority: 3 },
   { id: 'excuse', any: ['извините', 'простите', 'извини', 'прости'], priority: 2 },
 ];
@@ -73,6 +75,7 @@ export const RU: TargetLanguage = {
     not: ['не$', 'нет$', 'без$', 'ничего'],
     rather: ['лучше', 'вместо', 'передумал', 'всё-таки'],
     again: ['ещё'],
+    here: ['с собой', 'на вынос', 'поем здесь', 'выпью здесь', 'здесь поем', 'здесь выпью'],
   },
   matchForms: ruMatchForms,
   keyUsable: (f) => f.loose.length >= 1,

@@ -150,7 +150,7 @@ export const NL_SMALLTALK = NL_SMALLTALK_FRIENDS.map((f) =>
       hello: L('Hé {name}! Hoe gaat het?', 'Hey {name}! How are you?', 'أهلًا يا {name}! كيف حالك؟'),
       callbacks: CALLBACKS,
       greetChips: [S('Hoi! Goed, dank je!', 'Hi! Good, thanks!', 'أهلًا! بخير، شكرًا!'), S('Hé! Super, en met jou?', 'Hey! Great, and you?', 'أهلًا! ممتاز، وأنت؟')],
-      helloKeys: ['hoi', 'hallo', 'hé', 'hey', 'goed', 'super', 'dank', 'prima'],
+      helloKeys: ['hoi', 'hallo', 'hé$', 'hey', 'goed', 'super', 'dank', 'prima'],
       // an answer to the callback (「Ja, nog steeds!」, 「Ja, gisteren!」)
       cbKeys: ['ja', 'nee', 'nog steeds', 'gisteren', 'vandaag', 'zeker', 'gaat', 'langzaam', 'helaas', 'nog niet', 'veel'],
       common: ['ja', 'nee', 'graag', 'niet', 'goed', 'soms', 'vaak', 'altijd', 'weet niet', 'geen idee'],

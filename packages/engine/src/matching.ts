@@ -9,13 +9,16 @@ import { speechNormalize, stripFillers, type NumberParser } from './speechNormal
 
 /** The global moves a learner can make anywhere (ask to slow down, say thanks…), with the keys that call them. */
 export interface GlobalIntent {
-  id: 'slow' | 'repeat' | 'dont_understand' | 'thanks' | 'excuse' | 'how_are_you' | 'greet' | 'goodbye';
+  /** 'understood': 「I understand」 gets the question once more */
+  id: 'slow' | 'repeat' | 'dont_understand' | 'understood' | 'thanks' | 'excuse' | 'how_are_you' | 'greet' | 'goodbye';
   any: string[];
   /** words that say it only when nothing else is said: 「¿Cómo?」, 「Was?」 */
   alone?: string[];
   priority: number;
   /** it asks a price. Right after one was said it gets that once more: 「how much is it?」 at the till (`asksPrice` for everywhere else) */
   afterPrice?: boolean;
+  /** of these: the bill is asked for, no price */
+  bill?: boolean;
 }
 
 /**
@@ -57,6 +60,8 @@ export interface TargetLanguage {
     not: readonly string[];
     rather: readonly string[];
     again: readonly string[];
+    /** to take away or to have here: said to anybody who sells food, whether it is asked or not */
+    here: readonly string[];
   };
   /** a text normalised two ways for keyword search (§12.4) */
   matchForms(text: string): MatchForms;
@@ -322,8 +327,8 @@ function evalIntent(it: IntentDef, norm: MatchForms, raw: string, lang: TargetLa
       score += 8 + f.len;
       matchedSomething = true;
     } else if (it.capture === 'country' || it.capture === 'destination') {
-      // a bare word can be a country, but never one that asks to repeat or slow down
-      const c = it.capture === 'country' ? lang.captureCountry(raw) : matchGlobal(raw, lang) ? null : (lang.captureDestination?.(raw) ?? null);
+      // a bare word can be a country, but never one that asks to repeat or slow down, nor 「Perfect.」
+      const c = it.capture === 'country' ? lang.captureCountry(raw) : matchGlobal(raw, lang) || plainYes(raw, lang) ? null : (lang.captureDestination?.(raw) ?? null);
       if (c) rawCountry = c;
       else if (it.slotRequired) return null;
     } else if (it.slotRequired) {
@@ -335,9 +340,9 @@ function evalIntent(it: IntentDef, norm: MatchForms, raw: string, lang: TargetLa
     const n = lang.captureName(raw);
     if (n) rawName = n;
     else if (it.captureRequired) return null;
-    // the name alone is the answer (「In whose name?」 「Sam.」), but never a thank-you or 「again, please」 said in one word
+    // the name alone is the answer (「In whose name?」 「Sam.」), but never a thank-you, 「again, please」 or 「Understood.」
     if (it.captureRequired && !matchedSomething) {
-      if (matchGlobal(raw, lang)) return null;
+      if (matchGlobal(raw, lang) || plainYes(raw, lang)) return null;
       matchedSomething = true;
     }
   }
@@ -446,13 +451,26 @@ export function matchGlobal(text: string, lang: TargetLanguage = targetLanguage(
 /** 「¿Cuánto cuesta…?」, 「How much is it?」 */
 export function asksPrice(text: string, lang: TargetLanguage = targetLanguage()): boolean {
   const norm = lang.matchForms(text);
-  return lang.globalIntents.some((g) => g.afterPrice && g.any.some((k) => keyHit(norm, k, lang)));
+  return lang.globalIntents.some((g) => g.afterPrice && !g.bill && g.any.some((k) => keyHit(norm, k, lang)));
 }
 
 /** A move that listens for the question itself: 「¿Cuánto es?」 at 「Anything else?」 leads to the till, the price of a ride to the list of them. */
 export function answersPrice(it: IntentDef, text: string, lang: TargetLanguage = targetLanguage()): boolean {
   const norm = lang.matchForms(text);
   return [...(it.any ?? []), ...(it.all ?? []).flat()].some((k) => keyHit(norm, k, lang) && asksPrice(k, lang));
+}
+
+/** The text without the words that named these options (in German and Dutch with their endings): 「for five people」 is no 「at five」 as well. */
+export function withoutNamed(text: string, named: Iterable<SlotOption>, lang: TargetLanguage = targetLanguage()): string {
+  let left = ` ${lang.matchForms(text).folded} `;
+  for (const option of named) {
+    const keys = option.keys.ja.map((k) => nk(k.replace(/\$$/, ''), lang)?.folded ?? '').filter((k) => k && left.includes(` ${k}`));
+    const key = keys.sort((a, b) => b.length - a.length)[0];
+    if (!key) continue;
+    const from = left.indexOf(` ${key}`);
+    left = `${left.slice(0, from)}${left.slice(left.indexOf(' ', from + key.length + 1))}`;
+  }
+  return left.trim();
 }
 
 /** What a text names of these kinds: 「¿Cuánto cuesta medio kilo de fresas?」 is half a kilo, and strawberries. */

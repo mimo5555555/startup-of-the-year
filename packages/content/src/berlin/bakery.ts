@@ -135,8 +135,8 @@ export const BAKERY: Scenario = {
       say: [say(L('Für hier oder zum Mitnehmen?', 'For here or to go?', 'هنا أم للأخذ؟'))],
       suggestions: [S('Zum Mitnehmen, bitte.', 'To go, please.', 'للأخذ من فضلك.'), S('Für hier, bitte.', 'For here, please.', 'هنا من فضلك.')],
       intents: [
-        { id: 'to_go', any: ['mitnehmen', 'to go', 'mit'], next: 'pay', request: true, ideal: L('Zum Mitnehmen, bitte.', 'To go, please.', 'للأخذ من فضلك.') },
-        { id: 'for_here', any: ['hier', 'hiertrinken'], next: 'pay', request: true, ideal: L('Für hier, bitte.', 'For here, please.', 'هنا من فضلك.') },
+        { id: 'to_go', early: ['mitnehmen', 'to go'], any: ['mitnehmen', 'to go', 'mit'], next: 'pay', request: true, ideal: L('Zum Mitnehmen, bitte.', 'To go, please.', 'للأخذ من فضلك.') },
+        { id: 'for_here', early: ['für hier', 'hier trinken', 'hier essen', 'hiertrinken'], any: ['hier', 'hiertrinken'], next: 'pay', request: true, ideal: L('Für hier, bitte.', 'For here, please.', 'هنا من فضلك.') },
       ],
     }),
     node({

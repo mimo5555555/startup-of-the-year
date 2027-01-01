@@ -156,7 +156,7 @@ const tasteNode = (id: string, line: ReturnType<typeof L>) =>
     emotion: 'happy',
     say: [say(line)],
     suggestions: [S('Очень вкусно!', 'Very tasty!', 'لذيذ جدًا!'), S('Как вкусно! Это мёд?', 'How tasty! Is that honey?', 'ما ألذّه! هل هذا عسل؟')],
-    intents: [{ id: 'taste', any: ['вкусн', 'сладк', 'нравится', 'мед', 'класс', 'обожаю', 'супер', 'объедение'], next: 'thanks', step: 'taste', ideal: L('Очень вкусно!', 'Very tasty!', 'لذيذ جدًا!') }, { id: 'well', any: ['да', 'нет', 'хорошо', 'конечно', 'спасибо', 'давай'], stay: true, reply: L('Попробуй! Он с мёдом.', 'Try it! It’s made with honey.', 'تذوّقه! إنه بالعسل.') }],
+    intents: [{ id: 'taste', any: ['вкусн', 'сладк', 'нравится', 'мед$', 'медом', 'класс', 'обожаю', 'супер', 'объедение'], next: 'thanks', step: 'taste', ideal: L('Очень вкусно!', 'Very tasty!', 'لذيذ جدًا!') }, { id: 'well', any: ['да', 'нет', 'хорошо', 'конечно', 'спасибо', 'давай'], stay: true, reply: L('Попробуй! Он с мёдом.', 'Try it! It’s made with honey.', 'تذوّقه! إنه بالعسل.') }],
   });
 
 export const HANG_LEILA: Scenario = {

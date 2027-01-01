@@ -22,6 +22,7 @@ export const ES_GLOBAL_INTENTS: GlobalIntent[] = [
     priority: 8,
   },
   { id: 'repeat', any: ['cuanto es', 'cuanto son', 'cuanto cuesta', 'cuanto vale', 'cuanto seria', 'cuanto le debo', 'cuanto te debo', 'cuanto$', 'a cuanto', 'que precio', 'el precio', 'que cuesta', 'que vale$'], priority: 7, afterPrice: true },
+  { id: 'repeat', any: ['cuenta$', 'cobras$', 'cobra$', 'cobrar$', 'pagar$'], priority: 7, afterPrice: true, bill: true },
   {
     id: 'dont_understand',
     any: [
@@ -30,6 +31,7 @@ export const ES_GLOBAL_INTENTS: GlobalIntent[] = [
     ],
     priority: 8,
   },
+  { id: 'understood', any: [], alone: ['entiendo', 'lo entiendo', 'ya entiendo', 'ah, entiendo', 'comprendo'], priority: 1 },
   { id: 'how_are_you', any: ['que tal', 'como estas', 'como esta usted'], priority: 5 },
   { id: 'thanks', any: ['gracias', 'muchas gracias', 'mil gracias'], priority: 5 },
   { id: 'goodbye', any: ['adios', 'hasta luego', 'hasta manana', 'hasta pronto', 'chao', 'nos vemos'], priority: 5 },
@@ -71,6 +73,7 @@ export const ES: TargetLanguage = {
     not: ['no$', 'sin$', 'nada', 'tampoco'],
     rather: ['mejor', 'prefiero', 'preferiría', 'en vez', 'en lugar', 'cambio', 'cambiar', 'al final'],
     again: ['otro', 'otra', 'otros', 'otras'],
+    here: ['para llevar', 'para aquí', 'para tomar aquí', 'para comer aquí'],
   },
   matchForms: esMatchForms,
   keyUsable: (f) => f.loose.length >= 2 || /^\d$/.test(f.loose),

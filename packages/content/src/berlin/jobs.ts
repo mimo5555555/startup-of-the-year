@@ -66,7 +66,7 @@ export const JOBINTRO_SPAETI: Scenario = {
         ),
       ],
       suggestions: [S('Hallo!', 'Hi!', 'أهلًا!')],
-      intents: [{ id: 'greet', any: ['hallo', 'guten tag', 'guten abend', 'guten morgen', 'hi', 'moin', 'servus'], next: 'thanks', step: 'greet', ideal: L('Hallo!', 'Hi!', 'أهلًا!') }, { id: 'ready', plainYes: true, stay: true, reply: L('Na los: „Hallo!“', 'Go on: “Hallo!”', 'هيا: «Hallo!»') }, later()],
+      intents: [{ id: 'greet', any: ['hallo', 'guten tag', 'guten abend', 'guten morgen', 'hi$', 'moin', 'servus'], next: 'thanks', step: 'greet', ideal: L('Hallo!', 'Hi!', 'أهلًا!') }, { id: 'ready', plainYes: true, stay: true, reply: L('Na los: „Hallo!“', 'Go on: “Hallo!”', 'هيا: «Hallo!»') }, later()],
     }),
     node({
       id: 'thanks',

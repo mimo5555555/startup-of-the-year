@@ -56,7 +56,7 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
   // the stolovaya: the first course, the second, the drink
   soup: [
     opt('borshch', 'борщ', ['борща'], ['borscht', 'beetroot soup'], ['بورش', 'حساء الشمندر'], { en: 'borscht (beetroot soup)', ar: '«بورش» (حساء الشمندر)' }),
-    opt('sup', 'куриный суп', ['куриный', 'суп', 'супа'], ['chicken soup', 'soup'], ['حساء الدجاج', 'حساء'], { en: 'chicken soup', ar: 'حساء الدجاج' }),
+    opt('sup', 'куриный суп', ['куриный', 'куриного', 'суп$', 'супа$', 'супчик'], ['chicken soup', 'soup'], ['حساء الدجاج', 'حساء'], { en: 'chicken soup', ar: 'حساء الدجاج' }),
   ],
   main: [
     opt('pelmeni', 'пельмени', ['пельмен'], ['pelmeni', 'dumplings'], ['بيلميني', 'فطائر مسلوقة'], { en: 'pelmeni (dumplings)', ar: '«بيلميني» (فطائر صغيرة مسلوقة)' }),
@@ -99,9 +99,9 @@ export const RU_SLOTS: Record<string, SlotOption[]> = {
     opt('scarf', 'шарф', ['шарфик'], ['scarf'], ['وشاح', 'شال'], { en: 'a scarf', ar: 'وشاح' }),
   ],
   size: [
-    opt('small', 'S', ['эска', 'эс', 'маленьк', '36', '37', '38'], ['small', 'size s'], ['صغير', 'مقاس S'], { en: 'S (small)', ar: 'S (صغير)' }),
+    opt('small', 'S', ['эска', 'эс', 'маленьк', 'маленький размер', '36', '37', '38'], ['small', 'size s'], ['صغير', 'مقاس S'], { en: 'S (small)', ar: 'S (صغير)' }),
     opt('medium', 'M', ['эмка', 'эм', 'средн', '39', '40', '41', '42'], ['medium', 'size m'], ['وسط', 'مقاس M'], { en: 'M (medium)', ar: 'M (وسط)' }),
-    opt('large', 'L', ['элька', 'эль', 'больш', 'xl', '43', '44', '45', '46'], ['large', 'size l'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
+    opt('large', 'L', ['элька', 'эль', 'больш', 'большой размер', 'xl', '43', '44', '45', '46'], ['large', 'size l', 'big'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
   ],
   clothesColour: [
     opt('black', 'чёрный', ['черн'], ['black'], ['أسود'], { en: 'black', ar: 'أسود' }),

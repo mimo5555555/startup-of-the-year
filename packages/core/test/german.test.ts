@@ -17,6 +17,9 @@ describe('German matching forms', () => {
     expect(deContains('eine brezel bitte', 'ein')).toBe(true);
     expect(deContains('nein danke', 'ein')).toBe(false);
     expect(deContains('kein problem', 'ein')).toBe(false);
+    // a yes begins other words: a jacket, a year
+    for (const yes of ['ja', 'ja bitte', 'na ja', 'jaja', 'jawohl']) expect(deContains(yes, 'ja'), yes).toBe(true);
+    for (const other of ['die jacke bitte', 'zwei jahre', 'im januar']) expect(deContains(other, 'ja'), other).toBe(false);
     expect(deContains('zum mitnehmen bitte', 'mitnehmen')).toBe(true);
     expect(deContains('das ist alles', 'das ist alles')).toBe(true);
   });

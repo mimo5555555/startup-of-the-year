@@ -97,13 +97,13 @@ export const JOBINTRO_MOS_KOFEINYA: Scenario = {
         // 「Пока!」 is for friends too
         {
           id: 'ty_slip',
-          any: ['пока'],
+          any: ['пока$'],
           none: ['приходите', 'до свидания', 'всего доброго', 'хорошего'],
           stay: true,
           reply: L('Ой, гостю лучше «До свидания!» или «Приходите ещё!»: с гостями мы на «вы».', 'Oops, to a guest, better “До свидания!” or “Приходите ещё!”: with guests we say вы.', 'أوه، للضيف الأفضل «До свидания!» أو «Приходите ещё!»: مع الضيوف نقول «вы».'),
         },
         // a 「Пока!」 beside the thanks is still the slip (the longer 「спасибо」 would win the match otherwise)
-        { id: 'thanks', any: ['спасибо', 'приходите', 'до свидания', 'всего доброго', 'хорошего дня'], none: ['пока'], next: 'done', step: 'thanks', ideal: L('Спасибо! Приходите ещё!', 'Thank you! Come again!', 'شكرًا! زورونا مرة أخرى!') },
+        { id: 'thanks', any: ['спасибо', 'приходите', 'до свидания', 'всего доброго', 'хорошего дня'], none: ['пока$'], next: 'done', step: 'thanks', ideal: L('Спасибо! Приходите ещё!', 'Thank you! Come again!', 'شكرًا! زورونا مرة أخرى!') },
         { id: 'ready', plainYes: true, stay: true, reply: L('Давай: «Спасибо! Приходите ещё!»', 'Go on: “Спасибо! Приходите ещё!”', 'هيا: «Спасибо! Приходите ещё!»') },
         later(),
       ],

@@ -59,6 +59,8 @@ export const ES_SPEECH: TownSpeech = {
     let_go: '¡Vamos!',
     how_much: '¿Cuánto es?',
     take_it: 'Me lo llevo.',
+    colours: '¿Qué colores hay?',
+    to_go: 'Para llevar, por favor.',
     bill: 'La cuenta, por favor.',
     card: 'Con tarjeta, por favor.',
     cash: 'En efectivo, por favor.',

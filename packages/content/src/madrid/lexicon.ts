@@ -716,6 +716,8 @@ const OWN_WORDS: LexEntry[] = [
   d('seguro', 'for sure', 'بالتأكيد'),
   d('pensarlo', 'to think about it', 'أن أفكّر في الأمر'),
   d('color', 'colour', 'لون'),
+  d('colores', 'colours', 'ألوان'),
+  d('muchos', 'many, lots of', 'كثيرة'),
   d('negro', 'black', 'أسود'),
   d('blanco', 'white', 'أبيض'),
   d('rojo', 'red', 'أحمر'),

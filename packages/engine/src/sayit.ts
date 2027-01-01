@@ -81,6 +81,9 @@ export function tidyEn(input: string): string {
     .replace(/\bo'? ?clock\b/g, 'oclock')
     .replace(/\b([ap])\.? ?m\b\.?/g, '$1m')
     .replace(/\bt[- ]?shirt(s?)\b/g, 'tshirt$1')
+    // 「too large」 is how it fits, and 「a large, please」 the size
+    .replace(/\btoo large\b/g, 'too big')
+    .replace(/\b(?:an?|in|size) (?:size )?(s|m|l|small|medium|large)(?= size$| please$| one$|$)/g, (_, size: string) => `size ${size[0]}`)
     .replace(/\bok\b/g, 'okay')
     .replace(/\balright\b/g, 'all right')
     .replace(/\b(?:pls|plz)\b/g, 'please')
@@ -88,6 +91,7 @@ export function tidyEn(input: string): string {
     .replace(/\bu\b/g, 'you')
     .replace(/\bgimme\b/g, 'give me')
     .replace(/\bgotta\b/g, 'have to')
+    .replace(/\bi (?:have |think i )?(?:just )?(?:have )?(?:caught|picked up) (?=a |the )/g, 'i have ')
     .replace(/\b(?:may|could|might) (i|we)\b/g, 'can $1')
     // what hurts, said in one way: 「a headache」, 「my head hurts」, 「a sore throat」
     .replace(/\b(head|stomach|belly|tooth|back|ear)[- ]?aches?\b/g, '$1 pain')
@@ -170,7 +174,7 @@ const LITTLE: Record<L1, ReadonlySet<string>> = {
   ),
 };
 const EN_SAME = table(
-  'like=love,loves,enjoy,adore beautiful=pretty,lovely,gorgeous,nice bill=check,cheque football=soccer delicious=tasty,yummy,yum film=movie,movies,films big=large buy=purchase flat=apartment taxi=cab metro=subway,underground jumper=sweater,pullover,hoodie trainers=sneakers milk=milky photo=picture,pictures,pic,pics,photos fast=quick,quickly,urgent mother=mum,mom father=dad,daddy warm=hot speak=talk autumn=fall',
+  'like=love,loves,enjoy,adore beautiful=pretty,lovely,gorgeous,nice bill=check,cheque football=soccer delicious=tasty,yummy,yum film=movie,movies,films buy=purchase flat=apartment taxi=cab metro=subway,underground jumper=sweater,pullover,hoodie trainers=sneakers milk=milky photo=picture,pictures,pic,pics,photos fast=quick,quickly,urgent mother=mum,mom father=dad,daddy warm=hot speak=talk autumn=fall',
 );
 const NO_PLURAL = list('yes this is was does has us bus gas news jeans always glasses perhaps');
 const NO_ING = list('morning evening something nothing anything everything during string spring bring thing king ring');
@@ -742,7 +746,9 @@ class TownReader {
       const vague = key.stems.every((s) => title.has(s));
       for (let i = 0; i + key.stems.length <= stems.length; i++) if (key.stems.every((s, j) => s === stems[i + j])) matches.push({ key, from: i, rank, vague });
     }
-    matches.sort((a, b) => b.key.stems.length - a.key.stems.length || a.rank - b.rank || a.from - b.from);
+    // (「big」 in the fitting room is how it fits before it is a size: the node's own order)
+    const order = [...here];
+    matches.sort((a, b) => b.key.stems.length - a.key.stems.length || a.rank - b.rank || order.indexOf(a.key.slot) - order.indexOf(b.key.slot) || a.from - b.from);
     const counts = this.counts(r.tokens, first);
     let best: Hit | null = null;
     for (const level of [0, 1, 2]) {

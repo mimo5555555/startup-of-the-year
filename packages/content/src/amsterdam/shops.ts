@@ -116,6 +116,13 @@ export const AMS_CAFE = shop('ams_cafe', 'femke', 'A1', ['Coffee and apple pie b
 );
 
 // ---------- Kaashandel Bakker ----------
+/** 「Kan ik u helpen?」 「Nee, ik kijk even rond.」 */
+export const JUST_LOOKING: IntentDef = {
+  id: 'looking',
+  any: ['nee', 'rondkijken', 'kijk even', 'kijk alleen', 'kijk een beetje', 'even rond'],
+  stay: true,
+  reply: L('Natuurlijk, kijk rustig rond.', 'Of course, have a look around.', 'بالطبع، تفرّج على مهل.'),
+};
 const pickCheese: IntentDef = { id: 'pick', slot: 'kaas', slotRequired: true, next: 'weight', step: 'cheese', request: true, ideal: L('Een stuk oude kaas, graag.', 'A piece of old cheese, please.', 'قطعة من الجبن المعتّق من فضلك.') };
 /** 「a pound of old cheese」: how much is answered with it */
 const pickWeighed: IntentDef = { ...pickCheese, id: 'pick_weighed', all: [NL_SLOTS.gewicht!.flatMap((o) => o.keys.ja)], alsoSlots: ['gewicht'], next: 'pay' };
@@ -128,7 +135,7 @@ export const AMS_KAAS = shop('ams_kaas', 'kees', 'A1', ['Tasting at the cheese s
       emotion: 'happy',
       say: [say(L('Goedemiddag! Kan ik u helpen?', 'Good afternoon! Can I help you?', 'مساء الخير! هل أستطيع مساعدتك؟'))],
       suggestions: [S('Mag ik proeven?', 'May I have a taste?', 'هل أستطيع التذوّق؟'), S('Een stuk oude kaas, graag.', 'A piece of old cheese, please.', 'قطعة من الجبن المعتّق من فضلك.'), S('Ik zoek een jonge kaas.', 'I’m looking for a young cheese.', 'أبحث عن جبنة طرية.')],
-      intents: [{ id: 'taste', any: ['proeven', 'proef', 'mag ik even'], next: 'taste', step: 'taste', request: true, ideal: L('Mag ik proeven?', 'May I have a taste?', 'هل أستطيع التذوّق؟') }, pickCheese, pickWeighed],
+      intents: [{ id: 'taste', any: ['proeven', 'proef', 'mag ik even'], next: 'taste', step: 'taste', request: true, ideal: L('Mag ik proeven?', 'May I have a taste?', 'هل أستطيع التذوّق؟') }, pickCheese, pickWeighed, JUST_LOOKING],
     }),
     node({
       id: 'taste',

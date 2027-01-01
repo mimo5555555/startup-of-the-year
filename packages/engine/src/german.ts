@@ -25,6 +25,7 @@ export const DE_GLOBAL_INTENTS: GlobalIntent[] = [
     priority: 8,
   },
   { id: 'repeat', any: ['wie viel', 'wieviel', 'wie teuer', 'was kost', 'was macht', 'der preis'], priority: 7, afterPrice: true },
+  { id: 'repeat', any: ['rechnung$', 'zahlen$', 'bezahlen$'], priority: 7, afterPrice: true, bill: true },
   {
     id: 'dont_understand',
     any: [
@@ -33,9 +34,10 @@ export const DE_GLOBAL_INTENTS: GlobalIntent[] = [
     ],
     priority: 8,
   },
+  { id: 'understood', any: [], alone: ['ich verstehe', 'verstehe', 'ich verstehe das', 'ah, ich verstehe', 'ich habe verstanden', 'ach so'], priority: 1 },
   { id: 'how_are_you', any: ['wie geht', 'wie gehts'], priority: 5 },
   { id: 'thanks', any: ['danke', 'vielen dank'], priority: 5 },
-  { id: 'goodbye', any: ['tschuss', 'auf wiedersehen', 'wiedersehen', 'bis bald', 'bis dann', 'ciao'], priority: 5 },
+  { id: 'goodbye', any: ['tschuss', 'auf wiedersehen', 'wiedersehen', 'bis bald', 'bis dann', 'bis morgen', 'bis spater', 'ciao'], priority: 5 },
   { id: 'greet', any: ['hallo', 'guten tag', 'guten morgen', 'guten abend', 'moin', 'servus'], priority: 3 },
   { id: 'excuse', any: ['entschuldigung', 'entschuldigen sie', 'verzeihung'], priority: 2 },
 ];
@@ -76,6 +78,7 @@ export const DE: TargetLanguage = {
     not: ['nicht$', 'kein', 'nein$', 'ohne'],
     rather: ['lieber', 'doch$', 'statt', 'anstatt', 'eigentlich'],
     again: ['noch ein', 'noch zwei'],
+    here: ['mitnehmen', 'to go', 'für hier', 'hier essen', 'hier trinken'],
   },
   matchForms: deMatchForms,
   keyUsable: (f) => f.loose.length >= 2 || /^\d$/.test(f.loose),

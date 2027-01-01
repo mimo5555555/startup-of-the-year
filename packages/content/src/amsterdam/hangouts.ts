@@ -91,7 +91,7 @@ export const HANG_DAAN: Scenario = {
       emotion: 'happy',
       say: [say(L('Hé {name}! Fiets je mee naar het Vondelpark?', 'Hey {name}! Will you cycle to the Vondelpark with me?', 'أهلًا يا {name}! هل تأتي معي بالدرّاجة إلى «فوندلبارك»؟'))],
       suggestions: [S('Ja, leuk!', 'Yes, great!', 'نعم، جميل!'), S('Graag! Is het ver?', 'I’d love to! Is it far?', 'بكل سرور! هل هي بعيدة؟')],
-      intents: [{ id: 'join', any: [...YES, 'ver', 'fiets'], next: 'ride', step: 'join', ideal: L('Ja, leuk!', 'Yes, great!', 'نعم، جميل!') }, butNo(NO, L('Nee? Kom op, het is niet ver!', 'No? Come on, it’s not far!', 'لا؟ هيا، المكان ليس بعيدًا!'))],
+      intents: [{ id: 'join', any: [...YES, 'ver$', 'fiets'], next: 'ride', step: 'join', ideal: L('Ja, leuk!', 'Yes, great!', 'نعم، جميل!') }, butNo(NO, L('Nee? Kom op, het is niet ver!', 'No? Come on, it’s not far!', 'لا؟ هيا، المكان ليس بعيدًا!'))],
     }),
     node({
       id: 'ride',

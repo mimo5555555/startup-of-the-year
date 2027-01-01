@@ -165,6 +165,11 @@ export interface IntentDef {
   unflag?: string;
   /** the option of its slot is heard and not kept: it changes nothing in what was ordered (a beer for a minor, a round on the house) */
   forget?: true;
+  /**
+   * said before it is asked about, it is not asked any more (「a coffee to go」): by these words, or by an option of its slot (`true`). In a shop, whoever
+   * names a thing may say all there is to say about it (the size, the colour) without this.
+   */
+  early?: string[] | true;
   /** added to the match score: the answer to a question just asked wins a close call over the node's other intents (a real order,
    * which also names its item, still outscores it) */
   boost?: number;

@@ -163,6 +163,10 @@ export interface ClothesLines {
   colourIdeal: Line;
   /** 「I don't know」 (`noIdeaKeys`) at the colours: a suggestion, and which of two it shall be */
   noColour: Line;
+  /** 「What colours are there?」: before the size is known, and of a piece there is in one colour only */
+  coloursKeys: string[];
+  manyColours: Line;
+  oneColour: Line;
   /** with {price} */
   offer: Line;
   offerPlain: Line;
@@ -217,13 +221,16 @@ export function buildClothesShop(c: ClothesLines): Scenario {
       intents: [
         { id: 'size', slot: 'size', slotRequired: true, next, step: 'size', request: true, ideal: c.sizeIdeal },
         { id: 'no_idea', any: c.noIdeaKeys, stay: true, reply: c.noIdea },
+        { id: 'which_colours', when: colourful, any: c.coloursKeys, stay: true, reply: c.manyColours },
+        ...oneColour,
         later,
       ],
     });
   const fits = (next: string): IntentDef => ({ id: 'fits', slot: 'fit', slotOptions: ['just'], slotRequired: true, none: c.notFitKeys, next, step: 'fit', ideal: c.fitIdeal });
+  // (boosted over `other_size` below: 「it is too big on me」 has the big size's word in it, and 「the big one, please」 says more of it)
   const sizes: IntentDef[] = [
-    { id: 'too_big', slot: 'fit', slotOptions: ['big'], slotRequired: true, next: 'smaller', step: 'fit' },
-    { id: 'too_small', slot: 'fit', slotOptions: ['small'], slotRequired: true, next: 'bigger', step: 'fit' },
+    { id: 'too_big', slot: 'fit', slotOptions: ['big'], slotRequired: true, next: 'smaller', step: 'fit', boost: 6 },
+    { id: 'too_small', slot: 'fit', slotOptions: ['small'], slotRequired: true, next: 'bigger', step: 'fit', boost: 6 },
   ];
   /** another size: a yes is enough, and 「still too big」 brings the next one */
   const better = (id: string, line: Line): SceneNode =>
@@ -231,9 +238,24 @@ export function buildClothesShop(c: ClothesLines): Scenario {
       id,
       say: [say(line)],
       suggestions: c.betterChips,
-      intents: [fits('suits'), ...sizes, { id: 'better', any: c.betterKeys, none: c.notFitKeys, next: 'suits', step: 'fit' }, later],
+      intents: [fits('suits'), ...sizes, { id: 'better', any: c.betterKeys, none: c.notFitKeys, next: 'suits', step: 'fit' }, ...others, later],
     });
   const buy = (): IntentDef => ({ id: 'buy', any: c.buyKeys, next: 'pay', request: true, ideal: c.buyIdeal });
+  const colourful: Known = { slot: 'clothes', in: [...PIECES_IN_COLOURS] };
+  const inOneColour: Known = { slot: 'clothes', in: [...PIECES_PLAIN, ...PIECES_ONE_SIZE] };
+  /** a coat there is in one colour only, whichever is asked for */
+  const oneColour: IntentDef[] = [
+    { id: 'this_colour', when: inOneColour, slot: 'clothesColour', slotRequired: true, none: c.noIdeaKeys, forget: true, boost: -20, stay: true, reply: c.oneColour },
+    { id: 'this_colour_only', when: inOneColour, any: c.coloursKeys, stay: true, reply: c.oneColour },
+  ];
+  /** 「Do you have it in red? In L?」, with one in hand */
+  const others: IntentDef[] = [
+    // (boosted: 「Maat L, graag.」 has a word of yes in it)
+    { id: 'other_colour', when: colourful, slot: 'clothesColour', slotRequired: true, none: c.noIdeaKeys, next: 'offer', boost: 5 },
+    { id: 'which_colours', when: colourful, any: c.coloursKeys, next: 'colour' },
+    ...oneColour,
+    { id: 'other_size', when: { slot: 'clothes', in: [...PIECES_IN_COLOURS, ...PIECES_PLAIN] }, slot: 'size', slotRequired: true, next: 'offer', boost: 5 },
+  ];
   return {
     id: c.id,
     locationId: c.locationId,
@@ -261,7 +283,7 @@ export function buildClothesShop(c: ClothesLines): Scenario {
         step: 'size',
         say: [say(c.oneSize)],
         suggestions: c.oneSizeChips,
-        intents: [{ id: 'like', any: c.likeKeys, next: 'offer' }, later],
+        intents: [{ id: 'like', any: c.likeKeys, next: 'offer' }, ...oneColour, later],
       }),
       node({
         id: 'colour',
@@ -271,6 +293,7 @@ export function buildClothesShop(c: ClothesLines): Scenario {
           { id: 'colour', slot: 'clothesColour', slotRequired: true, next: 'offer', request: true, ideal: c.colourIdeal },
           // boosted: German's 「ich weiß nicht」 has a colour in it
           { id: 'no_colour', any: c.noIdeaKeys, stay: true, boost: 10, reply: c.noColour },
+          { id: 'which_colours', any: c.coloursKeys, stay: true, reply: c.colour },
           later,
         ],
       }),
@@ -284,6 +307,9 @@ export function buildClothesShop(c: ClothesLines): Scenario {
           { id: 'too_dear', any: c.dearKeys, stay: true, reply: c.dear },
           // who knows the size buys without trying
           { ...buy(), any: c.takeKeys },
+          ...sizes,
+          ...others,
+          { id: 'unsure', any: c.noIdeaKeys, stay: true, boost: 10, reply: c.looking },
           later,
         ],
       }),
@@ -297,6 +323,7 @@ export function buildClothesShop(c: ClothesLines): Scenario {
           fits('suits'),
           ...sizes,
           { id: 'not_fit', any: c.notFitKeys, stay: true, boost: 10, reply: c.notFit },
+          ...others,
           later,
         ],
       }),
@@ -307,7 +334,15 @@ export function buildClothesShop(c: ClothesLines): Scenario {
         emotion: 'excited',
         say: [say(c.suits)],
         suggestions: c.suitsChips,
-        intents: [buy(), { id: 'buy_yes', plainYes: true, next: 'pay', request: true }, later],
+        intents: [
+          buy(),
+          { id: 'buy_yes', plainYes: true, next: 'pay', request: true },
+          // 「It fits perfectly.」
+          { id: 'buy_fits', slot: 'fit', slotOptions: ['just'], slotRequired: true, none: c.notFitKeys, next: 'pay', request: true },
+          ...sizes,
+          ...others,
+          later,
+        ],
       }),
       node({ id: 'pay', say: c.till.ask, suggestions: c.till.chips, intents: [...c.till.intents('bye'), later] }),
       sold([say(c.done)]),

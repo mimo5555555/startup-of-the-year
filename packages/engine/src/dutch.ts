@@ -25,6 +25,7 @@ export const NL_GLOBAL_INTENTS: GlobalIntent[] = [
     priority: 8,
   },
   { id: 'repeat', any: ['hoeveel is', 'hoeveel kost', 'hoeveel$', 'hoe duur', 'wat kost', 'wat is de prijs', 'de prijs'], priority: 7, afterPrice: true },
+  { id: 'repeat', any: ['rekening$', 'afrekenen$', 'betalen$'], priority: 7, afterPrice: true, bill: true },
   {
     id: 'dont_understand',
     any: [
@@ -33,9 +34,10 @@ export const NL_GLOBAL_INTENTS: GlobalIntent[] = [
     ],
     priority: 8,
   },
+  { id: 'understood', any: [], alone: ['ik begrijp het', 'ik snap het', 'ah, ik begrijp het', 'begrijp ik', 'snap ik', 'duidelijk'], priority: 1 },
   { id: 'how_are_you', any: ['hoe gaat het', 'hoe gaat', 'alles goed'], priority: 5 },
   { id: 'thanks', any: ['dank u', 'dank je', 'bedankt', 'dankjewel', 'dankuwel'], priority: 5 },
-  { id: 'goodbye', any: ['doei', 'tot ziens', 'dag dag', 'tot straks', 'tot later', 'fijne dag'], priority: 5 },
+  { id: 'goodbye', any: ['doei', 'tot ziens', 'dag dag', 'tot straks', 'tot later', 'tot morgen', 'tot snel', 'fijne dag'], priority: 5 },
   { id: 'greet', any: ['hallo', 'hoi', 'goedemorgen', 'goedemiddag', 'goedenavond', 'goedendag', 'hey'], priority: 3 },
   { id: 'excuse', any: ['sorry', 'excuseer', 'neem me niet kwalijk'], priority: 2 },
 ];
@@ -69,11 +71,12 @@ export const NL: TargetLanguage = {
   yes: NL_YES,
   counter: {
     take: ['ik neem het', 'ik neem hem', 'ik neem ze', 'ik neem die', 'ik neem dat', 'ik neem er een', 'die neem ik', 'dat neem ik', 'dan neem ik het', 'dan neem ik die', 'dan neem ik er een', 'ik wil er een', 'die wil ik', 'doe er maar een', 'doe maar een', 'een graag', 'eentje graag', 'ik koop het', 'ik koop hem'],
-    and: ['en'],
+    and: ['en$'],
     dear: ['duur$', 'dure$', 'veel geld'],
     not: ['niet$', 'geen', 'nee$', 'zonder'],
     rather: ['liever', 'toch$', 'in plaats', 'eigenlijk', 'bij nader inzien'],
     again: ['nog een', 'nog eentje', 'nog twee'],
+    here: ['mee te nemen', 'meenemen', 'voor hier', 'hier opeten', 'hier opdrinken'],
   },
   matchForms: nlMatchForms,
   keyUsable: (f) => f.loose.length >= 2 || /^\d$/.test(f.loose),

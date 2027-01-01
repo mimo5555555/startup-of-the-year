@@ -255,13 +255,13 @@ export const SAYINGS = {
   too_big: s(
     'It’s too big.',
     'إنه كبير جدًا.',
-    'it is too big|too big|it is too large|it is a bit big|~i need a smaller size|~do you have a smaller size|~smaller|~smaller size|~smaller please|too large|it is big|it is too loose|this size is too big for me|~do you have it in a smaller size|~a smaller one please|it is too big for me|~i need a smaller one',
+    'it is too big|too big|it is a bit big|~i need a smaller size|~do you have a smaller size|~smaller|~smaller size|~smaller please|it is big|~a size down|~one size down|~one size smaller|it is too loose|this size is too big for me|~do you have it in a smaller size|~a smaller one please|it is too big for me|~i need a smaller one',
     'كبير جدا|إنه كبير|إنه كبير جدا|كبير علي|~أريد مقاسا أصغر|~مقاس أصغر|~أصغر|كبير شوية|هذا المقاس كبير علي|~هل لديكم مقاس أصغر|~عندكم مقاس أصغر',
   ),
   too_small: s(
     'It’s too small.',
     'إنه صغير جدًا.',
-    'it is too small|too small|it is a bit small|~i need a bigger size|~do you have a bigger size|~bigger|~bigger size|~bigger please|it is small|it is too tight|this size is too small for me|~do you have it in a bigger size|~a bigger one please|~larger|~larger size|~i need a larger size|it is too small for me|~i need a bigger one|too tight|it is tight',
+    'it is too small|too small|it is a bit small|~i need a bigger size|~do you have a bigger size|~bigger|~bigger size|~bigger please|~a size up|~one size up|~one size bigger|it is small|it is too tight|this size is too small for me|~do you have it in a bigger size|~a bigger one please|~larger|~larger size|~i need a larger size|it is too small for me|~i need a bigger one|too tight|it is tight',
     'صغير جدا|إنه صغير|إنه صغير جدا|صغير علي|~أريد مقاسا أكبر|~مقاس أكبر|~أكبر|صغير شوية|هذا المقاس صغير علي|~هل لديكم مقاس أكبر|~عندكم مقاس أكبر|ضيق|ضيق جدا',
   ),
   express: s('Express, please.', 'مستعجل من فضلك.', 'express|urgent|it is urgent|fast|quickly|as fast as possible|as soon as possible|fastest|by express|i am in a hurry|asap|quick|the fast one|it has to be fast', 'مستعجل|سريع|عاجل|بسرعة|بأسرع وقت|إنه مستعجل|أسرع وقت ممكن|البريد السريع|مستعجلة|الأسرع'),
@@ -310,6 +310,12 @@ export const SAYINGS = {
   where_is_it: s('Where is it?', 'أين هو؟', 'where is it|where is that|where|where exactly|no where is it|no where is that|where can i find it', 'أين هو|أين|وين|فين|أين هي|لا أين هو|أين ذلك|لا أين|أين يقع'),
   what_to_do: s('What do I have to do?', 'ماذا عليّ أن أفعل؟', 'what do i have to do|what would i have to do|what should i do|what do i need to do|what is the job|what is the work|and what would i have to do', 'ماذا علي أن أفعل|ماذا أفعل|ما هو العمل|إيش لازم أعمل|شو لازم أعمل|أعمل إيه|ما المطلوب|وماذا علي أن أفعل'),
   appointment: s('I have an appointment.', 'لديّ موعد.', 'i have an appointment|yes i have an appointment|i made an appointment', 'لدي موعد|عندي موعد|نعم لدي موعد|معي موعد'),
+  colours: s(
+    'What colours are there?',
+    'ما الألوان الموجودة؟',
+    'what colours are there|what colors are there|what colours|what colors|which colours|which colors|do you have other colours|do you have other colors|do you have another colour|do you have it in another colour|do you have it in another color|are there other colours|are there other colors|in what colours|any other colours|any other colors',
+    'ما الألوان|ما الألوان الموجودة|ما الألوان المتوفرة|ما هي الألوان|شو الألوان|إيه الألوان|أي ألوان عندكم|هل هناك ألوان أخرى|هل يوجد لون آخر|في ألوان تانية|فيه ألوان تانية|عندكم لون تاني|هل يوجد بلون آخر',
+  ),
   to_go: s('To go, please.', 'للأخذ من فضلك.', 'to go|take away|takeaway|to take away|take out|i will take it with me|it is to go|i will take it away|i would like it to go', 'للأخذ|سفري|تيك أواي|تيك اواي|لآخذه معي|سآخذه معي|هاخده معايا'),
   for_here: s('For here, please.', 'هنا من فضلك.', 'for here|to eat here|eat here|eat in|i will eat it here|i will eat here|here|i am eating here|to stay|i will stay here', 'هنا|للأكل هنا|سآكل هنا|هاكل هنا|محلي|أكل هنا'),
   cheers: s('Cheers!', 'في صحتك!', 'cheers|to your health|to health|bottoms up', 'في صحتك|في صحتكم|نخبك|نخبكم|بالهناء|بالصحة'),

@@ -41,6 +41,7 @@ interface Inside {
   setSlot(slot: string, option: SlotOption | undefined): void;
   refreshVars(): void;
   enter(node: string, steps: string[]): Turn;
+  lastSay(): { line: { written: string; en: string } } | undefined;
   slotIds: Record<string, string>;
 }
 const inside = (s: ConversationSession): Inside => s as unknown as Inside;
@@ -140,14 +141,16 @@ export function at(t: Town, where: string, have: Slots = {}, opts: { tags?: bool
   inside(s).enter(node.id, []);
   return { s, till, slots: (): Slots => inside(s).slotIds, basket: (): string => till.basket(inside(s).slotIds).map((x) => `${x.qty}×${x.id}`).join(' + ') };
 }
+/** the sentence on the table */
+export const lastLine = (s: ConversationSession): { written: string; en: string } => inside(s).lastSay()!.line;
 /** in the town's language, as it is typed */
 export const tell = (s: ConversationSession, text: string): SubmitResult => s.submit({ text, mode: 'typed_ja' });
 
 const people = (sc: Scenario, node: SceneNode, t: Town): boolean => (node.register ? node.register === 'polite' : !!t.lang.say?.polite(sc.id));
 /** what English or Arabic becomes at a moment: the line with the name in braces, 「~」 before it when it is only the closest one, 「—」 when there is none, 「ja」 for a text that is the town's language */
-export function read(t: Town, where: string, text: string, flags: Record<string, boolean> = {}, vars: Vars = {}): string {
+export function read(t: Town, where: string, text: string, { flags = {}, vars = {}, priced = false }: { flags?: Record<string, boolean>; vars?: Vars; priced?: boolean } = {}): string {
   const { sc, node } = nodeOf(t, where);
-  const input = classifyInput(text, t.lang, { scenario: sc, nodeId: node.id, flags, polite: people(sc, node, t), vars });
+  const input = classifyInput(text, t.lang, { scenario: sc, nodeId: node.id, flags, polite: people(sc, node, t), vars, priced });
   if (input.kind !== 'l1') return 'ja';
   const tr = input.translation;
   if (!tr) return '—';
@@ -155,20 +158,36 @@ export function read(t: Town, where: string, text: string, flags: Record<string,
   return tr.exact ? line : `~ ${line}`;
 }
 
-/** 「said → heard」, one a line */
-export const pairs = (text: string): Array<[string, string]> =>
-  text
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => {
-      const i = l.indexOf(' → ');
-      if (i < 0) throw new Error(`no arrow: ${l}`);
-      return [l.slice(0, i), l.slice(i + 3)];
-    });
-
 /** One turn of a talk as the tests write it: what the character says | where the conversation is | what is in the basket */
 export const turn = (r: SubmitResult, s: ConversationSession, basket: string): string => [r.character.line.written, s.ended ? 'end' : s.nodeId, basket].filter(Boolean).join(' | ');
+
+interface Block {
+  title: string;
+  where: string;
+  have: Slots;
+  flags: Record<string, boolean>;
+  lines: Array<[said: string, heard: string]>;
+}
+/** Blocks with a blank line between them. The first line is the moment, with what is in hand and the flags (`mad_bar/food bar=cafe !adult`), the others are 「said → heard」. */
+export const blocks = (text: string): Block[] =>
+  text
+    .trim()
+    .split(/\n\s*\n/)
+    .map((block) => {
+      const [title, ...lines] = block.split('\n').map((l) => l.trim());
+      const [where, ...more] = title!.split(/\s+/);
+      return {
+        title: title!,
+        where: where!,
+        have: Object.fromEntries(more.filter((m) => m.includes('=')).map((m) => m.split('=') as [string, string])),
+        flags: Object.fromEntries(more.filter((m) => !m.includes('=')).map((m) => [m.replace('!', ''), !m.startsWith('!')])),
+        lines: lines.map((l) => {
+          const i = l.indexOf(' → ');
+          if (i < 0) throw new Error(`no arrow: ${l}`);
+          return [l.slice(0, i), l.slice(i + 3)];
+        }),
+      };
+    });
 
 /** every moment of the town at which the player can say something */
 export const moments = (t: Town): Array<{ where: string; sc: Scenario; node: SceneNode }> =>

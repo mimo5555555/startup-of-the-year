@@ -63,6 +63,8 @@ export const NL_SPEECH: TownSpeech = {
     let_go: 'Kom, we gaan!',
     how_much: 'Wat kost het?',
     take_it: 'Ik neem het.',
+    colours: 'Welke kleuren zijn er?',
+    to_go: 'Om mee te nemen, graag.',
     bill: 'De rekening, graag.',
     card: 'Pinnen, graag.',
     cash: 'Contant, graag.',

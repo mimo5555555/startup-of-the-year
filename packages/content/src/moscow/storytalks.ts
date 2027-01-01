@@ -86,7 +86,7 @@ export const MOS_PRIGLASHENIE: Scenario = buildInvite({
     nothing: L('Договорились! В субботу в семь на бульваре. И хорошее настроение с меня!', 'Deal! On Saturday at seven on the boulevard. And the good mood is on me!', 'اتفقنا! يوم السبت في السابعة في الجادّة. والمزاج الجميل عليّ!'),
   },
   planChips: [S('Супер! До субботы!', 'Great! See you on Saturday!', 'رائع! إلى اللقاء يوم السبت!'), S('Увидимся на бульваре!', 'See you on the boulevard!', 'نلتقي في الجادّة!')],
-  planKeys: ['до субботы', 'увидимся', 'спасибо', 'пока', 'до встречи', 'суббот', 'танцевать', 'жду'],
+  planKeys: ['до субботы', 'увидимся', 'спасибо', 'пока$', 'до встречи', 'суббот', 'танцевать', 'жду'],
   planIdeal: L('Супер! До субботы!', 'Great! See you on Saturday!', 'رائع! إلى اللقاء يوم السبت!'),
   end: L('До субботы, {name}! Уже жду!', 'See you on Saturday, {name}! I can’t wait!', 'إلى اللقاء يوم السبت يا {name}! لا أطيق الانتظار!'),
 });

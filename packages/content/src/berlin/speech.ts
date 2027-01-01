@@ -64,6 +64,7 @@ export const DE_SPEECH: TownSpeech = {
     let_go: 'Los geht’s!',
     how_much: 'Was kostet das?',
     take_it: 'Das nehme ich.',
+    colours: 'Welche Farben gibt es?',
     bill: 'Zahlen, bitte!',
     card: 'Mit Karte, bitte.',
     cash: 'Bar, bitte.',

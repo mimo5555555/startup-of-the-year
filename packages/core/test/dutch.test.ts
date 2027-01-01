@@ -16,6 +16,12 @@ describe('Dutch matching forms', () => {
     expect(nlContains('geen slagroom', 'een')).toBe(false);
     expect(nlContains('alleen pin', 'een')).toBe(false);
     expect(nlContains('een half pond graag', 'half pond')).toBe(true);
+    // a yes and a no begin other words: a coat, a pity; I take
+    for (const yes of ['ja', 'ja graag', 'nou ja', 'jaa', 'jawel', 'jazeker']) expect(nlContains(yes, 'ja'), yes).toBe(true);
+    for (const other of ['een jas graag', 'jammer', 'twee jaar', 'ik ben jarig']) expect(nlContains(other, 'ja'), other).toBe(false);
+    expect(nlContains('nee dank je', 'nee')).toBe(true);
+    expect(nlContains('ik neem ze', 'nee')).toBe(false);
+    expect(nlContains('ik neem ze', 'neem')).toBe(true);
   });
 });
 

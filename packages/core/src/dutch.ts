@@ -30,8 +30,10 @@ export function nlMatchForms(text: string): { loose: string; folded: string } {
   return { loose, folded };
 }
 
+/** a yes and a no begin other words too: jas (a coat), jaar, jammer (a pity); neem (I take) */
+const YES_NO: Record<string, RegExp> = { ja: /(?:^| )ja(?:a+|ja|wel|zeker)?(?: |$)/, nee: /(?:^| )nee+n?(?: |$)/ };
 /** A key matches at the start of a word: 「een」 is in 「eentje」 but not in 「geen」 or 「alleen」. */
-export const nlContains = (text: string, key: string): boolean => (' ' + text).includes(' ' + key);
+export const nlContains = (text: string, key: string): boolean => YES_NO[key]?.test(text) ?? (' ' + text).includes(' ' + key);
 
 /** The fold the dictionary check uses: a typed 「cafe」 or 「een」 is the word café, één. */
 export const nlFoldWord = (word: string): string => nlMatchForms(word).folded;

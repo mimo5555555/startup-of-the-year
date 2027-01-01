@@ -21,7 +21,7 @@ const TOGETHER: Record<number, string> = { 2: 'tweeën', 3: 'drieën', 4: 'viere
 
 export const NL_SLOTS: Record<string, SlotOption[]> = {
   cafe: [
-    opt('verkeerd', 'koffie verkeerd', ['verkeerd', 'latte', 'koffie met melk'], ['latte', 'milky coffee', 'coffee with milk', 'cappuccino', 'white coffee', 'flat white'], ['قهوة بالحليب', 'لاتيه', 'كابتشينو'], { en: 'milky coffee', ar: 'قهوة بالحليب' }),
+    opt('verkeerd', 'koffie verkeerd', ['verkeerd', 'latte', 'koffie met melk', 'cappuccino'], ['latte', 'milky coffee', 'coffee with milk', 'cappuccino', 'white coffee', 'flat white'], ['قهوة بالحليب', 'لاتيه', 'كابتشينو'], { en: 'milky coffee', ar: 'قهوة بالحليب' }),
     opt('koffie', 'koffie', ['koffietje', 'zwarte koffie'], ['coffee', 'a coffee'], ['قهوة']),
     opt('thee', 'thee', ['theetje', 'muntthee'], ['tea', 'a tea'], ['شاي']),
     opt('chocomel', 'chocolademelk', ['chocomel', 'warme chocolademelk', 'chocola'], ['hot chocolate', 'cocoa'], ['شوكولاتة ساخنة', 'كاكاو']),
@@ -60,8 +60,8 @@ export const NL_SLOTS: Record<string, SlotOption[]> = {
     opt('syria', 'Syrië', ['syrie'], ['syria'], ['سوريا', 'سورية']),
     opt('saudi', 'Saoedi-Arabië', ['saoedi arabie', 'saoedi'], ['saudi arabia', 'saudi'], ['السعودية']),
     opt('turkey', 'Turkije', [], ['turkey', 'türkiye'], ['تركيا']),
-    opt('england', 'Engeland', ['groot-brittannie', 'uk'], ['england', 'uk', 'britain'], ['إنجلترا', 'بريطانيا']),
-    opt('usa', 'Amerika', ['vs', 'de vs', 'verenigde staten'], ['usa', 'america', 'the us'], ['أمريكا', 'الولايات المتحدة']),
+    opt('england', 'Engeland', ['groot-brittannie', 'uk$'], ['england', 'uk', 'britain'], ['إنجلترا', 'بريطانيا']),
+    opt('usa', 'Amerika', ['vs$', 'de vs$', 'verenigde staten'], ['usa', 'america', 'the us'], ['أمريكا', 'الولايات المتحدة']),
     opt('japan', 'Japan', [], ['japan'], ['اليابان']),
     opt('germany', 'Duitsland', [], ['germany'], ['ألمانيا']),
   ],
@@ -107,7 +107,7 @@ export const NL_SLOTS: Record<string, SlotOption[]> = {
     opt('haring', 'haring', ['haringen', 'vis'], ['herring', 'fish'], ['رنجة', 'سمك']),
     opt('kaas', 'kaas', ['kaasje'], ['cheese'], ['جبن']),
     opt('rijst', 'rijst', [], ['rice'], ['أرز']),
-    opt('salade', 'salade', ['sla'], ['salad'], ['سلطة']),
+    opt('salade', 'salade', ['sla$'], ['salad'], ['سلطة']),
     opt('chocolade', 'chocolade', ['chocola'], ['chocolate'], ['شوكولاتة']),
     opt('falafel', 'falafel', [], ['falafel'], ['فلافل']),
   ],
@@ -138,9 +138,9 @@ export const NL_SLOTS: Record<string, SlotOption[]> = {
   ],
   // the numbers are shoe sizes, for the trainers
   size: [
-    opt('small', 'S', ['small', 'klein', '36', '37', '38'], ['small', 'size s'], ['صغير', 'مقاس S'], { en: 'S (small)', ar: 'S (صغير)' }),
+    opt('small', 'S', ['small', 'klein', 'de kleine', 'kleine maat', '36', '37', '38'], ['small', 'size s'], ['صغير', 'مقاس S'], { en: 'S (small)', ar: 'S (صغير)' }),
     opt('medium', 'M', ['medium', 'middel', 'gemiddeld', '39', '40', '41', '42'], ['medium', 'size m'], ['وسط', 'مقاس M'], { en: 'M (medium)', ar: 'M (وسط)' }),
-    opt('large', 'L', ['large', 'groot', 'grote', 'xl', '43', '44', '45', '46'], ['large', 'size l'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
+    opt('large', 'L', ['large', 'groot', 'grote', 'de grote', 'grote maat', 'xl', '43', '44', '45', '46'], ['large', 'size l', 'big'], ['كبير', 'مقاس L'], { en: 'L (large)', ar: 'L (كبير)' }),
   ],
   clothesColour: [
     opt('black', 'zwart', [], ['black'], ['أسود']),

@@ -32,8 +32,10 @@ export function deMatchForms(text: string): { loose: string; folded: string } {
   return { loose, folded };
 }
 
+/** a yes begins other words too: Jacke, Jahr */
+const YES = /(?:^| )ja(?:a+|ja|wohl|woll)?(?: |$)/;
 /** A key matches at the start of a word: 「ein」 is in 「eine Brezel」 but not in 「kein」 or 「nein」. */
-export const deContains = (text: string, key: string): boolean => (' ' + text).includes(' ' + key);
+export const deContains = (text: string, key: string): boolean => (key === 'ja' ? YES.test(text) : (' ' + text).includes(' ' + key));
 
 /** The fold the dictionary check uses: a typed 「brotchen」 or 「broetchen」 is the word Brötchen. */
 export const deFoldWord = (word: string): string => deMatchForms(word).folded;

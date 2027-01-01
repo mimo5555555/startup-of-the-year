@@ -150,7 +150,7 @@ export const DE_SMALLTALK = DE_SMALLTALK_FRIENDS.map((f) =>
       hello: L('Hey {name}! Wie geht es dir?', 'Hey {name}! How are you?', 'أهلًا يا {name}! كيف حالك؟'),
       callbacks: CALLBACKS,
       greetChips: [S('Hallo! Gut, danke!', 'Hi! Good, thanks!', 'أهلًا! بخير، شكرًا!'), S('Hey! Super, und dir?', 'Hey! Great, and you?', 'أهلًا! ممتاز، وأنت؟')],
-      helloKeys: ['hallo', 'hey', 'hi', 'moin', 'servus', 'na', 'super', 'gut', 'danke'],
+      helloKeys: ['hallo', 'hey', 'hi$', 'moin', 'servus', 'na$', 'super', 'gut', 'danke'],
       // an answer to the callback (「Ja, immer noch!」, 「Ja, gestern!」, 「Es geht voran」)
       cbKeys: ['ja', 'nein', 'immer noch', 'gestern', 'heute', 'klar', 'voran', 'langsam', 'leider', 'noch nicht', 'viel'],
       common: ['ja', 'nein', 'gern', 'gerne', 'nicht', 'gut', 'manchmal', 'oft', 'immer', 'weiß nicht', 'keine ahnung'],

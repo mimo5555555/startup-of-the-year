@@ -10,7 +10,7 @@ import { RU_FRIENDS } from './game/people';
 type Friend = 'anya' | 'misha' | 'leila';
 export const RU_SMALLTALK_FRIENDS: readonly Friend[] = ['anya', 'misha', 'leila'];
 
-const BYE = ['пока', 'до встречи', 'до свидания', 'до завтра', 'увидимся', 'спасибо', 'хорошо', 'давай', 'да'];
+const BYE = ['пока$', 'до встречи', 'до свидания', 'до завтра', 'увидимся', 'спасибо', 'хорошо', 'давай', 'да'];
 const END = L('Пока, {name}!', 'Bye, {name}!', 'إلى اللقاء يا {name}!');
 
 export const RU_GIVE_GIFT = buildGiveGift({

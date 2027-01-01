@@ -192,7 +192,7 @@ export function buildInvite(c: InviteLines): Scenario {
         say: [say(c.askDay)],
         suggestions: c.dayChips,
         intents: [
-          { ...day, id: 'day', next: 'hour', ideal: c.dayIdeal },
+          { ...day, id: 'day', early: true, next: 'hour', ideal: c.dayIdeal },
           { ...day, id: 'day_hour', all: [hourKeys], next: 'place' },
           { ...day, id: 'day_hour_place', all: [hourKeys, c.placeKeys], next: 'bring' },
           putRight('day_wrong', c.dayWrong, slot('day', others(TOWN_DAYS, c.day))),
@@ -204,7 +204,7 @@ export function buildInvite(c: InviteLines): Scenario {
         say: [say(c.askHour)],
         suggestions: c.hourChips,
         intents: [
-          { ...hour, id: 'hour', next: 'place', ideal: c.hourIdeal },
+          { ...hour, id: 'hour', early: true, next: 'place', ideal: c.hourIdeal },
           { ...hour, id: 'hour_place', all: [c.placeKeys], next: 'bring' },
           putRight('hour_wrong', c.hourWrong, slot('hour', others(TOWN_HOURS, c.hour))),
           agreed(c, 'place'),
@@ -215,7 +215,7 @@ export function buildInvite(c: InviteLines): Scenario {
         say: [say(c.askPlace)],
         suggestions: c.placeChips,
         intents: [
-          { id: 'place', any: c.placeKeys, next: 'bring', ideal: c.placeIdeal },
+          { id: 'place', early: c.placeKeys, any: c.placeKeys, next: 'bring', ideal: c.placeIdeal },
           putRight('place_wrong', c.placeWrong, { any: c.wrongPlaceKeys, none: c.placeKeys }),
           agreed(c, 'bring'),
         ],
@@ -594,7 +594,7 @@ export function buildBooking(c: BookingLines): Scenario {
       emotion: 'happy',
       say: [say(c.people)],
       suggestions: c.peopleChips,
-      intents: [{ ...table, id: 'people', next }, ...(next === 'day' ? [{ ...table, id: 'people_day', all: [dayKeys], alsoSlots: ['day'], next: 'hour' }] : [])],
+      intents: [{ ...table, id: 'people', early: true, next }, ...(next === 'day' ? [{ ...table, id: 'people_day', all: [dayKeys], alsoSlots: ['day'], next: 'hour' }] : [])],
     });
   const askHour = (id: string, line: Line, chips: Suggestion[]): SceneNode =>
     node({
@@ -602,8 +602,8 @@ export function buildBooking(c: BookingLines): Scenario {
       say: [say(line)],
       suggestions: chips,
       intents: [
-        { ...hour, id: 'hour', next: 'name' },
-        { id: 'hour_full', ...slot('hour', [c.fullHour]), next: 'full' },
+        { ...hour, id: 'hour', early: true, next: 'name' },
+        { id: 'hour_full', early: true, ...slot('hour', [c.fullHour]), next: 'full' },
       ],
     });
   /** one thing said differently (「there are six of us」), or named (「the time」): the whole booking is read back once more */
@@ -658,7 +658,7 @@ export function buildBooking(c: BookingLines): Scenario {
         say: [say(c.day)],
         suggestions: c.dayChips,
         intents: [
-          { ...day, id: 'day', next: 'hour' },
+          { ...day, id: 'day', early: true, next: 'hour' },
           { ...day, id: 'day_hour', all: [freeKeys], alsoSlots: ['hour'], next: 'name' },
           { ...day, id: 'day_hour_full', all: [fullKeys], none: freeKeys, alsoSlots: ['hour'], next: 'full' },
           closed,

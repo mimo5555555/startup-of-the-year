@@ -425,6 +425,7 @@ const OWN_WORDS: LexEntry[] = [
   d('Eier', 'eggs', 'بيض'),
   d('Ende', 'end', 'نهاية'),
   d('Farbe', 'colour', 'لون'),
+  d('Farben', 'colours', 'ألوان'),
   d('fertig', 'ready, done', 'جاهز، انتهى'),
   d('Figuren', 'pieces (in a game)', 'قطع (في لعبة)'),
   d('gib', 'give!', 'أعطِ!'),
