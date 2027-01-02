@@ -61,4 +61,4 @@ tools/e2e          Playwright-driven walkthroughs
 - Only Japanese A1–A2 content, six characters, five scenarios and one lesson.
 - No interiors you can walk into (shops are open-front dioramas), no day/night, no multiplayer.
 - The Capacitor shell and native engines (Phase 2) are not generated yet; this runs in the browser.
-- Dev tooling reports `npm audit` advisories (vitest/esbuild); the shipped dependencies have none.
+- The unit tests need Node.js 22 (from 22.12), 24, or 26 and up: the versions Vitest 5 supports.
