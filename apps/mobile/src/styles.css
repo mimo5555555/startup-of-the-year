@@ -1095,7 +1095,8 @@ html[lang='ar'] .who strong {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 14px 8px;
+  --foot: 8px;
+  padding: 16px 14px var(--foot);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1267,15 +1268,18 @@ html[lang='ar'] .hint-card small {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-/* (they stay at the lower edge of the list while the card is taller than it) */
+/* (while the card is taller than the list they stay at the list's lower edge; what sticks is measured from inside its padding) */
 .assist-actions {
   position: sticky;
-  bottom: 0;
+  bottom: calc(-1 * var(--foot, 0px));
   z-index: 1;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  margin-bottom: -6px;
+  padding-bottom: 6px;
   background: var(--card);
+  box-shadow: 0 -6px 6px -2px var(--card);
 }
 .assist-actions .primary {
   margin-inline-start: auto;
@@ -1600,6 +1604,48 @@ html[lang='ar'] .done-card strong {
   fill: currentColor;
 }
 
+/* ---------- one's own words in the town's language, on a phone ---------- */
+/* The line, what it means and the buttons in one look, without scrolling: two sentences in Russian have four rows with their reading. */
+@media (max-width: 859px), (max-height: 520px) {
+  .convo .assist {
+    position: relative;
+    gap: 6px;
+    padding: 10px 12px 8px;
+    border-radius: 18px;
+  }
+  .convo .assist-said {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0 8px;
+  }
+  .convo .assist:not(.dbf-heard) .assist-said {
+    padding-inline-end: 72px;
+  }
+  .convo .assist .ja-xl {
+    font-size: 24px;
+  }
+  .convo .assist-actions {
+    flex-wrap: nowrap;
+  }
+  .convo .assist .btn {
+    flex: none;
+    padding-inline: 12px;
+  }
+  .convo .assist .assist-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .convo .assist .link-btn {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    min-height: 40px;
+  }
+}
+
 /* ---------- a conversation where little height is left ---------- */
 /* A phone in its browser keeps 550–700 px between the bars. What the person says comes first there: smaller type and a lower dock give it room (with the
    taller sheet above), and the list starts at the beginning of the line (convoLayout.ts). */
@@ -1615,7 +1661,8 @@ html[lang='ar'] .done-card strong {
   }
   .convo .messages {
     gap: 8px;
-    padding: 12px 12px 6px;
+    --foot: 6px;
+    padding: 12px 12px var(--foot);
   }
   .convo .bubble:not(.typing) {
     padding: 8px 12px 4px;
@@ -1638,46 +1685,8 @@ html[lang='ar'] .done-card strong {
   .convo .sg {
     padding: 7px 12px 6px;
   }
-  /* the card with one's own words in the town's language: the line, what it means and the buttons, all in sight */
-  .convo .assist {
-    position: relative;
-    gap: 6px;
-    padding: 10px 12px 8px;
-    border-radius: 18px;
-  }
-  .convo .assist-said {
-    flex-flow: row wrap;
-    align-items: baseline;
-    gap: 0 8px;
-  }
-  .convo .assist:not(.dbf-heard) .assist-said {
-    padding-inline-end: 72px;
-  }
-  .convo .assist .ja-xl {
-    font-size: 24px;
-  }
   .convo .assist-note {
     display: none;
-  }
-  .convo .assist-actions {
-    flex-wrap: nowrap;
-  }
-  .convo .assist .btn {
-    flex: none;
-    padding-inline: 12px;
-  }
-  .convo .assist .assist-word {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .convo .assist .link-btn {
-    position: absolute;
-    top: 0;
-    inset-inline-end: 0;
-    min-height: 40px;
   }
   .convo .mic,
   .convo .send {

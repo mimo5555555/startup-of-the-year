@@ -171,7 +171,7 @@ async function town(L) {
   // one's own words (English or Arabic): the keyboard goes when the card with the line in the town's language opens, and at every size the line begins in sight and
   // the card's buttons can be reached, Send and Cancel
   await page.waitForFunction(() => document.querySelectorAll('.sg').length > 0);
-  for (const s of SIZES) {
+  for (const s of [...SIZES, { name: 'the whole screen of an iPhone', w: 390, h: 844, kb: 336 }]) {
     await page.setViewportSize({ width: s.w, height: s.h });
     const where = `${L}${AR ? ' ar' : ''} ${s.w}x${s.h} (${s.name}), the card`;
     await keyboard(page, s.kb, s.pan);
