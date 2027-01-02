@@ -4,7 +4,8 @@
 //   about food: the caption with tappable words (one glossed by the call), the translation, a suggestion tapped, a typed line, a
 //   correction under it -> hanging up: the goodbye and the summary (what went well, the correction, the words, saving one to the notebook,
 //   what Yuki will remember, XP) -> "Call again": the request carries what Yuki remembers -> an interview with the host (only the host
-//   is offered) -> a turn that fails (429) and its retry -> the calls switched off on the server: the setup says so, no start button.
+//   is offered) -> a turn that fails (429) and its retry -> the calls on a break (the account cannot pay): the call says so, the setup
+//   too, and they are back when the break is over -> the calls switched off on the server: the setup says so, no start button.
 //   After every step: no horizontal scroll, no console error.
 // Usage: BASE=http://127.0.0.1:5173/ node tools/e2e/game/calls.mjs [--ar]
 import assert from 'node:assert/strict';
@@ -25,6 +26,7 @@ const check = async (where) => {
 // ---------------------------------------------------------------------------------------------------------------
 const requests = [];
 let enabled = true;
+let paused = false;
 let failNext = 0;
 const turn = (body) => {
   const mine = body.history.filter((h) => h.who === 'me');
@@ -69,10 +71,11 @@ const turn = (body) => {
 };
 await page.route('**/api/call', async (route) => {
   const req = route.request();
-  if (req.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ enabled }) });
+  if (req.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(paused ? { enabled: false, paused } : { enabled }) });
   const body = req.postDataJSON();
   requests.push(body);
   await new Promise((r) => setTimeout(r, 300));
+  if (paused) return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'paused' }) });
   if (failNext > 0) {
     failNext--;
     return route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ error: 'busy' }) });
@@ -195,6 +198,28 @@ await page.locator('[data-act=end-call]').click();
 await page.waitForSelector('[data-screen=call-summary]', { timeout: 15000 });
 await page.locator('[data-act=call-done]').click();
 step('an interview with the host: a busy line, the retry, the café manager’s first question');
+
+// the calls on a break: nothing can be paid for right now
+await page.waitForSelector('[data-act=start-call]:not([disabled])', { timeout: 15000 });
+paused = true;
+await page.locator('[data-act=start-call]').click();
+await page.waitForSelector('[data-call-error=paused]', { timeout: 15000 });
+const breakText = (await page.locator('[data-call-error=paused]').innerText()).trim();
+assert.ok(breakText.includes(AR ? 'استراحة' : 'taking a break'), `a calm word, not an error (${breakText})`);
+await t.shot('break');
+await check('a break during a call');
+await page.locator('[data-act=end-call]').click();
+await page.waitForSelector('[data-screen=call-summary]', { timeout: 15000 });
+await page.locator('[data-act=call-done]').click();
+await page.waitForSelector('[data-call-status=paused]', { timeout: 15000 });
+assert.ok(await page.locator('[data-act=start-call][disabled]').count(), 'no call during the break');
+await t.shot('break-setup');
+await check('the setup during a break');
+paused = false;
+await page.evaluate(() => window.__lw.useStore.getState().go('world'));
+await page.evaluate(() => window.__lw.useStore.getState().go('calls'));
+await page.waitForSelector('[data-act=start-call]:not([disabled])', { timeout: 15000 });
+step('a break: said calmly in the call and on the setup, and the calls are back when it is over');
 
 // the calls switched off on the server
 enabled = false;

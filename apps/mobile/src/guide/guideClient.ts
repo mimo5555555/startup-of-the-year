@@ -14,20 +14,24 @@ let status: Promise<GuideStatus> | null = null;
 /** Is Koko's AI on? Asked once; an answer that is not the server's JSON (the dev build's page, a proxy) means off. */
 export function guideStatus(fetchFn: typeof fetch = fetch): Promise<GuideStatus> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve('offline');
+  let again = false;
   status ??= (async (): Promise<GuideStatus> => {
     try {
       const res = await fetchFn(GUIDE_API, { headers: { Accept: 'application/json' } });
       if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) return 'off';
-      const body = (await res.json()) as { enabled?: unknown };
+      const body = (await res.json()) as { enabled?: unknown; paused?: unknown };
+      // on a break: off for this question, asked again with the next one
+      if (body.paused === true) again = true;
       return body.enabled === true ? 'on' : 'off';
     } catch {
+      again = true;
       return 'offline';
     }
   })();
   const p = status;
   // a failed check is tried again next time (the network may be back)
-  void p.then((s) => {
-    if (s === 'offline' && status === p) status = null;
+  void p.then(() => {
+    if (again && status === p) status = null;
   });
   return p;
 }

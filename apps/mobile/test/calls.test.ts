@@ -85,6 +85,21 @@ describe('the client', () => {
     expect(await c.callStatus((async () => Promise.reject(new TypeError('Failed to fetch'))) as typeof fetch)).toBe('offline');
   });
 
+  it('a break is asked about again (it may be over), and so is the line after a call was told it is off', async () => {
+    const c = await import('../src/calls/callClient');
+    const req = { lang: 'ja', ui: 'en' as const, level: 'A1', topic: 'intro', partner: {}, learner: { name: 'Sam', interests: [], minor: false }, memory: [], history: [] };
+    c.resetCallStatus();
+    expect(await c.callStatus((async () => res(200, { enabled: false, paused: true })) as typeof fetch)).toBe('paused');
+    await Promise.resolve();
+    expect(await c.callStatus((async () => res(200, { enabled: true })) as typeof fetch)).toBe('on');
+    // remembered for the session …
+    expect(await c.callStatus((async () => res(200, { enabled: false })) as typeof fetch)).toBe('on');
+    // … until a turn says otherwise
+    expect(await c.callTurn(req, (async () => res(503, { error: 'paused' })) as typeof fetch)).toEqual({ error: 'paused' });
+    expect(await c.callStatus((async () => res(200, { enabled: false })) as typeof fetch)).toBe('off');
+    c.resetCallStatus();
+  });
+
   it('names each failure of a turn', async () => {
     const { callTurn } = await import('../src/calls/callClient');
     const req = { lang: 'ja', ui: 'en' as const, level: 'A1', topic: 'intro', partner: {}, learner: { name: 'Sam', interests: [], minor: false }, memory: [], history: [] };
@@ -93,6 +108,7 @@ describe('the client', () => {
     expect(await callTurn(req, (async () => res(503, { error: 'off' })) as typeof fetch)).toEqual({ error: 'off' });
     expect(await callTurn(req, (async () => res(429, { error: 'busy' })) as typeof fetch)).toEqual({ error: 'busy' });
     expect(await callTurn(req, (async () => res(502, { error: 'model' })) as typeof fetch)).toEqual({ error: 'model' });
+    expect(await callTurn(req, (async () => res(504, { error: 'timeout' })) as typeof fetch)).toEqual({ error: 'timeout' });
     expect(await callTurn(req, (async () => Promise.reject(new TypeError('Failed to fetch'))) as typeof fetch)).toEqual({ error: 'offline' });
     const slow = ((_: unknown, init: RequestInit) => new Promise((_r, reject) => init.signal!.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))))) as unknown as typeof fetch;
     expect(await callTurn(req, slow, 20)).toEqual({ error: 'timeout' });

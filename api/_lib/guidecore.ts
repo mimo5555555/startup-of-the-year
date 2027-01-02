@@ -2,7 +2,7 @@
 // the system prompt (who Koko is and what the game really has, so it never sends a player to a button that does not exist), and the
 // clean-up an answer passes before the app shows it. Koko answers questions about the game, and short ones about the language being
 // learned, in the app's language (English or Arabic). Without the server's key the app answers from what Koko knows by heart.
-import { CALL_LANGS, type CallLang, type CallUi } from './callcore';
+import { CALL_LANGS, wellFormed, type CallLang, type CallUi } from './callcore';
 
 export interface GuideLine {
   who: 'me' | 'koko';
@@ -25,7 +25,7 @@ export interface GuideRequest {
 export const GUIDE_LIMITS = { q: 300, goal: 200, history: 6, line: 700, answer: 700 } as const;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const text = (v: unknown, max: number): string | null => (typeof v === 'string' && v.trim() && v.length <= max ? v.trim() : null);
+const text = (v: unknown, max: number): string | null => (typeof v === 'string' && v.length <= max ? wellFormed(v).trim() || null : null);
 
 export function parseGuideRequest(body: unknown): GuideRequest | { error: string } {
   if (!isObj(body)) return { error: 'body' };

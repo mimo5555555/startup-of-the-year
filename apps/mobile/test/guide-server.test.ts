@@ -4,6 +4,7 @@
 // model has one; the answer cleaned to a short plain paragraph; refusals, cut-off answers, API errors and too many questions each answered.
 import Anthropic from '@anthropic-ai/sdk';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { resetBreak } from '../../../api/_lib/aiserver';
 import { DEFAULT_GUIDE_MODEL, allowed, guideParams, handle, resetLimits, type GuideDeps } from '../../../api/guide';
 import { GUIDE_LIMITS, GUIDE_SYSTEM, cleanGuideAnswer, guideContext, guideMessages, parseGuideRequest, type GuideRequest } from '../../../api/_lib/guidecore';
 
@@ -36,7 +37,10 @@ function fake(text: string, stop: Anthropic.Beta.BetaMessage['stop_reason'] = 'e
   return { deps, calls };
 }
 
-beforeEach(() => resetLimits());
+beforeEach(() => {
+  resetLimits();
+  resetBreak();
+});
 
 describe('a question to Koko', () => {
   it('is off without a key, and says so on GET', async () => {
@@ -69,6 +73,9 @@ describe('a question to Koko', () => {
     }
     expect(parseGuideRequest(null)).toEqual({ error: 'body' });
     expect(parseGuideRequest([])).toEqual({ error: 'body' });
+    // half an emoji left by a cut is taken out (the API would refuse the whole request); nothing but that is no question
+    expect(parseGuideRequest(question({ q: 'Where? 😀'.slice(0, -1) }))).toMatchObject({ q: 'Where?' });
+    expect(parseGuideRequest(question({ q: '😀'.slice(0, 1) }))).toEqual({ error: 'q' });
     // an empty goal is no goal; goen is a yes only when it says true
     expect(parseGuideRequest(question({ goal: '', goen: 'yes' }))).toMatchObject({ goal: undefined, goen: false });
   });
@@ -156,6 +163,22 @@ describe("Koko's answer", () => {
     expect((await handle('POST', question(), ENV, failing(new Anthropic.PermissionDeniedError(403, {}, 'no', new Headers())))).status).toBe(503);
     expect((await handle('POST', question(), ENV, failing(new Anthropic.InternalServerError(500, {}, 'oops', new Headers())))).body).toEqual({ error: 'model' });
     expect((await handle('POST', question(), ENV, failing(new Error('socket hang up')))).body).toEqual({ error: 'network' });
+  });
+
+  it('takes a break when the account cannot pay, gives up in time, and logs numbers only', async () => {
+    const lines: Record<string, unknown>[] = [];
+    const log = (l: Record<string, unknown>) => void lines.push(l);
+    const ok = fake('Coo!');
+    expect((await handle('POST', question(), ENV, { ...ok.deps, log })).status).toBe(200);
+    const slow: GuideDeps = { ...ok.deps, log, create: async () => Promise.reject(new Anthropic.APIUserAbortError()) };
+    expect(await handle('POST', question(), ENV, slow)).toEqual({ status: 504, body: { error: 'timeout' } });
+    const broke: GuideDeps = { ...ok.deps, log, create: async () => Promise.reject(Anthropic.APIError.generate(402, { type: 'error', error: { type: 'billing_error', message: 'pay' } }, undefined, new Headers())) };
+    expect(await handle('POST', question(), ENV, broke)).toEqual({ status: 503, body: { error: 'paused' } });
+    expect((await handle('GET', null, ENV, ok.deps)).body).toEqual({ enabled: false, paused: true });
+    expect((await handle('POST', question(), ENV, ok.deps)).body).toEqual({ error: 'paused' });
+    expect(ok.calls).toHaveLength(1);
+    expect(lines.map((l) => [l.ai, l.ok, l.told])).toEqual([['guide', true, undefined], ['guide', false, 'timeout'], ['guide', false, 'paused']]);
+    for (const secret of ['money', 'cafe', 'Coo', '203.0.113.9']) expect(JSON.stringify(lines)).not.toContain(secret);
   });
 
   it('turns away one address that asks too often', async () => {

@@ -1,12 +1,13 @@
 // AI calls: the app's side of /api/call. Whether the calls are on (once per session: without the server, or without its key, the screen
-// says they are not set up, never a dead button), and one turn of a call. The call itself lives in the app; the server keeps nothing.
+// says they are not set up, or on a break, never a dead button), and one turn of a call. The call itself lives in the app; the server
+// keeps nothing.
 import type { CallLine, CallReply } from '../../../../api/_lib/callcore';
 
 export const CALL_API = '/api/call';
 
-export type CallStatus = 'loading' | 'on' | 'off' | 'offline';
+export type CallStatus = 'loading' | 'on' | 'off' | 'paused' | 'offline';
 /** why a turn did not come back; the screen says each in its own words */
-export type CallError = 'off' | 'busy' | 'offline' | 'model' | 'refused' | 'timeout';
+export type CallError = 'off' | 'paused' | 'busy' | 'offline' | 'model' | 'refused' | 'timeout';
 
 export interface CallTurnRequest {
   lang: string;
@@ -29,16 +30,16 @@ export function callStatus(fetchFn: typeof fetch = fetch): Promise<CallStatus> {
     try {
       const res = await fetchFn(CALL_API, { headers: { Accept: 'application/json' } });
       if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) return 'off';
-      const body = (await res.json()) as { enabled?: unknown };
-      return body.enabled === true ? 'on' : 'off';
+      const body = (await res.json()) as { enabled?: unknown; paused?: unknown };
+      return body.enabled === true ? 'on' : body.paused === true ? 'paused' : 'off';
     } catch {
       return 'offline';
     }
   })();
   const p = status;
-  // a failed check is tried again next time (the network may be back)
+  // a failed check is tried again next time (the network may be back), and so is a break (it may be over)
   void p.then((s) => {
-    if (s === 'offline' && status === p) status = null;
+    if ((s === 'offline' || s === 'paused') && status === p) status = null;
   });
   return p;
 }
@@ -56,8 +57,13 @@ export async function callTurn(req: CallTurnRequest, fetchFn: typeof fetch = fet
     const body = (await res.json().catch(() => ({}))) as { reply?: CallReply; refused?: boolean; error?: string };
     if (res.ok && body.refused) return { error: 'refused' };
     if (res.ok && body.reply && typeof body.reply.reply === 'string') return { reply: body.reply };
-    if (res.status === 503) return { error: 'off' };
+    if (res.status === 503) {
+      // what the setup screen knows is out of date: it asks again
+      status = null;
+      return { error: body.error === 'paused' ? 'paused' : 'off' };
+    }
     if (res.status === 429) return { error: 'busy' };
+    if (res.status === 504) return { error: 'timeout' };
     return { error: 'model' };
   } catch (e) {
     return { error: (e as { name?: string })?.name === 'AbortError' ? 'timeout' : 'offline' };

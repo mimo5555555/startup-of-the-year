@@ -1,27 +1,25 @@
 // Koko, the guide: the server function. The app sends a question about the game (api/_lib/guidecore.ts checks every field); this asks
 // Claude for Koko's short answer and sends back the cleaned text. Nothing is stored here.
 //
-//   GET  /api/guide             -> { enabled }                    (without it, the app answers from what Koko knows by heart)
-//   POST /api/guide  {request}  -> { answer } | { refused } | { error }   (400 a bad request, 429 too many, 503 off, 502 the model failed)
+//   GET  /api/guide             -> { enabled } | { enabled: false, paused: true }   (without it, the app answers from what Koko knows by heart)
+//   POST /api/guide  {request}  -> { answer } | { refused } | { error }   (400 a bad request, 429 too many, 503 off or paused, 502 the
+//                                  model failed, 504 too slow)
 //
 // Env: ANTHROPIC_API_KEY (off without it). AI_GUIDE_MODEL overrides the model (DEFAULT_GUIDE_MODEL below). AI_GUIDE_HOURLY overrides how
 // many questions one address may ask in an hour (default 60).
 import Anthropic from '@anthropic-ai/sdk';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { aiAnswered, aiFailure, availability, onBreak, PAUSED, type AiLog, type Reply } from './_lib/aiserver';
 import { cleanGuideAnswer, GUIDE_SYSTEM, guideContext, guideMessages, parseGuideRequest } from './_lib/guidecore';
 
 export const DEFAULT_GUIDE_MODEL = 'claude-opus-5-5';
 
-export interface Reply {
-  status: number;
-  body: Record<string, unknown>;
-}
-
-/** what the handler needs from the outside: a way to ask the model (the SDK in production, a fake in the tests), the caller and the clock */
+/** what the handler needs from the outside: a way to ask the model (the SDK in production, a fake in the tests), the caller, the clock, the log */
 export interface GuideDeps {
   create(params: Anthropic.Beta.MessageCreateParamsNonStreaming): Promise<Anthropic.Beta.BetaMessage>;
   ip: string;
   now: number;
+  log?: AiLog;
 }
 
 // A rough limit per address (per server instance: enough to stop one page from looping, not a quota)
@@ -64,24 +62,24 @@ export function guideParams(body: unknown, model: string): Anthropic.Beta.Messag
 
 export async function handle(method: string, body: unknown, env: Record<string, string | undefined>, deps: GuideDeps): Promise<Reply> {
   const on = !!env.ANTHROPIC_API_KEY;
-  if (method === 'GET') return { status: 200, body: { enabled: on } };
+  if (method === 'GET') return { status: 200, body: availability(on, deps.now) };
   if (method !== 'POST') return { status: 405, body: { error: 'method' } };
   if (!on) return { status: 503, body: { error: 'off' } };
   const model = env.AI_GUIDE_MODEL || DEFAULT_GUIDE_MODEL;
   const params = guideParams(body, model);
   if ('error' in params) return { status: 400, body: { error: params.error } };
+  if (onBreak(deps.now)) return PAUSED;
   const perHour = Number(env.AI_GUIDE_HOURLY) > 0 ? Number(env.AI_GUIDE_HOURLY) : 60;
   if (!allowed(deps.ip, deps.now, perHour)) return { status: 429, body: { error: 'busy' } };
 
+  const asked = Date.now();
   let msg: Anthropic.Beta.BetaMessage;
   try {
     msg = await deps.create(params);
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return { status: 429, body: { error: 'busy' } };
-    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return { status: 503, body: { error: 'off' } };
-    if (e instanceof Anthropic.APIError) return { status: 502, body: { error: 'model' } };
-    return { status: 502, body: { error: 'network' } };
+    return aiFailure('guide', e, deps.now, Date.now() - asked, deps.log);
   }
+  aiAnswered('guide', msg, Date.now() - asked, deps.log);
   // a refusal (the whole fallback chain declined): the app answers from what Koko knows by heart
   if (msg.stop_reason === 'refusal') return { status: 200, body: { refused: true } };
   if (msg.stop_reason === 'max_tokens') return { status: 502, body: { error: 'model' } };
@@ -127,11 +125,13 @@ export default async function handler(req: IncomingMessage & { body?: unknown },
     const body = req.method === 'POST' ? await readBody(req) : null;
     reply = await handle(req.method ?? 'GET', body, process.env, {
       create: (params) => {
-        client ??= new Anthropic({ timeout: 30_000, maxRetries: 1 });
-        return client.beta.messages.create(params);
+        client ??= new Anthropic({ timeout: 20_000, maxRetries: 1 });
+        // the app waits 25 s (guideClient.ts), then Koko answers by heart: nothing is asked for longer than that
+        return client.beta.messages.create(params, { signal: AbortSignal.timeout(24_000) });
       },
       ip,
       now: Date.now(),
+      log: (line) => console.log(JSON.stringify(line)),
     });
   } catch {
     reply = { status: 500, body: { error: 'server' } };

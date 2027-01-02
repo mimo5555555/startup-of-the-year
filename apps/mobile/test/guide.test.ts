@@ -240,6 +240,17 @@ describe("the client's answers", () => {
     expect(await answerQuestion('what is the capital of France', ctx, tEn, failing.fn)).toEqual({ text: tEn('guide.a.unknown'), source: 'none' });
   });
 
+  it('answers by heart while the AI is on a break, and asks it again with the next question', async () => {
+    let paused = true;
+    const { fn } = fakeFetch(
+      () => json(paused ? { enabled: false, paused: true } : { enabled: true }),
+      () => json({ answer: 'Back from my crumbs!' }),
+    );
+    expect(await answerQuestion('How do I earn money?', ctx, tEn, fn)).toEqual({ text: tEn('guide.a.money'), source: 'faq' });
+    paused = false;
+    expect(await answerQuestion('How do I earn money?', ctx, tEn, fn)).toEqual({ text: 'Back from my crumbs!', source: 'ai' });
+  });
+
   it('asks again after being offline, and gives up on an answer that takes too long', async () => {
     let fail = true;
     const flaky = fakeFetch(

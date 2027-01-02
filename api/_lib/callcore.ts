@@ -17,7 +17,10 @@ export type CallMood = (typeof CALL_MOODS)[number];
 /** how long things may be (characters) and how many: the request is refused beyond them, the answer cut to them */
 export const CALL_LIMITS = {
   turns: 60,
+  /** a line of the learner's */
   text: 400,
+  /** a line of the character's: an answer is cut to this, and comes back as part of the call so far */
+  reply: 600,
   name: 40,
   bio: 320,
   short: 120,
@@ -26,6 +29,8 @@ export const CALL_LIMITS = {
   interests: 8,
   /** learner turns after which the character starts to wrap up */
   wrapAfter: 24,
+  /** the learner turn that the character answers with a goodbye, whatever happens: a call never grows past `turns` */
+  endAfter: 28,
 } as const;
 
 export const CALL_LANGS: Record<CallLang, { name: string; city: string; country: string; address: string }> = {
@@ -125,7 +130,7 @@ export interface CallRequest {
   /** what the partner remembers from earlier calls (English notes the model wrote) */
   memory: string[];
   history: CallLine[];
-  /** the learner is hanging up: a goodbye and the summary */
+  /** the call ends with this turn (the learner hangs up, or it has gone on long enough): a goodbye and the summary */
   end: boolean;
 }
 
@@ -153,11 +158,13 @@ export interface CallReply {
 // ---------------------------------------------------------------------------------------------------------------
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+/** without half an emoji (a text cut in the middle of one): the API refuses the whole request over it */
+export const wellFormed = (s: string): string => s.replace(/\p{Cs}/gu, '');
 /** a string without control characters, trimmed, within `max` characters; undefined when it is not one */
 function str(v: unknown, max: number, required = false): string | undefined {
   if (typeof v !== 'string') return undefined;
   // eslint-disable-next-line no-control-regex
-  const s = v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim();
+  const s = wellFormed(v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')).trim();
   if (s.length > max || (required && !s)) return undefined;
   return s;
 }
@@ -201,11 +208,11 @@ export function parseCallRequest(body: unknown): CallRequest | { error: string }
   for (const h of body.history) {
     if (!isObj(h)) return { error: 'history' };
     const who = oneOf(h.who, ['ai', 'me'] as const);
-    const text = str(h.text, CALL_LIMITS.text, true);
+    const text = str(h.text, who === 'ai' ? CALL_LIMITS.reply : CALL_LIMITS.text, true);
     if (!who || !text) return { error: 'history' };
     history.push({ who, text });
   }
-  const end = body.end === true;
+  const end = body.end === true || history.filter((h) => h.who === 'me').length >= CALL_LIMITS.endAfter;
   // the call opens with the character; after that it is the learner's turn whenever the app asks (or the learner hangs up)
   if (history.length && history[0]!.who !== 'ai') return { error: 'history' };
   if (!end && history.length && history.at(-1)!.who !== 'me') return { error: 'history' };
@@ -290,7 +297,7 @@ export function buildMessages(r: CallRequest): ApiMessage[] {
   const mine = r.history.filter((h) => h.who === 'me').length;
   if (r.end) {
     if (out.at(-1)!.role === 'assistant') out.push({ role: 'user', content: HANGUP_NOTE });
-    out.push({ role: 'system', content: 'The learner is ending the call now. Say a short, warm goodbye that fits the conversation, set "ended" to true and fill in "summary".' });
+    out.push({ role: 'system', content: 'The call ends now. Say a short, warm goodbye that fits the conversation, set "ended" to true and fill in "summary".' });
   } else if (mine >= CALL_LIMITS.wrapAfter) {
     out.push({ role: 'system', content: 'The call has been going for a while: start wrapping up within the next turn or two.' });
   }
@@ -331,7 +338,7 @@ export const CALL_REPLY_SCHEMA = {
   },
 } as const;
 
-const cut = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const cut = (v: unknown, max: number): string => (typeof v === 'string' ? wellFormed(v.trim().slice(0, max)) : '');
 const pairs = <A extends string, B extends string>(v: unknown, a: A, b: B, n: number, max: number): Array<Record<A | B, string>> =>
   (Array.isArray(v) ? v : [])
     .filter(isObj)
@@ -342,7 +349,7 @@ const pairs = <A extends string, B extends string>(v: unknown, a: A, b: B, n: nu
 /** The model's answer made safe for the app: every field there, cut to size; null when there is no reply in it. */
 export function cleanCallReply(raw: unknown, ended: boolean): CallReply | null {
   if (!isObj(raw)) return null;
-  const reply = cut(raw.reply, 600);
+  const reply = cut(raw.reply, CALL_LIMITS.reply);
   if (!reply) return null;
   const fb = isObj(raw.feedback) ? { said: cut(raw.feedback.said, 200), better: cut(raw.feedback.better, 200), note: cut(raw.feedback.note, 300) } : null;
   const isEnd = ended || raw.ended === true;

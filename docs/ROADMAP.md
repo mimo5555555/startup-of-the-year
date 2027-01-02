@@ -540,9 +540,16 @@ game, a bigger city with better conversations, and the same game for German, Dut
     learner, the level, the subject, the memory, the rules of a safe, honest conversation partner), asks Claude (the default model in `api/call.ts`, low
     effort, structured JSON output, the call cached from turn to turn, the server-side fallback on a refusal), cleans the answer, keeps
     nothing; a rough limit per address. `ANTHROPIC_API_KEY` turns it on; `AI_CALL_MODEL` and `AI_CALL_HOURLY` adjust it.
+  * When the account behind the key cannot pay (`api/_lib/aiserver.ts`, shared with Koko): the credit is used up or a spending limit is
+    reached. The app then says that the calls are taking a break, asks nobody for five minutes, and is back by itself once it is paid for.
+  * The log: one line per request in Vercel's runtime logs (`{"ai":"call","ok":true,…}`) with the model, the time, the tokens and how it
+    ended, or why it failed. Numbers and reasons only, never a word of the call, a name or an address.
+  * A call comes to its goodbye by itself: the character starts to wrap up after 24 things said, and says goodbye at the 28th.
   * Tests: the server against a fake model (requests refused, prompt and messages, the parameters, the clean-up, refusals and errors, the
-    limit), the app's call logic, client and memory; an e2e in the real UI (EN and AR) with a scripted partner: a call with Yuki, the
-    summary, calling again with her memory, an interview with the host, a busy line, the calls switched off.
+    limit, the break, the log); both functions with the real SDK against a stand-in for the API on the same machine
+    (`apps/mobile/test/ai-wire.test.ts`: what goes over the wire and what comes back); the app's call logic, client and memory; an e2e in
+    the real UI (EN and AR) with a scripted partner: a call with Yuki, the summary, calling again with her memory, an interview with the
+    host, a busy line, a break, the calls switched off.
 
 - **Russian step 3: Moscow's regulars and small talk** (done).
   * The five shops know you (`moscow/smalltalk.ts`): from the second visit a regular's greeting (Dasha 「Рада вас снова видеть!」,

@@ -114,7 +114,7 @@ function CallSetup({ onStart, initial }: { onStart(p: CallPlan): void; initial: 
   const topicNow = topics.includes(topic) ? topic : topics[0]!;
   const remembered = memory[partner.id]?.length ?? 0;
   const ready = status === 'on' && allowed;
-  const note = !allowed ? t('call.kids') : status === 'loading' ? t('call.loading') : status === 'off' ? t('call.off') : status === 'offline' ? t('call.offline') : null;
+  const note = !allowed ? t('call.kids') : status === 'on' ? null : t(`call.${status}`);
 
   return (
     <div className="panel calls" dir={dir} data-screen="calls">
@@ -217,6 +217,7 @@ function CallSetup({ onStart, initial }: { onStart(p: CallPlan): void; initial: 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const errorKey: Record<CallError, StringKey> = {
   off: 'call.err.off',
+  paused: 'call.paused',
   busy: 'call.err.busy',
   offline: 'call.err.offline',
   model: 'call.err.model',

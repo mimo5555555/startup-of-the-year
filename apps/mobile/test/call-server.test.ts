@@ -1,9 +1,11 @@
 // AI video calls, the server (api/call.ts and api/_lib/callcore.ts) against a fake model: off without a key; every field of a request
 // checked; the system prompt carries the character, the learner, the level, the subject and the memory; the messages open with the call
 // connecting and close with the goodbye; the request asks for JSON at low effort, cached, with the refusal fallback on Opus; the answer is
-// cleaned before the app sees it; refusals, broken JSON, API errors and too many turns each have their answer.
+// cleaned before the app sees it; refusals, broken JSON, API errors and too many turns each have their answer; a long call always comes to
+// its goodbye; an account that cannot pay means a break, said calmly; the log holds numbers, never a word of the call.
 import Anthropic from '@anthropic-ai/sdk';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { BREAK_MS, resetBreak } from '../../../api/_lib/aiserver';
 import { DEFAULT_MODEL, allowed, callParams, handle, resetLimits, type CallDeps } from '../../../api/call';
 import { CALL_LIMITS, CALL_TOPICS, HANGUP_NOTE, OPENING_NOTE, buildMessages, buildSystemPrompt, cleanCallReply, parseCallRequest, type CallRequest } from '../../../api/_lib/callcore';
 
@@ -53,7 +55,10 @@ function fake(content: unknown, stop: Anthropic.Beta.BetaMessage['stop_reason'] 
   return { deps, calls };
 }
 
-beforeEach(() => resetLimits());
+beforeEach(() => {
+  resetLimits();
+  resetBreak();
+});
 
 describe('the call request', () => {
   it('is off without a key, and says so on GET', async () => {
@@ -88,6 +93,34 @@ describe('the call request', () => {
     expect(r.learner.interests).toHaveLength(CALL_LIMITS.interests);
     expect(r.learner.minor).toBe(false);
     expect(r.memory).toHaveLength(CALL_LIMITS.memory);
+  });
+});
+
+describe('a call that goes on', () => {
+  const long = (learnerTurns: number) => Array.from({ length: learnerTurns * 2 }, (_, i) => ({ who: i % 2 ? 'me' : 'ai', text: 'hola' }));
+
+  it('takes back a long line of the character’s (an answer may be longer than what the learner can say), and half an emoji left by a cut', () => {
+    const c = cleanCallReply(answer({ reply: `${'a'.repeat(CALL_LIMITS.reply - 1)}😀` }), false)!;
+    expect(c.reply).toBe('a'.repeat(CALL_LIMITS.reply - 1));
+    const line = 'b'.repeat(CALL_LIMITS.reply);
+    const r = parseCallRequest(request({ history: [{ who: 'ai', text: line }, { who: 'me', text: 'sí 😀'.slice(0, -1) }], learner: { name: 'Sam 😀'.slice(0, -1) } })) as CallRequest;
+    expect(r.history).toEqual([{ who: 'ai', text: line }, { who: 'me', text: 'sí' }]);
+    expect(r.learner.name).toBe('Sam');
+    expect(parseCallRequest(request({ history: [{ who: 'ai', text: `${line}b` }, { who: 'me', text: 'sí' }] }))).toEqual({ error: 'history' });
+    expect(parseCallRequest(request({ history: [{ who: 'ai', text: 'hola' }, { who: 'me', text: 'c'.repeat(CALL_LIMITS.text + 1) }] }))).toEqual({ error: 'history' });
+    // a whole emoji stays
+    expect((parseCallRequest(request({ history: [{ who: 'ai', text: 'hola' }, { who: 'me', text: 'sí 😀' }] })) as CallRequest).history[1]!.text).toBe('sí 😀');
+  });
+
+  it('comes to its goodbye before it is too long to be sent, whatever the model says', async () => {
+    expect(CALL_LIMITS.endAfter).toBeGreaterThan(CALL_LIMITS.wrapAfter);
+    expect(CALL_LIMITS.endAfter * 2).toBeLessThan(CALL_LIMITS.turns);
+    expect((parseCallRequest(request({ history: long(CALL_LIMITS.endAfter - 1) })) as CallRequest).end).toBe(false);
+    const { deps, calls } = fake(answer({ ended: false, summary: null }));
+    const r = await handle('POST', request({ history: long(CALL_LIMITS.endAfter) }), ENV, deps);
+    expect(r.body.reply).toMatchObject({ ended: true });
+    expect(calls[0]!.messages.at(-1)).toMatchObject({ role: 'system' });
+    expect(calls[0]!.messages.at(-1)!.content).toContain('The call ends now');
   });
 });
 
@@ -128,7 +161,8 @@ describe('the prompt and the messages', () => {
   });
 
   it('asks for JSON at low effort, cached, with the refusal fallback on Opus (not on a Haiku)', () => {
-    const p = callParams(request(), DEFAULT_MODEL) as Anthropic.Beta.MessageCreateParamsNonStreaming;
+    const r = parseCallRequest(request()) as CallRequest;
+    const p = callParams(r, DEFAULT_MODEL);
     expect(p.model).toBe('claude-opus-5-5');
     expect(p.output_config?.effort).toBe('low');
     expect(p.output_config?.format?.type).toBe('json_schema');
@@ -136,7 +170,7 @@ describe('the prompt and the messages', () => {
     expect(p.betas).toEqual(['server-side-fallback-2026-07-01']);
     expect(p.fallbacks).toBe('default');
     expect('thinking' in p).toBe(false);
-    const h = callParams(request(), 'claude-haiku-5-5') as Anthropic.Beta.MessageCreateParamsNonStreaming;
+    const h = callParams(r, 'claude-haiku-5-5');
     expect(h.fallbacks).toBeUndefined();
     expect(h.betas).toBeUndefined();
   });
@@ -174,7 +208,76 @@ describe('the answer', () => {
     expect((await handle('POST', request(), ENV, failing(new Anthropic.AuthenticationError(401, {}, 'bad key', new Headers())))).body).toEqual({ error: 'off' });
     expect((await handle('POST', request(), ENV, failing(new Anthropic.InternalServerError(500, {}, 'oops', new Headers())))).status).toBe(502);
     expect((await handle('POST', request(), ENV, failing(new Error('socket hang up')))).body).toEqual({ error: 'network' });
+    expect((await handle('POST', request(), ENV, failing(new Anthropic.APIConnectionError({ cause: new Error('no route') })))).body).toEqual({ error: 'network' });
+    expect(await handle('POST', request(), ENV, failing(new Anthropic.APIConnectionTimeoutError()))).toEqual({ status: 504, body: { error: 'timeout' } });
+    expect(await handle('POST', request(), ENV, failing(new Anthropic.APIUserAbortError()))).toEqual({ status: 504, body: { error: 'timeout' } });
+    expect((await handle('POST', request(), ENV, failing(new Anthropic.NotFoundError(404, {}, 'model: no such', new Headers())))).body).toEqual({ error: 'off' });
     expect((await handle('POST', request({ lang: 'xx' }), ENV, fake(answer()).deps)).status).toBe(400);
+  });
+
+  it('takes a break when the account cannot pay: said calmly, nobody asked, and on again by itself', async () => {
+    const T = 5_000_000;
+    const at = (now: number, e?: unknown) => {
+      const f = fake(answer());
+      const asked: number[] = [];
+      const deps: CallDeps = { ...f.deps, now, create: async (p) => (asked.push(now), e ? Promise.reject(e) : f.deps.create(p)) };
+      return { deps, asked };
+    };
+    const paused = { status: 503, body: { error: 'paused' } };
+    const bill = (status: number, details?: unknown) => Anthropic.APIError.generate(status, { type: 'error', error: { type: 'x', message: 'no', ...(details ? { details } : {}) } }, undefined, new Headers());
+
+    // the API says so by its status (402) or by name (a 429 that is a spending limit, not a busy line)
+    for (const e of [bill(402), bill(429, { error_code: 'enforced_spend_limit_reached' })]) {
+      resetBreak();
+      expect(await handle('POST', request(), ENV, at(T, e).deps)).toEqual(paused);
+      expect(await handle('GET', null, ENV, at(T + 1).deps)).toEqual({ status: 200, body: { enabled: false, paused: true } });
+      const during = at(T + 1000);
+      expect(await handle('POST', request(), ENV, during.deps)).toEqual(paused);
+      expect(during.asked).toEqual([]);
+      const after = at(T + BREAK_MS);
+      expect(await handle('GET', null, ENV, after.deps)).toEqual({ status: 200, body: { enabled: true } });
+      expect((await handle('POST', request(), ENV, after.deps)).status).toBe(200);
+    }
+    // a 429 without that name is a busy line, no break
+    resetBreak();
+    expect((await handle('POST', request(), ENV, at(T, bill(429)).deps)).body).toEqual({ error: 'busy' });
+    expect((await handle('GET', null, ENV, at(T).deps)).body).toEqual({ enabled: true });
+
+    // or with a plain 400: the break is said at once, and taken after the second in a row; an answer in between starts the count again
+    resetBreak();
+    expect(await handle('POST', request(), ENV, at(T, bill(400)).deps)).toEqual(paused);
+    expect((await handle('GET', null, ENV, at(T).deps)).body).toEqual({ enabled: true });
+    expect((await handle('POST', request(), ENV, at(T).deps)).status).toBe(200);
+    expect(await handle('POST', request(), ENV, at(T, bill(400)).deps)).toEqual(paused);
+    expect((await handle('GET', null, ENV, at(T).deps)).body).toEqual({ enabled: true });
+    expect(await handle('POST', request(), ENV, at(T, bill(400)).deps)).toEqual(paused);
+    expect((await handle('GET', null, ENV, at(T).deps)).body).toEqual({ enabled: false, paused: true });
+    // without a key it is simply off
+    expect((await handle('GET', null, {}, at(T).deps)).body).toEqual({ enabled: false });
+  });
+
+  it('logs one line per request: the model, the time, the tokens or the reason, never a word of the call', async () => {
+    const lines: Record<string, unknown>[] = [];
+    const log = (l: Record<string, unknown>) => void lines.push(l);
+    const { deps } = fake(answer());
+    const usage = { input_tokens: 12, cache_creation_input_tokens: 80, cache_read_input_tokens: 1500, output_tokens: 420, output_tokens_details: { thinking_tokens: 60 } };
+    await handle('POST', request(), ENV, { ...deps, log, create: async (p) => ({ ...(await deps.create(p)), usage }) as unknown as Anthropic.Beta.BetaMessage });
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ ai: 'call', ok: true, model: DEFAULT_MODEL, stop: 'end_turn', in: 12, written: 80, cached: 1500, out: 420, thought: 60 });
+    expect(typeof lines[0]!.ms).toBe('number');
+
+    const e = Anthropic.APIError.generate(400, { type: 'error', error: { type: 'invalid_request_error', message: 'max_tokens: too big' } }, undefined, new Headers({ 'request-id': 'req_9' }));
+    await handle('POST', request(), ENV, { ...deps, log, create: async () => Promise.reject(e) });
+    expect(lines[1]).toMatchObject({ ai: 'call', ok: false, told: 'paused', status: 400, type: 'invalid_request_error', request: 'req_9', message: 'max_tokens: too big' });
+    await handle('POST', request(), ENV, { ...deps, log, create: async () => Promise.reject(new Error('koshari')) });
+    expect(lines[2]).toMatchObject({ ok: false, told: 'network', type: 'Error' });
+
+    const all = JSON.stringify(lines);
+    for (const secret of ['koshari', 'Sam', 'Egipto', 'Lucía', 'hola', '203.0.113.7', 'sk-ant']) expect(all).not.toContain(secret);
+    // nothing is logged for a request that never reached the model
+    await handle('POST', request({ lang: 'xx' }), ENV, { ...deps, log });
+    await handle('GET', null, ENV, { ...deps, log });
+    expect(lines).toHaveLength(3);
   });
 
   it('turns away one address that asks too often', async () => {
