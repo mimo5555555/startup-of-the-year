@@ -8,6 +8,7 @@ import {
   confidenceBucket,
   evaluateSession,
   explainSttError,
+  prepareSayIt,
   type FeedbackOptions,
   type ResolvedSuggestion,
   type SttResult,
@@ -46,8 +47,9 @@ import { blip, haptic, stt, tts } from '../services';
 import { sideWheel } from '../sideRow';
 import { useKeyboardRoom } from '../keyboard';
 import { convoFrame, showNewest } from '../convoLayout';
+import { inPieces } from '../inPieces';
 import { useUi } from '../ui';
-import { IS_JAPANESE, LEXICON, scenarioById, segmentFree, TARGET_HTML_LANG, TARGET_LOCALE, TARGET_OWN_NAME } from '../target';
+import { IS_JAPANESE, LEXICON, scenarioById, segmentFree, TARGET_HTML_LANG, TARGET_LOCALE, TARGET_OWN_NAME, TL } from '../target';
 
 interface Assist {
   l1Text: string;
@@ -255,6 +257,9 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+
+  // what one's own words are looked up in is made ready while the first line is read: all at once, a slow phone stood still when Send was pressed
+  useEffect(() => inPieces((enough) => prepareSayIt(TL, l1, enough)), [l1]);
 
   useEffect(() => showNewest(listRef.current), [visible, typing, assist, hint, heard, phase]);
   // above the on-screen keyboard, and the newest line with it

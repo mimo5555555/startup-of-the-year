@@ -497,19 +497,32 @@ class TownReader {
   /** the same, and every word the dictionary explains its own with */
   private readonly english = new Set<string>();
   private readonly stemmed = new Set<string>();
-  private readonly starts: ReadonlySet<string>;
-  private readonly ends: ReadonlySet<string>;
-  private readonly countries: Array<{ country: Country; names: ReadonlySet<string>; people: ReadonlySet<string> }>;
+  private starts: ReadonlySet<string> = new Set();
+  private ends: ReadonlySet<string> = new Set();
+  private countries: Array<{ country: Country; names: ReadonlySet<string>; people: ReadonlySet<string> }> = [];
   private readonly namings = new Map<string, Map<string, Naming[]>>();
-  private readonly people: ReadonlySet<string>;
+  private people: ReadonlySet<string> = new Set();
+  private readonly building: Generator<void, void>;
 
   constructor(
     private readonly lang: TargetLanguage,
     private readonly town: TownTalk,
     private readonly l1: L1,
   ) {
+    this.building = this.build();
+  }
+
+  /** Reads what the town can say, a piece at a time until `enough`, or all that is left. True when nothing is left */
+  prepare(enough: () => boolean = () => false): boolean {
+    while (!this.building.next().done) if (enough()) return false;
+    return true;
+  }
+
+  private *build(): Generator<void, void> {
+    const { lang, town, l1 } = this;
     const ids = Object.keys(SAYINGS) as SayingId[];
     for (const id of ids) {
+      yield;
       const list = [SAYINGS[id][l1], ...SAYINGS[id].is[l1].split('|')].map((w): Way => ({ read: read(w.replace(/^~/, ''), l1), loose: w.startsWith('~') }));
       this.ways.set(id, list);
       for (const { read: r, loose } of list)
@@ -525,6 +538,7 @@ class TownReader {
       this.add({ id, line: { ja, en: more.gloss.en, ar: more.gloss.ar }, ways: list.map((w) => w.read), loose: new Set(list.filter((w) => w.loose).map((w) => w.read)), sayings: new Set(), places: [], general: true, personal: false, lead: null, more: false, vars: varsOf(ja), ...more });
     };
     for (const id of ids) {
+      yield;
       const line = town.speech.says[id];
       if (!line) continue;
       const gloss = { ja: '', en: SAYINGS[id].en, ar: SAYINGS[id].ar };
@@ -539,7 +553,8 @@ class TownReader {
 
     // every reply option of every conversation
     for (const sc of town.scenarios)
-      for (const [node, n] of Object.entries(sc.nodes))
+      for (const [node, n] of Object.entries(sc.nodes)) {
+        yield;
         for (const s of chipsOf(n)) {
           const place: Place = { scenario: sc.id, node, flag: s.when?.flag, polite: n.register ? n.register === 'polite' : town.polite(sc.id) };
           const r = read(s[l1], l1);
@@ -551,10 +566,12 @@ class TownReader {
           }
           this.add({ id: `${sc.id}/${node}`, line: s, ways: [r], loose: new Set(), sayings: new Set(this.meaningsOf(r).keys()), places: [place], general: false, personal: PERSONAL.test(s.en), lead: r.lead, more: GOES_ON.test(s.en), vars: varsOf(s.ja) });
         }
+      }
 
     // the things people ask for and talk about
     for (const [slot, options] of Object.entries(lang.slots)) {
       if (slot === 'country') continue;
+      yield;
       for (const o of options)
         for (const key of new Set([...o.keys[l1], o.gloss[l1].replace(/[(;؛].*$/, '')])) {
           const tokens = words(tidy(key, l1));
@@ -572,7 +589,10 @@ class TownReader {
     });
     for (const { names: n } of this.countries) n.forEach((x) => words(x).forEach((w) => this.vocabulary.add(w)));
     this.people = new Set([...TITLES[l1], ...town.people.flatMap((c) => words(tidy(c.name[l1], l1)))]);
-    for (const e of town.words) words(tidy(e[l1], l1)).forEach((w) => this.english.add(w));
+    for (const [i, e] of town.words.entries()) {
+      if (i % 40 === 0) yield;
+      words(tidy(e[l1], l1)).forEach((w) => this.english.add(w));
+    }
     this.vocabulary.forEach((w) => this.english.add(w));
     this.english.forEach((w) => this.stemmed.add(this.stem(w)));
   }
@@ -1279,12 +1299,20 @@ function oneApart(a: string, b: string): boolean {
 
 const readers = new Map<string, TownReader>();
 
-function readerOf(lang: TargetLanguage, l1: L1): TownReader | null {
+function readerOf(lang: TargetLanguage, l1: L1, enough?: () => boolean): TownReader | null {
   if (!lang.say) return null;
   const id = `${lang.id}:${l1}`;
   let r = readers.get(id);
   if (!r) readers.set(id, (r = new TownReader(lang, lang.say, l1)));
-  return r;
+  return r.prepare(enough) ? r : null;
+}
+
+/**
+ * Makes `sayIt` ready ahead of the first sentence, a piece at a time until `enough`: all at once, a slow phone stands still for most of a second. True when
+ * it is ready. (Beside Arabic, English is looked at as well: isEnglish.)
+ */
+export function prepareSayIt(lang: TargetLanguage, l1: L1, enough?: () => boolean): boolean {
+  return !lang.say || (!!readerOf(lang, l1, enough) && !!readerOf(lang, 'en', enough));
 }
 
 /** English typed where the town's language is expected: 「I want water」 has two words that are Dutch as well, and it is English. */
