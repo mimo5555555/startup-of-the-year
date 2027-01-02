@@ -362,6 +362,8 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
     if (kind.kind === 'ja') run(speech ? { text: kind.text, mode: 'speech_ja', confidence: speech.confidence, alternatives: speech.alternatives } : { text: kind.text, mode: 'typed_ja' });
     else if (kind.kind === 'romaji') run({ text: kind.text, kana: kind.kana, mode: 'typed_romaji' });
     else {
+      // the on-screen keyboard goes: there is nothing to type while the card is open, and it needs the room
+      if (rootRef.current?.dataset.kb) document.getElementById('say')?.blur();
       setHint(null);
       setAssist({ l1Text: kind.text, translation: kind.translation });
       if (kind.translation) {
@@ -715,7 +717,7 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
                       {assistMeaning}
                     </p>
                   )}
-                  <p className="muted small">{t('c.assist.note')}</p>
+                  <p className="muted small assist-note">{t('c.assist.note')}</p>
                   {assist.heard && (
                     <p className={`heard ${assist.heard.score > 0.7 ? 'good' : ''}`} dir="auto">
                       {t('c.mic.heard', { text: assist.heard.text })} · {t('c.mic.match', { n: Math.round(assist.heard.score * 100) })}
@@ -723,7 +725,7 @@ export function Conversation({ characterId, onClose }: { characterId: string; on
                   )}
                   <div className="assist-actions">
                     <button className="btn soft" onClick={() => void tts.speak(assistLine.plain, { rate: 0.85 })}>
-                      <Icon name="volume" size={18} /> {t('common.listen')}
+                      <Icon name="volume" size={18} /> <span className="assist-word">{t('common.listen')}</span>
                     </button>
                     {stt.available() && (
                       <button

@@ -12,6 +12,8 @@ const args = process.argv.slice(2);
 const AR = args.includes('--ar');
 const langs = args.filter((a) => !a.startsWith('-'));
 const FIRST = { es: 'lucia', nl: 'sanne', de: 'lena', ru: 'leila', ja: 'yuki' };
+/** a long line for the card: it is understood at every moment, and has two or three rows on a phone */
+const OWN = { en: 'yes, thank you very much', ar: 'نعم، شكرا جزيلا' };
 /** width, height, the keyboard, and the least share of the sentence that is in sight without it (the Russian and Japanese lines have a second row under each word) */
 const SIZES = [
   { name: 'iPhone in Safari', w: 390, h: 664, kb: 336, seen: 0.95, tall: 0.8 },
@@ -165,9 +167,51 @@ async function town(L) {
   assert.ok(now.first && now.field, `${L}, typing: the reply 「${now.text}」 is in sight from its first word, with the field`);
   await keyboard(page, 0);
   t.step(`two answers (「${line}」 typed): each reply from its first word`);
+
+  // one's own words (English or Arabic): the keyboard goes when the card with the line in the town's language opens, and at every size the line begins in sight and
+  // the card's buttons can be reached, Send and Cancel
+  await page.waitForFunction(() => document.querySelectorAll('.sg').length > 0);
+  for (const s of SIZES) {
+    await page.setViewportSize({ width: s.w, height: s.h });
+    const where = `${L}${AR ? ' ar' : ''} ${s.w}x${s.h} (${s.name}), the card`;
+    await keyboard(page, s.kb, s.pan);
+    await page.fill('#say', OWN[AR ? 'ar' : 'en']);
+    await page.locator('.send').click();
+    await page.waitForSelector('.assist');
+    if (s.kb) assert.equal(await page.evaluate(() => document.activeElement?.id ?? ''), '', `${where}: the keyboard is gone`);
+    await keyboard(page, 0);
+    let c = null;
+    for (let i = 0, before = ''; i < 30; i++) {
+      await t.sleep(200);
+      c = await card(page);
+      if (JSON.stringify(c) === before) break;
+      before = JSON.stringify(c);
+    }
+    await page.screenshot({ path: new URL(`../shots/game/small-phone-${L}${AR ? '-ar' : ''}-${s.w}x${s.h}-card.png`, import.meta.url).pathname });
+    assert.deepEqual(c, { line: true, send: true, cancel: true }, where);
+    await assertNoHScroll(page, where);
+    await page.locator('.assist .link-btn').click();
+    await page.waitForSelector('.assist', { state: 'detached' });
+  }
+  t.step(`「${OWN[AR ? 'ar' : 'en']}」: the card's line and its buttons are in sight at every size`);
   assertNoConsoleErrors(t.logs);
   await t.browser.close();
 }
+
+/** the card with a line in the town's language: its first word, Send and Cancel can be reached */
+const card = (page) =>
+  page.evaluate(() => {
+    const reach = (e) => {
+      const b = e.getBoundingClientRect();
+      const at = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2);
+      return b.top >= 0 && b.bottom <= innerHeight + 0.5 && !!at && (e === at || e.contains(at));
+    };
+    return {
+      line: reach(document.querySelector('.assist .ja .tok')),
+      send: reach(document.querySelector('.assist-actions .btn.primary')),
+      cancel: reach(document.querySelector('.assist .link-btn')),
+    };
+  });
 
 for (const L of langs.length ? langs : Object.keys(FIRST)) await town(L);
 console.log('small-phone: OK');

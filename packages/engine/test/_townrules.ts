@@ -244,6 +244,44 @@ export function townRules(id: TownId, w: Words): void {
       expect(asked).toBeGreaterThanOrEqual(2);
     });
 
+    it('「…, that is all」 is an order, and the last one; on its own it is an answer, and no goodbye to what is in hand', () => {
+      const wrong: string[] = [];
+      for (const { sc, shop, kinds } of shops(t)) {
+        const sold = kinds.filter((k) => k === shop!.itemSlot || shop!.several).flatMap((k) => (t.lang.slots[k] ?? []).filter((o) => shop!.itemMap[o.id]).map((o) => ({ slot: k, o })));
+        const first = sold.find((x) => x.slot === shop!.itemSlot)!;
+        const ids = (x: ReturnType<typeof at>): string[] => x.till.basket(x.slots()).map((b) => b.id);
+        const asksMore = (x: ReturnType<typeof at>): boolean => !x.s.ended && /anything else\?|what .*(?:eat|drink)\?|(?:with|to go with) (?:it|that)\?|as well\?/i.test(lastLine(x.s).en);
+        // (the bill, and 「that is all」 in two ways)
+        for (const done of w.done.slice(0, 3)) {
+          for (const { o } of sold) {
+            const x = at(t, `${sc.id}/${sc.start}`);
+            const r = tell(x.s, `${plain(o.ja)}, ${done}`);
+            if (r.character.kind === 'fallback' || !ids(x).includes(shop!.itemMap[o.id]!) || asksMore(x)) wrong.push(`${sc.id}/${sc.start}: ${o.ja}, ${done} → ${r.character.line.written} (${x.basket()})`);
+            // in a breath of its own
+            const y = at(t, `${sc.id}/${sc.start}`);
+            tell(y.s, plain(o.ja));
+            const then = tell(y.s, done);
+            if (then.character.kind === 'fallback' || then.ended || !ids(y).includes(shop!.itemMap[o.id]!) || asksMore(y)) wrong.push(`${sc.id}/${sc.start}: ${o.ja} // ${done} → ${then.character.line.written} (${y.basket()})`);
+          }
+          for (const { where, node } of all.filter((m) => m.sc === sc && m.node.id !== sc.start)) {
+            const x = at(t, where, { [first.slot]: first.o.id });
+            const more = asksMore(x);
+            const r = tell(x.s, done);
+            // (the till and the farewell after it are an end as well)
+            const gone = r.ended && !node.intents.some((i) => i.slot === 'payMethod' && i.next === x.s.nodeId);
+            if (r.character.kind === 'fallback' || gone || /welcome/i.test(r.character.line.en) || (more && asksMore(x))) wrong.push(`${where}: ${done} → ${r.character.line.written}`);
+            // (the last round in a pub is on the house)
+            const second = more && shop!.several ? sold.find((y) => shop!.itemMap[y.o.id] !== shop!.itemMap[first.o.id] && node.intents.some((i) => i.slot === y.slot && !i.forget)) : undefined;
+            if (!second) continue;
+            const y = at(t, where, { [first.slot]: first.o.id });
+            const both = tell(y.s, `${plain(second.o.ja)}, ${done}`);
+            if (both.character.kind === 'fallback' || !ids(y).includes(shop!.itemMap[first.o.id]!) || !ids(y).includes(shop!.itemMap[second.o.id]!) || asksMore(y)) wrong.push(`${where}: ${second.o.ja}, ${done} → ${both.character.line.written} (${y.basket()})`);
+          }
+        }
+      }
+      expect(wrong).toEqual([]);
+    });
+
     it('the till says its price once more, and a yes will do where it takes only the one kind of money', () => {
       const wrong: string[] = [];
       for (const { sc, shop } of shops(t)) {

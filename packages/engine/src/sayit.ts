@@ -106,6 +106,8 @@ export function tidyEn(input: string): string {
     .replace(/\b(?:may|could|might) (i|we)\b/g, 'can $1')
     // what hurts, said in one way: 「a headache」, 「my head hurts」, 「a sore throat」
     .replace(/\b(head|stomach|belly|tooth|back|ear)[- ]?aches?\b/g, '$1 pain')
+    // 「a coffee, that's it」, which is no 「yes, that's it」
+    .replace(/^(?!(?:yes|yeah|yep|right|exactly|okay|oh|ah) that is it)(.+) (?:and )?that is it(?=[,.!]? (?:thanks|thank you)[.!]?$|[.!]?$)/, '$1 that is all')
     .replace(/\bsore (throat|head|back)\b/g, '$1 pain')
     .replace(/\bmy (\w+) (?:hurts?|aches?|(?:is|are) (?:sore|hurting|aching))\b/g, '$1 pain')
     .replace(/\bpain in (?:my|the) (\w+)\b/g, '$1 pain')
@@ -140,7 +142,9 @@ export function tidyAr(input: string): string {
     // the way, as it is told in Cairo and as it is written
     .replace(/(^| )(?:(?:امشي|روح|كمل|اذهب|سر|استمر|خليك) )?(?:علي طول|طوالي|دغري|للامام|لقدام|الي الامام)(?= |$)/g, '$1الي الامام')
     .replace(/(^| )(و?)(?:(?:لف|حود|خش|ادخل|اتجه|انعطف|اذهب|روح|خد) )?(?:(?:علي|الي|ناحيه|جهه) )?(?:ال|عال)?(شمال|يسار|يمين)(?: (?:ايدك|يدك))?(?= |$)/g, (_, before: string, and: string, side: string) => `${before}${and}علي ال${side === 'يمين' ? side : 'يسار'}`)
-    .replace(/(^| )(?:(?:خد|خذ) )?(?:اول|ثاني|تاني|ثالث|تالت) (?:شارع|طريق|لفه|مفرق) (?=علي ال(?:يسار|يمين))/g, '$1');
+    .replace(/(^| )(?:(?:خد|خذ) )?(?:اول|ثاني|تاني|ثالث|تالت) (?:شارع|طريق|لفه|مفرق) (?=علي ال(?:يسار|يمين))/g, '$1')
+    // 「قهوة بس كده」 is a coffee, and that is all
+    .replace(/(^| )(?:و ?)?(?:بس (?:كده|كدا|هيك)|كده و?بس|وبس)(?= شكرا$|$)/g, '$1هذا كل شيء');
   return words(text)
     .map((raw) => {
       const w = sameAr(raw);
@@ -280,6 +284,11 @@ const COSTS: Record<L1, RegExp[]> = {
   ],
   ar: [/^(?:ب?كم|بكام|قديش|ايش|ما)(?: هو| هي)?(?: (?:سعر|ثمن|يكلف|تكلف|تكلفه|حق|يساوي|تساوي))? (.+)$/, /^(?:سعر|ثمن) (.+)$/, /^(.+) (?:بكم|بكام|قديش|كم سعره|كم سعرها)$/],
 };
+/** what such a question may hold beside a thing: 「all together」, 「to send it」 */
+const IN_ALL: Record<L1, ReadonlySet<string>> = {
+  en: list('all everything altogether together both total totals sum whole lot order bill one ones thing things stuff cost costs price send sending post posting mail ship shipping'),
+  ar: list('كل كله كلها كلهم الكل كلو مجموع المجموع حساب الحساب مبلغ المبلغ طلب الطلب سعر السعر ثمن الثمن دول دولا الاثنين اثنين شيء شي الشيء الاشياء ارسال الارسال ارسل ابعت شحن الشحن بريد البريد'),
+};
 /** it is a price that is asked, whatever of: nothing is ordered with it */
 const PRICED: Record<L1, RegExp> = {
   en: /^(?:how (?:much|expensive)(?= |$)|(?:what|which) (?:does|do|would) .+ cost$|(?:what (?:is|are) )?(?:the )?(?:total )?(?:price|cost)s?(?= |$))|(?:^| )how much$/,
@@ -358,6 +367,8 @@ function read(raw: string, l1: L1): Read {
 /** the moment, and the yes or no that was said just before: 「yes」 is not followed by 「No, it is too hot」 */
 interface Moment extends SayAt {
   after?: 'yes' | 'no';
+  /** something was said before this in the same breath: 「a coffee, that's all」 goes on without the 「No, thanks」 of 「No, thanks. That's all.」 */
+  then?: true;
 }
 
 interface Place {
@@ -627,7 +638,7 @@ class TownReader {
     const consider = (list: Said[] | undefined, score: number, exact: (s: Said) => boolean, only: (s: Said) => boolean = () => true): void => {
       for (const s of list ?? []) {
         const near = this.near(s, at);
-        if (near === null || (near === ELSEWHERE && !much) || !only(s)) continue;
+        if (near === null || (near === ELSEWHERE && !much) || !only(s) || (at.then && s.lead && s.lead !== (r.lead ?? at.after))) continue;
         const like = s.more && near !== NODE ? score - 0.1 : score;
         if (!best || like + near > best.score) best = this.hit(s, at, like, near, true, exact(s));
       }
@@ -808,17 +819,23 @@ class TownReader {
     const amounts = AMOUNT[this.l1];
     const thing = COSTS[this.l1].map((re) => re.exec(r.body)?.[1]).find(Boolean);
     if (!thing) return null;
-    const stems = words(thing).map(this.stem);
     const talk = at.scenario && new Set(Object.values(at.scenario.nodes).flatMap((n) => n.intents.flatMap((i) => i.slot ?? [])));
-    const named = this.keys
-      .filter((k) => this.town.speech.costs[k.slot]?.[k.option] && (!talk || talk.has(k.slot)) && k.stems.every((s) => stems.includes(s)))
-      .sort((a, b) => b.stems.length - a.stems.length)[0];
+    const priced = (text: string): Key[] => {
+      const stems = words(text).map(this.stem);
+      return this.keys.filter((k) => this.town.speech.costs[k.slot]?.[k.option] && (!talk || talk.has(k.slot)) && k.stems.every((s) => stems.includes(s)));
+    };
+    // (「the coffee and the apple pie」 are two questions)
+    const both = thing.split(this.l1 === 'ar' ? / و(?=\S{3})/ : / and /);
+    if (both.length > 1 && both.every((part) => priced(part).length)) return null;
+    const stems = words(thing).map(this.stem);
+    const named = priced(thing).sort((a, b) => b.stems.length - a.stems.length)[0];
     const line = named && this.town.speech.costs[named.slot][named.option];
     if (!line) return null;
     const said = new Set([...named.stems, ...read(line[this.l1], this.l1).stems.keys(), ...this.title(at.scenario)]);
-    // (「a kilo of oranges」, 「five roses」: the shop says what the oranges cost, and how much of them that is)
+    // (「a kilo of oranges」, 「five roses」, 「the blue T-shirt」: the shop says what the oranges cost, and how much of them that is)
     const more = words(thing).filter((w, i) => !LITTLE[this.l1].has(w) && !said.has(stems[i]));
-    if (!more.every((w) => /^\d+$/.test(w) || amounts.has(w))) return null;
+    const kind = new Set(this.keys.filter((k) => talk?.has(k.slot) && !this.town.speech.costs[k.slot] && k.stems.length === 1).map((k) => k.stems[0]));
+    if (!more.every((w) => /^\d+$/.test(w) || amounts.has(w) || kind.has(this.stem(w)))) return null;
     const near = talk ? NODE : GENERAL;
     return { ids: [`cost:${named.slot}/${named.option}`], lines: [line], vars: {}, score: (more.length ? 0.85 : 0.97) + near, near, sure: true, exact: !more.length };
   }
@@ -831,7 +848,16 @@ class TownReader {
     return thing ? this.cost(read(`${this.l1 === 'ar' ? 'كم سعر' : 'how much is'} ${thing}`, this.l1), at) : null;
   }
 
-  /** 「How much is it?」, when it is something the town has no name for: two scoops, by express */
+  /** whether what a price is asked of is sold here. The cheesecake is not: no line comes close, for the answer would be the price of what is in hand */
+  private sold(r: Read, at: Moment): boolean {
+    const thing = COSTS[this.l1].map((re) => re.exec(r.body)?.[1]).find(Boolean) ?? '';
+    const talk = at.scenario && new Set(Object.values(at.scenario.nodes).flatMap((n) => n.intents.flatMap((i) => [...(i.slot ? [i.slot] : []), ...(i.alsoSlots ?? [])])));
+    const here = new Set(this.keys.filter((k) => !talk || talk.has(k.slot)).flatMap((k) => k.stems));
+    const known = (w: string): boolean => LITTLE[this.l1].has(w) || AMOUNT[this.l1].has(w) || IN_ALL[this.l1].has(w) || /^\d+$/.test(w) || here.has(this.stem(w)) || this.countries.some((c) => c.names.has(w));
+    return words(thing).every(known);
+  }
+
+  /** 「How much is it?」, when it is something the town has no question for: two scoops, by express */
   private howMuch(at: Moment): Hit | null {
     const line = this.saying.get('how_much')?.find((s) => s.general && this.near(s, at) !== null);
     return line ? this.hit(line, at, 0.6, GENERAL, false, false) : null;
@@ -861,7 +887,7 @@ class TownReader {
     const wordsOf = (list: Found[]): Set<number> => new Set(list.flatMap((f) => Array.from({ length: f.to - f.from }, (_, i) => f.from + i)));
     // what is left of the text may be a sentence of its own: 「I would like to book a table」
     const taken = wordsOf(found);
-    const rest = this.same(read(r.tokens.filter((_, i) => !taken.has(i)).join(' '), this.l1), at);
+    const rest = this.same(read(r.tokens.filter((_, i) => !taken.has(i)).join(' '), this.l1), { ...at, after: at.after ?? r.lead ?? undefined, then: true });
     const around = rest && rest.near !== ELSEWHERE ? rest : null;
 
     const wanted = [...new Set(found.map((f) => `${f.slot}/${f.option}`))];
@@ -910,13 +936,17 @@ class TownReader {
     const enough = near === NODE ? 0.45 : near === TALK ? 0.6 : wanted.some((w) => w.startsWith('day/')) ? 1 : 0.7;
     if (!all && !both && told < (this.l1 === 'en' && /(?:^| )(?:is|are|was|were|has|had|did|does) /.test(r.body) ? Math.max(0.7, enough) : enough)) return null;
     if (both) {
-      lines.unshift(...around!.lines);
-      ids.unshift(...around!.ids);
+      // (「I would like to book a table for four」, and 「a coffee, that's all」)
+      const from = r.tokens.findIndex((token, i) => !taken.has(i) && !LITTLE[this.l1].has(token));
+      const at = from > Math.min(...found.map((f) => f.from)) ? lines.length : 0;
+      lines.splice(at, 0, ...around!.lines);
+      ids.splice(at ? ids.length : 0, 0, ...around!.ids);
     }
     const sure = (all || both || told > 0.999) && !r.seeks;
-    const mine = [...r.stems].filter(([, much]) => much).map(([s]) => s);
-    const theirs = [...gloss].filter(([, much]) => much).map(([s]) => s);
-    const exact = all && sure && mine.length === theirs.length && mine.every((s) => gloss.has(s) || gloss.has(`h${s}`));
+    const much = (list: Iterable<readonly [string, boolean]>): string[] => [...list].filter(([, m]) => m).map(([s]) => s);
+    const mine = all ? much(r.stems) : much([...r.stems].filter(([s]) => stems.some((x, i) => x === s && named.has(i))));
+    const theirs = much(gloss);
+    const exact = (all || (both && around!.exact)) && sure && mine.length === theirs.length && mine.every((s) => gloss.has(s) || gloss.has(`h${s}`));
     const score = (sure ? 0.94 : r.seeks ? Math.min(0.7, told) : 0.5 + 0.4 * told) + near;
     const answer = r.lead && !whole ? this.saying.get(r.lead)?.[0] : undefined;
     return { ids: [...(answer ? [answer.id] : []), ...ids], lines: [...(answer ? [answer.line] : []), ...lines], vars: (both && around?.vars) || {}, score, near, sure, exact };
@@ -1096,7 +1126,7 @@ class TownReader {
     const hits = [this.same(r, now), ...(name ? [] : [this.cost(r, now), ...(priced ? [] : [this.place(r, now, asked, raw), this.things(r, now)])])].filter((h): h is Hit => !!h);
     const sure = hits.filter((h) => h.sure);
     if (!sure.length) {
-      const like = this.closest(r, now, priced) ?? (priced ? this.howMuch(now) : null);
+      const like = priced && !this.sold(r, now) ? null : (this.closest(r, now, priced) ?? (priced ? this.howMuch(now) : null));
       if (like) hits.push(like);
     }
     return (sure.length ? sure : hits).reduce<Hit | null>((best, h) => (best && best.score >= h.score ? best : h), null);
@@ -1120,7 +1150,7 @@ class TownReader {
       if (answer === 'no' && !/[,،.!;:–—-]$/.test(t[k - 1]) && !LEADS[this.l1].after.test(tidy(join(k, t.length), this.l1))) continue;
       const a = this.one(join(0, k), at);
       if (!a?.sure) continue;
-      const b = this.sentence(join(k, t.length), { ...at, after: answer ?? at.after });
+      const b = this.sentence(join(k, t.length), { ...at, after: answer ?? at.after, then: true });
       if (!b) {
         if (!answer) some ??= [a];
         continue;
@@ -1131,7 +1161,7 @@ class TownReader {
     }
     for (let k = Math.max(1, t.length - 5); k < t.length; k++) {
       if (!this.ends.has(tidy(join(k, t.length), this.l1))) continue;
-      const b = this.one(join(k, t.length), at);
+      const b = this.one(join(k, t.length), { ...at, then: true });
       const a = b?.sure ? this.sentence(join(0, k), at) : null;
       if (!a || !b) continue;
       if (sure(a)) return joined(a, [b]);
@@ -1144,12 +1174,21 @@ class TownReader {
       if (and === undefined) continue;
       const a = this.sentence(join(0, k), at);
       if (from && !a?.some((h) => h.vars.name)) continue;
-      const b = this.sentence([and, join(k + 1, t.length)].filter(Boolean).join(' '), at);
+      const b = this.further([and, join(k + 1, t.length)].filter(Boolean).join(' '), a, { ...at, then: true });
       if (sure(a) && sure(b)) return joined(a, b);
       if (sure(a) || sure(b)) some ??= sure(a) ? a : b;
     }
     if (partly && (!whole || Math.min(...partly.map((h) => h.score)) >= whole.score)) return partly;
     return whole ? [whole] : some && closest(some);
+  }
+
+  /** What follows in the same breath. After a price question it asks for a price as well: 「How much is the coat and the scarf?」 orders no scarf */
+  private further(rest: string, before: Hit[] | null, at: Moment): Hit[] | null {
+    if (!before?.length || !before.every((h) => h.ids.every((id) => id.startsWith('cost:')))) return this.sentence(rest, at);
+    const price = this.sentence(`${this.l1 === 'ar' ? 'كم سعر' : 'how much is'} ${rest}`, at);
+    if (price?.every((h) => h.sure && h.ids.every((id) => id.startsWith('cost:')))) return price;
+    const other = this.sentence(rest, at);
+    return other?.some((h) => h.ids.some((id) => id.includes('/'))) ? null : other;
   }
 
   private answer(text: string): 'yes' | 'no' | undefined {
@@ -1171,8 +1210,10 @@ class TownReader {
     if (sentences.length < 2) return this.sentence(raw, at);
     const node = at.nodeId ? at.scenario?.nodes[at.nodeId] : undefined;
     let after: 'yes' | 'no' | undefined;
-    const parts = sentences.map((s) => {
-      const hits = this.sentence(s, { ...at, after });
+    let before: Hit[] | null = null;
+    const parts = sentences.map((s, i) => {
+      const hits = this.further(s, before, { ...at, after, ...(i ? { then: true } : {}) });
+      before = hits;
       after = this.answer(tidy(s, this.l1));
       // a bare yes or no without the rest is an answer only where one is expected
       const alone = !after || (!!hits && !!node && !!matchNodeIntent(node, hits[0].lines[0].ja, this.lang));

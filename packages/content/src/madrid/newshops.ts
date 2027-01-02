@@ -134,6 +134,8 @@ export const MAD_ROPA: Scenario = buildClothesShop({
   short: L('Vaya, no llega. ¿Miramos algo más barato?', 'Oh, that’s not enough. Shall we look at something cheaper?', 'أوه، هذا لا يكفي. هل ننظر إلى شيء أرخص؟'),
   shortChips: [S('Sí, otra cosa, por favor.', 'Yes, something else, please.', 'نعم، شيئًا آخر من فضلك.'), OTRO_DIA],
   cheaperKeys: ['si', 'otra cosa', 'barato', 'mas barato', 'vale', 'claro'],
+  noKeys: ['no', 'no gracias'],
+  doneKeys: ['nada mas'],
   laterKeys: ['no', 'no gracias', 'eso es todo', 'otro dia', 'pensarlo', 'me lo pienso', 'hasta luego', 'no me gusta', 'nada'],
   leave: L('¡Claro, sin problema! ¡Hasta otro día!', 'Of course, no problem! See you another day!', 'بالطبع، لا مشكلة! إلى لقاء آخر!'),
 });

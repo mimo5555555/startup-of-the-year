@@ -221,6 +221,7 @@ export const MAD_MERCADO = shop('mad_mercado', 'andres', 'A1', ['Fruit at the ma
           boost: -5,
           reply: L('¿Verdad que sí? Entonces, ¿fresas o naranjas?', 'Aren’t they? So, strawberries or oranges?', 'أليس كذلك؟ إذن، فراولة أم برتقال؟'),
         },
+        { id: 'no_taste', any: ['no', 'no gracias'], stay: true, boost: -5, reply: L('Muy bien. Entonces, ¿fresas o naranjas?', 'All right. So, strawberries or oranges?', 'حسنًا. إذن، فراولة أم برتقال؟') },
       ],
     }),
     node({

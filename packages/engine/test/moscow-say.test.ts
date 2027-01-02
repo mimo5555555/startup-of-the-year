@@ -258,6 +258,59 @@ mos_priglashenie/start
 Приходи на праздник в семь часов. → Праздник? Класс! В какой день? | day
 В субботу. → В семь, отлично. А где? | place
 На бульваре. → На бульваре, класс! Мне что-нибудь принести? | bring
+
+mos_kofeinya/start
+Капучино, это всё. → С вас 250,00€. Картой или наличными? | pay | 1×kofeinya:kapuchino
+Картой. → Спасибо! Хорошего дня! | end | 1×kofeinya:kapuchino
+
+mos_kofeinya/start
+Капучино. → Что-нибудь ещё? У нас свежие сырники. | food | 1×kofeinya:kapuchino
+Сырники, больше ничего. → С вас 570,00€. Картой или наличными? | pay | 1×kofeinya:kapuchino + 1×kofeinya:syrniki
+
+mos_kofeinya/start
+Капучино и счёт, пожалуйста. → С вас 250,00€. Картой или наличными? | pay | 1×kofeinya:kapuchino
+
+mos_stolovaya/start
+Борщ, это всё. → Со сметаной? | smetana | 1×stolovaya:borshch
+Нет. → С вас 180,00€. Картой или наличными? | pay | 1×stolovaya:borshch
+
+mos_stolovaya/start
+Борщ. → Со сметаной? | smetana | 1×stolovaya:borshch
+Со сметаной, это всё. → С вас 180,00€. Картой или наличными? | pay | 1×stolovaya:borshch
+
+mos_stolovaya/start
+Компот, это всё. → С вас 60,00€. Картой или наличными? | pay | 1×stolovaya:kompot
+
+mos_stolovaya/start
+Компот. → Хорошо! А на первое? Борщ или куриный суп? | start
+Борщ. → Со сметаной? | smetana | 1×stolovaya:borshch
+Нет. → А на второе? Пельмени или гречка с котлетой. | second | 1×stolovaya:borshch
+Пельмени. → С вас 490,00€. Картой или наличными? | pay | 1×stolovaya:borshch + 1×stolovaya:pelmeni + 1×stolovaya:kompot
+
+mos_bulochnaya/start
+Пирожок с капустой, это всё. → С вас 55,00€. Картой или наличными? | pay | 1×bulochnaya:kapusta
+
+mos_kafebar/start
+Морс и счёт, пожалуйста. → Приятного вечера! Ну, за что пьём? | toast | 1×kafebar:mors
+За дружбу! → С вас 200,00€. Картой или наличными? | pay | 1×kafebar:mors
+
+mos_kafebar/start
+Морс. → Пожалуйста! Что-нибудь к напитку? Есть гренки с чесноком и драники. | snack | 1×kafebar:mors
+Это всё. → Приятного вечера! Ну, за что пьём? | toast | 1×kafebar:mors
+Счёт, пожалуйста. → Приятного вечера! Ну, за что пьём? | toast | 1×kafebar:mors
+За дружбу! → С вас 200,00€. Картой или наличными? | pay | 1×kafebar:mors
+
+mos_odezhda/start
+Синяя футболка, это всё. → Отлично! Какой у вас размер, S, M или L? | size | 1×mos_tee
+M. → Хороший выбор! Это стоит 1190,00€. Хотите примерить? | offer | 1×mos_tee
+Нет, спасибо. → С вас 1190,00€. Картой или наличными? | pay | 1×mos_tee
+
+mos_odezhda/start
+Сколько стоят пальто и шарф? → Что именно? | start
+Шарф. → Это стоит 890,00€. | start
+
+mos_odezhda/suits clothes=tee size=medium clothesColour=blue
+Это всё, спасибо. → С вас 1190,00€. Картой или наличными? | pay | 1×mos_tee
 `,
   );
 });
@@ -326,7 +379,7 @@ France → Во Францию.
 
 mos_morozhenoe/start
 chocolate ice cream please → ~ Шоколадное, пожалуйста. Рожок, пожалуйста.
-Hello, Uncle Gosha! A cone please → ~ Здравствуйте! Рожок, пожалуйста.
+Hello, Uncle Gosha! A cone please → Здравствуйте! Рожок, пожалуйста.
 
 mos_odezhda/start
 I need a warm sweater → ~ Свитер, пожалуйста.
@@ -336,7 +389,7 @@ blue → Синий, пожалуйста.
 الأسود → Чёрный.
 
 mos_stolik/start
-a table for four please → ~ Я хочу забронировать столик. На четырёх человек.
+a table for four please → Я хочу забронировать столик. На четырёх человек.
 
 mos_prazdnik/toast
 to friendship → За дружбу!
@@ -392,6 +445,14 @@ can I help you? → Вам помочь?
 mos_doroga/where
 turn left → Слева.
 على الشمال → Слева.
+
+mos_kofeinya/start
+just a cappuccino please, that's all → Капучино, пожалуйста. Это всё, спасибо.
+a cappuccino and the bill, please → Капучино, пожалуйста. Счёт, пожалуйста.
+كابتشينو بس كده → Капучино, пожалуйста. Это всё, спасибо.
+how much is the cheesecake? → —
+how much is the cappuccino and the syrniki? → Сколько стоит капучино? Сколько стоят сырники?
+بكام البيتزا؟ → —
 `,
   );
 });

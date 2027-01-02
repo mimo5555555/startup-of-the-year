@@ -253,6 +253,48 @@ ams_uitnodigen/start
 Ik geef een feestje om acht uur. → Een feest? Leuk! Welke dag is het? | day
 Zaterdag. → Acht uur, prima. En waar is het? | place
 Op de brug. → Op de brug, gezellig! Zal ik iets meenemen? | bring
+
+ams_cafe/start
+Een koffie, dat is alles. → Dat is dan 3,00€. Pinnen of contant? | pay | 1×cafe:koffie
+Pinnen. → Dank u wel! Fijne dag nog! | end | 1×cafe:koffie
+
+ams_cafe/start
+Een koffie. → Komt eraan. Wilt u er iets bij? We hebben verse appeltaart. | extra | 1×cafe:koffie
+Een thee erbij, dat is alles. → Dat is dan 5,80€. Pinnen of contant? | pay | 1×cafe:thee + 1×cafe:koffie
+Dat was het. → Dat is dan 5,80€. Pinnen of contant? | pay | 1×cafe:thee + 1×cafe:koffie
+
+ams_cafe/start
+Een appeltaart. → Komt eraan. En wat wilt u drinken? | start | 1×cafe:appeltaart
+De rekening, graag. → Dat is dan 4,50€. Pinnen of contant? | pay | 1×cafe:appeltaart
+
+ams_cafe/start
+Een koffie en de rekening, graag. → Dat is dan 3,00€. Pinnen of contant? | pay | 1×cafe:koffie
+
+ams_kaas/start
+Een stuk oude kaas, dat is alles. → Prima keuze! Hoeveel mag het zijn? | weight | 1×kaas:oud
+Een pond. → Dat is dan 13,00€. Pinnen of contant? | pay | 2×kaas:oud
+
+ams_kroeg/start
+Een spa rood en de rekening, graag. → Alstublieft! Proost! | proost | 1×bruincafe:spa
+Proost! → Dat is dan 2,80€. Hier kunt u alleen pinnen. | pay | 1×bruincafe:spa
+
+ams_kroeg/start
+Een spa rood. → Komt eraan. Wilt u er bitterballen bij? | snack | 1×bruincafe:spa
+Dat was het. → Alstublieft! Proost! | proost | 1×bruincafe:spa
+De rekening, graag. → Alstublieft! Proost! | proost | 1×bruincafe:spa
+Proost! → Dat is dan 2,80€. Hier kunt u alleen pinnen. | pay | 1×bruincafe:spa
+
+ams_kleding/start
+Een blauw T-shirt, dat was het. → Leuk! Welke maat heb je, S, M of L? | size | 1×ams_tee
+Maat M. → Goede keuze. Dat is 14,00€. Wil je even passen? | offer | 1×ams_tee
+Nee, dank je. → Dat is dan 14,00€. Pinnen of contant? | pay | 1×ams_tee
+
+ams_kleding/start
+Wat kosten de jas en de sjaal? → Wat bedoel je precies? | start
+De sjaal. → Dat is 9,50€. | start
+
+ams_kleding/suits clothes=tee size=medium clothesColour=blue
+Dat was het, bedankt. → Dat is dan 14,00€. Pinnen of contant? | pay | 1×ams_tee
 `,
   );
 });
@@ -334,7 +376,7 @@ I like football and music → ~ Ik sport graag. Ik luister graag naar muziek.
 بحب الموسيقى → ~ Ik luister graag naar muziek.
 
 ams_reserveren/start
-I want to reserve a table for 5 people on saturday at half past seven → ~ Ik wil graag een tafel reserveren. Voor vijf personen. Op zaterdag. Om half acht.
+I want to reserve a table for 5 people on saturday at half past seven → Ik wil graag een tafel reserveren. Voor vijf personen. Op zaterdag. Om half acht.
 
 ams_reserveren/people
 we are six → Voor zes.
@@ -419,6 +461,16 @@ ams_weg/where
 take the second street on the left → Links.
 walk straight ahead → Rechtdoor.
 شمال → Links.
+
+ams_cafe/start
+just a coffee please, that's all → Een koffie, graag. Dat is alles, bedankt.
+a coffee that's it → Een koffie, graag. Dat is alles, bedankt.
+a coffee and the bill, please → Een koffie, graag. De rekening, graag.
+قهوة وبس، شكرا → Een koffie, graag. Dat is alles, bedankt.
+how much is the cheesecake? → —
+how much is the coffee and the apple pie? → Wat kost een koffie? Wat kost de appeltaart?
+how much is everything? → Wat kost het?
+بكام الكرواسون؟ → —
 `,
   );
 });

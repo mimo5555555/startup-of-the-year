@@ -269,6 +269,57 @@ mad_invitar/start
 Hago una fiesta a las ocho. → ¿Una fiesta? ¡Qué guay! ¿Qué día es? | day
 El sábado. → A las ocho, genial. ¿Y dónde es? | place
 Aquí, en la plaza. → ¡Aquí al lado, qué bien! ¿Llevo algo? | bring
+
+mad_bar/start
+Un café con leche, nada más. → Son 1,80€. ¿Con tarjeta o en efectivo? | pay | 1×bar:cafe
+Con tarjeta. → ¡Gracias! ¡Que vaya bien! | end | 1×bar:cafe
+
+mad_bar/start
+Un café con leche. → ¡Marchando! ¿Y para comer? Tenemos tostadas y tortilla. | food | 1×bar:cafe
+Un zumo de naranja, nada más. → Son 4,60€. ¿Con tarjeta o en efectivo? | pay | 1×bar:zumo + 1×bar:cafe
+Eso es todo. → Son 4,60€. ¿Con tarjeta o en efectivo? | pay | 1×bar:zumo + 1×bar:cafe
+
+mad_bar/start
+Una tostada. → ¡Marchando! ¿Y para beber? | start | 1×bar:tostada
+La cuenta, por favor. → Son 2,50€. ¿Con tarjeta o en efectivo? | pay | 1×bar:tostada
+En efectivo. → ¡Gracias! ¡Que vaya bien! | end | 1×bar:tostada
+
+mad_bar/start
+Un café con leche y la cuenta, por favor. → Son 1,80€. ¿Con tarjeta o en efectivo? | pay | 1×bar:cafe
+
+mad_bar/start
+¿Cuánto cuestan el café y la tostada? → Son 4,30€. | start
+Vale. → ¡Marchando! ¿Algo más? | food | 1×bar:cafe + 1×bar:tostada
+Eso es todo. → Son 4,30€. ¿Con tarjeta o en efectivo? | pay | 1×bar:cafe + 1×bar:tostada
+
+mad_mercado/start
+Medio kilo de fresas, eso es todo. → Son 1,75€. ¿Con tarjeta o en efectivo? | pay | 1×mercado:fresas
+
+mad_taberna/start
+Un mosto y la cuenta, por favor. → ¡Que aproveche! ¡Salud! | salud | 1×taberna:mosto
+¡Salud! → Son 2,00€. ¿Con tarjeta o en efectivo? | pay | 1×taberna:mosto
+
+mad_taberna/start
+Un mosto. → Aquí tienes, con su tapa: unas aceitunas. ¿Quieres una ración? | tapa | 1×taberna:mosto
+Nada más, gracias. → ¡Que aproveche! ¡Salud! | salud | 1×taberna:mosto
+La cuenta, por favor. → ¡Que aproveche! ¡Salud! | salud | 1×taberna:mosto
+¡Salud! → Son 2,00€. ¿Con tarjeta o en efectivo? | pay | 1×taberna:mosto
+
+mad_ropa/start
+Una camiseta azul, nada más. → ¡Muy bien! ¿Qué talla usas, la S, la M o la L? | size | 1×mad_tee
+La M. → Muy buena idea. Son 12,00€. ¿Quieres pasar al probador? | offer | 1×mad_tee
+No, gracias. → Son 12,00€. ¿Con tarjeta o en efectivo? | pay | 1×mad_tee
+
+mad_ropa/start
+¿Cuánto cuestan el abrigo y la bufanda? → ¿Cuál? | start
+La bufanda. → Son 9,00€. | start
+
+mad_ropa/suits clothes=tee size=medium clothesColour=blue
+Nada más, gracias. → Son 12,00€. ¿Con tarjeta o en efectivo? | pay | 1×mad_tee
+
+mad_mercado/taste
+No, gracias. → Muy bien. Entonces, ¿fresas o naranjas? | taste
+Fresas, por favor. → Muy bien. ¿Cuánto le pongo? | weight | 1×mercado:fresas
 `,
   );
 });
@@ -283,7 +334,7 @@ Hello, a coffee please → ~ ¡Hola! Un café con leche, por favor.
 I'd like a black coffee → Un café solo, por favor.
 Can I have an orange juice? → Un zumo de naranja, por favor.
 a coffee and toast with tomato please → ~ Un café con leche, por favor. Una tostada con tomate, por favor.
-Good morning Lola, a coffee with milk please → ~ Buenos días. Un café con leche, por favor.
+Good morning Lola, a coffee with milk please → Buenos días. Un café con leche, por favor.
 what do you recommend? → ¿Qué me recomiendas?
 How much is the toast? → ¿Cuánto cuesta la tostada con tomate?
 I love the summer → ~ Sí, me encanta el verano.
@@ -343,8 +394,8 @@ football → ~ Me gusta jugar al fútbol.
 احب السفر → Me gusta viajar.
 
 mad_reserva/start
-I'd like to book a table for four on Friday at eight → ~ Quería reservar una mesa. Para cuatro personas. El viernes. A las ocho.
-أريد حجز طاولة لأربعة أشخاص يوم الجمعة الساعة الثامنة → ~ Quería reservar una mesa. Para cuatro personas. El viernes. A las ocho.
+I'd like to book a table for four on Friday at eight → Quería reservar una mesa. Para cuatro personas. El viernes. A las ocho.
+أريد حجز طاولة لأربعة أشخاص يوم الجمعة الساعة الثامنة → Quería reservar una mesa. Para cuatro personas. El viernes. A las ocho.
 
 mad_correos/where
 Egypt → A Egipto.
@@ -435,6 +486,23 @@ the first street on your right → A la derecha.
 على طول → Todo recto.
 على طول وبعدين شمال → Todo recto y luego a la izquierda.
 أول شارع يمين → A la derecha.
+
+mad_bar/start
+just a coffee please, that's all → ~ Un café con leche, por favor. Nada más, gracias.
+a coffee and that's it, thanks → ~ Un café con leche, por favor. Nada más, gracias.
+a coffee and the bill, please → ~ Un café con leche, por favor. La cuenta, por favor.
+قهوة بس كده → ~ Un café con leche, por favor. Nada más, gracias.
+قهوة والحساب لو سمحت → ~ Un café con leche, por favor. La cuenta, por favor.
+how much is the cheesecake? → —
+how much is a croissant? → —
+how much are the toast and the omelette? → ¿Cuánto cuesta la tostada con tomate? ¿Cuánto cuesta el pincho de tortilla?
+how much is a coffee, an orange juice and a toast? → ¿Cuánto cuesta el café con leche? ¿Cuánto cuesta el zumo de naranja? ¿Cuánto cuesta la tostada con tomate?
+بكام القهوة والتورتيا؟ → ¿Cuánto cuesta el café con leche? ¿Cuánto cuesta el pincho de tortilla?
+بكام الكرواسون؟ → —
+
+mad_ropa/start
+how much is the blue T-shirt? → ~ ¿Cuánto cuesta la camiseta?
+how much is the coat and the scarf? → ¿Cuánto cuesta el abrigo? ¿Cuánto cuesta la bufanda?
 `,
   );
 });

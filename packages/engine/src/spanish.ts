@@ -74,6 +74,8 @@ export const ES: TargetLanguage = {
     rather: ['mejor', 'prefiero', 'preferiría', 'en vez', 'en lugar', 'cambio', 'cambiar', 'al final'],
     again: ['otro', 'otra', 'otros', 'otras'],
     here: ['para llevar', 'para aquí', 'para tomar aquí', 'para comer aquí'],
+    done: ['nada más', 'eso es todo', 'es todo', 'solo eso', 'solo esto', 'con eso basta', 'ya está'],
+    no: 'no',
   },
   matchForms: esMatchForms,
   keyUsable: (f) => f.loose.length >= 2 || /^\d$/.test(f.loose),

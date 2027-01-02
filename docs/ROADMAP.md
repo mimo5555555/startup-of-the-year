@@ -779,6 +779,22 @@ game, a bigger city with better conversations, and the same game for German, Dut
 - **The microphone in the European towns** (done): for a beginner it started out listening for English or Arabic, as in Tokyo, where that is
   translated. Here it listens for the town's language from the first day. When a sentence cannot be translated, the card says so and the
   answers stay in sight; before, it pointed to suggestions that it had just hidden.
+- **Saying it your own way in the European towns** (done): the answer field invites to type in English or Arabic as well, but there nothing
+  was ever translated. Now it becomes a line in the town's language, with its meaning and a voice.
+  * Everything on sale is understood, one of it or two, with its size, colour or amount; so are everyday sentences, directions, names,
+    countries, days and hours. Arabic may be written as in a book or as it is spoken in Cairo («عايز قهوة بلبن», «هاخدها», «بس كده»).
+  * When it is only the closest line, the card says so. When there is none, the answers stay in sight; what the shop does not have gets none.
+  * The reader: `packages/engine/src/sayit.ts`. What it knows: `packages/content/src/townspeech/`, and each town's `speech.ts`.
+- **Shops that follow how people order** (done, the four European towns): an answer used to count only at its own question.
+  * What is said early is kept and not asked again ("a blue T-shirt in M", "a table for four on Friday at eight"). A second thing comes on
+    top, or in place of the first where only one makes sense; "rather a tea" changes the order; "that's all" and "the bill, please" end it,
+    also in the same breath as an order.
+  * A question about a price is answered and buys nothing. "And the omelette?", "I'll take it" and "that's a bit expensive" go on from there.
+  * A plain yes and a plain no are understood at every question, in Tokyo as well. "I don't understand" brings the last sentence back, slowly.
+  * Words heard as others are told apart now: 「いいえ」 was heard as 「いい」, "een jas" (a coat) as "ja", and at Moscow's party "please" as a yes.
+  * The engine: `packages/engine/src/dialogue.ts` and `matching.ts`. Tests: what holds at every moment of every conversation is in
+    `packages/engine/test/_townrules.ts`, the sentences are in `{madrid,amsterdam,berlin,moscow}-say.test.ts`, and whole visits in
+    nothing but English or Arabic in `tools/e2e/game/own-words.mjs` (`--ar`, `--phone`).
 - **Three new places in every town** (done, GAME_DESIGN §11.7): open from the first day, with their own
   people, goods, culture cards and voices.
   * A clothes shop with a fitting room: say what you look for, your size and a colour, try it on (the piece shows on your avatar), say how

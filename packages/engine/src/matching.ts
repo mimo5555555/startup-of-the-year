@@ -62,6 +62,9 @@ export interface TargetLanguage {
     again: readonly string[];
     /** to take away or to have here: said to anybody who sells food, whether it is asked or not */
     here: readonly string[];
+    /** 「That's all」, said with an order or after it. The first one means nothing else anywhere; `no` is the plain no */
+    done: readonly string[];
+    no: string;
   };
   /** a text normalised two ways for keyword search (§12.4) */
   matchForms(text: string): MatchForms;
@@ -186,6 +189,19 @@ export const says = (text: string, keys: readonly string[], lang: TargetLanguage
   const norm = lang.matchForms(text);
   return keys.some((k) => keyHit(norm, k, lang));
 };
+
+/** 「A juice, that's all.」 without the words that say so; null when none of `keys` is in it. */
+export function withoutWords(text: string, keys: readonly string[], lang: TargetLanguage = targetLanguage()): string | null {
+  const found = keys.filter((k) => says(text, [k], lang));
+  if (!found.length) return null;
+  const words = found.map((k) => lang.matchForms(k.replace(/\$$/, '')).folded).sort((a, b) => b.length - a.length);
+  const left = (clause: string): string => words.reduce((t, k) => t.split(` ${k} `).join(' '), ` ${lang.matchForms(clause).folded} `);
+  return text
+    .split(/[,;.!?]+(?:\s+|$)/)
+    .map((clause) => (says(clause, found, lang) ? left(clause) : clause).trim())
+    .filter(Boolean)
+    .join(', ');
+}
 
 /** The text without its yes and its please: what is left of 「A headache, please」 is no yes. */
 export function withoutYes(text: string, lang: TargetLanguage = targetLanguage()): string {

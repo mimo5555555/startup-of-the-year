@@ -77,6 +77,8 @@ export const NL: TargetLanguage = {
     rather: ['liever', 'toch$', 'in plaats', 'eigenlijk', 'bij nader inzien'],
     again: ['nog een', 'nog eentje', 'nog twee'],
     here: ['mee te nemen', 'meenemen', 'voor hier', 'hier opeten', 'hier opdrinken'],
+    done: ['dat was het', 'dat is alles', 'dat was alles', 'dat is het', 'verder niets', 'verder niks', 'niets meer', 'niks meer', 'anders niets', 'anders niks', 'meer niet'],
+    no: 'nee',
   },
   matchForms: nlMatchForms,
   keyUsable: (f) => f.loose.length >= 2 || /^\d$/.test(f.loose),

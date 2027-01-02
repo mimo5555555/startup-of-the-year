@@ -200,7 +200,7 @@ export const MOS_STOLOVAYA = shop('mos_stolovaya', 'nina', 'A1', ['Lunch at the 
       intents: [
         { id: 'soup', slot: 'soup', slotRequired: true, alsoSlots: ['main'], none: ['без первого', 'без супа'], next: 'smetana', step: 'first', request: true, ideal: L('Борщ, пожалуйста.', 'Borscht, please.', 'بورش من فضلك.') },
         { id: 'no_soup', any: ['без первого', 'без супа', 'не надо', 'не буду', 'нет'], next: 'second', step: 'first' },
-        // the second course said first is kept, and not asked for again; a kompot is asked about in its turn
+        // the second course said first is kept, and not asked for again; nor is the kompot
         saidEarly(MAIN, { reply: FIRST_COURSE, step: 'second', questions: QUESTIONS_RU, enough: [], next: 'drink' })[0]!,
         { id: 'no_soup_main', when: MAIN, any: ['без первого', 'без супа', 'не буду', ...ENOUGH_RU], next: 'drink', step: 'first', boost: 5 },
         { id: 'kompot_early', any: ['компот'], none: QUESTIONS_RU, stay: true, reply: FIRST_COURSE, boost: -30 },
@@ -237,7 +237,7 @@ export const MOS_STOLOVAYA = shop('mos_stolovaya', 'nina', 'A1', ['Lunch at the 
       intents: [
         { id: 'what_kompot', any: ['что такое', 'что это'], stay: true, boost: 10, reply: L('Это сладкий напиток из ягод и фруктов. Очень вкусно!', 'It’s a sweet drink made from berries and fruit. Very tasty!', 'إنه مشروب حلو من التوت والفواكه. لذيذ جدًا!') },
         { id: 'no_drink', any: [...NO_MORE, 'не буду'], next: 'pay' },
-        { id: 'kompot', slot: 'stolDrink', slotRequired: true, none: ['что такое', 'нет'], next: 'pay', request: true, ideal: L('Да, компот, пожалуйста.', 'Yes, a kompot, please.', 'نعم، «كومبوت» من فضلك.') },
+        { id: 'kompot', slot: 'stolDrink', slotRequired: true, none: ['что такое', 'нет'], early: true, next: 'pay', request: true, ideal: L('Да, компот, пожалуйста.', 'Yes, a kompot, please.', 'نعم، «كومبوت» من فضلك.') },
       ],
     }),
     node({ id: 'pay', say: askToPayRu(), suggestions: PAY_CHIPS_RU, intents: payIntentsRu('bye') }),

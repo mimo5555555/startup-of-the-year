@@ -125,6 +125,8 @@ export const BERLIN_KLEIDUNG: Scenario = buildClothesShop({
   short: L('Oh, das reicht leider nicht. Suchen wir etwas Günstigeres?', 'Oh, that’s not enough, I’m afraid. Shall we look for something cheaper?', 'أوه، هذا لا يكفي للأسف. هل نبحث عن شيء أرخص؟'),
   shortChips: [S('Ja, etwas anderes, bitte.', 'Yes, something else, please.', 'نعم، شيئًا آخر من فضلك.'), ANDERES_MAL],
   cheaperKeys: ['ja$', 'etwas anderes', 'was anderes', 'gunstiger', 'billiger', 'gern', 'klar', 'okay'],
+  noKeys: ['nein', 'nein danke'],
+  doneKeys: ['das wars'],
   laterKeys: ['nein', 'nein danke', 'das ist alles', 'das wars', 'anderes mal', 'andermal', 'uberlege', 'uberlegen', 'spater', 'gefallt mir nicht', 'nicht schon', 'doch nicht', 'tschuss', 'auf wiedersehen', 'nichts'],
   leave: L('Klar, kein Problem! Bis zum nächsten Mal!', 'Of course, no problem! See you next time!', 'بالطبع، لا مشكلة! إلى المرة القادمة!'),
 });

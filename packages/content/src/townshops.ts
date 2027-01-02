@@ -198,6 +198,9 @@ export interface ClothesLines {
   shortChips: Suggestion[];
   cheaperKeys: string[];
   laterKeys: string[];
+  /** a plain no, and 「That's all」 */
+  noKeys: string[];
+  doneKeys: string[];
   leave: Line;
 }
 
@@ -305,8 +308,9 @@ export function buildClothesShop(c: ClothesLines): Scenario {
         intents: [
           { id: 'ask_try', any: c.tryKeys, next: 'fitting', step: 'try', request: true, ideal: c.tryIdeal },
           { id: 'too_dear', any: c.dearKeys, stay: true, reply: c.dear },
-          // who knows the size buys without trying
+          // who knows the size buys without trying, and a plain no to the fitting room is no goodbye
           { ...buy(), any: c.takeKeys },
+          { ...buy(), id: 'buy_untried', any: [...c.noKeys, ...c.doneKeys], none: c.laterKeys.filter((k) => !c.noKeys.includes(k) && !c.doneKeys.some((d) => d.includes(k))), boost: 1 },
           ...sizes,
           ...others,
           { id: 'unsure', any: c.noIdeaKeys, stay: true, boost: 10, reply: c.looking },
@@ -337,6 +341,7 @@ export function buildClothesShop(c: ClothesLines): Scenario {
         intents: [
           buy(),
           { id: 'buy_yes', plainYes: true, next: 'pay', request: true },
+          { ...buy(), id: 'buy_done', any: c.doneKeys, boost: 1 },
           // 「It fits perfectly.」
           { id: 'buy_fits', slot: 'fit', slotOptions: ['just'], slotRequired: true, none: c.notFitKeys, next: 'pay', request: true },
           ...sizes,

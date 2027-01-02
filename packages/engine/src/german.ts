@@ -79,6 +79,8 @@ export const DE: TargetLanguage = {
     rather: ['lieber', 'doch$', 'statt', 'anstatt', 'eigentlich'],
     again: ['noch ein', 'noch zwei'],
     here: ['mitnehmen', 'to go', 'für hier', 'hier essen', 'hier trinken'],
+    done: ['das wars', 'das war es', 'das war alles', 'das ist alles', 'das wäre alles', 'sonst nichts', 'nichts mehr', 'mehr nicht', 'weiter nichts', 'nichts weiter'],
+    no: 'nein',
   },
   matchForms: deMatchForms,
   keyUsable: (f) => f.loose.length >= 2 || /^\d$/.test(f.loose),

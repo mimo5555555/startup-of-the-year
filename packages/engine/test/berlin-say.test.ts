@@ -267,6 +267,53 @@ berlin_einladen/start
 Ich mache eine Party um sieben. → Ein Fest? Cool! Welcher Tag ist das? | day
 Am Samstag. → Sieben Uhr, das passt. Und wo ist das? | place
 Im Mauerpark. → Im Mauerpark, super! Soll ich etwas mitbringen? | bring
+
+berlin_bakery/start
+Zwei Brötchen, das ist alles. → Das macht 0,90€. Bar oder mit Karte? | pay | 2×bakery:broetchen
+Bar. → Danke schön! Einen schönen Tag noch! | end | 2×bakery:broetchen
+
+berlin_bakery/start
+Ein Brötchen. → Gerne. Sonst noch etwas? | more | 1×bakery:broetchen
+Und einen Kaffee, das war's. → Für hier oder zum Mitnehmen? | to_go | 1×bakery:broetchen + 1×bakery:kaffee
+Zum Mitnehmen. → Das macht 2,95€. Bar oder mit Karte? | pay | 1×bakery:broetchen + 1×bakery:kaffee
+
+berlin_bakery/start
+Zwei Brötchen, und ich möchte zahlen. → Das macht 0,90€. Bar oder mit Karte? | pay | 2×bakery:broetchen
+
+berlin_bakery/start
+Ein Brötchen. → Gerne. Sonst noch etwas? | more | 1×bakery:broetchen
+Kann ich mit Karte zahlen? → Das macht 0,45€. Bar oder mit Karte? | pay | 1×bakery:broetchen
+Mit Karte. → Danke schön! Einen schönen Tag noch! | end | 1×bakery:broetchen
+
+berlin_kneipe/start
+Eine Apfelschorle und die Rechnung, bitte. → Bitte schön! Prost! | prost | 1×kneipe:schorle
+Prost! → Das macht 3,20€. Bei uns nur bar, bitte. | pay | 1×kneipe:schorle
+
+berlin_kneipe/start
+Eine Apfelschorle. → Kommt sofort. Möchten Sie auch eine Bulette dazu? | snack | 1×kneipe:schorle
+Das war's. → Bitte schön! Prost! | prost | 1×kneipe:schorle
+Zahlen, bitte. → Bitte schön! Prost! | prost | 1×kneipe:schorle
+Prost! → Das macht 3,20€. Bei uns nur bar, bitte. | pay | 1×kneipe:schorle
+
+berlin_doener/start
+Einen Döner, das ist alles. → Mit allem? Und scharf? | extras | 1×doener:doener
+Mit allem. → Alles klar. Hier essen oder zum Mitnehmen? | to_go | 1×doener:doener
+Zum Mitnehmen. → Das macht 6,50€. Bar oder mit Karte? | pay | 1×doener:doener
+
+berlin_kleidung/start
+Ein blaues T-Shirt, das war's. → Schön! Welche Größe hast du, S, M oder L? | size | 1×berlin_tee
+Größe M. → Gute Wahl. Das kostet 12,00€. Möchtest du es anprobieren? | offer | 1×berlin_tee
+Nein, danke. → Das macht 12,00€. Bar oder mit Karte? | pay | 1×berlin_tee
+
+berlin_kleidung/start
+Was kosten der Mantel und der Schal? → Was genau meinst du? | start
+Der Schal. → Das kostet 8,50€. | start
+
+berlin_kleidung/suits clothes=tee size=medium clothesColour=blue
+Das war's, danke. → Das macht 12,00€. Bar oder mit Karte? | pay | 1×berlin_tee
+
+berlin_post/where post=parcel
+Das war's. → Gut. In welches Land? | where | 1×post:parcel
 `,
   );
 });
@@ -278,12 +325,12 @@ describe('Berlin: said in English or Arabic', () => {
 berlin_bakery/start
 two rolls please → Zwei Brötchen, bitte.
 I'd like a pretzel → Eine Brezel, bitte.
-a coffee to go please → ~ Zum Mitnehmen, bitte. Einen Kaffee, bitte.
-good morning, a croissant please → ~ Guten Morgen! Ein Croissant, bitte.
+a coffee to go please → Einen Kaffee, bitte. Zum Mitnehmen, bitte.
+good morning, a croissant please → Guten Morgen! Ein Croissant, bitte.
 How much is a pretzel? → Was kostet eine Brezel?
 what's that? → Was ist das?
 خبز من فضلك → ~ Ein Brötchen, bitte.
-صباح الخير، كرواسون من فضلك → ~ Guten Morgen! Ein Croissant, bitte.
+صباح الخير، كرواسون من فضلك → Guten Morgen! Ein Croissant, bitte.
 كم سعر الكرواسون؟ → Was kostet ein Croissant?
 
 berlin_bakery/more priced
@@ -344,7 +391,7 @@ express please → Per Express, bitte.
 سريع → Per Express, bitte.
 
 berlin_reservieren/start
-I want to book a table for three → ~ Ich möchte einen Tisch reservieren. Für drei Personen.
+I want to book a table for three → Ich möchte einen Tisch reservieren. Für drei Personen.
 
 berlin_reservieren/day
 on sunday → Am Sonntag.
@@ -395,7 +442,7 @@ berlin_post/how post=parcel
 مش مستعجل → Normal, bitte.
 
 berlin_reservieren/start
-عايز أحجز ترابيزة لأربعة → ~ Ich möchte einen Tisch reservieren. Für vier Personen.
+عايز أحجز ترابيزة لأربعة → Ich möchte einen Tisch reservieren. Für vier Personen.
 
 berlin_reservieren/people
 إحنا أربعة → Für vier Personen.
@@ -424,6 +471,25 @@ berlin_flohmarkt/start
 berlin_weg/where
 turn right → Rechts.
 خليك على طول → Geradeaus.
+
+berlin_bakery/start
+two rolls please, that's all → Zwei Brötchen, bitte. Das ist alles, danke.
+a coffee that's it, thanks → Einen Kaffee, bitte. Das ist alles, danke.
+a coffee and the bill, please → Einen Kaffee, bitte. Zahlen, bitte!
+رغيف بس كده → ~ Ein Brötchen, bitte. Das ist alles, danke.
+how much is the cheesecake? → —
+how much is the pretzel and the coffee? → Was kostet eine Brezel? Was kostet ein Kaffee?
+بكام البريتزل والقهوة؟ → Was kostet eine Brezel? Was kostet ein Kaffee?
+
+berlin_flohmarkt/start
+how much is the lamp? → Was kostet die Lampe?
+how much is the piano? → —
+
+berlin_bakery/more
+and a coffee please, that's all → Einen Kaffee, bitte. Das ist alles, danke.
+that's all → Nein, danke. Das ist alles.
+no thanks, that's all → Nein, danke. Das ist alles.
+قهوة كمان وبس كده → Einen Kaffee, bitte. Das ist alles, danke.
 `,
   );
 });
